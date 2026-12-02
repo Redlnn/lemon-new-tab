@@ -165,6 +165,7 @@ async function copyToClipboard() {
 .yiyan {
   --yiyan-color: var(--el-fill-color-darker);
   --yiyan-hover-color: var(--el-text-color-regular);
+  --yiyan-transparent-hover-color: var(--el-fill-color-blank);
   --yiyan-hover-background: var(--el-bg-color-overlay);
   --yiyan-night-color: var(--yiyan-color);
   --yiyan-night-hover-color: var(--yiyan-hover-color);
@@ -257,7 +258,7 @@ async function copyToClipboard() {
     background-color: var(--yiyan-hover-background);
 
     &.yiyan--opacity {
-      color: var(--el-fill-color-blank);
+      color: var(--yiyan-transparent-hover-color);
       background-color: var(--le-bg-color-overlay-yiyan);
     }
 
@@ -296,6 +297,7 @@ html:not(.dark) .yiyan.yiyan--invert.yiyan--light {
 html.dark .yiyan {
   --yiyan-color: var(--el-text-color-regular);
   --yiyan-hover-color: var(--el-text-color-primary);
+  --yiyan-transparent-hover-color: var(--yiyan-hover-color);
   --yiyan-night-color: var(--el-fill-color-extra-light);
   --yiyan-night-hover-color: var(--el-fill-color);
 
