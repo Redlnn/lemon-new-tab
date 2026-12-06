@@ -18,6 +18,8 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
   ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
 - Added a quick edit mode to the Quick Links and Launchpad context menus
   ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
+- Added an option to hide custom links in the Dock when grouping and folder mode are disabled
+  ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
 
 ### Bug Fixes🐛
 

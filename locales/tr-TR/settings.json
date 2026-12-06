@@ -260,7 +260,8 @@
     "touchDeviceDisabledNote": "Bu seçenek yalnızca dokunmatik cihazlarda devre dışıdır."
   },
   "dock": {
-    "displayGroup": "Gösterilen grup",
+    "displayGroup": "Açık gösterilen grup",
+    "noExpandedGroup": "Yok",
     "showOtherGroups": "Diğer grupları klasör olarak göster",
     "folderCount": "Gösterilen klasör sayısı",
     "emptyGroup": "Bu grupta henüz bağlantı yok",
@@ -270,6 +271,7 @@
     "actionBtnNote": "Dock etkinleştirildiğinde, düğme çubuğu yalnızca üste yerleştirilebilir (Düzen ayarlarında sol/sağ seçin)",
     "borderRadius": "Köşe yarıçapı",
     "launchpad": {
+      "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
       "rightClickDisabledNote": "Yer imlerini açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
       "show": "Başlatıcı'yı Dock'ta Göster",
       "title": "Başlatıcı"
@@ -458,6 +460,7 @@
   },
   "quickLinks": {
     "border": "Simge kenarlığını göster",
+    "showCustomLinks": "Özel bağlantıları göster",
     "fallbackToTitleInitial": "Simge kullanılamadığında başlığın ilk harfini göster",
     "fallbackToTitleInitialChromeTip": "Chrome'da bunun çalışması için Simge önbelleğinin etkinleştirilmesi gerekir.",
     "tabs": "Sekmeler",

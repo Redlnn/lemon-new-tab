@@ -260,7 +260,8 @@
     "touchDeviceDisabledNote": "觸控裝置已停用此項。"
   },
   "dock": {
-    "displayGroup": "顯示的群組",
+    "displayGroup": "展開顯示的群組",
+    "noExpandedGroup": "無",
     "showOtherGroups": "以資料夾形式顯示其他群組",
     "folderCount": "顯示的資料夾數量",
     "emptyGroup": "此群組暫無連結",
@@ -270,6 +271,7 @@
     "actionBtnNote": "開啟 Dock 後，功能按鈕只能放在頂部（可在「佈局」中選擇左/右）",
     "borderRadius": "圓角",
     "launchpad": {
+      "requiredTip": "關閉自訂連結和最常瀏覽時，啟動台會保持啟用。",
       "rightClickDisabledNote": "已啟用右鍵背景打開書籤欄，請先將其關閉。",
       "show": "在 Dock 中啟用啟動台",
       "title": "啟動台"
@@ -458,6 +460,7 @@
   },
   "quickLinks": {
     "border": "顯示圖示邊框",
+    "showCustomLinks": "顯示自訂連結",
     "fallbackToTitleInitial": "圖示不可用時顯示標題首字元",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",
     "tabs": "標籤",

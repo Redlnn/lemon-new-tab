@@ -16,6 +16,8 @@
   （[#129](https://github.com/Redlnn/lemon-new-tab/issues/129)）
 - 在快速导航和 Launchpad 的右键菜单中添加快速编辑模式
   （[#129](https://github.com/Redlnn/lemon-new-tab/issues/129)）
+- 支持在Dock中隐藏自定义链接（仅限未开启分组与文件夹模式时开启）
+  （[#130](https://github.com/Redlnn/lemon-new-tab/issues/130)）
 
 ### 修复🐛
 

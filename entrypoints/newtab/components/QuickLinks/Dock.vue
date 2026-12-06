@@ -80,7 +80,7 @@ const { maxFitCols } = useDockLayout()
 const refreshDebounced = useDebounceFn(refresh, 100)
 onScopeDispose(() => refreshDebounced.cancel())
 const dockGroupId = computed(() =>
-  quickLinksStore.getGroup(settings.dock.groupId)
+  settings.dock.groupId === '' || quickLinksStore.getGroup(settings.dock.groupId)
     ? settings.dock.groupId
     : DEFAULT_QUICK_LINK_GROUP_ID,
 )
@@ -90,7 +90,7 @@ const quickLinks = computed(() =>
     : quickLinksStore.items.slice(),
 )
 const folderGroups = computed(() =>
-  settings.quickLinks.grouping && settings.dock.showOtherGroups
+  settings.quickLinks.grouping && (settings.dock.showOtherGroups || dockGroupId.value === '')
     ? quickLinksStore.groups.filter((group) => group.id !== dockGroupId.value)
     : [],
 )
@@ -100,7 +100,7 @@ async function refresh() {
 }
 
 const folderCount = computed(() =>
-  settings.quickLinks.grouping && settings.dock.showOtherGroups
+  settings.quickLinks.grouping && (settings.dock.showOtherGroups || dockGroupId.value === '')
     ? Math.min(settings.dock.folderCount, maxFitCols.value)
     : 0,
 )
@@ -109,15 +109,20 @@ const visibleFolderGroups = computed(() => folderGroups.value.slice(0, folderCou
 const linkSlots = computed(() =>
   folderCount.value === maxFitCols.value ? 0 : maxFitCols.value - visibleFolderGroups.value.length,
 )
-const visibleQuickLinksData = computed(() => quickLinks.value.slice(0, linkSlots.value))
+const displayedQuickLinks = computed(() =>
+  !settings.quickLinks.grouping && !settings.dock.showCustomLinks
+    ? quickLinks.value.filter((item) => item.appId)
+    : quickLinks.value,
+)
+const visibleQuickLinksData = computed(() => displayedQuickLinks.value.slice(0, linkSlots.value))
 const visibleTopSites = computed(() => {
   const limit = linkSlots.value - visibleQuickLinksData.value.length
   if (!settings.dock.topSites || limit <= 0) return []
   return mergeTopSites(rawTopSites.value, {
     quickLinks:
-      settings.quickLinks.grouping && settings.dock.showOtherGroups
+      settings.quickLinks.grouping && (settings.dock.showOtherGroups || dockGroupId.value === '')
         ? quickLinksStore.items
-        : quickLinks.value,
+        : displayedQuickLinks.value,
     limit,
   })
 })
@@ -528,7 +533,9 @@ defineExpose({ refresh, toggleLaunchpad })
             :aria-label="item.title"
             :target="settings.dock.openInNewTab ? '_blank' : '_self'"
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
-            @contextmenu.stop.prevent="onItemContextmenu($event, item, true, idx)"
+            @contextmenu.stop.prevent="
+              onItemContextmenu($event, item, true, quickLinks.indexOf(item))
+            "
             @click="openBuiltInItem($event, item)"
           >
             <favicon-image

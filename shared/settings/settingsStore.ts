@@ -66,6 +66,14 @@ export const useSettingsStore = defineStore('option', () => {
     unwatchStorage = null
   })
 
+  watch(
+    () => [state.dock.showCustomLinks, state.dock.topSites, state.dock.launchpad.enabled],
+    ([showCustomLinks, topSites, launchpadEnabled]) => {
+      if (!showCustomLinks && !topSites && !launchpadEnabled) state.dock.launchpad.enabled = true
+    },
+    { flush: 'sync' },
+  )
+
   const save = async () => {
     await writer.save()
   }

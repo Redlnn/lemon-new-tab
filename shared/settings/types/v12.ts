@@ -23,6 +23,7 @@ export interface SettingsSchemaV12 extends Omit<
     replaceQuickLinks: boolean
     groupId: string
     showOtherGroups: boolean
+    showCustomLinks: boolean
     folderCount: number
   }
   layout: Omit<SettingsSchemaV11['layout'], 'mainPosition'> & {

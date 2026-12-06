@@ -206,6 +206,7 @@ export const defaultSettings = {
     enabled: false,
     replaceQuickLinks: false,
     groupId: 'default',
+    showCustomLinks: true,
     showOtherGroups: false,
     folderCount: 5,
 

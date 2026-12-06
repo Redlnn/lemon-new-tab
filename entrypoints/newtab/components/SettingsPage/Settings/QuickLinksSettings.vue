@@ -141,7 +141,9 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
         <div class="settings__label">{{ t('quickLinks.showTitle') }}</div>
         <el-switch v-model="settings.quickLinks.title.show" />
       </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div
+        class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
+      >
         <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
         <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
         <p v-if="isChrome" class="settings__item-note">

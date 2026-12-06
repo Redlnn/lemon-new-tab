@@ -260,7 +260,8 @@
     "touchDeviceDisabledNote": "This option is disabled on touch-only devices."
   },
   "dock": {
-    "displayGroup": "Displayed group",
+    "displayGroup": "Group shown expanded",
+    "noExpandedGroup": "None",
     "showOtherGroups": "Show other groups as folders",
     "folderCount": "Number of displayed folders",
     "emptyGroup": "No links in this group yet",
@@ -270,6 +271,7 @@
     "actionBtnNote": "When Dock is enabled, the button bar can only be placed at the top (choose left/right in Layout settings)",
     "borderRadius": "Radius",
     "launchpad": {
+      "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
       "rightClickDisabledNote": "Right-click to open bookmarks is enabled. Turn it off first.",
       "show": "Show Launchpad in Dock",
       "title": "Launchpad"
@@ -458,6 +460,7 @@
   },
   "quickLinks": {
     "border": "Show icon border",
+    "showCustomLinks": "Show custom links",
     "fallbackToTitleInitial": "Show title initial when icon is unavailable",
     "fallbackToTitleInitialChromeTip": "In Chrome, this requires Icon cache to be enabled.",
     "tabs": "Tabs",

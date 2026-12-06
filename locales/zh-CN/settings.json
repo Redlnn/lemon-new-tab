@@ -260,7 +260,8 @@
     "touchDeviceDisabledNote": "触控设备已禁用此项。"
   },
   "dock": {
-    "displayGroup": "展示的分组",
+    "displayGroup": "展开展示的分组",
+    "noExpandedGroup": "无",
     "showOtherGroups": "以文件夹形式展示其余分组",
     "folderCount": "展示的文件夹数量",
     "emptyGroup": "此分组暂无链接",
@@ -270,6 +271,7 @@
     "actionBtnNote": "开启 Dock 后，功能按钮只能放在顶部（可在「布局」中选择左/右）",
     "borderRadius": "圆角",
     "launchpad": {
+      "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
       "rightClickDisabledNote": "已启用右键背景打开书签栏，请先将其关闭。",
       "show": "在 Dock 中启用启动台",
       "title": "启动台"
@@ -458,6 +460,7 @@
   },
   "quickLinks": {
     "border": "显示图标边框",
+    "showCustomLinks": "显示自定义链接",
     "fallbackToTitleInitial": "图标不可用时显示标题首字符",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需要先开启「图标缓存」才会生效。",
     "tabs": "标签",
