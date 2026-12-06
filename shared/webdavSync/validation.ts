@@ -135,6 +135,13 @@ function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>):
   const typedGroups = groups as Array<{ id: string; itemIds: string[] }>
   if (!hasUniqueIds(typedGroups)) return false
   const groupIds = new Set(typedGroups.map((group) => group.id))
+  if (
+    value.folderViewOrder !== undefined &&
+    (!Array.isArray(value.folderViewOrder) ||
+      !value.folderViewOrder.every((key) => typeof key === 'string') ||
+      new Set(value.folderViewOrder).size !== value.folderViewOrder.length)
+  )
+    return false
   if (!hasExactOrder(value.groupOrder, groupIds)) return false
 
   if (!isUniqueIdList(value.rootOrder, itemIds)) return false

@@ -63,6 +63,7 @@ export interface CaptureContext {
   settings: unknown
   quickLinks: {
     items: CapturableQuickLink[]
+    folderViewOrder?: string[]
     groups?: CapturableQuickLinkGroup[]
   }
   customSearchEngines: {
@@ -219,6 +220,7 @@ export function toSyncQuickLinks(
       name: group.name,
       itemIds: group.items.map((item) => item.id!),
     })),
+    ...(data.folderViewOrder ? { folderViewOrder: [...data.folderViewOrder] } : {}),
     groupOrder: groups.map((group) => group.id),
   }
 }

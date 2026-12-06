@@ -18,6 +18,7 @@ import { browser, type Browser } from 'wxt/browser'
 
 import { getFaviconURL } from '@/shared/media'
 import { useQuickLinksStore } from '@/shared/quickLinks'
+import { useSettingsStore } from '@/shared/settings'
 
 import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
 import {
@@ -42,6 +43,7 @@ const openQuickLinkGroupSelectDialog = inject(OPEN_QUICK_LINK_GROUP_SELECT_DIALO
 const getActiveQuickLinkGroupId = inject(GET_ACTIVE_QUICK_LINK_GROUP_ID)
 
 const { t } = useTranslation()
+const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
 const { popperClass: popperPerfClass, quickLinksGrouping, expandedSets } = useBookmarkItemContext()
 
@@ -221,7 +223,11 @@ async function addToQuickLinks() {
   }
   if (quickLinksGrouping.value) {
     const groupId = await openQuickLinkGroupSelectDialog?.({
-      title: t('quickLinks.groups.selectPinTarget'),
+      title: t(
+        settings.quickLinks.folderView
+          ? 'quickLinks.folders.selectPinTarget'
+          : 'quickLinks.groups.selectPinTarget',
+      ),
       currentGroupId: getActiveQuickLinkGroupId?.(),
     })
     if (!groupId) return

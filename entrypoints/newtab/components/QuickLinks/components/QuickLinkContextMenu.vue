@@ -30,6 +30,8 @@ const props = withDefaults(
     canMoveRight?: (item: CtxQuickLinkItem) => boolean
     placement?: 'bottom-start' | 'top-start'
     popperClass?: string
+    onCreateGroup?: () => void
+    onBatchEdit?: () => void
     showEdit?: boolean
     showMove?: boolean
     showSortActions?: boolean
@@ -74,7 +76,7 @@ const isBuiltInApp = computed(() => Boolean(ctxItem.value && resolveBuiltInAppId
 
 function open(
   event: MouseEvent | PointerEvent | TouchEvent,
-  item: Parameters<typeof setCtxContext>[1],
+  item?: Parameters<typeof setCtxContext>[1],
 ): void {
   setCtxContext(event, item)
   dropdownRef.value?.handleOpen()
@@ -121,41 +123,77 @@ defineExpose({ open, close })
   >
     <template #dropdown>
       <el-dropdown-menu class="noselect">
-        <el-dropdown-item v-if="!isBuiltInApp" :icon="OpenInNewRound" @click="ctxOpenInNewTab">
+        <el-dropdown-item
+          v-if="onCreateGroup && settings.quickLinks.grouping"
+          :icon="FolderArrowRight16Regular"
+          @click="onCreateGroup"
+          >{{
+            settings.quickLinks.folderView
+              ? t('quickLinks.groups.addFolder')
+              : t('a11y.addQuickLinksGroup')
+          }}</el-dropdown-item
+        >
+        <el-dropdown-item
+          v-if="ctxItem && !isBuiltInApp"
+          :icon="OpenInNewRound"
+          @click="ctxOpenInNewTab"
+        >
           <span>{{ t('settings:common.openInNewTab') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item v-if="!isBuiltInApp" :icon="OpenInNewRound" @click="ctxOpenInNewWindow">
+        <el-dropdown-item
+          v-if="ctxItem && !isBuiltInApp"
+          :icon="OpenInNewRound"
+          @click="ctxOpenInNewWindow"
+        >
           <span>{{ t('settings:common.openInNewWindow') }}</span>
         </el-dropdown-item>
         <el-dropdown-item
-          v-if="!isBuiltInApp"
+          v-if="ctxItem && !isBuiltInApp"
           :icon="Incognito16Regular"
           @click="ctxOpenInIncognitoWindow"
         >
           <span>{{ t('settings:common.openInIncognitoWindow') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item v-if="!isBuiltInApp" :icon="ContentCopyRound" @click="ctxCopyLink">
+        <el-dropdown-item
+          v-if="ctxItem && !isBuiltInApp"
+          :icon="ContentCopyRound"
+          @click="ctxCopyLink"
+        >
           <span>{{ t('settings:common.copyLink') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item v-if="!isBuiltInApp" :icon="Star12Regular" @click="ctxCreateBookmark">
+        <el-dropdown-item
+          v-if="ctxItem && !isBuiltInApp"
+          :icon="Star12Regular"
+          @click="ctxCreateBookmark"
+        >
           <span>{{ t('quickLinks.bookmark.add') }}</span>
         </el-dropdown-item>
+
+        <el-dropdown-item
+          v-if="ctxItem?.isPinned && showEdit && !isBuiltInApp"
+          :icon="Edit16Regular"
+          divided
+          @click="ctxEdit"
+        >
+          <span>{{ t('common.edit') }}</span>
+        </el-dropdown-item>
+        <el-dropdown-item v-if="onBatchEdit" :icon="Edit16Regular" @click="onBatchEdit">{{
+          t('quickLinks.batchEdit')
+        }}</el-dropdown-item>
         <template v-if="ctxItem?.isPinned">
-          <el-dropdown-item
-            v-if="showEdit && !isBuiltInApp"
-            :icon="Edit16Regular"
-            divided
-            @click="ctxEdit"
-          >
-            <span>{{ t('common.edit') }}</span>
-          </el-dropdown-item>
           <el-dropdown-item
             v-if="showMove && settings.quickLinks.grouping && ctxItem?.groupId"
             :icon="FolderArrowRight16Regular"
             :divided="!showEdit"
             @click="ctxMove"
           >
-            <span>{{ t('quickLinks.groups.moveTo') }}</span>
+            <span>{{
+              t(
+                settings.quickLinks.folderView
+                  ? 'quickLinks.folders.moveTo'
+                  : 'quickLinks.groups.moveTo',
+              )
+            }}</span>
           </el-dropdown-item>
           <el-dropdown-item
             v-if="showSortActions && canMoveCurrentItemLeft()"
@@ -180,7 +218,7 @@ defineExpose({ open, close })
             <span>{{ t(isBuiltInApp ? 'quickLinks.hide' : 'quickLinks.remove') }}</span>
           </el-dropdown-item>
         </template>
-        <template v-else>
+        <template v-else-if="ctxItem">
           <el-dropdown-item :icon="Pin12Regular" divided @click="ctxPin">
             <span>
               {{

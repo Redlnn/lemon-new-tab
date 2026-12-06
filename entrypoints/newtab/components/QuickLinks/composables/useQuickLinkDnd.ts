@@ -66,6 +66,7 @@ export type SortableMoveState = {
 type QuickLinksStore = ReturnType<typeof useQuickLinksStore>
 
 export type QuickLinkDndMoveTarget = {
+  beforeFolderViewKey?: string | null
   groupId: string
   storeIndex: number
 }
@@ -401,6 +402,7 @@ export async function persistQuickLinkDndMove(options: {
     const quickLink = getQuickLinkFromDndData(source)
     return grouping
       ? await store.insertQuickLinkToGroup({
+          beforeFolderViewKey: moveTarget.beforeFolderViewKey,
           groupId: moveTarget.groupId,
           quickLink,
           index: moveTarget.storeIndex,
@@ -415,6 +417,7 @@ export async function persistQuickLinkDndMove(options: {
     ? await store.moveQuickLink({
         fromGroupId: source.groupId,
         fromIndex: source.storeIndex,
+        beforeFolderViewKey: moveTarget.beforeFolderViewKey,
         toGroupId: moveTarget.groupId,
         toIndex: moveTarget.storeIndex,
       })

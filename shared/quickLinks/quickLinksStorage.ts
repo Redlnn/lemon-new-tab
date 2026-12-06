@@ -26,6 +26,7 @@ export interface QuickLinkGroup {
 }
 
 export interface QuickLinksData {
+  folderViewOrder?: string[]
   items: QuickLink[]
   groups?: QuickLinkGroup[]
 }
@@ -64,7 +65,7 @@ export function ensureQuickLinksStableIds(data: QuickLinksData): {
   const items = groups?.length
     ? groups.flatMap((group) => group.items)
     : data.items.map(normalizeItem)
-  const value = { items, groups: groups ?? [] }
+  const value = { ...data, items, groups: groups ?? [] }
 
   if (groups?.length && data.items.some((item, index) => item.id !== items[index]?.id)) {
     changed = true

@@ -183,3 +183,9 @@ html.dialog-acrylic .el-backtop {
 body > .el-dropdown {
   display: flex;
 }
+
+.quick-links-segmented.el-segmented {
+  --el-segmented-item-selected-bg-color: var(--el-color-primary);
+  --el-segmented-item-selected-color: var(--el-color-white);
+  --el-segmented-bg-color: var(--el-fill-color-darker);
+}

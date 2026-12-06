@@ -8,7 +8,7 @@ import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
 import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuickLinksLayout'
 
-import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
+import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 
 import SettingsSection from './SettingsSection.vue'
 
@@ -33,7 +33,6 @@ const dockGroupId = computed({
     settings.dock.groupId = value
   },
 })
-const { handleGroupingChange } = useQuickLinksGroupingChange()
 
 async function restoreDefaultTopSites() {
   await blockedTopSitesStorage.setValue([])
@@ -86,17 +85,14 @@ async function restoreDefaultTopSites() {
           <div class="settings__label">{{ t('quickLinks.showOnSearchFocus') }}</div>
           <el-switch v-model="settings.dock.showOnSearchFocus" />
         </div>
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
-          <el-switch :model-value="settings.quickLinks.grouping" @change="handleGroupingChange" />
-          <p v-if="settings.quickLinks.grouping" class="settings__item-note">
-            {{ t('quickLinks.groupingTip') }}
-          </p>
-        </div>
         <template v-if="settings.quickLinks.grouping">
-          <div class="settings__item settings__item--vertical">
+          <div class="settings__item settings__item--horizontal">
             <div class="settings__label">{{ t('dock.displayGroup') }}</div>
-            <el-select v-model="dockGroupId" :aria-label="t('dock.displayGroup')">
+            <el-select
+              v-model="dockGroupId"
+              :aria-label="t('dock.displayGroup')"
+              style="width: 100px"
+            >
               <el-option
                 v-for="group in quickLinksStore.groups"
                 :key="group.id"
@@ -109,10 +105,7 @@ async function restoreDefaultTopSites() {
             <div class="settings__label">{{ t('dock.showOtherGroups') }}</div>
             <el-switch v-model="settings.dock.showOtherGroups" />
           </div>
-          <div
-            v-if="settings.dock.showOtherGroups"
-            class="settings__item settings__item--vertical settings__item"
-          >
+          <div v-if="settings.dock.showOtherGroups" class="settings__item settings__item--vertical">
             <div class="settings__label">{{ t('dock.folderCount') }}</div>
             <el-slider
               v-model="folderCount"
@@ -138,6 +131,7 @@ async function restoreDefaultTopSites() {
         <div class="settings__label">{{ t('dock.launchpad.show') }}</div>
         <el-switch v-model="settings.dock.launchpad.enabled" />
       </div>
+      <QuickLinksGroupingSettings />
       <template v-if="settings.dock.launchpad.enabled">
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
@@ -154,7 +148,7 @@ async function restoreDefaultTopSites() {
           <div class="settings__label">{{ t('common.openInNewTab') }}</div>
           <el-switch v-model="settings.dock.launchpad.openInNewTab" />
         </div>
-        <div class="settings__item settings__item--vertical settings-control-wide">
+        <div class="settings__item settings__item--vertical">
           <div class="settings__label">{{ t('quickLinks.iconSize') }}</div>
           <el-slider
             v-model="settings.dock.launchpad.iconSize"

@@ -167,6 +167,8 @@ export const defaultSettings = {
     hideAddButton: false,
     paging: true,
     grouping: false,
+    folderView: false,
+    topSitesFolder: true,
     useScroll: false,
     pagingLoop: false,
     showOnSearchFocus: false,

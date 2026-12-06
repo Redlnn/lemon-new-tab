@@ -15,6 +15,8 @@ export interface SettingsSchemaV12 extends Omit<
   greetingEnabled: boolean
   disableSettingsScrollRestore: boolean
   quickLinks: SettingsSchemaV11['quickLinks'] & {
+    folderView: boolean
+    topSitesFolder: boolean
     hideAddButton: boolean
   }
   dock: SettingsSchemaV11['dock'] & {

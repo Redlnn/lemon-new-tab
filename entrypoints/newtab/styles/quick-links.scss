@@ -28,6 +28,13 @@
     position: relative;
   }
 
+  &__edit-toolbar {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 16px;
+  }
+
   &__scroll {
     display: flex;
     flex-direction: column;
@@ -648,7 +655,7 @@ html.light .quick-links {
     background: var(--el-fill-color-darker);
     border-radius: 50%;
 
-    span {
+    > span {
       width: 70%;
       height: 70%;
       background-repeat: no-repeat;

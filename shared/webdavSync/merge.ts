@@ -1,4 +1,5 @@
 import { canonicalize, jsonEquals } from '../json.ts'
+import { folderKey, linkKey, topSitesFolderKey } from '../quickLinks/folderViewOrder.ts'
 
 import { SYNC_ENTITIES } from './domains.ts'
 import { pruneExpiredTombstones } from './lifecycle.ts'
@@ -323,6 +324,24 @@ function mergeQuickLinks(
     items,
     rootOrder,
     groups: mergedGroups,
+    ...(groups.length && (local.folderViewOrder || remote.folderViewOrder)
+      ? {
+          folderViewOrder: mergeOrder(
+            'quick-links',
+            'quickLinks.folderViewOrder',
+            base.folderViewOrder ?? [],
+            local.folderViewOrder ?? base.folderViewOrder ?? [],
+            remote.folderViewOrder ?? base.folderViewOrder ?? [],
+            new Set(
+              [...(idsByLocation.get('default') ?? []), ...rootOrder].map(linkKey).concat(
+                groups.filter((g) => g.id !== 'default').map((g) => folderKey(g.id)),
+                topSitesFolderKey,
+              ),
+            ),
+            conflicts,
+          ),
+        }
+      : {}),
     groupOrder: mergeOrder(
       'quick-links',
       'quickLinks.groupOrder',

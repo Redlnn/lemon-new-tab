@@ -15,7 +15,7 @@ export interface QuickLinkDisplayItem {
 }
 
 export function buildQuickLinkDisplayItems(
-  quickLinks: QuickLink[],
+  quickLinks: readonly QuickLink[],
   topSites: TopSites.MostVisitedURL[],
   start = 0,
   end = quickLinks.length + topSites.length,

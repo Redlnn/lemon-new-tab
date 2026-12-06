@@ -4,6 +4,8 @@ import type { Component } from 'vue'
 import { getFaviconDisplay } from '@/shared/media'
 import { useSettingsStore } from '@/shared/settings'
 
+import { isTextIcon } from '../utils/textIcon'
+
 const props = defineProps<{
   url: string
   favicon?: string
@@ -42,5 +44,10 @@ const showTitleInitialFallback = computed(
   <span v-else-if="showTitleInitialFallback" class="favicon-image__title-initial">
     {{ fallbackInitial }}
   </span>
-  <img v-else :src="src" :class="{ 'favicon-image--pending': pending }" :alt="alt" />
+  <img
+    v-else
+    :src="src"
+    :class="{ 'favicon-image--pending': pending, 'favicon-image--text': isTextIcon(favicon) }"
+    :alt="alt"
+  />
 </template>

@@ -224,6 +224,18 @@
     }
   },
   "quickLinks": {
+    "reorderFailed": "Could not save the new order.",
+    "autoShort": "Automatic",
+    "autoHint": "Fetched after you enter a website address",
+    "iconLetters": "Icon text",
+    "textHint": "Use 1–2 characters for best results",
+    "autoIcon": "Automatic icon",
+    "textIcon": "Text icon",
+    "uploadIcon": "Upload image",
+    "textColor": "Text color",
+    "batchEdit": "Edit mode",
+    "done": "Done",
+    "chooseImage": "Choose an image",
     "addDialog": {
       "extensionIconTip": "You can also add the current page to Quick Links by clicking the icon in the browser extensions menu.",
       "invalidUrlError": "Invalid URL. Please input a new one",
@@ -237,7 +249,17 @@
       "success": "Saved to “{{folder}}”"
     },
     "editLink": "Edit Link",
+    "folders": {
+      "empty": "No links in this folder yet",
+      "moveTo": "Move to Folder",
+      "selectMoveTarget": "Choose a folder to move to",
+      "selectPinTarget": "Choose a folder to save to",
+      "selectAddTarget": "Choose a folder for the new link",
+      "deleteConfirm": "Delete folder “{{name}}” and all links inside it?",
+      "selectTitle": "Choose Folder"
+    },
     "groups": {
+      "addFolder": "Add folder",
       "default": "Default",
       "defaultDeleteBlocked": "The default group cannot be deleted.",
       "deleteConfirm": "Delete group “{{name}}” and all links inside it?",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import './folderPopover.scss'
 import { OnLongPress } from '@vueuse/components'
 import '@newtab/styles/quick-links.scss'
 
@@ -27,6 +28,7 @@ import { isTouchEvent } from '@newtab/shared/touch'
 import DockGroupFolder from './components/DockGroupFolder.vue'
 import FaviconImage from './components/FaviconImage.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
+import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
 import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
 import type { CtxQuickLinkItem } from './composables/useQuickLinkContextMenu'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
@@ -328,6 +330,7 @@ function onMouseLeave(): void {
 }
 
 // ---- 右键上下文菜单 ----
+const folderMenu = useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('folderMenu')
 const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ctxMenuRef')
 const groupSelectDialogRef =
   useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
@@ -368,7 +371,7 @@ function onItemLongPress(
   }
 }
 
-const { pinToGroup, moveToGroup } = useQuickLinkGroupActions({
+const { pinToGroup, moveToGroup, confirmDeleteGroup } = useQuickLinkGroupActions({
   groupSelectDialogRef,
   refresh: refreshDebounced,
   t,
@@ -418,10 +421,11 @@ async function moveDockQuickLink(item: CtxQuickLinkItem, direction: -1 | 1) {
   }
 }
 
-function openAddQuickLink(groupId = dockGroupId.value) {
+function openAddQuickLink(groupId = dockGroupId.value, fromFolder = false) {
   dialogs.open('quickLink', {
     mode: 'add',
     groupId: settings.quickLinks.grouping ? groupId : undefined,
+    fromFolder,
   })
 }
 
@@ -430,6 +434,16 @@ function toggleLaunchpad() {
   showLaunchpad.value = !showLaunchpad.value
 }
 
+function moveFolder(group: (typeof folderGroups.value)[number], direction: number) {
+  const neighbour =
+    folderGroups.value[folderGroups.value.findIndex((g) => g.id === group.id) + direction]
+  if (!neighbour) return
+  return quickLinksStore.reorderGroups(
+    quickLinksStore.groups.map((g) =>
+      g.id === group.id ? neighbour.id : g.id === neighbour.id ? group.id : g.id,
+    ),
+  )
+}
 defineExpose({ refresh, toggleLaunchpad })
 </script>
 
@@ -532,10 +546,11 @@ defineExpose({ refresh, toggleLaunchpad })
       <template v-for="(group, idx) in visibleFolderGroups" :key="group.id">
         <dock-group-folder
           :group="group"
+          @folder-menu="folderMenu?.open($event, group)"
           :popper-class="dockTooltipClass"
           @open-item="openBuiltInItem"
           @item-menu="(event, item, index) => openDockItemMenu(event, item, true, index, group.id)"
-          @add="openAddQuickLink(group.id)"
+          @add="openAddQuickLink(group.id, true)"
           @show="onFolderShow(group.id)"
           @hide="onFolderHide(group.id)"
         />
@@ -595,6 +610,14 @@ defineExpose({ refresh, toggleLaunchpad })
       <Launchpad v-if="launchpadLoaded" v-model="showLaunchpad" />
 
       <!-- 共享右键菜单 -->
+      <quick-link-group-context-menu
+        ref="folderMenu"
+        surface="dock"
+        :groups="folderGroups"
+        :popper-class="popperClass"
+        @move="moveFolder"
+        @delete="confirmDeleteGroup"
+      />
       <quick-link-context-menu
         ref="ctxMenuRef"
         placement="top-start"
@@ -755,29 +778,6 @@ html.colorful .dock:not(.dock--opacity) {
   width: 1px;
   height: 60%;
   background-color: rgb(255 255 255 / 50%);
-}
-
-.dock-tooltip.el-popper {
-  --dock-tooltip-background: var(--el-bg-color-overlay);
-
-  background: var(--dock-tooltip-background);
-  border: none;
-
-  &.dock-tooltip--opacity {
-    --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
-  }
-
-  &.dock-tooltip--blur {
-    @include acrylic.acrylic(var(--le-quick-links-tooltip-backdrop-blur, 10px), 1.3, 1.4);
-  }
-}
-
-html.colorful .dock-tooltip {
-  --dock-tooltip-background: var(--el-color-primary-light-7);
-
-  &.dock-tooltip--opacity {
-    --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
-  }
 }
 
 .dock-enter-from {

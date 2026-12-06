@@ -11,7 +11,6 @@ import {
   type DragStartEvent,
 } from '@dnd-kit/vue'
 import { useTranslation } from 'i18next-vue'
-import PlusIcon from '~icons/fa7-solid/plus'
 import ChevronLeft20Filled from '~icons/fluent/chevron-left-20-filled'
 import ChevronRight20Filled from '~icons/fluent/chevron-right-20-filled'
 
@@ -20,6 +19,7 @@ import {
   useQuickLinksStore,
   type QuickLinkGroup,
 } from '@/shared/quickLinks'
+import { folderKey, linkKey } from '@/shared/quickLinks/folderViewOrder'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -29,9 +29,13 @@ import { QUICK_LINK_OPENED_MENU_CLOSE_FN } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import AddQuickLink from './components/AddQuickLink.vue'
+import FolderLink from './components/FolderLink.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
 import QuickLinkDragOverlay from './components/QuickLinkDragOverlay.vue'
 import QuickLinkDropTarget from './components/QuickLinkDropTarget.vue'
+import QuickLinkFolderLayer from './components/QuickLinkFolderLayer.vue'
+import QuickLinkFolderPagePreview from './components/QuickLinkFolderPagePreview.vue'
+import QuickLinkFolders from './components/QuickLinkFolders.vue'
 import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
 import QuickLinkGroupName from './components/QuickLinkGroupName.vue'
 import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
@@ -42,6 +46,7 @@ import QuickLinksPaginationDots from './components/QuickLinksPaginationDots.vue'
 import QuickLinkVirtualGrid from './components/QuickLinkVirtualGrid.vue'
 import {
   buildQuickLinkDisplayItems,
+  buildQuickLinkGroupItems,
   buildTopSiteDisplayItems,
 } from './composables/quickLinkDisplayItems'
 import {
@@ -53,6 +58,7 @@ import {
   type QuickLinkViewItem as DisplayItem,
 } from './composables/quickLinksViewModel'
 import { useGroupNameRefs } from './composables/useGroupNameRefs'
+import { useQuickLinkBatchEdit } from './composables/useQuickLinkBatchEdit'
 import {
   FLAT_QUICK_LINK_DND_GROUP_ID,
   QUICK_LINK_GROUPS_DND_ID,
@@ -73,15 +79,20 @@ import {
   toQuickLinkDisplayItem,
   type QuickLinkDndData,
 } from './composables/useQuickLinkDnd'
+import { useQuickLinkFolders } from './composables/useQuickLinkFolders'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
 import { solveGridColumnFirst, usePagedGridLayout } from './composables/useQuickLinksLayout'
 import { useQuickLinksPagination } from './composables/useQuickLinksPagination'
-import { mergeTopSites } from './composables/useTopSitesMerge'
+import { useQuickLinkTopSites } from './composables/useTopSitesMerge'
 import { useVirtualQuickLinkDnd, virtualItemKey } from './composables/useVirtualQuickLinkDnd'
-import { rawTopSites } from './utils/topSites'
 const focusStore = useFocusState()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
+const folderView = computed(() => settings.quickLinks.grouping && settings.quickLinks.folderView)
+const scrollView = computed(() => folderView.value || settings.quickLinks.useScroll)
+watch(folderView, () => {
+  folder.value = undefined
+})
 const quickLinksStore = useQuickLinksStore()
 const scrollDnd = useVirtualQuickLinkDnd()
 const { t } = useTranslation()
@@ -93,16 +104,14 @@ const props = defineProps<{
 }>()
 
 const refreshDebounced = useDebounceFn(refresh, 100)
+const {
+  active: batchEditing,
+  edit: editBatchLink,
+  remove: removeBatchLink,
+} = useQuickLinkBatchEdit(refreshDebounced)
 onScopeDispose(() => refreshDebounced.cancel())
-const quickLinks = computed(() => quickLinksStore.items.slice())
-const topSites = computed(() =>
-  settings.quickLinks.topSites
-    ? mergeTopSites(rawTopSites.value, {
-        quickLinks: settings.quickLinks.grouping ? [] : quickLinks.value,
-        noCap: true,
-      })
-    : [],
-)
+const quickLinks = computed(() => quickLinksStore.items)
+const topSites = useQuickLinkTopSites(() => settings.quickLinks.topSites)
 
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
@@ -114,17 +123,23 @@ const userGroups = computed(() => {
 })
 
 const legacyItems = computed(() => buildQuickLinkDisplayItems(quickLinks.value, topSites.value))
-const hasTopSitesItems = computed(() => settings.quickLinks.topSites && topSites.value.length > 0)
 const topSiteDisplayItems = computed(() =>
-  hasTopSitesItems.value ? buildTopSiteDisplayItems(topSites.value, topSitesGroupId) : [],
+  buildTopSiteDisplayItems(topSites.value, topSitesGroupId),
 )
 
-const visibleCategoryGroups = computed(() => userGroups.value)
+const {
+  folder,
+  folders,
+  visibleOrder,
+  positions,
+  move: moveFolderItem,
+} = useQuickLinkFolders(() => topSiteDisplayItems.value)
+
 const viewItems = computed<QuickLinkViewItems>(() =>
   settings.quickLinks.grouping
     ? {
         grouping: true,
-        groups: visibleCategoryGroups.value,
+        groups: userGroups.value,
         topSiteItems: topSiteDisplayItems.value,
       }
     : { grouping: false, legacyItems: legacyItems.value },
@@ -132,8 +147,80 @@ const viewItems = computed<QuickLinkViewItems>(() =>
 
 const { maxFitCols, maxFitRows } = usePagedGridLayout()
 const slotsPerPage = computed(() => maxFitCols.value * maxFitRows.value)
+
+const folderPaging = computed(
+  () => folderView.value && !settings.quickLinks.useScroll && settings.quickLinks.paging,
+)
+const folderItemCount = computed(() => {
+  const root = quickLinksStore.getGroup(DEFAULT_QUICK_LINK_GROUP_ID)
+  return (
+    (root?.items.length ?? 0) +
+    folders.value.length +
+    (settings.quickLinks.topSitesFolder ? 0 : topSiteDisplayItems.value.length) +
+    Number(!settings.quickLinks.hideAddButton)
+  )
+})
+const folderPageCount = computed(() =>
+  folderPaging.value ? Math.max(1, Math.ceil(folderItemCount.value / slotsPerPage.value)) : 1,
+)
 const isDragging = ref(false)
 const dndRenderKey = ref(0)
+const folderPagination = useQuickLinksPagination(
+  folderPageCount,
+  ref(1),
+  computed(() => settings.quickLinks.pagingLoop && !isDragging.value),
+)
+const folderPage = folderPagination.currentPage
+const folderEntries = computed(() => {
+  const root = quickLinksStore.getGroup(DEFAULT_QUICK_LINK_GROUP_ID)
+  const links = new Map(
+    (root ? buildQuickLinkGroupItems(root) : []).map((item) => [
+      linkKey(item.id!),
+      { kind: 'link' as const, item },
+    ]),
+  )
+  const groups = new Map(
+    folders.value.map((folder) => [folderKey(folder.id), { kind: 'folder' as const, folder }]),
+  )
+  return [
+    ...visibleOrder.value.map((key) => links.get(key) ?? groups.get(key)!),
+    ...(settings.quickLinks.topSitesFolder ? [] : topSiteDisplayItems.value).map((item) => ({
+      kind: 'link' as const,
+      item,
+    })),
+    ...(!settings.quickLinks.hideAddButton ? [{ kind: 'add' as const }] : []),
+  ]
+})
+function folderPageEntries(page: number) {
+  return folderEntries.value.slice(page * slotsPerPage.value, (page + 1) * slotsPerPage.value)
+}
+const folderAnimationClasses = computed(() => ({
+  'quick-links__container--slide-left': folderPagination.slideDirection.value === 'left',
+  'quick-links__container--slide-right': folderPagination.slideDirection.value === 'right',
+  'quick-links__container--no-transition': folderPagination.noTransition.value,
+}))
+const folderViewportRef = useTemplateRef<HTMLElement>('folderViewportRef')
+const folderPrevRef = useTemplateRef<HTMLElement>('folderPrevRef')
+const folderCurrentRef = useTemplateRef<HTMLElement>('folderCurrentRef')
+const folderNextRef = useTemplateRef<HTMLElement>('folderNextRef')
+folderPagination.setupSwipe(
+  folderViewportRef,
+  folderPrevRef,
+  folderCurrentRef,
+  folderNextRef,
+  computed(() => isDragging.value),
+  computed(() => folderPaging.value && !folder.value),
+)
+useEventListener(
+  folderCurrentRef,
+  'wheel',
+  (event: WheelEvent) => {
+    if (!folderPaging.value || folder.value || isDragging.value) return
+    if (event.deltaY < 0 || event.deltaX < 0) folderPagination.prevPage()
+    else if (event.deltaY > 0 || event.deltaX > 0) folderPagination.nextPage()
+  },
+  { passive: true },
+)
 
 const pages = computed<QuickLinkPage[]>(() => {
   return buildQuickLinkPages({
@@ -147,8 +234,18 @@ const pages = computed<QuickLinkPage[]>(() => {
 })
 
 const scrollSections = computed<ScrollSection[]>(() => {
+  let items = viewItems.value
+  if (items.grouping && folderView.value) {
+    items = {
+      ...items,
+      groups: items.groups.filter(
+        (g) => g.id === DEFAULT_QUICK_LINK_GROUP_ID || g.id === folder.value,
+      ),
+      topSiteItems: folder.value === topSitesGroupId ? items.topSiteItems : [],
+    }
+  }
   return buildQuickLinkScrollSections({
-    ...viewItems.value,
+    ...items,
     topSitesTitle: topSitesGroupName,
     defaultGroupId: DEFAULT_QUICK_LINK_GROUP_ID,
     defaultGroupName: quickLinksStore.groups[0]?.name,
@@ -187,7 +284,7 @@ const {
 
 // 仅在翻页启用时才显示翻页 UI
 const showPagination = computed(
-  () => !settings.quickLinks.useScroll && settings.quickLinks.paging && rawShowPagination.value,
+  () => !scrollView.value && settings.quickLinks.paging && rawShowPagination.value,
 )
 
 function getPage(pageIndex: number): QuickLinkPage | null {
@@ -302,6 +399,7 @@ const perf = usePerfClasses(() => ({
   blur: settings.perf.quickLinks.blur,
 }))
 const popperClass = perf('quick-links__menu-popper')
+const folderPopperClass = perf('dock-tooltip')
 const navBtnPerfClass = perf('quick-links__nav-btn')
 const iconPerfClass = perf('quick-links__icon')
 const pinIconPerfClass = perf('quick-links__pin-icon')
@@ -340,9 +438,28 @@ function selectGroup(groupId: string) {
   if (index >= 0) goToPage(index)
 }
 
+function openAreaMenu(event: MouseEvent) {
+  if (event.defaultPrevented || !settings.quickLinks.grouping) return
+  event.preventDefault()
+  event.stopPropagation()
+  openedMenuCloseFn.value?.()
+  ctxMenuRef.value?.open(event)
+  openedMenuCloseFn.value = () => ctxMenuRef.value?.close()
+}
+
+const newFolderId = ref<string>()
 async function createGroupInline() {
   const group = await quickLinksStore.createGroup('')
   await refreshDebounced()
+  if (folderView.value) {
+    newFolderId.value = group.id
+    folderPage.value = Math.floor(
+      (positions.value.get(folderKey(group.id)) ?? 0) / slotsPerPage.value,
+    )
+    await nextTick()
+    folder.value = group.id
+    return
+  }
   selectGroup(group.id)
   nextTick(() => groupNameRefs.get(group.id)?.beginEdit())
 }
@@ -371,25 +488,12 @@ async function moveGroup(group: QuickLinkGroup, direction: -1 | 1) {
   await updateCategoryGroupOrder(groups)
 }
 
-async function openAddQuickLink() {
-  if (!settings.quickLinks.grouping) {
-    dialogs.open('quickLink', { mode: 'add' })
-    return
-  }
-
+function openAddQuickLink() {
   const page = currentPageData.value
-  if (page && !page.isTopSites && page.groupId !== topSitesGroupId) {
-    dialogs.open('quickLink', { mode: 'add', groupId: page.groupId })
-    return
-  }
-
-  const groupId = await groupSelectDialogRef.value?.open({
-    title: t('newtab:quickLinks.groups.selectAddTarget'),
-  })
-  if (groupId) dialogs.open('quickLink', { mode: 'add', groupId: groupId })
+  dialogs.open('quickLink', { mode: 'add', groupId: page?.isTopSites ? undefined : page?.groupId })
 }
 
-function openAddQuickLinkForSection(section: ScrollSection) {
+function openAddQuickLinkForSection(section: ScrollSection, fromFolder = false) {
   if (!settings.quickLinks.grouping) {
     dialogs.open('quickLink', { mode: 'add' })
     return
@@ -397,6 +501,7 @@ function openAddQuickLinkForSection(section: ScrollSection) {
   dialogs.open('quickLink', {
     mode: 'add',
     groupId: section.groupId ?? DEFAULT_QUICK_LINK_GROUP_ID,
+    fromFolder,
   })
 }
 
@@ -429,6 +534,10 @@ watch(
 
 // 网格解算
 const grid = computed(() => {
+  if (folderPaging.value) {
+    if (folderPageCount.value > 1) return { cols: maxFitCols.value, rows: maxFitRows.value }
+    return solveGridColumnFirst(folderItemCount.value, maxFitCols.value, maxFitRows.value)
+  }
   if (pages.value.length > 1) {
     return { cols: maxFitCols.value, rows: maxFitRows.value }
   }
@@ -485,15 +594,47 @@ function getItemGroupSize(groupId: string) {
 
 async function moveCategoryGroup(fromIndex: number, toIndex: number) {
   if (fromIndex === toIndex) return
-  const nextGroups = visibleCategoryGroups.value.slice()
+  const nextGroups = userGroups.value.slice()
   const [group] = nextGroups.splice(fromIndex, 1)
   if (!group) return
   nextGroups.splice(Math.max(0, Math.min(toIndex, nextGroups.length)), 0, group)
   await updateCategoryGroupOrder(nextGroups)
 }
 
+function scheduleFolderPageSwitch(point: { x: number; y: number } | null) {
+  const rect = document
+    .querySelector<HTMLElement>('.quick-links__scroll-grid')
+    ?.getBoundingClientRect()
+  if (
+    !folderPaging.value ||
+    folder.value ||
+    !point ||
+    !rect ||
+    folderPageCount.value <= 1 ||
+    point.y < rect.top ||
+    point.y > rect.bottom
+  ) {
+    clearEdgeSwitchTimer()
+    return
+  }
+  const threshold = 36
+  const target =
+    point.x < rect.left + threshold
+      ? folderPage.value - 1
+      : point.x > rect.right - threshold
+        ? folderPage.value + 1
+        : folderPage.value
+  if (target < 0 || target >= folderPageCount.value || target === folderPage.value) {
+    clearEdgeSwitchTimer()
+    return
+  }
+  edgePageSwitch.schedule(target, () => {
+    folderPage.value = target
+  })
+}
+
 function scheduleEdgePageSwitch(point: { x: number; y: number } | null) {
-  if (!point || settings.quickLinks.useScroll || !settings.quickLinks.paging || isAnimating.value) {
+  if (!point || scrollView.value || !settings.quickLinks.paging || isAnimating.value) {
     clearEdgeSwitchTimer()
     return
   }
@@ -531,7 +672,7 @@ function getQuickLinkMoveTarget(
 ) {
   const currentPage = currentPageData.value
   const isStalePagedTarget =
-    !settings.quickLinks.useScroll &&
+    !scrollView.value &&
     (target?.kind === 'quick-link' || target?.kind === 'quick-link-container') &&
     currentPage &&
     (target.groupId !== currentPage.groupId || target.pageIndex !== currentPage.pageInGroup)
@@ -583,7 +724,7 @@ function getQuickLinkMoveTarget(
 }
 
 async function handleQuickLinkDragStart(event: DragStartEvent) {
-  if (settings.quickLinks.useScroll) scrollDnd.start(event)
+  if (scrollView.value) scrollDnd.start(event)
   const data = getDndData(event.operation.source)
   activeDndData.value = data
   isDragging.value = data?.kind === 'quick-link' || data?.kind === 'quick-link-group'
@@ -595,7 +736,8 @@ async function handleQuickLinkDragStart(event: DragStartEvent) {
 }
 
 function handleQuickLinkDragMove(event: DragMoveEvent) {
-  if (settings.quickLinks.useScroll) {
+  if (scrollView.value) {
+    if (folderPaging.value) scheduleFolderPageSwitch(getPointerClientPoint(event))
     scrollDnd.move(event)
     return
   }
@@ -623,8 +765,7 @@ function handleQuickLinkDragOver(event: DragOverEvent) {
 
 async function handleQuickLinkDragEnd(event: DragEndEvent) {
   let shouldRemountDnd = false
-  const virtualDrop = settings.quickLinks.useScroll ? event.suspend() : null
-  const virtualDestination = settings.quickLinks.useScroll ? scrollDnd.destination(event) : null
+  const virtualDrop = scrollView.value ? event.suspend() : null
 
   try {
     clearEdgeSwitchTimer()
@@ -638,6 +779,10 @@ async function handleQuickLinkDragEnd(event: DragEndEvent) {
       return
     }
 
+    const mixed = folderView.value && scrollDnd.mixedDestination(event)
+    if (mixed) return await moveFolderItem(mixed.key, mixed.slot)
+    if (folderView.value && source.kind === 'quick-link-group') return
+
     if (source.kind === 'quick-link-group') {
       if (target?.kind === 'quick-link-group' || sortableMove.toSortableIndex !== undefined) {
         await moveCategoryGroup(
@@ -650,8 +795,8 @@ async function handleQuickLinkDragEnd(event: DragEndEvent) {
 
     if (source.kind !== 'quick-link') return
     shouldRemountDnd = source.origin === 'top-sites'
-    const moveTarget = settings.quickLinks.useScroll
-      ? virtualDestination
+    const moveTarget = scrollView.value
+      ? scrollDnd.destination(event)
       : getQuickLinkMoveTarget(source, target, sortableMove)
     if (!moveTarget) return
 
@@ -662,10 +807,10 @@ async function handleQuickLinkDragEnd(event: DragEndEvent) {
         source,
         moveTarget,
       })
-      if (source.origin === 'top-sites' || changed) await refreshDebounced()
+      if (source.origin === 'top-sites' || changed) refresh()
     } catch (error) {
       console.error('[quick-links] Failed to persist drag order:', error)
-      ElMessage.error('拖拽排序保存失败')
+      ElMessage.error(t('quickLinks.reorderFailed'))
       await refreshDebounced()
     }
   } finally {
@@ -697,7 +842,7 @@ setupSwipe(
   currentPageContainerRef,
   nextPageContainerRef,
   isDragging,
-  computed(() => settings.quickLinks.paging && !settings.quickLinks.useScroll),
+  computed(() => settings.quickLinks.paging && !scrollView.value),
 )
 
 // 开始拖拽时关闭已打开的菜单
@@ -712,7 +857,7 @@ useEventListener(
   currentPageContainerRef,
   'wheel',
   (evt: WheelEvent) => {
-    if (isDragging.value || settings.quickLinks.useScroll || !settings.quickLinks.paging) return
+    if (isDragging.value || scrollView.value || !settings.quickLinks.paging) return
     if (evt.deltaY < 0 || evt.deltaX < 0) {
       // 向上滚动，上一页
       prevPage()
@@ -732,7 +877,7 @@ watch(
     settings.quickLinks.spacing.itemGapX,
     settings.quickLinks.spacing.itemGapY,
     settings.quickLinks.paging,
-    settings.quickLinks.useScroll,
+    scrollView.value,
   ],
   async () => {
     await refreshDebounced()
@@ -740,7 +885,7 @@ watch(
 )
 
 watch(
-  () => settings.quickLinks.useScroll,
+  () => scrollView.value,
   (enabled) => {
     if (!enabled) return
     noTransition.value = true
@@ -838,22 +983,45 @@ const categoryPerf = usePerfClasses(() => ({
 const categoryClass = categoryPerf('quick-links__category')
 
 function getActiveGroupId() {
+  if (folderView.value)
+    return folder.value === topSitesGroupId
+      ? DEFAULT_QUICK_LINK_GROUP_ID
+      : (folder.value ?? DEFAULT_QUICK_LINK_GROUP_ID)
   const page = currentPageData.value
-  if (settings.quickLinks.useScroll || !page || page.isTopSites) {
+  if (scrollView.value || !page || page.isTopSites) {
     return DEFAULT_QUICK_LINK_GROUP_ID
   }
   return page.groupId ?? DEFAULT_QUICK_LINK_GROUP_ID
 }
 
+useEventListener(window, 'keydown', (e) => {
+  if (
+    e.key !== 'Escape' ||
+    e.isComposing ||
+    e.keyCode === 229 ||
+    e.defaultPrevented ||
+    document.querySelector('.quick-folder-layer')?.checkVisibility() ||
+    document.querySelector('.quick-link-group-select-dialog')?.checkVisibility() ||
+    Object.values(dialogs.states).some((d) => d.visible)
+  )
+    return
+  if (document.querySelector('.launchpad-wrapper, .el-dropdown__popper:not([aria-hidden="true"])'))
+    return
+  if (folder.value) folder.value = undefined
+  else if (batchEditing.value) batchEditing.value = false
+  else return
+  e.preventDefault()
+})
 defineExpose({ refresh, getActiveGroupId })
 </script>
 
 <template>
   <section
     class="quick-links"
+    @contextmenu="openAreaMenu"
     :aria-label="t('settings:quickLinks.title')"
     :class="{
-      'quick-links--scroll': settings.quickLinks.useScroll,
+      'quick-links--scroll': scrollView && !folderPaging,
       'quick-links--dragging': isDragging,
     }"
     :style="{
@@ -864,102 +1032,314 @@ defineExpose({ refresh, getActiveGroupId })
   >
     <DragDropProvider
       :key="dndRenderKey"
-      :sensors="settings.quickLinks.useScroll ? virtualQuickLinkDndSensors : quickLinkDndSensors"
+      :sensors="scrollView ? virtualQuickLinkDndSensors : quickLinkDndSensors"
       @dragStart="handleQuickLinkDragStart"
       @dragMove="handleQuickLinkDragMove"
       @dragOver="handleQuickLinkDragOver"
       @dragEnd="handleQuickLinkDragEnd"
     >
       <div class="quick-links__wrapper" :class="containerBaseClasses">
-        <div v-if="settings.quickLinks.useScroll" class="quick-links__scroll">
-          <section
-            v-for="section in scrollSections"
-            :key="section.key"
-            class="quick-links__scroll-section"
+        <div v-if="scrollView" :class="{ 'quick-links__wrapper-inner': folderPaging }">
+          <button
+            v-if="folderPaging && folderPageCount > 1 && !isOnlyTouchDevice"
+            type="button"
+            class="quick-links__nav-btn--prev"
+            :aria-label="t('newtab:a11y.previousPage')"
+            :class="[
+              {
+                'quick-links__nav-btn--disabled':
+                  folderPagination.isAnimating.value || (!allowPageLoop && folderPage === 0),
+              },
+              navBtnPerfClass,
+            ]"
+            :disabled="folderPagination.isAnimating.value || (!allowPageLoop && folderPage === 0)"
+            @click="folderPagination.prevPage()"
           >
-            <h2 v-if="section.title" class="quick-links__scroll-title">
-              <quick-link-group-name
-                v-if="section.groupId && !section.isTopSites"
-                :ref="(el) => setGroupNameRef(section.groupId!, el)"
-                :name="section.title"
-                :on-context-menu="(event) => openGroupCtxMenu(event, section.groupId!)"
-                editable
-                plain
-                @rename="(name) => renameGroup(section.groupId!, name)"
-              />
-              <template v-else>{{ section.title }}</template>
-            </h2>
-            <quick-link-virtual-grid
-              :items="section.items"
-              :columns="displayColumns"
-              :group-id="getDisplayGroupId(section.groupId)"
-              :controller="scrollDnd"
-              :add="!section.isTopSites"
-              :id="quickLinkContainerDndId('quick-links', getDisplayGroupId(section.groupId))"
-              class="quick-links__container quick-links__scroll-grid"
-              :class="containerBaseClasses"
-              :style="scrollGridStyle"
-              :disabled="section.isTopSites"
-              :data="{
-                kind: 'quick-link-container',
-                source: 'quick-links',
-                groupId: getDisplayGroupId(section.groupId),
-                sortableIndex: section.sortableStoreIndexes.length,
-                storeIndex: getItemGroupSize(getDisplayGroupId(section.groupId)),
-              }"
-            >
-              <template #default="{ item }">
-                <quick-link-sortable-item
-                  :id="virtualItemKey(item)"
-                  manual
-                  :index="getItemSortableIndex(item)"
-                  :group="getItemDndGroupId(item, section.groupId)"
-                  :disabled="getItemDndDisabled(item)"
-                  :data="{
-                    kind: 'quick-link',
-                    id: item.id,
-                    source: 'quick-links',
-                    groupId: getItemDndGroupId(item, section.groupId),
-                    sortableIndex: getItemSortableIndex(item),
-                    storeIndex: item.originalIndex,
-                    url: item.url,
-                    title: item.title,
-                    favicon: item.favicon,
-                    icon: item.icon,
-                    appId: item.appId,
-                    isPinned: item.isPinned,
-                    origin: getItemDndOrigin(item),
-                  }"
-                  :title="item.title"
-                  @touch-menu="handleQuickLinkTouchMenu"
+            <el-icon :size="20"><chevron-left20-filled /></el-icon>
+          </button>
+          <div :style="folderPaging ? { overflow: 'hidden' } : undefined">
+            <div ref="folderViewportRef" :class="{ 'quick-links__slide-viewport': folderPaging }">
+              <div :class="{ 'quick-links__slide-track': folderPaging }">
+                <div
+                  v-if="folderPaging"
+                  ref="folderPrevRef"
+                  class="quick-links__container quick-links__container--page quick-links__container--prev"
+                  :class="[
+                    ...containerBaseClasses,
+                    folderAnimationClasses,
+                    {
+                      'quick-links__container--placeholder':
+                        folderPage === 0 && folderPagination.preloadTargetPage.value === null,
+                    },
+                  ]"
+                  :style="containerGridStyle"
+                  aria-hidden="true"
                 >
-                  <quick-link-item
-                    keyboard-drag
-                    :url="item.url"
-                    :title="item.title"
-                    :favicon="item.favicon"
-                    :icon="item.icon"
-                    :app-id="item.appId"
-                    :pined="item.isPinned"
+                  <quick-link-folder-page-preview
+                    :entries="
+                      folderPageEntries(folderPagination.preloadTargetPage.value ?? folderPage - 1)
+                    "
                     :presentation="quickLinkItemPresentation"
-                    :on-context-menu="(e) => openCtxMenu(e, item)"
-                    :tabindex="focusStore.isFocused ? -1 : 0"
                   />
-                </quick-link-sortable-item>
-              </template>
-              <template #add>
-                <add-quick-link
-                  v-if="!section.isTopSites && !settings.quickLinks.hideAddButton"
-                  :presentation="quickLinkItemPresentation"
-                  :show-button="true"
-                  :on-open="() => openAddQuickLinkForSection(section)"
-                />
-              </template>
-            </quick-link-virtual-grid>
-          </section>
+                </div>
+                <div
+                  ref="folderCurrentRef"
+                  :class="
+                    folderPaging
+                      ? [
+                          'quick-links__container',
+                          'quick-links__container--page',
+                          'quick-links__container--current',
+                          ...containerBaseClasses,
+                          folderAnimationClasses,
+                        ]
+                      : 'quick-links__scroll'
+                  "
+                  :style="folderPaging ? containerGridStyle : undefined"
+                >
+                  <template v-for="section in scrollSections" :key="section.key">
+                    <quick-link-folder-layer
+                      :anchor-id="
+                        folderView && folder && section.groupId === folder
+                          ? 'quick-links-folder-' + folder
+                          : undefined
+                      "
+                      :name="section.title"
+                      :popper-class="folderPopperClass"
+                      :empty="section.items.length === 0"
+                      :editable="
+                        !!section.groupId &&
+                        !section.isTopSites &&
+                        section.groupId !== DEFAULT_QUICK_LINK_GROUP_ID
+                      "
+                      @rename="renameGroup(section.groupId!, $event)"
+                      @delete="
+                        confirmDeleteGroup(userGroups.find((g) => g.id === section.groupId)!)
+                      "
+                      :add="!section.isTopSites"
+                      :edit-on-open="newFolderId === section.groupId"
+                      @close="
+                        folder = undefined;
+                        newFolderId = undefined
+                      "
+                      @add="openAddQuickLinkForSection(section, true)"
+                    >
+                      <section
+                        class="quick-links__scroll-section"
+                        :style="
+                          folderPaging && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                            ? { gridColumn: '1 / -1', gridRow: '1 / -1', width: '100%' }
+                            : undefined
+                        "
+                      >
+                        <h2 v-if="section.title && !folderView" class="quick-links__scroll-title">
+                          <quick-link-group-name
+                            v-if="section.groupId && !section.isTopSites"
+                            :ref="(el) => setGroupNameRef(section.groupId!, el)"
+                            :name="section.title"
+                            :on-context-menu="(event) => openGroupCtxMenu(event, section.groupId!)"
+                            editable
+                            plain
+                            @rename="(name) => renameGroup(section.groupId!, name)"
+                          />
+                          <template v-else>{{ section.title }}</template>
+                        </h2>
+                        <quick-link-virtual-grid
+                          :items="section.items"
+                          :page-start="
+                            folderPaging && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? folderPage * slotsPerPage
+                              : undefined
+                          "
+                          @reveal-page="folderPage = Math.floor($event / slotsPerPage)"
+                          :page-size="
+                            folderPaging && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? slotsPerPage
+                              : undefined
+                          "
+                          :minimum-rows="
+                            folderPaging &&
+                            folderPageCount > 1 &&
+                            section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? maxFitRows
+                              : undefined
+                          "
+                          :trailing-items="
+                            folderView &&
+                            !settings.quickLinks.topSitesFolder &&
+                            section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? topSiteDisplayItems
+                              : []
+                          "
+                          :columns="folder && section.groupId === folder ? 4 : displayColumns"
+                          :group-id="getDisplayGroupId(section.groupId)"
+                          :controller="scrollDnd"
+                          :order="
+                            folderView && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? visibleOrder
+                              : undefined
+                          "
+                          :add="
+                            (!folder || section.groupId !== folder) &&
+                            !section.isTopSites &&
+                            !settings.quickLinks.hideAddButton
+                          "
+                          :id="
+                            quickLinkContainerDndId(
+                              'quick-links',
+                              getDisplayGroupId(section.groupId),
+                            )
+                          "
+                          class="quick-links__container quick-links__scroll-grid"
+                          :class="containerBaseClasses"
+                          :style="[
+                            scrollGridStyle,
+                            folderPaging && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? { padding: 0 }
+                              : {},
+                            folder && section.groupId === folder
+                              ? { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gridGap: '8px' }
+                              : {},
+                          ]"
+                          :disabled="section.isTopSites"
+                          :data="{
+                            kind: 'quick-link-container',
+                            source: 'quick-links',
+                            groupId: getDisplayGroupId(section.groupId),
+                            sortableIndex: section.sortableStoreIndexes.length,
+                            storeIndex: getItemGroupSize(getDisplayGroupId(section.groupId)),
+                          }"
+                        >
+                          <template #default="{ item }">
+                            <quick-link-sortable-item
+                              :id="virtualItemKey(item)"
+                              manual
+                              :index="getItemSortableIndex(item)"
+                              :group="getItemDndGroupId(item, section.groupId)"
+                              :disabled="getItemDndDisabled(item)"
+                              :data="{
+                                kind: 'quick-link',
+                                id: item.id,
+                                source: 'quick-links',
+                                groupId: getItemDndGroupId(item, section.groupId),
+                                sortableIndex: getItemSortableIndex(item),
+                                storeIndex: item.originalIndex,
+                                url: item.url,
+                                title: item.title,
+                                favicon: item.favicon,
+                                icon: item.icon,
+                                appId: item.appId,
+                                isPinned: item.isPinned,
+                                origin: getItemDndOrigin(item),
+                              }"
+                              :title="item.title"
+                              @touch-menu="handleQuickLinkTouchMenu"
+                            >
+                              <folder-link
+                                v-if="folder && section.groupId === folder"
+                                :item="item"
+                                :open-in-new-tab="settings.quickLinks.openInNewTab"
+                                :editing="batchEditing"
+                                @edit="editBatchLink"
+                                @remove="removeBatchLink"
+                                @menu="openCtxMenu"
+                              />
+                              <quick-link-item
+                                v-else
+                                keyboard-drag
+                                :url="item.url"
+                                :title="item.title"
+                                :favicon="item.favicon"
+                                :icon="item.icon"
+                                :app-id="item.appId"
+                                :pined="item.isPinned"
+                                :editing="batchEditing && !!item.id && !item.appId"
+                                :on-edit="(e) => editBatchLink(e, item.id)"
+                                :on-remove="() => item.id && removeBatchLink(item.id)"
+                                :presentation="quickLinkItemPresentation"
+                                :on-context-menu="(e) => openCtxMenu(e, item)"
+                                :tabindex="focusStore.isFocused ? -1 : 0"
+                              />
+                            </quick-link-sortable-item>
+                          </template>
+                          <template #extra="{ position, pageStart, pageEnd }"
+                            ><quick-link-folders
+                              :controller="scrollDnd"
+                              :position="position"
+                              v-if="folderView && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID"
+                              :folders="folders"
+                              :positions="positions"
+                              @move="moveFolderItem"
+                              :page-start="pageStart"
+                              :page-end="pageEnd"
+                              :presentation="quickLinkItemPresentation"
+                              @open="folder = $event"
+                              @menu="openGroupCtxMenu"
+                              :active="folder"
+                          /></template>
+                          <template #add>
+                            <add-quick-link
+                              v-if="!section.isTopSites && !settings.quickLinks.hideAddButton"
+                              :presentation="quickLinkItemPresentation"
+                              :show-button="true"
+                              :on-open="() => openAddQuickLinkForSection(section)"
+                            />
+                          </template>
+                        </quick-link-virtual-grid>
+                      </section>
+                    </quick-link-folder-layer>
+                  </template>
+                </div>
+                <div
+                  v-if="folderPaging"
+                  ref="folderNextRef"
+                  class="quick-links__container quick-links__container--page quick-links__container--next"
+                  :class="[
+                    ...containerBaseClasses,
+                    folderAnimationClasses,
+                    {
+                      'quick-links__container--placeholder':
+                        folderPage === folderPageCount - 1 &&
+                        folderPagination.preloadTargetPage.value === null,
+                    },
+                  ]"
+                  :style="containerGridStyle"
+                  aria-hidden="true"
+                >
+                  <quick-link-folder-page-preview
+                    :entries="
+                      folderPageEntries(folderPagination.preloadTargetPage.value ?? folderPage + 1)
+                    "
+                    :presentation="quickLinkItemPresentation"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+          <button
+            v-if="folderPaging && folderPageCount > 1 && !isOnlyTouchDevice"
+            type="button"
+            class="quick-links__nav-btn--next"
+            :aria-label="t('newtab:a11y.nextPage')"
+            :class="[
+              {
+                'quick-links__nav-btn--disabled':
+                  folderPagination.isAnimating.value ||
+                  (!allowPageLoop && folderPage === folderPageCount - 1),
+              },
+              navBtnPerfClass,
+            ]"
+            :disabled="
+              folderPagination.isAnimating.value ||
+              (!allowPageLoop && folderPage === folderPageCount - 1)
+            "
+            @click="folderPagination.nextPage()"
+          >
+            <el-icon :size="20"><chevron-right20-filled /></el-icon>
+          </button>
         </div>
         <el-space
-          v-if="!settings.quickLinks.useScroll && settings.quickLinks.grouping"
+          v-if="!scrollView && settings.quickLinks.grouping"
           class="noselect"
           :class="[categoryClass, { 'quick-links__category--menu-open': groupMenuVisible }]"
           role="navigation"
@@ -967,7 +1347,7 @@ defineExpose({ refresh, getActiveGroupId })
         >
           <div class="quick-links__category-groups">
             <quick-link-sortable-item
-              v-for="(group, index) in visibleCategoryGroups"
+              v-for="(group, index) in userGroups"
               :key="group.id"
               :id="quickLinkGroupDndId('quick-links', group.id)"
               :index="index"
@@ -1017,16 +1397,8 @@ defineExpose({ refresh, getActiveGroupId })
           >
             {{ topSitesGroupName }}
           </button>
-          <button
-            type="button"
-            class="quick-links__category-item"
-            :aria-label="t('newtab:a11y.addQuickLinksGroup')"
-            @click="createGroupInline"
-          >
-            <el-icon><PlusIcon /></el-icon>
-          </button>
         </el-space>
-        <div v-if="!settings.quickLinks.useScroll" class="quick-links__wrapper-inner">
+        <div v-if="!scrollView" class="quick-links__wrapper-inner">
           <!-- 左翻页按钮 -->
           <button
             v-if="showPagination && !isOnlyTouchDevice"
@@ -1068,6 +1440,7 @@ defineExpose({ refresh, getActiveGroupId })
                       item.favicon,
                       item.icon,
                       item.isPinned,
+                      batchEditing,
                       quickLinkItemPresentation,
                     ]"
                     :url="item.url"
@@ -1076,6 +1449,9 @@ defineExpose({ refresh, getActiveGroupId })
                     :icon="item.icon"
                     :app-id="item.appId"
                     :pined="item.isPinned"
+                    :editing="batchEditing && !!item.id && !item.appId"
+                    :on-edit="(e) => editBatchLink(e, item.id)"
+                    :on-remove="() => item.id && removeBatchLink(item.id)"
                     :presentation="quickLinkItemPresentation"
                     :on-context-menu="(e) => openCtxMenu(e, item)"
                   />
@@ -1163,6 +1539,9 @@ defineExpose({ refresh, getActiveGroupId })
                         :icon="item.icon"
                         :app-id="item.appId"
                         :pined="item.isPinned"
+                        :editing="batchEditing && !!item.id && !item.appId"
+                        :on-edit="(e) => editBatchLink(e, item.id)"
+                        :on-remove="() => item.id && removeBatchLink(item.id)"
                         :presentation="quickLinkItemPresentation"
                         :on-context-menu="(e) => openCtxMenu(e, item)"
                         :tabindex="focusStore.isFocused ? -1 : 0"
@@ -1196,6 +1575,7 @@ defineExpose({ refresh, getActiveGroupId })
                       item.favicon,
                       item.icon,
                       item.isPinned,
+                      batchEditing,
                       quickLinkItemPresentation,
                     ]"
                     :url="item.url"
@@ -1204,6 +1584,9 @@ defineExpose({ refresh, getActiveGroupId })
                     :icon="item.icon"
                     :app-id="item.appId"
                     :pined="item.isPinned"
+                    :editing="batchEditing && !!item.id && !item.appId"
+                    :on-edit="(e) => editBatchLink(e, item.id)"
+                    :on-remove="() => item.id && removeBatchLink(item.id)"
                     :presentation="quickLinkItemPresentation"
                     :on-context-menu="(e) => openCtxMenu(e, item)"
                   />
@@ -1246,9 +1629,18 @@ defineExpose({ refresh, getActiveGroupId })
           </button>
         </div>
 
-        <!-- 页数指示器 -->
         <quick-links-pagination-dots
-          v-if="!settings.quickLinks.useScroll"
+          v-if="folderPaging && !batchEditing"
+          :current-page="folderPage"
+          :total-pages="folderPageCount"
+          @goto="folderPagination.goToPage($event)"
+        />
+        <!-- 页数指示器 -->
+        <div v-if="batchEditing" class="quick-links__edit-toolbar">
+          <el-button round @click="batchEditing = false">{{ t('quickLinks.done') }}</el-button>
+        </div>
+        <quick-links-pagination-dots
+          v-else-if="!scrollView"
           :current-page="currentGroupPageIndex"
           :total-pages="showPagination ? (currentPageData?.totalPagesInGroup ?? 0) : 1"
           @goto="goToGroupPage"
@@ -1256,12 +1648,21 @@ defineExpose({ refresh, getActiveGroupId })
       </div>
 
       <DragOverlay :drop-animation="null">
-        <quick-link-drag-overlay :data="activeDndData" />
+        <quick-link-drag-overlay
+          :data="activeDndData"
+          :folder="
+            folderView && activeDndData?.kind === 'quick-link-group'
+              ? folders.find((g) => g.id === activeDndData?.groupId)
+              : undefined
+          "
+        />
       </DragOverlay>
     </DragDropProvider>
 
     <!-- 共享右键菜单 -->
     <quick-link-context-menu
+      :on-create-group="createGroupInline"
+      :on-batch-edit="() => (batchEditing = true)"
       ref="ctxMenuRef"
       :refresh-fn="refreshDebounced"
       :on-pin="pinToGroup"
@@ -1272,11 +1673,13 @@ defineExpose({ refresh, getActiveGroupId })
     />
     <quick-link-group-select-dialog ref="groupSelectDialogRef" />
     <quick-link-group-context-menu
+      @batch="batchEditing = true"
+      @create="createGroupInline"
       ref="groupCtxMenuRef"
       :groups="userGroups"
-      :show-sort-actions="settings.quickLinks.useScroll"
+      :show-sort-actions="scrollView && !folderView"
       :popper-class="popperClass"
-      @rename="(group) => groupNameRefs.get(group.id)?.beginEdit()"
+      @rename="groupNameRefs.get($event.id)?.beginEdit()"
       @delete="confirmDeleteGroup"
       @move="moveGroup"
       @visible-change="(visible) => (groupMenuVisible = visible)"

@@ -1,0 +1,128 @@
+@use '@newtab/styles/mixins/acrylic.scss' as acrylic;
+
+.dock-tooltip:is(.el-popper, .quick-folder-layer) {
+  --dock-tooltip-background: var(--el-bg-color-overlay);
+
+  background: var(--dock-tooltip-background);
+  border: none;
+
+  &.dock-tooltip--opacity {
+    --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
+  }
+
+  &.dock-tooltip--blur {
+    @include acrylic.acrylic(var(--le-quick-links-tooltip-backdrop-blur, 10px), 1.3, 1.1);
+  }
+}
+
+.quick-folder-layer.el-dialog:not(.dock-tooltip--blur) {
+  backdrop-filter: none;
+}
+
+html.colorful .dock-tooltip {
+  --dock-tooltip-background: var(--el-color-primary-light-7);
+
+  &.dock-tooltip--opacity {
+    --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
+  }
+}
+
+.dock-folder-popper.el-popper {
+  max-width: calc(100dvw - 24px);
+  padding: 16px;
+  border-radius: var(--le-radius-base, 20px);
+  box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
+}
+
+.dock-folder-panel__header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}
+
+.dock-folder-panel__header > :first-child {
+  min-width: 0;
+  margin-inline-end: auto;
+}
+
+.dock-folder-panel__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.dock-folder-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--dock-folder-row-height);
+  gap: var(--dock-folder-grid-gap);
+}
+
+.dock-folder-panel__scroll {
+  overscroll-behavior: contain;
+}
+
+.dock-folder-panel__link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 10px 4px;
+  color: var(--el-text-color-primary);
+  text-decoration: none;
+  border-radius: var(--le-radius-small, 8px);
+  transition: background-color 0.15s ease;
+}
+
+.dock-folder-panel__link:hover,
+.dock-folder-panel__link:focus-visible {
+  background: var(--el-fill-color);
+}
+
+.dock-folder-panel__favicon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--el-fill-color-light);
+  border-radius: var(--le-radius-medium, 12px);
+}
+
+.dock-folder-panel__favicon :is(img, .favicon-image__component, .favicon-image__title-initial) {
+  width: 70%;
+  height: 70%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.dock-folder-panel__favicon .favicon-image__title-initial {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+.dock-folder-panel__label {
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.dock-folder-panel__empty {
+  padding: 24px 0;
+  margin: 0;
+  color: var(--el-text-color-secondary);
+  text-align: center;
+}

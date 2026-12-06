@@ -224,6 +224,18 @@
     }
   },
   "quickLinks": {
+    "reorderFailed": "無法儲存新的排列次序",
+    "autoShort": "自動取得",
+    "autoHint": "輸入網站網址後自動取得",
+    "iconLetters": "圖示文字",
+    "textHint": "建議使用 1–2 個字元",
+    "autoIcon": "自動取得圖示",
+    "textIcon": "文字圖示",
+    "uploadIcon": "上傳圖片",
+    "textColor": "文字顏色",
+    "batchEdit": "編輯模式",
+    "done": "完成",
+    "chooseImage": "請選擇圖片",
     "addDialog": {
       "extensionIconTip": "你亦可以透過點擊瀏覽器擴充功能選單中的圖示，將目前頁面加入快速連結。",
       "invalidUrlError": "網址無效，請重新輸入",
@@ -237,7 +249,17 @@
       "success": "已加入「{{folder}}」"
     },
     "editLink": "編輯連結",
+    "folders": {
+      "empty": "此資料夾暫無連結",
+      "moveTo": "移動到資料夾",
+      "selectMoveTarget": "選擇要移動到哪個資料夾",
+      "selectPinTarget": "選擇要儲存到哪個資料夾",
+      "selectAddTarget": "選擇要新增到哪個資料夾",
+      "deleteConfirm": "確定要刪除資料夾「{{name}}」及其中所有連結？",
+      "selectTitle": "選擇資料夾"
+    },
     "groups": {
+      "addFolder": "新增資料夾",
       "default": "預設",
       "defaultDeleteBlocked": "預設分組不可刪除",
       "deleteConfirm": "確定要刪除分組「{{name}}」及其中所有連結？",

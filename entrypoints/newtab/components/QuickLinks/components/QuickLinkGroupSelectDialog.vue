@@ -2,10 +2,12 @@
 import { useTranslation } from 'i18next-vue'
 
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
+import { useSettingsStore } from '@/shared/settings'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 
 const { t } = useTranslation()
+const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
 const { isComposing } = useImeAwareDialog()
 
@@ -16,7 +18,13 @@ let resolveSelection: ((groupId: string | null) => void) | null = null
 
 function open(options?: { title?: string; currentGroupId?: string }): Promise<string | null> {
   quickLinksStore.ensureDefaultGroup()
-  title.value = options?.title || t('quickLinks.groups.selectTitle')
+  title.value =
+    options?.title ||
+    t(
+      settings.quickLinks.folderView
+        ? 'quickLinks.folders.selectTitle'
+        : 'quickLinks.groups.selectTitle',
+    )
   const currentGroupId = options?.currentGroupId
   selectedGroupId.value = quickLinksStore.groups.some((group) => group.id === currentGroupId)
     ? currentGroupId!

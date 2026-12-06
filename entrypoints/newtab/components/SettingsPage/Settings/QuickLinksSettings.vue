@@ -7,8 +7,8 @@ import RestoreRound from '~icons/ic/round-restore'
 import { useSettingsStore } from '@/shared/settings'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
+import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
-import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
 
 import SettingsSection from './SettingsSection.vue'
 
@@ -18,7 +18,6 @@ const isNarrowScreen = useMediaQuery('(width < 599px)')
 const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA
 const isChrome = import.meta.env.CHROME
 const settings = useSettingsStore()
-const { handleGroupingChange } = useQuickLinksGroupingChange()
 
 async function restoreDefaultTopSites() {
   await blockedTopSitesStorage.setValue([])
@@ -72,13 +71,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
           <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
           <el-switch v-model="settings.quickLinks.topSites" />
         </div>
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
-          <el-switch :model-value="settings.quickLinks.grouping" @change="handleGroupingChange" />
-          <p v-if="settings.quickLinks.grouping" class="settings__item-note">
-            {{ t('quickLinks.groupingTip') }}
-          </p>
-        </div>
+        <QuickLinksGroupingSettings />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">
         <p style="margin: 0.5em 0">1. {{ t('quickLinks.tip') }}</p>

@@ -3,7 +3,7 @@ import { inject, shallowReactive, type InjectionKey } from 'vue'
 import type { QuickLinkTarget } from '@/shared/quickLinks'
 
 export type QuickLinkDialogRequest =
-  | { mode: 'add'; groupId?: string }
+  | { mode: 'add'; groupId?: string; fromFolder?: boolean }
   | { mode: 'edit'; target: QuickLinkTarget }
 type DialogRequests = {
   settings: undefined

@@ -205,7 +205,8 @@ function displayTitle(
   if (path.startsWith('quickLinks.items.')) return quickLinkTitle(conflict, context, t)
   if (path.startsWith('quickLinks.groups.')) return quickLinkGroupTitle(conflict, context, t)
   if (path.startsWith('quickLinks.location.')) return t('webdavSync.conflicts.fields.linkGroup')
-  if (path === 'quickLinks.rootOrder') return t('webdavSync.conflicts.fields.linkOrder')
+  if (path === 'quickLinks.rootOrder' || path === 'quickLinks.folderViewOrder')
+    return t('webdavSync.conflicts.fields.linkOrder')
   if (path === 'quickLinks.groupOrder') return t('webdavSync.conflicts.fields.groupOrder')
   if (path === 'quickLinks') return t('quickLinks.title')
   if (path.startsWith('customSearchEngines.items.')) return searchEngineTitle(conflict, context, t)
@@ -495,6 +496,7 @@ function isOrderPath(path: string): boolean {
   return (
     path.endsWith('.itemIds') ||
     path.endsWith('.order') ||
+    path === 'quickLinks.folderViewOrder' ||
     path === 'quickLinks.rootOrder' ||
     path === 'quickLinks.groupOrder' ||
     path.endsWith('.builtInEngineOrder') ||

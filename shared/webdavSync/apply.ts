@@ -73,6 +73,13 @@ function mergeQuickLinkImport(
     items: mergeEntities<SyncQuickLinkV1>(current.items, incoming.items),
     rootOrder: appendMissing(incoming.rootOrder, current.rootOrder, incomingItemIds),
     groups,
+    ...(incoming.folderViewOrder || current.folderViewOrder
+      ? {
+          folderViewOrder: [
+            ...new Set([...(incoming.folderViewOrder ?? []), ...(current.folderViewOrder ?? [])]),
+          ],
+        }
+      : {}),
     groupOrder: appendMissing(incoming.groupOrder, current.groupOrder, incomingGroupIds),
   }
 }
@@ -214,7 +221,11 @@ export function materializeQuickLinks(
   const items = groups.length
     ? groups.flatMap((group) => group.items)
     : snapshot.rootOrder.map((id) => incomingById.get(id)!)
-  return { items, groups }
+  return {
+    items,
+    groups,
+    ...(snapshot.folderViewOrder ? { folderViewOrder: [...snapshot.folderViewOrder] } : {}),
+  }
 }
 
 function copyCategory<K extends keyof SyncSnapshotV1>(

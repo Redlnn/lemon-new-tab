@@ -48,7 +48,11 @@ export function useQuickLinkGroupActions(options: {
     }
 
     const groupId = await openGroupSelectDialog({
-      title: options.t('quickLinks.groups.selectPinTarget'),
+      title: options.t(
+        settings.quickLinks.folderView
+          ? 'quickLinks.folders.selectPinTarget'
+          : 'quickLinks.groups.selectPinTarget',
+      ),
     })
     if (!groupId) return
     await quickLinksStore.addQuickLinkToGroup(groupId, {
@@ -68,7 +72,11 @@ export function useQuickLinkGroupActions(options: {
       quickLinksStore.getQuickLink({ groupId: item.groupId, index: item.originalIndex })?.id
     if (!id) return
     const groupId = await openGroupSelectDialog({
-      title: options.t('quickLinks.groups.selectMoveTarget'),
+      title: options.t(
+        settings.quickLinks.folderView
+          ? 'quickLinks.folders.selectMoveTarget'
+          : 'quickLinks.groups.selectMoveTarget',
+      ),
       currentGroupId: item.groupId,
     })
     if (!groupId) return
@@ -90,7 +98,12 @@ export function useQuickLinkGroupActions(options: {
     }
     try {
       await ElMessageBox.confirm(
-        options.t('quickLinks.groups.deleteConfirm', { name: group.name }),
+        options.t(
+          settings.quickLinks.folderView
+            ? 'quickLinks.folders.deleteConfirm'
+            : 'quickLinks.groups.deleteConfirm',
+          { name: group.name },
+        ),
         options.t('common.warning'),
         {
           confirmButtonText: options.t('common.delete'),

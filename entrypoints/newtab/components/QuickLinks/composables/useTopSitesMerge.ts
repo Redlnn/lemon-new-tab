@@ -1,6 +1,10 @@
 import type { TopSites } from 'webextension-polyfill'
 
+import { useQuickLinksStore } from '@/shared/quickLinks'
+import { useSettingsStore } from '@/shared/settings'
 import { normalizeUrlForDedup } from '@/shared/url'
+
+import { rawTopSites } from '../utils/topSites'
 
 export interface TopSitesMergeOptions {
   quickLinks: readonly { url: string }[]
@@ -54,4 +58,16 @@ export function mergeTopSites(
     if (dedup.length >= limit) break
   }
   return dedup
+}
+
+export function useQuickLinkTopSites(enabled: () => boolean) {
+  const settings = useSettingsStore()
+  const links = useQuickLinksStore()
+  return computed(() => {
+    if (!enabled()) return []
+    const { grouping, folderView, topSitesFolder } = settings.quickLinks
+    return mergeTopSites(rawTopSites.value, {
+      quickLinks: !grouping || (folderView && !topSitesFolder) ? links.items : [],
+    })
+  })
 }

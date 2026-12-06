@@ -204,6 +204,7 @@ async function restoreLegacyIcons(icons: LegacyLocalIcons): Promise<void> {
     return restored
   }
   const restoredQuickLinks = {
+    ...quickLinks,
     items: quickLinks.items.map(restoreQuickLink),
     groups: quickLinks.groups?.map((group) => ({
       ...group,
@@ -239,6 +240,7 @@ function materializeLegacyQuickLinks(
   return quickLinks.groups.length
     ? {
         items: quickLinks.items.map((item) => ({ ...item })),
+        ...(quickLinks.folderViewOrder ? { folderViewOrder: [...quickLinks.folderViewOrder] } : {}),
         groups: quickLinks.groupOrder.map((id) => {
           const group = quickLinks.groups.find((item) => item.id === id)!
           return {

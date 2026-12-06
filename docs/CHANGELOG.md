@@ -4,6 +4,25 @@
 
 久等了，柠檬起始页 4.x 来了！记下灵感、轮换风景、让搜索更顺手。熟悉的新标签页，装进了更多新鲜事——一起翻开新一页吧。
 
+## 4.3.0 (Unreleased)
+
+### 新特性✨
+
+- 新增支持随机动态壁纸
+  （[#126](https://github.com/Redlnn/lemon-new-tab/issues/126)）
+- 快速导航和 Launchpad 支持文件夹模式
+  （[#129](https://github.com/Redlnn/lemon-new-tab/issues/129)）
+- 自定义链接支持使用文字图标
+  （[#129](https://github.com/Redlnn/lemon-new-tab/issues/129)）
+- 在快速导航和 Launchpad 的右键菜单中添加快速编辑模式
+  （[#129](https://github.com/Redlnn/lemon-new-tab/issues/129)）
+
+### 修复🐛
+
+- 优化视频壁纸渲染及错误处理
+- 修复深色模式下一言文字在鼠标悬浮时颜色不正确的问题
+  （[#128](https://github.com/Redlnn/lemon-new-tab/issues/128)）
+
 ## 4.2.0 (2026-11-22)
 
 ### 新特性✨
@@ -45,7 +64,8 @@
 - 【设置】修复从桌面布局切换到窄屏布局后，设置详情页缺少返回菜单入口的问题
 - 【Dock】修复置顶网站后，被置顶图标鼠标悬停缩放失效的问题
 - 【同步】修复了一些同步模块的问题
-- 【同步】修复坚果云不允许删除一级目录导致 WebDAV 连接检测失败（[#123](https://github.com/Redlnn/lemon-new-tab/issues/123)）
+- 【同步】修复坚果云不允许删除一级目录导致 WebDAV 连接检测失败
+  （[#123](https://github.com/Redlnn/lemon-new-tab/issues/123)）
   > 同时新增清空 WebDAV 云端数据时是否删除一级目录的选项，可能会失败
 
 ## 4.0.1 (2026-10-04)
@@ -65,7 +85,8 @@
 
 - 【触屏】修复点击空白区域取消搜索框、一言或菜单的激活状态时，误打开书签侧边栏或启动台的问题
 - 【快速导航】修复滚动模式下无法双击分组标题进行重命名的问题
-- 【快速导航】修复添加分组后标题间距异常（[#122](https://github.com/Redlnn/lemon-new-tab/issues/122)）
+- 【快速导航】修复添加分组后标题间距异常
+  （[#122](https://github.com/Redlnn/lemon-new-tab/issues/122)）
 - 【快速导航】修复翻页模式分组标题文字垂直对齐不正确的问题
 - 【设置】修复窄屏设置窗口中开关右侧阴影被裁切的问题
 

@@ -224,6 +224,18 @@
     }
   },
   "quickLinks": {
+    "reorderFailed": "Yeni sıralama kaydedilemedi.",
+    "autoShort": "Otomatik",
+    "autoHint": "Site adresini girdiğinizde otomatik alınır",
+    "iconLetters": "Simge metni",
+    "textHint": "1–2 karakter önerilir",
+    "autoIcon": "Otomatik simge",
+    "textIcon": "Metin simgesi",
+    "uploadIcon": "Resim yükle",
+    "textColor": "Metin rengi",
+    "batchEdit": "Düzenleme modu",
+    "done": "Bitti",
+    "chooseImage": "Bir resim seçin",
     "addDialog": {
       "extensionIconTip": "Geçerli sayfayı Hızlı Bağlantılara eklemek için tarayıcı uzantıları menüsündeki simgeye de tıklayabilirsiniz.",
       "invalidUrlError": "Geçersiz URL. Lütfen yeni bir tane girin",
@@ -237,7 +249,17 @@
       "success": "“{{folder}}” klasörüne kaydedildi"
     },
     "editLink": "Bağlantıyı Düzenle",
+    "folders": {
+      "empty": "Bu klasörde henüz bağlantı yok",
+      "moveTo": "Klasöre Taşı",
+      "selectMoveTarget": "Taşımak için bir klasör seçin",
+      "selectPinTarget": "Kaydetmek için bir klasör seçin",
+      "selectAddTarget": "Yeni bağlantı için bir klasör seçin",
+      "deleteConfirm": "“{{name}}” klasörünü ve içindeki tüm bağlantıları sil?",
+      "selectTitle": "Klasör Seçin"
+    },
     "groups": {
+      "addFolder": "Klasör ekle",
       "default": "Varsayılan",
       "defaultDeleteBlocked": "Varsayılan grup silinemez.",
       "deleteConfirm": "“{{name}}” grubunu ve içindeki tüm bağlantıları sil?",

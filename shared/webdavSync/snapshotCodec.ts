@@ -34,6 +34,9 @@ export function decodeSyncSnapshot(
       ),
       rootOrder: [...value.quickLinks.rootOrder],
       groups: value.quickLinks.groups.map((group) => fields(group, ['id', 'name', 'itemIds'])),
+      ...(value.quickLinks.folderViewOrder
+        ? { folderViewOrder: [...value.quickLinks.folderViewOrder] }
+        : {}),
       groupOrder: [...value.quickLinks.groupOrder],
     }
   if (value.notes)

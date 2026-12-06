@@ -19,6 +19,7 @@ import { createDraftWriter, withSyncWriteLock } from '@/shared/storage/syncWrite
 import { normalizeUrlForDedup } from '@/shared/url'
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
+import { folderKey, linkKey, resolveFolderViewOrder, topSitesFolderKey } from './folderViewOrder'
 import { rebaseQuickLinkChanges } from './localChanges'
 import { flattenQuickLinkGroups, moveQuickLinkArrayItem } from './quickLinkAlgorithms'
 import {
@@ -41,6 +42,7 @@ export type QuickLinkTarget =
     }
 
 type MoveQuickLinkOptions = {
+  beforeFolderViewKey?: string | null
   fromGroupId: string
   fromIndex: number
   toGroupId: string
@@ -58,6 +60,7 @@ type InsertFlatQuickLinkOptions = {
 }
 
 type InsertQuickLinkToGroupOptions = {
+  beforeFolderViewKey?: string | null
   groupId: string
   quickLink: QuickLink
   index: number
@@ -125,6 +128,7 @@ function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
 export const useQuickLinksStore = defineStore('quickLinks', () => {
   const settings = useSettingsStore()
   const flatItems = ref(structuredClone(defaultQuickLinksData.items))
+  const folderViewOrder = shallowRef<string[]>()
   const groupState = ref<QuickLinkGroup[]>(structuredClone(defaultQuickLinksData.groups ?? []))
   const loaded = ref(false)
   let initTask: Promise<void> | null = null
@@ -208,7 +212,12 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   const findGroupedQuickLinkByUrl = (url: string) =>
     groupedUrlIndex.value.get(normalizeUrlForDedup(url)) ?? null
 
-  const applyItems = (nextItems: QuickLinksData['items'], nextGroups?: QuickLinkGroup[]) => {
+  const applyItems = (
+    nextItems: QuickLinksData['items'],
+    nextGroups?: QuickLinkGroup[],
+    order?: string[],
+  ) => {
+    folderViewOrder.value = order
     const normalized = ensureQuickLinksStableIds({
       items: nextItems.map(withRuntimeIcon),
       groups: nextGroups?.map((group) => ({
@@ -226,12 +235,40 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     }
   }
 
+  const currentFolderOrder = computed(() =>
+    resolveFolderViewOrder(
+      folderViewOrder.value,
+      (getGroup(DEFAULT_QUICK_LINK_GROUP_ID)?.items ?? []).map((i) => linkKey(i.id!)),
+      [
+        ...groupState.value
+          .filter((g) => g.id !== DEFAULT_QUICK_LINK_GROUP_ID)
+          .map((g) => folderKey(g.id)),
+        topSitesFolderKey,
+      ],
+    ),
+  )
+
+  function placeInFolderView(item: QuickLink, before: string | null | undefined) {
+    if (before === undefined) return
+    const key = linkKey(item.id!)
+    if (before === key) return
+    const order = currentFolderOrder.value.filter((k) => k !== key)
+    const at = before === null ? -1 : order.indexOf(before)
+    order.splice(at < 0 ? order.length : at, 0, key)
+    folderViewOrder.value = order
+  }
+
   const getSnapshot = (): QuickLinksData => {
     if (groupState.value.length > 0) {
       const snapshotGroups = groupState.value.map(toStorageQuickLinkGroup)
       return {
         items: flattenQuickLinkGroups(snapshotGroups),
         groups: snapshotGroups,
+        ...(folderViewOrder.value
+          ? {
+              folderViewOrder: currentFolderOrder.value,
+            }
+          : {}),
       }
     }
     return { items: flatItems.value.map(toStorageQuickLink), groups: [] }
@@ -240,7 +277,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   const writer = createDraftWriter(
     quickLinksStorage.raw,
     getSnapshot,
-    (value) => applyItems(value.items, value.groups),
+    (value) => applyItems(value.items, value.groups, value.folderViewOrder),
     defaultQuickLinksData,
     rebaseQuickLinkChanges,
   )
@@ -268,7 +305,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     if (!loaded.value && !hasQuickLinksData(data)) {
       return
     }
-    applyItems(data.items, data.groups)
+    applyItems(data.items, data.groups, data.folderViewOrder)
     loaded.value = true
   }
 
@@ -384,7 +421,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     if (!loaded.value && !data) await init()
     await groupingTail
     if (data) {
-      applyItems(data.items, data.groups)
+      applyItems(data.items, data.groups, data.folderViewOrder)
       loaded.value = true
     }
     await persistSnapshot(getSnapshot())
@@ -489,15 +526,17 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     fromIndex,
     toGroupId,
     toIndex,
+    beforeFolderViewKey,
   }: MoveQuickLinkOptions) => {
     const fromGroup = getGroup(fromGroupId)
     const toGroup = getGroupForInsert(toGroupId)
     if (!fromGroup?.items[fromIndex] || !toGroup) return false
 
+    placeInFolderView(fromGroup.items[fromIndex]!, beforeFolderViewKey)
     if (fromGroup.id === toGroup.id) {
       const nextItems = moveQuickLinkArrayItem(fromGroup.items, fromIndex, toIndex)
-      if (!nextItems) return false
-      fromGroup.items = nextItems
+      if (nextItems) fromGroup.items = nextItems
+      else if (beforeFolderViewKey === undefined) return false
       await save()
       return true
     }
@@ -537,6 +576,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     groupId,
     quickLink,
     index,
+    beforeFolderViewKey,
   }: InsertQuickLinkToGroupOptions) => {
     const toGroup = getGroupForInsert(groupId)
     if (!toGroup) return false
@@ -550,6 +590,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
           ? insertIndex - 1
           : insertIndex
       return moveQuickLink({
+        beforeFolderViewKey,
         fromGroupId: duplicate.group.id,
         fromIndex: duplicate.index,
         toGroupId: toGroup.id,
@@ -557,9 +598,35 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
       })
     }
 
-    toGroup.items.splice(insertIndex, 0, withStableId(quickLink))
+    const item = withStableId(quickLink)
+    placeInFolderView(item, beforeFolderViewKey)
+    toGroup.items.splice(insertIndex, 0, item)
     await save()
     return true
+  }
+
+  async function reorderFolderView(order: string[]) {
+    const root = getGroup(DEFAULT_QUICK_LINK_GROUP_ID)
+    if (!root) return
+    const links = new Map(root.items.map((item) => [linkKey(item.id!), item]))
+    const folders = new Map(
+      groupState.value.filter((g) => g.id !== root.id).map((g) => [folderKey(g.id), g]),
+    )
+    const sortedLinks: QuickLink[] = []
+    const sortedFolders: QuickLinkGroup[] = []
+    for (const key of order) {
+      const link = links.get(key)
+      const group = folders.get(key)
+      if (link) sortedLinks.push(link)
+      if (group) sortedFolders.push(group)
+    }
+    root.items = sortedLinks
+    let index = 0
+    groupState.value = groupState.value.map((g) =>
+      g.id === root.id ? root : sortedFolders[index++]!,
+    )
+    folderViewOrder.value = order
+    await save()
   }
 
   const reorderGroups = async (orderedIds: readonly string[]) => {
@@ -637,6 +704,8 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     renameGroup,
     deleteGroup,
     reorderGroups,
+    currentFolderOrder,
+    reorderFolderView,
     addQuickLinkToGroup,
     addFlatQuickLink,
     updateFlatQuickLink,

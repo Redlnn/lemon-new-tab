@@ -38,15 +38,17 @@ export function useQuickLinkContextMenu(options: {
 
   const setCtxContext = (
     event: MouseEvent | PointerEvent | TouchEvent,
-    item: CtxQuickLinkItem,
+    item?: CtxQuickLinkItem,
   ): void => {
-    const target = item.groupId
-      ? { groupId: item.groupId, index: item.originalIndex }
-      : item.originalIndex
-    ctxItem.value = {
-      ...item,
-      id: item.id ?? (item.isPinned ? quickLinksStore.getQuickLink(target)?.id : undefined),
-    }
+    if (item) {
+      const target = item.groupId
+        ? { groupId: item.groupId, index: item.originalIndex }
+        : item.originalIndex
+      ctxItem.value = {
+        ...item,
+        id: item.id ?? (item.isPinned ? quickLinksStore.getQuickLink(target)?.id : undefined),
+      }
+    } else ctxItem.value = null
     let clientX = 0
     let clientY = 0
     if ('clientX' in event) {

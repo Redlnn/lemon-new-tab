@@ -35,6 +35,7 @@ export interface SyncQuickLinksDataV1 {
   items: SyncQuickLinkV1[]
   rootOrder: string[]
   groups: SyncQuickLinkGroupV1[]
+  folderViewOrder?: string[]
   groupOrder: string[]
 }
 

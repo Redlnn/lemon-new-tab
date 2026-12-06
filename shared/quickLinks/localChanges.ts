@@ -11,6 +11,7 @@ function project(data: QuickLinksData) {
       name: group.name,
       itemIds: group.items.map((item) => item.id!),
     })),
+    ...(data.folderViewOrder ? { folderViewOrder: data.folderViewOrder } : {}),
     rootOrder: groups.length ? [] : data.items.map((item) => item.id!),
   }
 }
@@ -51,7 +52,11 @@ export function rebaseQuickLinkChanges(
   }))
   if (groups.length) {
     groups[0]!.items.push(...take([...items.keys()]))
-    return { groups, items: groups.flatMap((group) => group.items) }
+    return {
+      ...(merged.folderViewOrder ? { folderViewOrder: merged.folderViewOrder } : {}),
+      groups,
+      items: groups.flatMap((group) => group.items),
+    }
   }
   return { groups: [], items: take([...merged.rootOrder, ...items.keys()]) }
 }

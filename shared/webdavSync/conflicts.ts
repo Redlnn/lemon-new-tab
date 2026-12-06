@@ -370,6 +370,12 @@ function applyPathValue(
     applyQuickLinkGroupPath(snapshot, path.slice('quickLinks.groups.'.length), value, present)
     return
   }
+  if (path === 'quickLinks.folderViewOrder') {
+    if (present && Array.isArray(value))
+      quickLinks(snapshot).folderViewOrder = [...value] as string[]
+    else delete quickLinks(snapshot).folderViewOrder
+    return
+  }
   if (path === 'quickLinks.rootOrder' || path === 'quickLinks.groupOrder') {
     const key = path.endsWith('rootOrder') ? 'rootOrder' : 'groupOrder'
     quickLinks(snapshot)[key] = present && Array.isArray(value) ? ([...value] as string[]) : []

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useIntersectionObserver, useResizeObserver } from '@vueuse/core'
 
+import { linkKey } from '@/shared/quickLinks/folderViewOrder'
+
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import type { QuickLinkDndData } from '../composables/useQuickLinkDnd'
 import { useVirtualGridViewport } from '../composables/useVirtualGridViewport'
@@ -15,10 +17,16 @@ const props = defineProps<{
   data: QuickLinkDndData
   id: string
   disabled?: boolean
+  pageStart?: number
+  pageSize?: number
+  minimumRows?: number
+  trailingItems?: QuickLinkViewItem[]
+  order?: string[]
   add?: boolean
   endTarget?: () => HTMLElement | undefined
   controller: VirtualQuickLinkDnd
 }>()
+const emit = defineEmits<{ revealPage: [index: number] }>()
 const target = ref<InstanceType<typeof QuickLinkDropTarget>>()
 const element = computed(() => target.value?.$el as HTMLElement | undefined)
 const rowHeight = ref(96)
@@ -35,22 +43,44 @@ const scrollRoot = computed(() => {
 })
 let frame = 0
 const stride = computed(() => rowHeight.value + gap.value)
-const rows = computed(() => Math.ceil((props.items.length + Number(props.add)) / props.columns))
-const keyIndices = computed(
-  () => new Map(props.items.map((item, index) => [virtualItemKey(item), index])),
+const trailingStart = computed(() => props.order?.length ?? props.items.length)
+const addIndex = computed(() => trailingStart.value + (props.trailingItems?.length ?? 0))
+const totalCells = computed(() => addIndex.value + Number(props.add))
+const pageStart = computed(() => props.pageStart ?? 0)
+const pageEnd = computed(() =>
+  Math.min(totalCells.value, pageStart.value + (props.pageSize ?? totalCells.value)),
 )
+const rows = computed(() =>
+  Math.max(props.minimumRows ?? 0, Math.ceil((pageEnd.value - pageStart.value) / props.columns)),
+)
+const linksByKey = computed(() => new Map(props.items.map((item) => [linkKey(item.id!), item])))
+const itemAt = (index: number) =>
+  index < trailingStart.value
+    ? props.order
+      ? linksByKey.value.get(props.order[index]!)
+      : props.items[index]
+    : props.trailingItems?.[index - trailingStart.value]
+const keyIndices = computed(() => {
+  const indices = new Map<string, number>()
+  for (let i = 0; i < addIndex.value; i++) {
+    const item = itemAt(i)
+    if (item) indices.set(virtualItemKey(item), i)
+  }
+  return indices
+})
 const indices = computed(() => {
-  const first = Math.max(0, Math.floor(bounds.value.top / stride.value) - 3) * props.columns
+  const first =
+    Math.max(0, Math.floor(bounds.value.top / stride.value) - 3) * props.columns + pageStart.value
   const last = Math.min(
-    props.items.length,
-    (Math.ceil(bounds.value.bottom / stride.value) + 3) * props.columns,
+    pageEnd.value,
+    (Math.ceil(bounds.value.bottom / stride.value) + 3) * props.columns + pageStart.value,
   )
   const set = new Set<number>()
   if (nearViewport.value) {
-    for (let index = first; index < last; index++) set.add(index)
+    for (let index = first; index < last; index++) if (itemAt(index)) set.add(index)
   }
   // 单个测量格保留真实主题/字体尺寸，不为测量挂载整个列表。
-  if (props.items.length) set.add(0)
+  if (itemAt(0) && pageStart.value === 0) set.add(0)
   const source = props.controller.source.value
   for (const key of [
     focusedKey.value,
@@ -62,8 +92,8 @@ const indices = computed(() => {
   return [...set].sort((a, b) => a - b)
 })
 const position = (index: number) => ({
-  gridRow: Math.floor(index / props.columns) + 1,
-  gridColumn: (index % props.columns) + 1,
+  gridRow: Math.floor((index - pageStart.value) / props.columns) + 1,
+  gridColumn: ((index - pageStart.value) % props.columns) + 1,
 })
 
 function measure(cached = false) {
@@ -71,7 +101,7 @@ function measure(cached = false) {
   if (!root) return
   if (!cached) {
     const sample = root.querySelector<HTMLElement>(
-      '[data-virtual-index="0"] > *, [data-virtual-add] > *',
+      '[data-virtual-index="0"]:is(button), [data-virtual-index="0"] > *, [data-virtual-add] > *',
     )
     const height = sample?.offsetHeight
     if (height && height !== rowHeight.value) rowHeight.value = height
@@ -111,6 +141,7 @@ watch(
 const registration = {
   groupId: props.groupId,
   items: () => props.items,
+  order: () => props.order,
   columns: () => props.columns,
   enabled: () => !props.disabled,
   hit(point: { x: number; y: number }) {
@@ -143,20 +174,23 @@ const registration = {
     const x = Math.max(0, point.x - rect.left - padding)
     const column = Math.min(props.columns - 1, Math.floor(x / unit))
     const row = Math.max(0, Math.floor((point.y - rect.top) / stride.value))
-    const cell = props.items[row * props.columns + column]
+    const index = pageStart.value + row * props.columns + column
+    if (index >= trailingStart.value && index < addIndex.value) return null
+    const cell = itemAt(index)
     if (cell && !cell.isPinned) return null
-    return Math.min(
-      props.items.length,
-      row * props.columns + column + Number(x % unit > (unit - columnGap) / 2),
-    )
+    return Math.min(trailingStart.value, index + Number(x % unit > (unit - columnGap) / 2))
   },
   async reveal(index: number, focus = false) {
+    if (props.pageSize && (index < pageStart.value || index >= pageEnd.value)) {
+      emit('revealPage', index)
+      await nextTick()
+    }
     const root = element.value
     if (!root) return
-    if (focus && props.items[index]) focusedKey.value = virtualItemKey(props.items[index]!)
+    if (focus && itemAt(index)) focusedKey.value = virtualItemKey(itemAt(index)!)
     const rect = root.getBoundingClientRect()
     const view = viewport(root)
-    const top = rect.top + Math.floor(index / props.columns) * stride.value
+    const top = rect.top + Math.floor((index - pageStart.value) / props.columns) * stride.value
     const delta =
       top < view.top
         ? top - view.top
@@ -173,17 +207,19 @@ const registration = {
     if (focus)
       root
         .querySelector<HTMLElement>(
-          `[data-virtual-index="${index}"] [tabindex="0"], [data-virtual-index="${index}"] a`,
+          `[data-virtual-index="${index}"] [tabindex="0"], button[data-virtual-index="${index}"], [data-virtual-index="${index}"] a`,
         )
         ?.focus({ preventScroll: true })
   },
 }
 onMounted(() => {
+  props.controller.layoutGrids.add(registration)
   props.controller.grids.set(props.groupId, registration)
   measure()
 })
 onBeforeUnmount(() => {
   cancelAnimationFrame(frame)
+  props.controller.layoutGrids.delete(registration)
   props.controller.grids.delete(props.groupId)
 })
 const marker = computed(() =>
@@ -197,7 +233,7 @@ function handleTab(event: KeyboardEvent) {
   const cell = event.target.closest<HTMLElement>('[data-virtual-index]')
   if (!cell) return
   const index = Number(cell.dataset.virtualIndex) + (event.shiftKey ? -1 : 1)
-  if (index < 0 || index >= props.items.length + Number(props.add)) return
+  if (index < pageStart.value || index >= pageEnd.value) return
   event.preventDefault()
   void registration.reveal(index, true)
 }
@@ -212,29 +248,45 @@ function handleTab(event: KeyboardEvent) {
     class="quick-link-virtual-grid"
     :data-virtual-group="groupId"
     @keydown.capture="handleTab"
-    :style="{ gridTemplateRows: `repeat(${Math.max(1, rows)}, ${rowHeight}px)` }"
+    :style="{
+      gridTemplateRows: `repeat(${Math.max(1, rows)}, ${rowHeight}px)${minimumRows ? ' 0px' : ''}`,
+    }"
   >
     <div
       v-for="index in indices"
-      :key="virtualItemKey(items[index]!)"
+      :key="virtualItemKey(itemAt(index)!)"
       class="quick-link-virtual-cell"
       :data-virtual-index="index"
-      :style="position(index)"
-      @focusin="focusedKey = virtualItemKey(items[index]!)"
+      :style="[
+        position(index),
+        { display: index < pageStart || index >= pageEnd ? 'none' : undefined },
+      ]"
+      @focusin="focusedKey = virtualItemKey(itemAt(index)!)"
       @focusout="focusedKey = null"
     >
-      <slot :item="items[index]!" />
+      <slot :item="itemAt(index)!" />
     </div>
+    <slot name="extra" :position="position" :page-start="pageStart" :page-end="pageEnd" />
     <div
-      v-if="add"
+      v-if="add && addIndex >= pageStart && addIndex < pageEnd"
       class="quick-link-virtual-cell"
       data-virtual-add
-      :data-virtual-index="items.length"
-      :style="position(items.length)"
+      :data-virtual-index="addIndex"
+      :style="position(addIndex)"
     >
       <slot name="add" />
     </div>
-    <div v-if="marker !== null" class="quick-link-virtual-marker" :style="position(marker)" />
+    <div
+      v-if="
+        marker !== null &&
+        marker >= pageStart &&
+        (marker < pageEnd || (order && marker === pageEnd && pageEnd > pageStart))
+      "
+      class="quick-link-virtual-marker"
+      :style="
+        marker === pageEnd ? { ...position(marker - 1), justifySelf: 'end' } : position(marker)
+      "
+    />
   </quick-link-drop-target>
 </template>
 

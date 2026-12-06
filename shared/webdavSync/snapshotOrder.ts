@@ -1,3 +1,10 @@
+import {
+  folderKey,
+  linkKey,
+  resolveFolderViewOrder,
+  topSitesFolderKey,
+} from '../quickLinks/folderViewOrder.ts'
+
 import type { SyncQuickLinksDataV1, SyncSnapshotV1 } from './types.ts'
 
 const byId = (left: { id: string }, right: { id: string }) =>
@@ -15,6 +22,18 @@ export function normalizeSyncQuickLinks(links: SyncQuickLinksDataV1): SyncQuickL
   }
   return {
     ...links,
+    ...(links.folderViewOrder
+      ? {
+          folderViewOrder: resolveFolderViewOrder(
+            links.folderViewOrder,
+            (groups.find((g) => g.id === 'default')?.itemIds ?? []).map(linkKey),
+            [
+              ...links.groupOrder.filter((id) => id !== 'default').map(folderKey),
+              topSitesFolderKey,
+            ],
+          ),
+        }
+      : {}),
     items: [...links.items].sort(byId),
     groups: groups.sort(byId),
     rootOrder: groups.length ? [] : [...links.rootOrder],

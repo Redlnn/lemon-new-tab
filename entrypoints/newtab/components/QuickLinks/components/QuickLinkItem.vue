@@ -12,6 +12,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isTouchEvent } from '@newtab/shared/touch'
 import { isValidUrl } from '@newtab/shared/utils'
 
+import BatchRemoveButton from './BatchRemoveButton.vue'
 import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
 
 const props = defineProps<{
@@ -23,6 +24,9 @@ const props = defineProps<{
   appId?: BuiltInAppId
   presentation: QuickLinkItemPresentation
   onContextMenu?: (event: MouseEvent | PointerEvent) => void
+  editing?: boolean
+  onEdit?: (e: MouseEvent) => void
+  onRemove?: () => void
   keyboardDrag?: boolean
 }>()
 
@@ -53,6 +57,11 @@ const safeUrl = computed(() => (isValidUrl(props.url) ? props.url : '#'))
 const appId = computed(() => resolveBuiltInAppId(props))
 
 function openLink(event: MouseEvent) {
+  if (props.editing) {
+    event.preventDefault()
+    props.onEdit?.(event)
+    return
+  }
   if (!appId.value) return
   event.preventDefault()
   dialogs.open(appId.value)
@@ -70,13 +79,14 @@ function openFocusedLink(event: KeyboardEvent) {
   <div
     role="link"
     class="quick-links__item noselect"
-    :class="[{ pined: pined }]"
+    :class="{ pined, 'quick-batch-item': editing }"
     :aria-label="title"
     :title="title"
     @keydown.enter.prevent="openFocusedLink"
     @keydown.space="openFocusedLink"
     @dragstart.prevent
   >
+    <batch-remove-button v-if="editing" :title="title" @remove="onRemove?.()" />
     <a
       v-if="pined"
       class="quick-links__item-link"

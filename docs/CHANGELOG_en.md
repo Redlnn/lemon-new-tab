@@ -6,6 +6,25 @@
 
 Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
 
+## 4.3.0 (Unreleased)
+
+### New Features✨
+
+- Added support for random animated wallpapers
+  ([#126](https://github.com/Redlnn/lemon-new-tab/issues/126)).
+- Added folder support to Quick Links and Launchpad
+  ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
+- Custom links now support text icons
+  ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
+- Added a quick edit mode to the Quick Links and Launchpad context menus
+  ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
+
+### Bug Fixes🐛
+
+- Improved video wallpaper rendering and error handling.
+- Fixed the quote text displaying an incorrect color on hover in dark mode
+  ([#128](https://github.com/Redlnn/lemon-new-tab/issues/128)).
+
 ## 4.2.0 (Nov 22, 2026)
 
 ### New Features✨
@@ -47,7 +66,8 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Settings:** Fixed the missing back-to-menu button on settings detail pages after switching from desktop to narrow-screen layout.
 - **Dock:** Fixed hover magnification failing for the pinned icon after pinning a website.
 - **Sync:** Fixed some issues in the sync module.
-- **Sync:** Fixed WebDAV connection checks failing because Nutstore does not allow deleting the top-level directory ([#123](https://github.com/Redlnn/lemon-new-tab/issues/123)).
+- **Sync:** Fixed WebDAV connection checks failing because Nutstore does not allow deleting the top-level directory
+  ([#123](https://github.com/Redlnn/lemon-new-tab/issues/123)).
   > Added an option to choose whether to delete the top-level directory when clearing WebDAV cloud data; deletion may fail.
 
 ## 4.0.1 (Oct 04, 2026)

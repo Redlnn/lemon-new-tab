@@ -224,6 +224,18 @@
     }
   },
   "quickLinks": {
+    "reorderFailed": "无法保存新的排列顺序",
+    "autoShort": "自动获取",
+    "autoHint": "填写网站地址后自动获取",
+    "iconLetters": "图标文字",
+    "textHint": "建议使用 1–2 个字符",
+    "autoIcon": "自动获取图标",
+    "textIcon": "文字图标",
+    "uploadIcon": "上传图片",
+    "textColor": "文字颜色",
+    "batchEdit": "编辑模式",
+    "done": "完成",
+    "chooseImage": "请选择图片",
     "addDialog": {
       "extensionIconTip": "你也可以点击浏览器扩展菜单中的图标，将当前页面添加到快速导航。",
       "invalidUrlError": "无效的地址，请重新输入~",
@@ -237,7 +249,17 @@
       "success": "已收藏到「{{folder}}」"
     },
     "editLink": "编辑链接",
+    "folders": {
+      "empty": "此文件夹暂无链接",
+      "moveTo": "移动到文件夹",
+      "selectMoveTarget": "选择移动到哪个文件夹",
+      "selectPinTarget": "选择保存到哪个文件夹",
+      "selectAddTarget": "选择添加到哪个文件夹",
+      "deleteConfirm": "确定要删除文件夹「{{name}}」及其中的所有链接吗？",
+      "selectTitle": "选择文件夹"
+    },
     "groups": {
+      "addFolder": "添加文件夹",
       "default": "默认",
       "defaultDeleteBlocked": "默认分组不可删除",
       "deleteConfirm": "确定要删除分组「{{name}}」及其中的所有链接吗？",
