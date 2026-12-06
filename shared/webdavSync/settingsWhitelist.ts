@@ -27,6 +27,7 @@ export function syncWallpaperSettingsChanged(previous: unknown, next: unknown): 
 /** Both trees are owned by the caller's projection. */
 function mergeProjectedSettings(target: JsonObject, incoming: JsonObject): JsonObject {
   for (const [key, value] of Object.entries(incoming)) {
+    if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     const current = target[key]
     if (
       current &&
