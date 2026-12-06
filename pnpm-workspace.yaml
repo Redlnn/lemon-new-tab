@@ -53,6 +53,7 @@ overrides:
   '@vue/server-renderer': 'rc'
   '@vue/shared': 'rc'
   '@vue/compat': 'rc'
+  typescript: 'npm:typescript-native-bridge@latest'
 
 peerDependencyRules:
   allowAny:
