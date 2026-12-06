@@ -9,6 +9,7 @@ import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuickLinksLayout'
 
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
+import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
 
 import SettingsSection from './SettingsSection.vue'
 
@@ -17,6 +18,7 @@ const { t } = useTranslation('settings')
 const isChrome = import.meta.env.CHROME
 const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
+const { handleGroupingChange } = useQuickLinksGroupingChange()
 const { maxFitCols } = useDockLayout()
 const launchpadRequired = computed(() => !settings.dock.showCustomLinks && !settings.dock.topSites)
 function explainLaunchpadRequired() {
@@ -111,6 +113,14 @@ async function restoreDefaultTopSites() {
           <p v-if="isChrome" class="settings__item-note">
             {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
           </p>
+        </div>
+        <div class="settings__item settings__item--horizontal settings-control-wide">
+          <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
+          <el-switch
+            :aria-label="t('quickLinks.grouping')"
+            :model-value="settings.quickLinks.grouping"
+            @change="handleGroupingChange"
+          />
         </div>
         <template v-if="settings.quickLinks.grouping">
           <div class="settings__item settings__item--horizontal settings-control-wide">
