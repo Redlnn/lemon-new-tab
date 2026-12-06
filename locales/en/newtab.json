@@ -78,7 +78,7 @@
     "delete": "Delete",
     "edit": "Edit",
     "enable": "Enable",
-    "icon": "Icon (Optional)",
+    "icon": "Icon",
     "itemUnavailable": "This item was deleted elsewhere. Your draft has been kept.",
     "name": "Name",
     "no": "No",

@@ -1000,12 +1000,16 @@ useEventListener(window, 'keydown', (e) => {
     e.isComposing ||
     e.keyCode === 229 ||
     e.defaultPrevented ||
+    isDragging.value ||
     document.querySelector('.quick-folder-layer')?.checkVisibility() ||
     document.querySelector('.quick-link-group-select-dialog')?.checkVisibility() ||
     Object.values(dialogs.states).some((d) => d.visible)
   )
     return
-  if (document.querySelector('.launchpad-wrapper, .el-dropdown__popper:not([aria-hidden="true"])'))
+  if (
+    document.querySelector('.launchpad-wrapper')?.checkVisibility() ||
+    document.querySelector('.el-dropdown__popper:not([aria-hidden="true"])')?.checkVisibility()
+  )
     return
   if (folder.value) folder.value = undefined
   else if (batchEditing.value) batchEditing.value = false

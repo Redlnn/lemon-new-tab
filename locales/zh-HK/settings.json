@@ -260,9 +260,9 @@
     "touchDeviceDisabledNote": "觸控裝置已停用此項。"
   },
   "dock": {
-    "displayGroup": "在 Dock 中顯示的群組",
+    "displayGroup": "顯示的群組",
     "showOtherGroups": "以資料夾形式顯示其他群組",
-    "folderCount": "資料夾數量",
+    "folderCount": "顯示的資料夾數量",
     "emptyGroup": "此群組暫無連結",
     "replaceQuickLinks": "使用 Dock 取代快速導航",
     "replaceQuickLinksTip": "不妨試試在搜尋設定中開啟「{{option}}」，讓版面更舒展。",
@@ -466,7 +466,6 @@
     "grouping": "分組與資料夾",
     "groupingDisableConfirm": "關閉分組與資料夾？所有分組和資料夾中的連結將合併，相同網址只保留一份。",
     "groupDisplay": "群組顯示方式",
-    "groupingTip": "雙擊快速連結區或啟動台中的分組名稱即可重新命名。",
     "iconBorderRadius": "圖示背景圓角",
     "iconCacheTip": "建議開啟「設定-其他-圖示快取」以嘗試獲取更高清晰度的圖示。",
     "iconRatio": "圖示填充比例",

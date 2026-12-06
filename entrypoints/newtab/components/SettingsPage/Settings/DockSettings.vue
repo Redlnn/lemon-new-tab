@@ -85,6 +85,17 @@ async function restoreDefaultTopSites() {
           <div class="settings__label">{{ t('quickLinks.showOnSearchFocus') }}</div>
           <el-switch v-model="settings.dock.showOnSearchFocus" />
         </div>
+        <div class="settings__item settings__item--horizontal">
+          <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
+          <el-switch v-model="settings.dock.topSites" />
+        </div>
+        <div class="settings__item settings__item--horizontal settings__item--with-note">
+          <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
+          <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
+          <p v-if="isChrome" class="settings__item-note">
+            {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
+          </p>
+        </div>
         <template v-if="settings.quickLinks.grouping">
           <div class="settings__item settings__item--horizontal">
             <div class="settings__label">{{ t('dock.displayGroup') }}</div>
@@ -123,72 +134,10 @@ async function restoreDefaultTopSites() {
 
     <SettingsSection
       v-if="settings.dock.enabled"
-      :title="t('dock.launchpad.title')"
-      :summary="t('common.sections.summary.display')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('dock.launchpad.show') }}</div>
-        <el-switch v-model="settings.dock.launchpad.enabled" />
-      </div>
-      <QuickLinksGroupingSettings />
-      <template v-if="settings.dock.launchpad.enabled">
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
-          <el-switch v-model="settings.dock.launchpad.topSites" />
-        </div>
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
-          <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
-          <p v-if="isChrome" class="settings__item-note">
-            {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
-          </p>
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('common.openInNewTab') }}</div>
-          <el-switch v-model="settings.dock.launchpad.openInNewTab" />
-        </div>
-        <div class="settings__item settings__item--vertical">
-          <div class="settings__label">{{ t('quickLinks.iconSize') }}</div>
-          <el-slider
-            v-model="settings.dock.launchpad.iconSize"
-            :min="40"
-            :max="96"
-            show-input
-            :show-input-controls="false"
-            :show-tooltip="false"
-          />
-        </div>
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('bookmark.rightClickToOpen') }}</div>
-          <el-switch
-            v-model="settings.dock.launchpad.rightClickToOpen"
-            :disabled="settings.bookmark.rightClickToOpen"
-          />
-          <p v-if="settings.bookmark.rightClickToOpen" class="settings__item-note">
-            {{ t('dock.launchpad.rightClickDisabledNote') }}
-          </p>
-        </div>
-      </template>
-    </SettingsSection>
-
-    <SettingsSection
-      v-if="settings.dock.enabled"
       :title="t('common.sections.layout')"
       :summary="t('common.sections.summary.layout')"
       content-class="settings-control-grid"
     >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
-        <el-switch v-model="settings.dock.topSites" />
-      </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
-        <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
-        <p v-if="isChrome" class="settings__item-note">
-          {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
-        </p>
-      </div>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('dock.limitCount') }}</div>
         <el-switch v-model="settings.dock.limitCount" />
@@ -249,6 +198,57 @@ async function restoreDefaultTopSites() {
           :show-tooltip="false"
         />
       </div>
+    </SettingsSection>
+
+    <SettingsSection
+      v-if="settings.dock.enabled"
+      :title="t('dock.launchpad.title')"
+      :summary="t('common.sections.summary.display')"
+      content-class="settings-control-grid"
+    >
+      <div class="settings__item settings__item--horizontal settings-control-wide">
+        <div class="settings__label">{{ t('dock.launchpad.show') }}</div>
+        <el-switch v-model="settings.dock.launchpad.enabled" />
+      </div>
+      <QuickLinksGroupingSettings />
+      <template v-if="settings.dock.launchpad.enabled">
+        <div class="settings__item settings__item--horizontal">
+          <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
+          <el-switch v-model="settings.dock.launchpad.topSites" />
+        </div>
+        <div class="settings__item settings__item--horizontal settings__item--with-note">
+          <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
+          <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
+          <p v-if="isChrome" class="settings__item-note">
+            {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
+          </p>
+        </div>
+        <div class="settings__item settings__item--horizontal">
+          <div class="settings__label">{{ t('common.openInNewTab') }}</div>
+          <el-switch v-model="settings.dock.launchpad.openInNewTab" />
+        </div>
+        <div class="settings__item settings__item--vertical">
+          <div class="settings__label">{{ t('quickLinks.iconSize') }}</div>
+          <el-slider
+            v-model="settings.dock.launchpad.iconSize"
+            :min="40"
+            :max="96"
+            show-input
+            :show-input-controls="false"
+            :show-tooltip="false"
+          />
+        </div>
+        <div class="settings__item settings__item--horizontal settings__item--with-note">
+          <div class="settings__label">{{ t('bookmark.rightClickToOpen') }}</div>
+          <el-switch
+            v-model="settings.dock.launchpad.rightClickToOpen"
+            :disabled="settings.bookmark.rightClickToOpen"
+          />
+          <p v-if="settings.bookmark.rightClickToOpen" class="settings__item-note">
+            {{ t('dock.launchpad.rightClickDisabledNote') }}
+          </p>
+        </div>
+      </template>
     </SettingsSection>
 
     <SettingsSection

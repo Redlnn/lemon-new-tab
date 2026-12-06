@@ -260,9 +260,9 @@
     "touchDeviceDisabledNote": "触控设备已禁用此项。"
   },
   "dock": {
-    "displayGroup": "在 Dock 中展示的分组",
+    "displayGroup": "展示的分组",
     "showOtherGroups": "以文件夹形式展示其余分组",
-    "folderCount": "文件夹数量",
+    "folderCount": "展示的文件夹数量",
     "emptyGroup": "此分组暂无链接",
     "replaceQuickLinks": "使用Dock代替快速导航",
     "replaceQuickLinksTip": "可以试试在搜索设置中开启“{{option}}”，让布局更舒展。",
@@ -466,7 +466,6 @@
     "grouping": "分组与文件夹",
     "groupingDisableConfirm": "关闭分组与文件夹？所有分组和文件夹中的链接将合并，相同网址只保留一份。",
     "groupDisplay": "分组显示方式",
-    "groupingTip": "双击快速导航区或启动台中的分组名即可重命名。",
     "iconBorderRadius": "图标背景圆角",
     "iconCacheTip": "建议打开「设置-其他-图标缓存」以尝试获取更高清晰度的图标。",
     "iconRatio": "图标填充比例",

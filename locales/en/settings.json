@@ -260,9 +260,9 @@
     "touchDeviceDisabledNote": "This option is disabled on touch-only devices."
   },
   "dock": {
-    "displayGroup": "Group shown in Dock",
+    "displayGroup": "Displayed group",
     "showOtherGroups": "Show other groups as folders",
-    "folderCount": "Folder count",
+    "folderCount": "Number of displayed folders",
     "emptyGroup": "No links in this group yet",
     "replaceQuickLinks": "Use Dock instead of Quick Links",
     "replaceQuickLinksTip": "For a more spacious layout, you might like to enable “{{option}}” in Search settings.",
@@ -466,7 +466,6 @@
     "grouping": "Groups and folders",
     "groupingDisableConfirm": "Turn off groups and folders? All folders will be merged and duplicate URLs removed.",
     "groupDisplay": "Group display",
-    "groupingTip": "Double-click a group name in Quick Links or Launchpad to rename it.",
     "iconBorderRadius": "Icon background radius",
     "iconCacheTip": "Consider enabling Settings → Other → Icon cache to attempt fetching higher-resolution icons.",
     "iconRatio": "Icon ratio",

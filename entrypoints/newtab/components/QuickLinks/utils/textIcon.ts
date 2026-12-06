@@ -1,6 +1,7 @@
 const prefix = 'data:image/svg+xml;base64,'
 const marker = '<!--lemon-text-icon-->'
 const encodedMarker = prefix + btoa(marker.slice(0, 18))
+const hexColor = /^#[0-9a-f]{6}$/i
 
 export function isTextIcon(icon?: string): boolean {
   return icon?.startsWith(encodedMarker) ?? false
@@ -24,7 +25,7 @@ export function makeTextIcon(text: string, color: string) {
   return prefix + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
 }
 
-export function readTextIcon(icon?: string): [string, string] | undefined {
+export function readTextIcon(icon?: string): [string, string | undefined] | undefined {
   if (!icon || !isTextIcon(icon)) return
   try {
     const bytes = Uint8Array.from(atob(icon.slice(prefix.length)), (c) => c.charCodeAt(0))
@@ -32,8 +33,8 @@ export function readTextIcon(icon?: string): [string, string] | undefined {
     if (!source.startsWith(marker)) return
     const label = new DOMParser().parseFromString(source, 'image/svg+xml').querySelector('text')
     const color = label?.getAttribute('fill')
-    if (label?.textContent && color && /^#[0-9a-f]{6}$/i.test(color))
-      return [label.textContent, color]
+    if (label?.textContent)
+      return [label.textContent, color && hexColor.test(color) ? color : undefined]
   } catch {
     return
   }

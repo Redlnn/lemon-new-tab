@@ -305,6 +305,7 @@ onKeyStroke('Escape', (e) => {
       e.isComposing ||
       e.keyCode === 229 ||
       e.defaultPrevented ||
+      activeDndData.value ||
       document.querySelector('.quick-folder-layer')?.checkVisibility() ||
       document.querySelector('.quick-link-group-select-dialog')?.checkVisibility() ||
       Object.values(dialogs.states).some((d) => d.visible)
@@ -1469,6 +1470,12 @@ onBeforeUnmount(() => {
 </template>
 
 <style lang="scss">
+.launchpad-item__icon
+  .folder-preview__tile:has(> .favicon-image--text, > .favicon-image__title-initial) {
+  background-color: rgb(255 255 255 / 15%);
+  border-radius: 8px;
+}
+
 .launchpad-overlay {
   overflow: clip;
 
@@ -1684,7 +1691,7 @@ onBeforeUnmount(() => {
   }
 
   &__icon {
-    &:has(.favicon-image--text, .favicon-image__title-initial) {
+    &:has(> .favicon-image--text, > .favicon-image__title-initial) {
       background-color: rgb(255 255 255 / 15%);
     }
     display: flex;

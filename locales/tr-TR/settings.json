@@ -260,9 +260,9 @@
     "touchDeviceDisabledNote": "Bu seçenek yalnızca dokunmatik cihazlarda devre dışıdır."
   },
   "dock": {
-    "displayGroup": "Dock'ta gösterilen grup",
+    "displayGroup": "Gösterilen grup",
     "showOtherGroups": "Diğer grupları klasör olarak göster",
-    "folderCount": "Klasör sayısı",
+    "folderCount": "Gösterilen klasör sayısı",
     "emptyGroup": "Bu grupta henüz bağlantı yok",
     "replaceQuickLinks": "Hızlı Bağlantılar yerine Dock kullan",
     "replaceQuickLinksTip": "Daha ferah bir düzen için Arama ayarlarında “{{option}}” seçeneğini açmayı deneyebilirsiniz.",
@@ -466,7 +466,6 @@
     "grouping": "Gruplar ve klasörler",
     "groupingDisableConfirm": "Gruplar ve klasörler kapatılsın mı? Klasörler birleştirilir ve yinelenen adresler kaldırılır.",
     "groupDisplay": "Grup görünümü",
-    "groupingTip": "Yeniden adlandırmak için Hızlı Bağlantılar veya Başlatıcı'da bir grup adına çift tıklayın.",
     "iconBorderRadius": "Simge arka planı köşe yarıçapı",
     "iconCacheTip": "Daha yüksek çözünürlüklü simgeleri almaya çalışmak için Ayarlar → Diğer → Simge önbelleği seçeneğini etkinleştirmeyi düşünün.",
     "iconRatio": "Simge oranı",

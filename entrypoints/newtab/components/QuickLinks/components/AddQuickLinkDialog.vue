@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTimeoutFn } from '@vueuse/core'
+
 import type { UploadRequestOptions } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Plus from '~icons/fa7-solid/plus'
@@ -12,6 +14,7 @@ import {
   type QuickLinkTarget,
 } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
+import { isValidHexColor, normalizeTo6Hex } from '@/shared/theme/utils'
 
 import type { QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
 import { useFaviconUpload } from '@newtab/composables/useFaviconUpload'
@@ -52,10 +55,13 @@ const { beforeFaviconUpload, httpRequest } = useFaviconUpload()
 
 const iconMode = ref<'auto' | 'text' | 'image'>('auto')
 const iconText = ref('')
-const textColor = ref('#5478bc')
+const textColor = ref(normalizeTo6Hex(settings.theme.primaryColor).slice(0, 7))
 const initial = computed(() => Array.from(data.title.trim())[0] || '')
 const textIcon = computed(() =>
-  makeTextIcon(iconText.value.trim() || initial.value, textColor.value),
+  makeTextIcon(
+    iconText.value.trim() || initial.value,
+    /^#[0-9a-f]{6}$/i.test(textColor.value) ? textColor.value : getThemeColor(),
+  ),
 )
 
 const isEditing = computed(() => editingId.value !== null)
@@ -64,11 +70,18 @@ const dialogTitle = computed(() =>
 )
 const confirmLabel = computed(() => t(isEditing.value ? 'common.save' : 'common.confirm'))
 
+function getThemeColor() {
+  const color = getComputedStyle(document.documentElement)
+    .getPropertyValue('--el-color-primary')
+    .trim()
+  return normalizeTo6Hex(isValidHexColor(color) ? color : settings.theme.primaryColor).slice(0, 7)
+}
+
 function resetFields() {
   Object.assign(data, { url: '', title: '', favicon: '', faviconSource: undefined })
   iconMode.value = 'auto'
   iconText.value = ''
-  textColor.value = '#5478bc'
+  textColor.value = getThemeColor()
   editingId.value = null
   addingGroupId.value = null
 }
@@ -88,7 +101,7 @@ function prepareEditDialog(targetRef: QuickLinkTarget) {
   iconMode.value =
     !target.favicon || target.faviconSource === 'automatic' ? 'auto' : text ? 'text' : 'image'
   iconText.value = text?.[0] ?? ''
-  textColor.value = text?.[1] ?? '#5478bc'
+  textColor.value = text?.[1] ?? getThemeColor()
   editingId.value = target.id
   Object.assign(data, {
     url: target.url,
@@ -199,7 +212,9 @@ async function saveLink() {
   }
 
   showDialog.value = false
-  resetFields()
+  useTimeoutFn(() => {
+    if (!showDialog.value) resetFields()
+  }, 100)
   emit('saved')
 
   if (!quickLink.favicon) {
@@ -221,7 +236,9 @@ function handleEscape(event: KeyboardEvent) {
 
 function cancel() {
   showDialog.value = false
-  resetFields()
+  useTimeoutFn(() => {
+    if (!showDialog.value) resetFields()
+  }, 100)
 }
 </script>
 
@@ -279,9 +296,16 @@ function cancel() {
                 >{{ t('quickLinks.iconLetters')
                 }}<el-input v-model="iconText" :placeholder="initial" maxlength="8"
               /></label>
-              <label
-                >{{ t('quickLinks.textColor') }}<input v-model="textColor" type="color"
-              /></label>
+              <div class="link-icon-fields__color">
+                <span>{{ t('quickLinks.textColor') }}</span>
+                <el-color-picker
+                  v-model="textColor"
+                  :aria-label="t('quickLinks.textColor')"
+                  :clearable="false"
+                  color-format="hex"
+                  :value-on-clear="() => textColor"
+                />
+              </div>
               <small class="link-icon-hint">{{ t('quickLinks.textHint') }}</small>
             </div>
           </template>
@@ -368,19 +392,10 @@ function cancel() {
   min-width: 0;
 }
 
-.link-icon-fields label {
+.link-icon-fields label,
+.link-icon-fields__color {
   display: grid;
   gap: 3px;
-}
-
-.link-icon-fields input[type='color'] {
-  width: 34px;
-  height: 32px;
-  padding: 0;
-  overflow: hidden;
-  cursor: pointer;
-  border: 2px solid var(--el-bg-color);
-  border-radius: 8px;
 }
 
 .link-icon-hint {
