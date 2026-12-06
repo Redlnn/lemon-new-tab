@@ -11,8 +11,7 @@ import { defaultAllowedOrigins } from 'vite'
 import svgLoader from 'vite-svg-loader'
 import { defineConfig } from 'wxt'
 
-import { keepFirst5H2Plugin } from './scripts/mdit-keep-first-5-h2.ts'
-import { removeH1Plugin } from './scripts/mdit-remove-h1.ts'
+import { changelogPlugin } from './scripts/changelog.ts'
 
 const baseManifest = {
   name: '__MSG_extension_name__',
@@ -97,13 +96,7 @@ const elementPlusLayerPlugin: postcss.Plugin = {
 export default defineConfig({
   modules: ['@wxt-dev/webextension-polyfill'],
   imports: false,
-  manifest: ({ browser }) => {
-    if (browser === 'firefox') {
-      return firefoxManifest
-    } else {
-      return chromeManifest
-    }
-  },
+  manifest: ({ browser }) => (browser === 'firefox' ? firefoxManifest : chromeManifest),
   hooks: {
     'build:publicAssets': (wxt, files) => {
       if (wxt.config.command !== 'serve' || !wxt.server) return
@@ -145,8 +138,7 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
       Markdown({
         include: [/CHANGELOG.*\.md$/],
         markdownItSetup(md) {
-          md.use(removeH1Plugin)
-          md.use(keepFirst5H2Plugin)
+          md.use(changelogPlugin)
         },
       }),
       Markdown({

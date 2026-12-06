@@ -84,7 +84,7 @@
   &__slide-viewport {
     position: relative;
     padding: 10px;
-    border-radius: calc(var(--le-radius-base, 20px) * 1.25);
+    border-radius: calc(var(--le-radius-base) * 1.25);
 
     // 只允许垂直滚动和缩放，水平滑动由 JS 处理
     @media (pointer: coarse) {
@@ -304,7 +304,7 @@
 
   &__item {
     position: relative;
-    border-radius: var(--le-radius-tiny, 5px);
+    border-radius: var(--le-radius-tiny);
 
     &:focus-visible {
       outline: none;
@@ -315,7 +315,7 @@
         pointer-events: none;
         content: '';
         border: 2px solid var(--el-color-primary);
-        border-radius: var(--le-radius-inner, 10px);
+        border-radius: var(--le-radius-inner);
         box-shadow: 0 0 0 2px var(--el-border-color-extra-light);
       }
     }
@@ -407,7 +407,7 @@
             background-repeat: no-repeat;
             background-position: center center;
             background-size: cover;
-            border-radius: var(--le-radius-micro, 3px);
+            border-radius: var(--le-radius-micro);
             transition: opacity 0.1s ease;
 
             &--pending {
@@ -542,7 +542,7 @@ html.light .quick-links {
     cursor: pointer;
     background-color: var(--el-fill-color);
     border: none;
-    border-radius: var(--le-radius-inner, 10px);
+    border-radius: var(--le-radius-inner);
 
     &--active {
       background-color: var(--el-color-primary-light-9);
@@ -559,7 +559,7 @@ html.light .quick-links {
 
     .el-input__wrapper {
       min-height: 22px;
-      border-radius: var(--le-radius-inner, 10px);
+      border-radius: var(--le-radius-inner);
     }
   }
 
@@ -614,7 +614,7 @@ html.light .quick-links {
   &--active {
     outline: 1px solid color-mix(in srgb, var(--el-color-primary), transparent 45%);
     outline-offset: 4px;
-    border-radius: var(--le-radius-medium, 12px);
+    border-radius: var(--le-radius-medium);
   }
 }
 
@@ -628,7 +628,7 @@ html.light .quick-links {
 }
 
 .quick-links__category-groups .quick-link-dnd-sortable--drop-target {
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--el-color-primary), transparent 45%);
 }
 
@@ -641,7 +641,7 @@ html.light .quick-links {
   padding: 8px;
   pointer-events: none;
   background-color: var(--le-bg-color-overlay-quick-links);
-  border-radius: var(--le-radius-medium, 12px);
+  border-radius: var(--le-radius-medium);
   box-shadow: var(--el-box-shadow-light);
 
   &__icon {
@@ -661,13 +661,13 @@ html.light .quick-links {
       background-repeat: no-repeat;
       background-position: center;
       background-size: contain;
-      border-radius: calc(var(--le-radius-base, 20px) * 0.3);
+      border-radius: calc(var(--le-radius-base) * 0.3);
     }
 
     .quick-link-dnd-overlay__icon-component {
       width: 70%;
       height: 70%;
-      border-radius: calc(var(--le-radius-base, 20px) * 0.3);
+      border-radius: calc(var(--le-radius-base) * 0.3);
     }
   }
 
@@ -684,7 +684,7 @@ html.light .quick-links {
     min-width: 44px;
     max-width: 64px;
     padding: 4px;
-    border-radius: var(--le-radius-inner, 10px);
+    border-radius: var(--le-radius-inner);
 
     .quick-link-dnd-overlay__icon {
       width: 34px;

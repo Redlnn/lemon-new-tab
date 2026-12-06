@@ -580,6 +580,26 @@ function validateVaultMetadata(value: unknown): VaultMetadataV1 {
   return value as VaultMetadataV1
 }
 
+async function buildCommitRecord(
+  metadata: VaultMetadataV1,
+  revision: SyncRevisionV1,
+  storedPayload: Uint8Array<ArrayBuffer>,
+): Promise<CommitRecordV1> {
+  const revisionPath = `generations/${metadata.generationId}/revisions/${revision.revisionId}.${metadata.encrypted ? 'bin' : 'json'}`
+  return {
+    formatVersion: 1,
+    vaultId: metadata.vaultId,
+    generationId: metadata.generationId,
+    revisionId: revision.revisionId,
+    payloadPath: revisionPath,
+    payloadHash: await sha256Hex(storedPayload),
+    payloadSize: storedPayload.byteLength,
+    encrypted: metadata.encrypted,
+    scope: { ...revision.snapshot.scope },
+    complete: true,
+  }
+}
+
 export class WebDavVaultRepository {
   readonly directory: string
   private readonly client: WebDavClient
@@ -671,23 +691,13 @@ export class WebDavVaultRepository {
       throw new WebDavError('response-too-large', 'Revision payload exceeds its size limit')
     }
 
-    const revisionPath = `${this.directory}/generations/${metadata.generationId}/revisions/${revision.revisionId}.${metadata.encrypted ? 'bin' : 'json'}`
+    const commit = await buildCommitRecord(metadata, revision, storedPayload)
     const commitPath = `${this.directory}/generations/${metadata.generationId}/commits/${revision.revisionId}.json`
-    const payloadHash = await sha256Hex(storedPayload)
-    await this.putImmutable(revisionPath, storedPayload, payloadHash)
-
-    const commit: CommitRecordV1 = {
-      formatVersion: 1,
-      vaultId: metadata.vaultId,
-      generationId: metadata.generationId,
-      revisionId: revision.revisionId,
-      payloadPath: revisionPath.slice(this.directory.length + 1),
-      payloadHash,
-      payloadSize: storedPayload.byteLength,
-      encrypted: metadata.encrypted,
-      scope: { ...revision.snapshot.scope },
-      complete: true,
-    }
+    await this.putImmutable(
+      `${this.directory}/${commit.payloadPath}`,
+      storedPayload,
+      commit.payloadHash,
+    )
     const commitText = canonicalJson(commit)
     await this.putImmutable(commitPath, textEncoder.encode(commitText), await sha256Hex(commitText))
     return commit
@@ -702,19 +712,7 @@ export class WebDavVaultRepository {
       (item) => item.revisionId === revision.revisionId,
     )
     if (!commit) return false
-    const revisionPath = `generations/${metadata.generationId}/revisions/${revision.revisionId}.${metadata.encrypted ? 'bin' : 'json'}`
-    const expected: CommitRecordV1 = {
-      formatVersion: 1,
-      vaultId: metadata.vaultId,
-      generationId: metadata.generationId,
-      revisionId: revision.revisionId,
-      payloadPath: revisionPath,
-      payloadHash: await sha256Hex(storedPayload),
-      payloadSize: storedPayload.byteLength,
-      encrypted: metadata.encrypted,
-      scope: { ...revision.snapshot.scope },
-      complete: true,
-    }
+    const expected = await buildCommitRecord(metadata, revision, storedPayload)
     if (!jsonEquals(commit, expected)) return false
     await this.readCommittedPayload(commit)
     return true
@@ -774,9 +772,7 @@ export class WebDavVaultRepository {
     if (bytes.byteLength !== asset.size || (await sha256Hex(bytes)) !== asset.sha256) {
       throw new WebDavError('corrupted', 'Wallpaper asset failed integrity validation')
     }
-    const copy = new Uint8Array(bytes.byteLength)
-    copy.set(bytes)
-    return new Blob([copy.buffer], { type: asset.mimeType })
+    return new Blob([bytes], { type: asset.mimeType })
   }
 
   async readEncryptedAsset(asset: AssetReferenceV1): Promise<Uint8Array<ArrayBuffer>> {
@@ -785,14 +781,10 @@ export class WebDavVaultRepository {
       asset.size + 64 * 1024,
       ASSET_TIMEOUT_MS,
     )
-    const copy = new Uint8Array(bytes.byteLength)
-    copy.set(bytes)
-    return copy
+    return bytes
   }
 
   async readCommittedPayload(commit: CommitRecordV1): Promise<Uint8Array<ArrayBuffer>> {
-    const validation = validateCommitRecord(commit)
-    if (!validation.ok) throw new WebDavError('corrupted', validation.error)
     let bytes: Uint8Array<ArrayBuffer>
     try {
       bytes = await this.readStoredPayloadUnchecked(commit)

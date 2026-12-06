@@ -14,7 +14,7 @@ import type {
   BrowserWebDavSetupPreview,
 } from '@/shared/webdavSync/browserEngine'
 import { MAX_SYNC_WALLPAPER_BYTES } from '@/shared/webdavSync/catalog'
-import { DEFAULT_SYNC_SCOPE } from '@/shared/webdavSync/domains'
+import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS } from '@/shared/webdavSync/domains'
 import { WebDavError, webDavErrorKey } from '@/shared/webdavSync/errors'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 import { isSyncScope } from '@/shared/webdavSync/validation'
@@ -42,14 +42,8 @@ const form = ref({
   encryptionPassword: '',
 })
 
-const steps = computed(() => [
-  t('webdavSync.setup.steps.connection'),
-  t('webdavSync.setup.steps.test'),
-  t('webdavSync.setup.steps.scan'),
-  t('webdavSync.setup.steps.scope'),
-  t('webdavSync.setup.steps.compare'),
-  t('webdavSync.setup.steps.confirm'),
-])
+const steps = ['connection', 'test', 'scan', 'scope', 'compare', 'confirm']
+const setupScopes = SYNC_SCOPE_KEYS.filter((key) => key !== 'wallpapers')
 
 const addressAssessment = computed(() => {
   if (!form.value.url) return undefined
@@ -236,7 +230,7 @@ watch(
   >
     <div class="base-dialog-container">
       <el-steps :active="step" finish-status="success" class="setup-steps" align-center>
-        <el-step v-for="label in steps" :key="label" :title="label" />
+        <el-step v-for="name in steps" :key="name" :title="t(`webdavSync.setup.steps.${name}`)" />
       </el-steps>
 
       <el-scrollbar>
@@ -393,55 +387,16 @@ watch(
               <p>{{ t('webdavSync.setup.scope.description') }}</p>
             </header>
             <div class="setup-scope-list">
-              <label>
+              <label v-for="key in setupScopes" :key="key">
                 <span>
-                  <strong>{{ t('webdavSync.scope.settings') }}</strong>
+                  <strong>{{
+                    t(key === 'quickLinks' ? 'quickLinks.title' : `webdavSync.scope.${key}`)
+                  }}</strong>
+                  <small v-if="key === 'onlineWallpaperUrl' || key === 'userIcons'">
+                    {{ t(`webdavSync.scope.${key}Note`) }}
+                  </small>
                 </span>
-                <el-switch v-model="scope.settings" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('quickLinks.title') }}</strong>
-                </span>
-                <el-switch v-model="scope.quickLinks" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.notes') }}</strong>
-                </span>
-                <el-switch v-model="scope.notes" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.customSearchEngines') }}</strong>
-                </span>
-                <el-switch v-model="scope.customSearchEngines" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.uiPreferences') }}</strong>
-                </span>
-                <el-switch v-model="scope.uiPreferences" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.blockedTopSites') }}</strong>
-                </span>
-                <el-switch v-model="scope.blockedTopSites" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.onlineWallpaperUrl') }}</strong>
-                  <small>{{ t('webdavSync.scope.onlineWallpaperUrlNote') }}</small>
-                </span>
-                <el-switch v-model="scope.onlineWallpaperUrl" />
-              </label>
-              <label>
-                <span>
-                  <strong>{{ t('webdavSync.scope.userIcons') }}</strong>
-                  <small>{{ t('webdavSync.scope.userIconsNote') }} </small>
-                </span>
-                <el-switch v-model="scope.userIcons" />
+                <el-switch v-model="scope[key]" />
               </label>
               <label v-if="wallpaperInfo.count > 0">
                 <span>
@@ -663,10 +618,6 @@ watch(
     .el-collapse-item__content {
       padding-bottom: 0;
     }
-
-    .el-collapse-item__wrap {
-      border: none;
-    }
   }
 
   .setup-note {
@@ -684,7 +635,7 @@ watch(
     padding: 18px;
     background: var(--settings-option-background, var(--el-fill-color-light));
     border: 1px solid var(--el-border-color);
-    border-radius: var(--le-radius-inner, 12px);
+    border-radius: var(--le-radius-inner);
 
     > svg {
       width: 30px;
@@ -710,7 +661,7 @@ watch(
       justify-content: space-between;
       padding: 11px 12px;
       background: var(--settings-option-background, var(--el-fill-color-light));
-      border-radius: var(--le-radius-inner, 10px);
+      border-radius: var(--le-radius-inner);
     }
 
     span {
@@ -734,7 +685,7 @@ watch(
       padding: 10px;
       margin: 0;
       background: var(--settings-option-background, var(--el-fill-color-light));
-      border-radius: var(--le-radius-inner, 10px);
+      border-radius: var(--le-radius-inner);
     }
 
     svg {

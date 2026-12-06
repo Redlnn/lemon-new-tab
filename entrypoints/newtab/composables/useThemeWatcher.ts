@@ -1,97 +1,87 @@
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { changeTheme, toggleDocumentClass } from '@/shared/theme'
 
-const MAX_TRANSPARENCY = 95
-const DENSE_SURFACE_MAX_TRANSPARENCY = 80
-const MAX_BACKDROP_BLUR = 40
-const QUICK_LINK_MENU_MAX_RADIUS = 20
-
-function roundTransparency(value: number): number {
-  return Math.round(value * 100) / 100
+type Surface = 'bookmark' | 'dialog' | 'searchBar' | 'quickLinks' | 'yiyan' | 'actionBtns'
+type TransparencyRule = [
+  suffix: string,
+  defaultPercent: number,
+  maxPercent?: number,
+  offset?: number,
+]
+type SurfaceStyle = {
+  key: Surface
+  prefix: string
+  transparency: TransparencyRule[]
+  blur: [suffix: string, defaultPixels?: number][]
 }
 
-function roundBackdropBlur(value: number): number {
-  return Math.round(value * 100) / 100
+const surfaces: SurfaceStyle[] = [
+  { key: 'bookmark', prefix: 'bookmark', transparency: [['menu', 30]], blur: [['menu']] },
+  {
+    key: 'dialog',
+    prefix: 'dialog',
+    transparency: [
+      ['settings-back', 20],
+      ['settings-back-hover', 15],
+      ['settings-items', 20],
+      ['settings-option-background', 25],
+      ['secondary', 20],
+      ['settings-group', 50],
+      ['menu', 30],
+      ['settings-menu-hover', 45],
+      ['settings-menu-active', 30, 80, -10],
+      ['settings-option', 35],
+    ],
+    blur: [['secondary'], ['backtop', 3]],
+  },
+  {
+    key: 'searchBar',
+    prefix: 'search',
+    transparency: [
+      ['hover', 35],
+      ['focus', 20],
+      ['subtle', 60],
+      ['menu', 30],
+      ['menu-active', 20],
+    ],
+    blur: [['menu'], ['suggestion', 30]],
+  },
+  {
+    key: 'quickLinks',
+    prefix: 'quick-links',
+    transparency: [
+      ['hover', 30],
+      ['strong', 20],
+      ['subtle', 80, 95],
+      ['tooltip', 50],
+    ],
+    blur: [['tooltip'], ['launchpad', 40]],
+  },
+  { key: 'yiyan', prefix: 'yiyan', transparency: [['control', 60]], blur: [] },
+  {
+    key: 'actionBtns',
+    prefix: 'action-btns',
+    transparency: [
+      ['hover', 60],
+      ['menu', 20],
+    ],
+    blur: [['menu', 10]],
+  },
+]
+
+function roundedWithin(value: number, max: number) {
+  return Math.round(Math.min(max, Math.max(0, value)) * 100) / 100
 }
 
-function deriveTransparency(
-  value: number,
-  defaultValue: number,
-  childDefaultValue: number,
-  maxValue = MAX_TRANSPARENCY,
-): number {
-  const derived =
-    value <= defaultValue
-      ? (value * childDefaultValue) / defaultValue
-      : value + childDefaultValue - defaultValue
-  return roundTransparency(Math.min(maxValue, Math.max(0, derived)))
-}
-
-function deriveBackdropBlur(
-  value: number,
-  defaultValue: number,
-  childDefaultValue: number,
-  maxValue = MAX_BACKDROP_BLUR,
-): number {
-  if (defaultValue <= 0) return roundBackdropBlur(Math.min(maxValue, Math.max(0, value)))
-  return roundBackdropBlur(
-    Math.min(maxValue, Math.max(0, (value * childDefaultValue) / defaultValue)),
-  )
-}
-
-function setTransparencyVariable(name: string, value: number) {
+function setTransparency(name: string, value: number) {
   document.documentElement.style.setProperty(`--le-${name}-transparency`, `${value}%`)
 }
 
-function setBackdropBlurVariable(name: string, value: number) {
+function setBlur(name: string, value: number) {
   document.documentElement.style.setProperty(`--le-${name}-backdrop-blur`, `${value}px`)
 }
 
-type TransparencySpec = {
-  name: string
-  childDefaultValue: number
-  maxValue?: number
-  valueOffset?: number
-  defaultOffset?: number
-}
-
-type BackdropBlurSpec = {
-  name: string
-  childDefaultValue: number
-  maxValue?: number
-}
-
-function applyDerivedTransparencyVariables(
-  value: number,
-  defaultValue: number,
-  specs: TransparencySpec[],
-) {
-  for (const spec of specs) {
-    setTransparencyVariable(
-      spec.name,
-      deriveTransparency(
-        value + (spec.valueOffset ?? 0),
-        defaultValue + (spec.defaultOffset ?? 0),
-        spec.childDefaultValue,
-        spec.maxValue ?? DENSE_SURFACE_MAX_TRANSPARENCY,
-      ),
-    )
-  }
-}
-
-function applyDerivedBackdropBlurVariables(
-  value: number,
-  defaultValue: number,
-  specs: BackdropBlurSpec[],
-) {
-  for (const spec of specs) {
-    setBackdropBlurVariable(
-      spec.name,
-      deriveBackdropBlur(value, defaultValue, spec.childDefaultValue, spec.maxValue),
-    )
-  }
-}
-
+const QUICK_LINK_MENU_MAX_RADIUS = 20
 function applyGlobalBorderRadius(value: number) {
   document.documentElement.style.setProperty('--le-radius-base', `${Math.round(value)}px`)
 }
@@ -122,123 +112,6 @@ function applyActionBtnBorderRadius(value: number) {
     '--le-action-btn-menu-item-border-radius',
     Math.max(4, buttonRadius - ACTION_BTN_CONTAINER_PADDING),
   )
-}
-
-function applyBookmarkTransparency(value: number) {
-  setTransparencyVariable('bookmark', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.bookmark.transparency, [
-    { name: 'bookmark-menu', childDefaultValue: 30 },
-  ])
-}
-
-function applyBookmarkBackdropBlur(value: number) {
-  setBackdropBlurVariable('bookmark', value)
-  setBackdropBlurVariable('bookmark-menu', value)
-}
-
-function applyDialogTransparency(value: number) {
-  setTransparencyVariable('dialog', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.dialog.transparency, [
-    { name: 'dialog-settings-back', childDefaultValue: 20 },
-    { name: 'dialog-settings-back-hover', childDefaultValue: 15 },
-    { name: 'dialog-settings-items', childDefaultValue: 20 },
-    { name: 'dialog-settings-option-background', childDefaultValue: 25 },
-    { name: 'dialog-secondary', childDefaultValue: 20 },
-    { name: 'dialog-settings-group', childDefaultValue: 50 },
-    { name: 'dialog-menu', childDefaultValue: 30 },
-    { name: 'dialog-settings-menu-hover', childDefaultValue: 45 },
-    {
-      name: 'dialog-settings-menu-active',
-      childDefaultValue: 30,
-      valueOffset: -10,
-      defaultOffset: -10,
-    },
-    { name: 'dialog-settings-option', childDefaultValue: 35 },
-  ])
-}
-
-function applyDialogBackdropBlur(value: number) {
-  setBackdropBlurVariable('dialog', value)
-  setBackdropBlurVariable('dialog-secondary', value)
-  applyDerivedBackdropBlurVariables(value, defaultSettings.perf.dialog.blurIntensity, [
-    { name: 'dialog-backtop', childDefaultValue: 3 },
-  ])
-}
-
-function applySearchTransparency(value: number) {
-  setTransparencyVariable('search', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.searchBar.transparency, [
-    { name: 'search-hover', childDefaultValue: 35, maxValue: 80 },
-    { name: 'search-focus', childDefaultValue: 20, maxValue: 80 },
-    { name: 'search-subtle', childDefaultValue: 60, maxValue: 80 },
-    { name: 'search-menu', childDefaultValue: 30, maxValue: 80 },
-    { name: 'search-menu-active', childDefaultValue: 20, maxValue: 80 },
-  ])
-}
-
-function applySearchBackdropBlur(value: number) {
-  setBackdropBlurVariable('search', value)
-  setBackdropBlurVariable('search-menu', value)
-  applyDerivedBackdropBlurVariables(value, defaultSettings.perf.searchBar.blurIntensity, [
-    { name: 'search-suggestion', childDefaultValue: 30 },
-  ])
-}
-
-function applyQuickLinksTransparency(value: number) {
-  setTransparencyVariable('quick-links', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.quickLinks.transparency, [
-    { name: 'quick-links-hover', childDefaultValue: 30, maxValue: 80 },
-    { name: 'quick-links-strong', childDefaultValue: 20, maxValue: 80 },
-    { name: 'quick-links-subtle', childDefaultValue: 80, maxValue: MAX_TRANSPARENCY },
-    { name: 'quick-links-tooltip', childDefaultValue: 50, maxValue: 80 },
-  ])
-}
-
-function applyQuickLinksBackdropBlur(value: number) {
-  setBackdropBlurVariable('quick-links', value)
-  setBackdropBlurVariable('quick-links-tooltip', value)
-  applyDerivedBackdropBlurVariables(value, defaultSettings.perf.quickLinks.blurIntensity, [
-    { name: 'quick-links-launchpad', childDefaultValue: 40 },
-  ])
-}
-
-function applyYiyanTransparency(value: number) {
-  setTransparencyVariable('yiyan', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.yiyan.transparency, [
-    { name: 'yiyan-control', childDefaultValue: 60, maxValue: 80 },
-  ])
-}
-
-function applyYiyanBackdropBlur(value: number) {
-  setBackdropBlurVariable('yiyan', value)
-}
-
-function applyActionBtnsTransparency(value: number) {
-  setTransparencyVariable('action-btns', value)
-  applyDerivedTransparencyVariables(value, defaultSettings.perf.actionBtns.transparency, [
-    { name: 'action-btns-hover', childDefaultValue: 60, maxValue: 80 },
-    { name: 'action-btns-menu', childDefaultValue: 20, maxValue: 80 },
-  ])
-}
-
-function applyActionBtnsBackdropBlur(value: number) {
-  setBackdropBlurVariable('action-btns', value)
-  applyDerivedBackdropBlurVariables(value, defaultSettings.perf.actionBtns.blurIntensity, [
-    { name: 'action-btns-menu', childDefaultValue: 10 },
-  ])
-}
-
-function getEnabledTransparency(config: { transparent: boolean; transparency: number }) {
-  return config.transparent ? config.transparency : 0
-}
-
-function getEnabledBackdropBlur(config: {
-  transparent: boolean
-  transparency: number
-  blur: boolean
-  blurIntensity: number
-}) {
-  return config.transparent && config.transparency > 0 && config.blur ? config.blurIntensity : 0
 }
 
 /**
@@ -296,53 +169,48 @@ export function useThemeWatcher() {
     { immediate: true },
   )
 
-  const transparencyWatchers = [
-    {
-      source: () => getEnabledTransparency(settings.perf.bookmark),
-      apply: applyBookmarkTransparency,
-    },
-    { source: () => getEnabledTransparency(settings.perf.dialog), apply: applyDialogTransparency },
-    {
-      source: () => getEnabledTransparency(settings.perf.searchBar),
-      apply: applySearchTransparency,
-    },
-    {
-      source: () => getEnabledTransparency(settings.perf.quickLinks),
-      apply: applyQuickLinksTransparency,
-    },
-    { source: () => getEnabledTransparency(settings.perf.yiyan), apply: applyYiyanTransparency },
-    {
-      source: () => getEnabledTransparency(settings.perf.actionBtns),
-      apply: applyActionBtnsTransparency,
-    },
-  ]
+  for (const { key, prefix, transparency, blur } of surfaces) {
+    const defaults = defaultSettings.perf[key]
+    const enabledTransparency = () => {
+      const config = settings.perf[key]
+      return config.transparent ? config.transparency : 0
+    }
+    watch(
+      enabledTransparency,
+      (value) => {
+        setTransparency(prefix, value)
+        for (const [suffix, childDefault, max = 80, offset = 0] of transparency) {
+          const base = defaults.transparency + offset
+          const adjusted = value + offset
+          const derived =
+            adjusted <= base ? (adjusted * childDefault) / base : adjusted + childDefault - base
+          setTransparency(`${prefix}-${suffix}`, roundedWithin(derived, max))
+        }
+      },
+      { immediate: true },
+    )
 
-  const backdropBlurWatchers = [
-    {
-      source: () => getEnabledBackdropBlur(settings.perf.bookmark),
-      apply: applyBookmarkBackdropBlur,
-    },
-    { source: () => getEnabledBackdropBlur(settings.perf.dialog), apply: applyDialogBackdropBlur },
-    {
-      source: () => getEnabledBackdropBlur(settings.perf.searchBar),
-      apply: applySearchBackdropBlur,
-    },
-    {
-      source: () => getEnabledBackdropBlur(settings.perf.quickLinks),
-      apply: applyQuickLinksBackdropBlur,
-    },
-    { source: () => getEnabledBackdropBlur(settings.perf.yiyan), apply: applyYiyanBackdropBlur },
-    {
-      source: () => getEnabledBackdropBlur(settings.perf.actionBtns),
-      apply: applyActionBtnsBackdropBlur,
-    },
-  ]
-
-  for (const { source, apply } of transparencyWatchers) {
-    watch(source, apply, { immediate: true })
-  }
-
-  for (const { source, apply } of backdropBlurWatchers) {
-    watch(source, apply, { immediate: true })
+    watch(
+      () => {
+        const config = settings.perf[key]
+        return enabledTransparency() > 0 && config.blur ? config.blurIntensity : 0
+      },
+      (value) => {
+        setBlur(prefix, value)
+        for (const [suffix, childDefault] of blur) {
+          const derived =
+            childDefault === undefined
+              ? value
+              : roundedWithin(
+                  defaults.blurIntensity > 0
+                    ? (value * childDefault) / defaults.blurIntensity
+                    : value,
+                  40,
+                )
+          setBlur(`${prefix}-${suffix}`, derived)
+        }
+      },
+      { immediate: true },
+    )
   }
 }

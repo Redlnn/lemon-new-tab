@@ -3,6 +3,13 @@ import type { SettingsSchemaV10, SettingsSchemaV11 } from '../types'
 
 import type { PartialSettings } from './partial.ts'
 
+function withSurfaceDefaults<T>(
+  previous: T,
+  { transparency, blurIntensity }: { transparency: number; blurIntensity: number },
+) {
+  return { ...previous, transparency, blurIntensity }
+}
+
 export function migrateFromVer10To11(old: SettingsSchemaV10): SettingsSchemaV11
 export function migrateFromVer10To11(
   old: PartialSettings<SettingsSchemaV10>,
@@ -74,36 +81,12 @@ export function migrateFromVer10To11(
     },
     perf: {
       ...restPerf,
-      bookmark: {
-        ...restPerf.bookmark,
-        transparency: defaultSettings.perf.bookmark.transparency,
-        blurIntensity: defaultSettings.perf.bookmark.blurIntensity,
-      },
-      dialog: {
-        ...restPerf.dialog,
-        transparency: defaultSettings.perf.dialog.transparency,
-        blurIntensity: defaultSettings.perf.dialog.blurIntensity,
-      },
-      quickLinks: {
-        ...perfShortcut,
-        transparency: defaultSettings.perf.quickLinks.transparency,
-        blurIntensity: defaultSettings.perf.quickLinks.blurIntensity,
-      },
-      searchBar: {
-        ...restPerf.searchBar,
-        transparency: defaultSettings.perf.searchBar.transparency,
-        blurIntensity: defaultSettings.perf.searchBar.blurIntensity,
-      },
-      yiyan: {
-        ...restPerf.yiyan,
-        transparency: defaultSettings.perf.yiyan.transparency,
-        blurIntensity: defaultSettings.perf.yiyan.blurIntensity,
-      },
-      actionBtns: {
-        ...restPerf.actionBtns,
-        transparency: defaultSettings.perf.actionBtns.transparency,
-        blurIntensity: defaultSettings.perf.actionBtns.blurIntensity,
-      },
+      bookmark: withSurfaceDefaults(restPerf.bookmark, defaultSettings.perf.bookmark),
+      dialog: withSurfaceDefaults(restPerf.dialog, defaultSettings.perf.dialog),
+      quickLinks: withSurfaceDefaults(perfShortcut, defaultSettings.perf.quickLinks),
+      searchBar: withSurfaceDefaults(restPerf.searchBar, defaultSettings.perf.searchBar),
+      yiyan: withSurfaceDefaults(restPerf.yiyan, defaultSettings.perf.yiyan),
+      actionBtns: withSurfaceDefaults(restPerf.actionBtns, defaultSettings.perf.actionBtns),
     },
     version: 11,
   }

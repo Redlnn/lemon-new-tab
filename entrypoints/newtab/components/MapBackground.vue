@@ -52,36 +52,26 @@ watch(
 
 <template>
   <div
-    class="map-background"
+    class="dynamic-background map-background"
     :class="{
       'map-background--waiting': disableEntrance && !firstFrameReady,
       'map-background--fade': disableEntrance && settings.perf.bgSwitchAnim,
     }"
     aria-hidden="true"
   >
-    <canvas ref="background" class="map-background__canvas map-background__paper"></canvas>
+    <canvas ref="background" class="dynamic-background__canvas map-background__paper"></canvas>
     <canvas
       ref="coast"
-      class="map-background__canvas map-background__coast"
+      class="dynamic-background__canvas map-background__coast"
       @webglcontextlost="getRenderer()?.loseCoastContext()"
     ></canvas>
-    <canvas ref="details" class="map-background__canvas"></canvas>
-    <canvas ref="canvas" class="map-background__canvas"></canvas>
+    <canvas ref="details" class="dynamic-background__canvas"></canvas>
+    <canvas ref="canvas" class="dynamic-background__canvas"></canvas>
   </div>
 </template>
 
 <style>
-.map-background,
-.map-background__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
 .map-background {
-  overflow: hidden;
-  pointer-events: none;
   background: #efdcae;
 }
 

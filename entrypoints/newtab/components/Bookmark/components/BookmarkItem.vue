@@ -5,14 +5,12 @@ import { useDraggable, useDroppable } from '@dnd-kit/vue'
 import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Dismiss12Regular from '~icons/fluent/dismiss-12-regular'
-import Incognito16Regular from '~icons/fluent/incognito-16-regular'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 import EditOutlined from '~icons/ic/outline-edit'
 import ContentCopyRound from '~icons/ic/round-content-copy'
 import DeleteOutlineRound from '~icons/ic/round-delete-outline'
 import DragIndicatorRound from '~icons/ic/round-drag-indicator'
 import FolderOpenRound from '~icons/ic/round-folder-open'
-import OpenInNewRound from '~icons/ic/round-open-in-new'
 
 import { browser, type Browser } from 'wxt/browser'
 
@@ -20,7 +18,7 @@ import { getFaviconURL } from '@/shared/media'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
-import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
+import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import {
   BOOKMARK_ACTIVE_MAP,
   BOOKMARK_OPENED_MENU_CLOSE_FN,
@@ -29,7 +27,7 @@ import {
   OPEN_QUICK_LINK_GROUP_SELECT_DIALOG,
 } from '@newtab/shared/keys'
 import { isHasTouchDevice, isTouchEvent } from '@newtab/shared/touch'
-import { isSafeUrl, isValidUrl } from '@newtab/shared/utils'
+import { isValidUrl } from '@newtab/shared/utils'
 
 import { useBookmarkItemContext } from '../composables/bookmarkItemContext'
 import {
@@ -193,24 +191,8 @@ onLongPress(itemRef, (event) => {
   }
 })
 
-function openInNewTab() {
-  if (!props.node.url) return
-  open(props.node.url, '_blank')
-}
-
-function openInNewWindow() {
-  if (!props.node.url || !isSafeUrl(props.node.url)) return
-  browser.windows.create({ url: props.node.url })
-}
-
-async function openInIncognitoWindow() {
-  if (!props.node.url || !isSafeUrl(props.node.url)) return
-  await openUrlInIncognitoWindow(props.node.url)
-}
-
-function copyLink() {
-  if (!props.node.url) return
-  navigator.clipboard.writeText(props.node.url)
+function openInNewTab(url: string) {
+  open(url, '_blank')
 }
 
 async function addToQuickLinks() {
@@ -385,18 +367,7 @@ function collapseOther(_e: Event | undefined, all: boolean = false) {
       <template #dropdown>
         <el-dropdown-menu class="noselect">
           <template v-if="!isFolder">
-            <el-dropdown-item :icon="OpenInNewRound" @click="openInNewTab">
-              <span>{{ t('settings:common.openInNewTab') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item :icon="OpenInNewRound" @click="openInNewWindow">
-              <span>{{ t('settings:common.openInNewWindow') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item :icon="Incognito16Regular" @click="openInIncognitoWindow">
-              <span>{{ t('settings:common.openInIncognitoWindow') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item :icon="ContentCopyRound" divided @click="copyLink">
-              <span>{{ t('settings:common.copyLink') }}</span>
-            </el-dropdown-item>
+            <link-menu-actions :url="node.url || undefined" divide-copy @open-tab="openInNewTab" />
             <el-dropdown-item :icon="Pin12Regular" @click="addToQuickLinks">
               <span>{{ t('bookmark.addToQuickLinks') }}</span>
             </el-dropdown-item>

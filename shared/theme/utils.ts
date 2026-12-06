@@ -10,49 +10,20 @@ export function isValidHexColor(input: string): boolean {
  * 将 #RGB/#RGBA 规范化为 #RRGGBB/#RRGGBBAA
  */
 export function normalizeTo6Hex(color: string): string {
-  const hex = color.slice(1) // 去掉 #
-  const len = hex.length
-
-  // 如果已经是 6 位或 8 位,直接返回
-  if (len === 6 || len === 8) {
-    return color
-  }
-
-  // 如果是 3 位或 4 位,展开每一位
-  // #RGB -> #RRGGBB, #RGBA -> #RRGGBBAA
-  if (len === 3) {
-    const r = hex[0],
-      g = hex[1],
-      b = hex[2]
-    return `#${r}${r}${g}${g}${b}${b}`
-  }
-  if (len === 4) {
-    const r = hex[0],
-      g = hex[1],
-      b = hex[2],
-      a = hex[3]
-    return `#${r}${r}${g}${g}${b}${b}${a}${a}`
-  }
-
-  return color
+  if (color.length !== 4 && color.length !== 5) return color
+  let expanded = '#'
+  for (let i = 1; i < color.length; i++) expanded += color[i]! + color[i]!
+  return expanded
 }
 
 export function hex2rgba(color: string): Rgba {
-  // 先规范化
-  const normalized = normalizeTo6Hex(color)
-  const hex = normalized.slice(1) // 去掉 #
-
-  const r = Number.parseInt(hex.slice(0, 2), 16)
-  const g = Number.parseInt(hex.slice(2, 4), 16)
-  const b = Number.parseInt(hex.slice(4, 6), 16)
-
-  // 如果有 alpha 通道
-  let a = 255
-  if (hex.length === 8) {
-    a = Number.parseInt(hex.slice(6, 8), 16)
+  const hex = normalizeTo6Hex(color).slice(1)
+  return {
+    r: Number.parseInt(hex.slice(0, 2), 16),
+    g: Number.parseInt(hex.slice(2, 4), 16),
+    b: Number.parseInt(hex.slice(4, 6), 16),
+    a: hex.length === 8 ? Number.parseInt(hex.slice(6, 8), 16) : 255,
   }
-
-  return { r, g, b, a }
 }
 
 /**

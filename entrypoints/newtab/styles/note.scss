@@ -61,7 +61,7 @@
     cursor: pointer;
     background-color: var(--note-back-background);
     border: none;
-    border-radius: var(--le-radius-surface, 15px);
+    border-radius: var(--le-radius-surface);
     box-shadow: var(--el-box-shadow-light);
     transition: var(--el-transition-duration-fast) ease;
 

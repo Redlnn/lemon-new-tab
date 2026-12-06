@@ -15,7 +15,8 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 
 import SettingsDetailView from './components/SettingsDetailView.vue'
 import SettingsMenuView from './components/SettingsMenuView.vue'
-import { MENU_ITEMS, SettingsRoute, useSettingsRouter } from './composables/useSettingsRouter'
+import { SETTINGS_PAGES, type SettingsRoute } from './composables/SettingsAsyncViews'
+import { useSettingsRouter } from './composables/useSettingsRouter'
 
 const MOBILE_BREAKPOINT = 600
 const COLLAPSE_BREAKPOINT = 850
@@ -35,12 +36,11 @@ const scrollPositions = { menu: 0, detail: 0 }
 const isMobile = computed(() => windowWidth.value < MOBILE_BREAKPOINT)
 const isCollapse = computed(() => windowWidth.value < COLLAPSE_BREAKPOINT && !isMobile.value)
 
-router.reset(isMobile.value ? SettingsRoute.MENU : SettingsRoute.THEME)
+router.reset(isMobile.value ? 'menu' : 'theme')
 
 const currentPageTitle = computed(() => {
-  if (router.isAtMenu.value) return t('title')
-  const item = MENU_ITEMS.find((i) => i.key === router.currentRoute.value)
-  return item?.titleKey ? t(item.titleKey) : t('title')
+  const route = router.currentRoute.value
+  return t(route === 'menu' ? 'title' : SETTINGS_PAGES[route].titleKey)
 })
 
 const slideTransitionName = computed(() =>
@@ -83,7 +83,7 @@ const handleBack = () => {
     router.back()
   } else if (isMobile.value) {
     // 边缘情况：如果没有历史记录（如从桌面端切换到移动端），直接重置到 menu
-    router.reset(SettingsRoute.MENU)
+    router.reset('menu')
   }
 }
 
@@ -93,7 +93,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
     const isNowMobile = newWidth < MOBILE_BREAKPOINT
     if (wasMobile !== isNowMobile) {
       if (opened.value) rememberScrollPositions()
-      if (!isNowMobile && router.isAtMenu.value) router.reset(SettingsRoute.THEME)
+      if (!isNowMobile && router.isAtMenu.value) router.reset('theme')
       if (opened.value) void restoreScrollPositions()
     }
   }

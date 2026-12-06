@@ -82,7 +82,7 @@ const opened = defineModel<boolean>({ required: true })
       background-position: center;
       background-size: 80%;
       border: var(--el-border);
-      border-radius: var(--le-radius-surface, 15px);
+      border-radius: var(--le-radius-surface);
     }
   }
 
@@ -99,7 +99,7 @@ const opened = defineModel<boolean>({ required: true })
     font-size: var(--el-font-size-small);
     color: var(--el-color-primary);
     background-color: color-mix(in oklch, var(--el-color-primary-light-8), transparent 10%);
-    border-radius: var(--le-radius-tiny, 5px);
+    border-radius: var(--le-radius-tiny);
   }
 
   .ext-links {

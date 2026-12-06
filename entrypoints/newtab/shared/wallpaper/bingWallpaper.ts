@@ -5,9 +5,9 @@ import i18next from 'i18next'
 import { isImageFile } from '@/shared/media'
 import enhancedFetch from '@/shared/network/fetch'
 import { type BingWallpaperResolution, useSettingsStore } from '@/shared/settings'
+import { idbDelete, idbSet } from '@/shared/storage/idb'
 
 import { type BingWallpaperInfo, bingInfoCache } from './bingInfoCache'
-import { useBingWallpaperStorge } from './wallpaperStorge'
 import { useWallpaperUrlStore } from './wallpaperUrlStore'
 
 interface BingWallpaperImage {
@@ -190,7 +190,7 @@ class BingWallpaperURLGetter {
       title: '',
       lastCheckTime: 0,
     })
-    if (id) await useBingWallpaperStorge.removeItem(id)
+    if (id) await idbDelete('wallpaperBing', id)
     await settings.save()
     return null
   }
@@ -292,10 +292,10 @@ class BingWallpaperURLGetter {
       cachedResolution: bing.cachedResolution,
     }
     const newId = crypto.randomUUID()
-    await useBingWallpaperStorge.setItem(newId, blob)
+    await idbSet('wallpaperBing', newId, blob)
 
     if (!isLatest()) {
-      await useBingWallpaperStorge.removeItem(newId)
+      await idbDelete('wallpaperBing', newId)
       return false
     }
 
@@ -314,7 +314,7 @@ class BingWallpaperURLGetter {
         current.updateDate = previous.updateDate
         current.cachedResolution = previous.cachedResolution
       }
-      await useBingWallpaperStorge.removeItem(newId)
+      await idbDelete('wallpaperBing', newId)
       throw error
     }
 
@@ -332,7 +332,7 @@ class BingWallpaperURLGetter {
 
     if (previous.id && previous.id !== newId && settings.background.bing.id === newId) {
       try {
-        await useBingWallpaperStorge.removeItem(previous.id)
+        await idbDelete('wallpaperBing', previous.id)
       } catch (error) {
         console.warn('[bing-wallpaper] Failed to remove the previous wallpaper:', error)
       }

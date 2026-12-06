@@ -6,18 +6,18 @@ import ChevronRight20Filled from '~icons/fluent/chevron-right-20-filled'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 import FolderArrowRight16Regular from '~icons/fluent/folder-arrow-right-16-regular'
-import Incognito16Regular from '~icons/fluent/incognito-16-regular'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 import Star12Regular from '~icons/fluent/star-12-regular'
 import BlockRound from '~icons/ic/round-block'
-import ContentCopyRound from '~icons/ic/round-content-copy'
-import OpenInNewRound from '~icons/ic/round-open-in-new'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { useSettingsStore } from '@/shared/settings'
 
+import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
+
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
 import type { CtxQuickLinkItem } from '../composables/useQuickLinkContextMenu'
+import { openQuickLinkUrl } from '../utils/quickLink'
 
 const props = withDefaults(
   defineProps<{
@@ -57,10 +57,6 @@ const {
   ctxTriggerRef,
   ctxItem,
   setCtxContext,
-  ctxOpenInNewTab,
-  ctxOpenInNewWindow,
-  ctxOpenInIncognitoWindow,
-  ctxCopyLink,
   ctxCreateBookmark,
   ctxUnpin,
   ctxPin,
@@ -133,34 +129,11 @@ defineExpose({ open, close })
               : t('a11y.addQuickLinksGroup')
           }}</el-dropdown-item
         >
-        <el-dropdown-item
+        <link-menu-actions
           v-if="ctxItem && !isBuiltInApp"
-          :icon="OpenInNewRound"
-          @click="ctxOpenInNewTab"
-        >
-          <span>{{ t('settings:common.openInNewTab') }}</span>
-        </el-dropdown-item>
-        <el-dropdown-item
-          v-if="ctxItem && !isBuiltInApp"
-          :icon="OpenInNewRound"
-          @click="ctxOpenInNewWindow"
-        >
-          <span>{{ t('settings:common.openInNewWindow') }}</span>
-        </el-dropdown-item>
-        <el-dropdown-item
-          v-if="ctxItem && !isBuiltInApp"
-          :icon="Incognito16Regular"
-          @click="ctxOpenInIncognitoWindow"
-        >
-          <span>{{ t('settings:common.openInIncognitoWindow') }}</span>
-        </el-dropdown-item>
-        <el-dropdown-item
-          v-if="ctxItem && !isBuiltInApp"
-          :icon="ContentCopyRound"
-          @click="ctxCopyLink"
-        >
-          <span>{{ t('settings:common.copyLink') }}</span>
-        </el-dropdown-item>
+          :url="ctxItem.url"
+          @open-tab="(url) => openQuickLinkUrl(url, '_blank')"
+        />
         <el-dropdown-item
           v-if="ctxItem && !isBuiltInApp"
           :icon="Star12Regular"

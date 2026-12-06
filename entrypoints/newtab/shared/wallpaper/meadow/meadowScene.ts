@@ -3,6 +3,13 @@ import { createFieldTextures } from '../dynamic/fieldTextures'
 import { snapshotField } from '../dynamic/fieldTransition'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import {
+  createNoiseTexture,
+  createSceneContext,
+  createSceneProgram,
+  fullscreenVertexShader,
+} from '../dynamic/webgl'
+
 export type MeadowAssets = {
   boy: string
   boyRun: string
@@ -24,7 +31,7 @@ type MeadowDependencies = {
   createCharacters: typeof import('./meadowCharacters').createMeadowCharacters
 }
 export type MeadowRegion = { x: number; y: number; w: number; h: number }
-export type MeadowProgram = { p: WebGLProgram; U: Record<string, WebGLUniformLocation> }
+export type MeadowProgram = ReturnType<typeof createSceneProgram>
 type MeadowBounds = { left: number; top: number; width: number; height: number }
 type MeadowOptions = {
   cloudSize: number
@@ -54,15 +61,7 @@ export function createDynamicScene(
   disableEntrance = false,
 ) {
   const ocean = !!scene.ocean
-  const context = cv.getContext('webgl2', {
-    antialias: false,
-    alpha: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power',
-  })
-  if (!context) throw new Error('WebGL2 unavailable')
-  const gl: WebGL2RenderingContext = context
+  const gl = createSceneContext(cv)
   let disposed = false
   let initialized = false
   const pendingImages = new Set<HTMLImageElement>()
@@ -111,17 +110,10 @@ export function createDynamicScene(
       H = innerHeight,
       Gw = 1,
       Gh = 1
-    const buildNoise = () => terrain.resize(Gw, Gh)
 
     /* ======================================================================
    着色器
    ====================================================================== */
-    const VS = `#version 300 es
-void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
-}`
-
     const FS = `#version 300 es
 precision highp float;
 precision highp int;
@@ -333,33 +325,7 @@ void main() {
 #endif
 }`
 
-    const program = (fs: string) => {
-      const mk = (type: number, src: string) => {
-        const s = gl.createShader(type)
-        if (!s) throw new Error('Could not create shader')
-        gl.shaderSource(s, src)
-        gl.compileShader(s)
-        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
-          console.error(gl.getShaderInfoLog(s))
-          throw new Error('shader')
-        }
-        return s
-      }
-      const p = gl.createProgram()
-      if (!p) throw new Error('Could not create program')
-      gl.attachShader(p, mk(gl.VERTEX_SHADER, VS))
-      gl.attachShader(p, mk(gl.FRAGMENT_SHADER, fs))
-      gl.linkProgram(p)
-      if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-        throw new Error(gl.getProgramInfoLog(p) || 'Shader linking failed')
-      const U: Record<string, WebGLUniformLocation> = {}
-      const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS)
-      for (let i = 0; i < n; i++) {
-        const nm = gl.getActiveUniform(p, i)!.name.replace(/\[0\]$/, '')
-        U[nm] = gl.getUniformLocation(p, nm)!
-      }
-      return { p, U }
-    }
+    const program = (fragment: string) => createSceneProgram(gl, fullscreenVertexShader, fragment)
     const source = ocean ? FS.replace('#version 300 es', '#version 300 es\n#define OCEAN') : FS
     const PR = program(source)
     const groundPR = program(
@@ -379,20 +345,6 @@ void main() {
     const whaleTexture = scene.ocean
       ? scene.ocean.createWhaleTexture(gl, scene.ocean.whale, pendingImages, () => disposed)
       : null
-
-    let noiseTex: WebGLTexture | null = null
-
-    const buildNoiseTex = () => {
-      const { S, d } = makeNoiseImage()
-      noiseTex = gl.createTexture()
-      gl.bindTexture(gl.TEXTURE_2D, noiseTex)
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d)
-      gl.generateMipmap(gl.TEXTURE_2D)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
-    }
 
     const fieldTextures = createFieldTextures(gl)
     const ftex = fieldTextures.textures
@@ -930,7 +882,7 @@ void main() {
         if (actorCount) oceanActors.upload(actorCount * 2)
       }
       const configurePass = (renderer: MeadowProgram) => {
-        const { p, U } = renderer
+        const { program: p, uniforms: U } = renderer
         gl.useProgram(p)
         gl.viewport(0, 0, cv.width, cv.height)
         gl.activeTexture(gl.TEXTURE9)
@@ -1020,7 +972,7 @@ void main() {
           catPR = program(FS.replace('#version 300 es', '#version 300 es\n#define MEADOW_CAT'))
         const catPass = (actor ? catActorPR : catPR)!
         configurePass(catPass)
-        const { U } = catPass
+        const { uniforms: U } = catPass
         gl.activeTexture(gl.TEXTURE8)
         gl.uniform1i(U.uCat!, 8)
         gl.enable(gl.SCISSOR_TEST)
@@ -1090,14 +1042,14 @@ void main() {
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
         throw new Error('Could not create meadow framebuffer')
       gl.viewport(0, 0, pixelWidth, pixelHeight)
-      gl.useProgram(groundPR.p)
+      gl.useProgram(groundPR.program)
       gl.activeTexture(gl.TEXTURE0)
       gl.bindTexture(gl.TEXTURE_2D, noiseTex)
-      gl.uniform1i(groundPR.U.uNoise!, 0)
-      gl.uniform2f(groundPR.U.uRes!, pixelWidth / scale, pixelHeight / scale)
-      gl.uniform1f(groundPR.U.uScale!, scale)
-      gl.uniform1f(groundPR.U.uSeed!, (seed % 997) * 0.37)
-      gl.uniform1f(groundPR.U.uNight!, P.night)
+      gl.uniform1i(groundPR.uniforms.uNoise!, 0)
+      gl.uniform2f(groundPR.uniforms.uRes!, pixelWidth / scale, pixelHeight / scale)
+      gl.uniform1f(groundPR.uniforms.uScale!, scale)
+      gl.uniform1f(groundPR.uniforms.uSeed!, (seed % 997) * 0.37)
+      gl.uniform1f(groundPR.uniforms.uNight!, P.night)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
       gl.bindFramebuffer(gl.FRAMEBUFFER, null)
       // 保留旧画面直到新缓存准备好；修改画布尺寸后由调用方同一任务内立即重绘。
@@ -1124,7 +1076,7 @@ void main() {
       regions = bounds ? [{ x: bounds.left, y: bounds.top, w: bounds.width, h: bounds.height }] : []
       Gw = Math.ceil(W / STEP) + 2
       Gh = Math.ceil(H / STEP) + 2
-      buildNoise()
+      terrain.resize(Gw, Gh)
       fieldTextures.resize(Gw, Gh)
       if (oldFrom && oldTo) {
         const empty = P.sigma * (Math.sqrt(30) - Math.sqrt(-Math.log(0.35)))
@@ -1194,8 +1146,10 @@ void main() {
       stepSkyClouds(dt)
       drawScene(sceneNow, dt)
     }
-    buildNoiseTex()
+    const noiseTex = createNoiseTexture(gl, makeNoiseImage())
     return {
+      // Context loss can invalidate a lazy shader before the canvas dispatches its loss event.
+      isContextLost: () => gl.isContextLost(),
       resize,
       resizeViewport,
       draw,

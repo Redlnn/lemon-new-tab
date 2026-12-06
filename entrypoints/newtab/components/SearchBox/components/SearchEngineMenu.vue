@@ -74,11 +74,7 @@ function showEngineToast() {
   hideToastLater()
 }
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.searchBar.transparent,
-  transparency: settings.perf.searchBar.transparency,
-  blur: settings.perf.searchBar.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.searchBar)
 
 const popperPerfClass = perf('search-engine-menu')
 const popperStyle = computed(() => ({

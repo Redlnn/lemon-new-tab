@@ -6,7 +6,9 @@ import type { ActionBtnPosition, MainPositionType } from '@/shared/settings/type
 
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
+import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
@@ -53,12 +55,8 @@ function selectActionBtn(pos: ActionBtnPosition) {
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.position')"
-      :summary="t('common.sections.summary.position')"
-      mobile-open
-    >
+  <div class="settings-page-grid">
+    <SettingsSection section="position" mobile-open>
       <!-- main 区域位置 -->
       <div class="settings__item settings__item--horizontal settings__item--with-note">
         <div class="settings__label">{{ t('layout.mainPosition.label') }}</div>
@@ -84,23 +82,13 @@ function selectActionBtn(pos: ActionBtnPosition) {
           {{ t('layout.mainPosition.bottomNote') }}
         </p>
       </div>
-      <div
+      <SettingsNumberSlider
         v-if="settings.layout.mainPosition.type !== 'center'"
-        class="settings__item settings__item--vertical"
-      >
-        <div class="settings__label">
-          {{ t(mainPositionValueLabel) }}
-        </div>
-        <el-slider
-          v-model="settings.layout.mainPosition.value"
-          :min="0"
-          :max="mainPositionUsesDvh ? 80 : 500"
-          :step="mainPositionUsesDvh ? 1 : 10"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
+        v-model="settings.layout.mainPosition.value"
+        :max="mainPositionUsesDvh ? 80 : 500"
+        :step="mainPositionUsesDvh ? 1 : 10"
+        :label="t(mainPositionValueLabel)"
+      />
 
       <!-- 功能按钮位置 -->
       <div class="settings__item settings__item--vertical">
@@ -110,12 +98,8 @@ function selectActionBtn(pos: ActionBtnPosition) {
             v-for="opt in actionBtnOptions"
             :key="opt.value"
             type="button"
-            class="layout-corner-btn"
+            class="settings-option"
             :aria-pressed="settings.layout.actionBtnPosition === opt.value"
-            :class="{
-              'layout-corner-btn--active': settings.layout.actionBtnPosition === opt.value,
-              'layout-corner-btn--disabled': dockEnabled && !opt.topOnly,
-            }"
             :disabled="dockEnabled && !opt.topOnly"
             @click="selectActionBtn(opt.value)"
           >
@@ -128,28 +112,24 @@ function selectActionBtn(pos: ActionBtnPosition) {
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.behavior')"
-      :summary="t('common.sections.summary.behavior')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('layout.minimalModeOnDoubleClick') }}</div>
-        <el-switch v-model="settings.layout.minimalModeOnDoubleClick" />
-      </div>
+    <SettingsSection section="behavior" grid>
+      <SettingsSwitch
+        v-model="settings.layout.minimalModeOnDoubleClick"
+        :label="t('layout.minimalModeOnDoubleClick')"
+      />
 
       <!-- 不活动时淡出（UI 仅在此处，storage path 仍为 theme.idleHide） -->
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('theme.idleHide') }}</div>
-        <el-switch v-model="settings.theme.idleHide" :disabled="isOnlyTouchDevice" />
-      </div>
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('theme.keepClockVisibleOnIdle') }}</div>
-        <el-switch
-          v-model="settings.theme.keepClockVisibleOnIdle"
-          :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
-        />
-      </div>
+      <SettingsSwitch
+        v-model="settings.theme.idleHide"
+        :disabled="isOnlyTouchDevice"
+        :label="t('theme.idleHide')"
+      />
+      <SettingsSwitch
+        class="settings-control-wide"
+        v-model="settings.theme.keepClockVisibleOnIdle"
+        :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
+        :label="t('theme.keepClockVisibleOnIdle')"
+      />
       <el-alert
         v-if="isOnlyTouchDevice"
         :title="t('common.touchDeviceDisabledNote')"
@@ -160,83 +140,39 @@ function selectActionBtn(pos: ActionBtnPosition) {
     </SettingsSection>
 
     <!-- 圆角设置集中入口 -->
-    <SettingsSection
-      :title="t('common.sections.radius')"
-      :summary="t('common.sections.summary.radius')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('search.borderRadius') }} (%)</div>
-        <el-slider
-          v-model="settings.search.borderRadius"
-          :min="0"
-          :max="50"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div v-if="settings.quickLinks.enabled" class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('layout.quickLinksIconBorderRadius') }} (%)</div>
-        <el-slider
-          v-model="settings.quickLinks.iconBorderRadius"
-          :min="0"
-          :max="50"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div v-if="dockEnabled" class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('layout.dockBorderRadius') }} (px)</div>
-        <el-slider
-          v-model="settings.dock.borderRadius"
-          :min="0"
-          :max="40"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('layout.actionBtn.borderRadius') }} (%)</div>
-        <el-slider
-          v-model="settings.layout.actionBtnBorderRadius"
-          :min="0"
-          :max="50"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('yiyan.borderRadius') }} (px)</div>
-        <el-slider
-          v-model="settings.yiyan.borderRadius"
-          :min="0"
-          :max="40"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('layout.globalBorderRadius') }} (px)</div>
-        <el-slider
-          v-model="settings.layout.globalBorderRadius"
-          :min="0"
-          :max="40"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
+    <SettingsSection section="radius" grid>
+      <SettingsNumberSlider
+        v-model="settings.search.borderRadius"
+        :max="50"
+        :label="`${t('search.borderRadius')} (%)`"
+      />
+      <SettingsNumberSlider
+        v-if="settings.quickLinks.enabled"
+        v-model="settings.quickLinks.iconBorderRadius"
+        :max="50"
+        :label="`${t('layout.quickLinksIconBorderRadius')} (%)`"
+      />
+      <SettingsNumberSlider
+        v-if="dockEnabled"
+        v-model="settings.dock.borderRadius"
+        :max="40"
+        :label="`${t('layout.dockBorderRadius')} (px)`"
+      />
+      <SettingsNumberSlider
+        v-model="settings.layout.actionBtnBorderRadius"
+        :max="50"
+        :label="`${t('layout.actionBtn.borderRadius')} (%)`"
+      />
+      <SettingsNumberSlider
+        v-model="settings.yiyan.borderRadius"
+        :max="40"
+        :label="`${t('yiyan.borderRadius')} (px)`"
+      />
+      <SettingsNumberSlider
+        v-model="settings.layout.globalBorderRadius"
+        :max="40"
+        :label="`${t('layout.globalBorderRadius')} (px)`"
+      />
     </SettingsSection>
   </div>
 </template>
@@ -247,37 +183,5 @@ function selectActionBtn(pos: ActionBtnPosition) {
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   margin: 8px 0;
-}
-
-.layout-corner-btn {
-  padding: 12px 8px;
-  font-size: var(--el-font-size-extra-small);
-  color: var(--el-text-color-regular);
-  cursor: pointer;
-  background-color: var(--settings-option-background);
-  border: 1.5px solid var(--el-border-color);
-  border-radius: var(--le-radius-inner, 10px);
-  transition:
-    border-color var(--el-transition-duration-fast) ease,
-    background-color var(--el-transition-duration-fast) ease,
-    color var(--el-transition-duration-fast) ease;
-
-  &:hover:not(:disabled) {
-    color: var(--el-color-primary);
-    border-color: var(--el-color-primary-light-3);
-  }
-
-  &--active {
-    color: var(--el-color-primary);
-    background-color: var(--settings-option-active-background);
-    border-color: var(--el-color-primary);
-  }
-
-  &--disabled {
-    color: var(--el-text-color-disabled);
-    cursor: not-allowed;
-    background-color: var(--settings-option-background);
-    opacity: 0.6;
-  }
 }
 </style>

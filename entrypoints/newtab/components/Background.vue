@@ -735,9 +735,22 @@ html.dark .background-wrapper {
   --background-mask-color: var(--mask-color__night);
 }
 
+.dynamic-background,
+.dynamic-background__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dynamic-background {
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .background-container {
   position: absolute;
-  inset: calc(var(--blur-intensity) * -2 - var(--parallax-inset, 0px));
+  inset: calc(var(--blur-intensity) * -2 - var(--parallax-inset));
   z-index: -2;
   filter: var(--background-filter);
   transition:

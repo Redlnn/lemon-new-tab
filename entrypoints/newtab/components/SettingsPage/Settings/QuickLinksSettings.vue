@@ -2,27 +2,24 @@
 import { useMediaQuery } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
-import RestoreRound from '~icons/ic/round-restore'
 
 import { useSettingsStore } from '@/shared/settings'
-import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
+import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
+import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
+import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
+import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 const isNarrowScreen = useMediaQuery('(width < 599px)')
 
 const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA
-const isChrome = import.meta.env.CHROME
 const settings = useSettingsStore()
-
-async function restoreDefaultTopSites() {
-  await blockedTopSitesStorage.setValue([])
-  location.reload()
-}
 
 function handleUseScrollChange(enabled: boolean | string | number) {
   settings.quickLinks.useScroll = Boolean(enabled)
@@ -33,44 +30,21 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.general')"
-      :summary="t('common.sections.summary.general')"
-      content-class="settings-control-grid"
-      mobile-open
-    >
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('newtab:common.enable') }}</div>
-        <el-switch
-          v-model="settings.quickLinks.enabled"
-          :disabled="settings.dock.replaceQuickLinks"
-        />
-      </div>
-      <div
-        class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
-      >
-        <div class="settings__label">{{ t('dock.replaceQuickLinks') }}</div>
-        <el-switch
-          :model-value="settings.dock.replaceQuickLinks"
-          @change="settings.setDockReplaceQuickLinks(Boolean($event))"
-        />
-        <p v-if="settings.dock.replaceQuickLinks" class="settings__item-note">
-          <template v-if="!settings.search.expandAlways">
-            {{ t('dock.replaceQuickLinksTip', { option: t('search.alwaysExpandSearchBar') }) }}
-          </template>
-          {{ t('dock.replaceQuickLinksLayoutTip') }}
-        </p>
-      </div>
+  <div class="settings-page-grid">
+    <SettingsSection section="general" grid mobile-open>
+      <SettingsSwitch
+        class="settings-control-wide"
+        v-model="settings.quickLinks.enabled"
+        :disabled="settings.dock.replaceQuickLinks"
+        :label="t('newtab:common.enable')"
+      />
+      <DockReplacementSwitch />
       <template v-if="settings.quickLinks.enabled">
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('quickLinks.showOnSearchFocus') }}</div>
-          <el-switch v-model="settings.quickLinks.showOnSearchFocus" />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('quickLinks.topSites') }}</div>
-          <el-switch v-model="settings.quickLinks.topSites" />
-        </div>
+        <SettingsSwitch
+          v-model="settings.quickLinks.showOnSearchFocus"
+          :label="t('quickLinks.showOnSearchFocus')"
+        />
+        <SettingsSwitch v-model="settings.quickLinks.topSites" :label="t('quickLinks.topSites')" />
         <QuickLinksGroupingSettings />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">
@@ -82,12 +56,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
       </el-alert>
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.quickLinks.enabled"
-      :title="t('common.sections.behavior')"
-      :summary="t('common.sections.summary.behavior')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection v-if="settings.quickLinks.enabled" section="behavior" grid>
       <div
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
@@ -102,62 +71,34 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
           {{ t(isNarrowScreen ? 'quickLinks.scrollModeTip' : 'quickLinks.pagingModeTip') }}
         </p>
       </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.pinnedIcon') }}</div>
-        <el-switch
-          v-model="settings.quickLinks.pinnedIcon"
-          :disabled="!settings.quickLinks.topSites"
-        />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('common.openInNewTab') }}</div>
-        <el-switch v-model="settings.quickLinks.openInNewTab" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.hideAddButton') }}</div>
-        <el-switch v-model="settings.quickLinks.hideAddButton" />
-      </div>
-      <div v-if="!settings.quickLinks.useScroll" class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.pagingLoop') }}</div>
-        <el-switch v-model="settings.quickLinks.pagingLoop" />
-      </div>
+      <SettingsSwitch
+        v-model="settings.quickLinks.pinnedIcon"
+        :disabled="!settings.quickLinks.topSites"
+        :label="t('quickLinks.pinnedIcon')"
+      />
+      <SettingsSwitch
+        v-model="settings.quickLinks.openInNewTab"
+        :label="t('common.openInNewTab')"
+      />
+      <SettingsSwitch
+        v-model="settings.quickLinks.hideAddButton"
+        :label="t('quickLinks.hideAddButton')"
+      />
+      <SettingsSwitch
+        v-if="!settings.quickLinks.useScroll"
+        v-model="settings.quickLinks.pagingLoop"
+        :label="t('quickLinks.pagingLoop')"
+      />
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.quickLinks.enabled"
-      :title="t('common.sections.appearance')"
-      :summary="t('common.sections.summary.appearance')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.shadow') }}</div>
-        <el-switch v-model="settings.quickLinks.style.shadow" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.border') }}</div>
-        <el-switch v-model="settings.quickLinks.style.border" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('quickLinks.showTitle') }}</div>
-        <el-switch v-model="settings.quickLinks.title.show" />
-      </div>
-      <div
-        class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
-      >
-        <div class="settings__label">{{ t('quickLinks.fallbackToTitleInitial') }}</div>
-        <el-switch v-model="settings.quickLinks.fallbackToTitleInitial" />
-        <p v-if="isChrome" class="settings__item-note">
-          {{ t('quickLinks.fallbackToTitleInitialChromeTip') }}
-        </p>
-      </div>
+    <SettingsSection v-if="settings.quickLinks.enabled" section="appearance" grid>
+      <SettingsSwitch v-model="settings.quickLinks.style.shadow" :label="t('quickLinks.shadow')" />
+      <SettingsSwitch v-model="settings.quickLinks.style.border" :label="t('quickLinks.border')" />
+      <SettingsSwitch v-model="settings.quickLinks.title.show" :label="t('quickLinks.showTitle')" />
+      <FallbackIconSwitch />
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.quickLinks.enabled"
-      :title="t('common.sections.layout')"
-      :summary="t('common.sections.summary.layout')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection v-if="settings.quickLinks.enabled" section="layout" grid>
       <div class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('quickLinks.maxRows') }}</div>
         <el-slider
@@ -192,112 +133,50 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
         show-icon
         :closable="false"
       />
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.iconSize') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.iconSize"
-          :min="30"
-          :max="200"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.iconRatio') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.iconRatio"
-          :min="0.1"
-          :max="1"
-          :step="0.1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.spacing.iconTitleGap') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.spacing.iconTitleGap"
-          :min="0"
-          :max="50"
-          :step="1"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.titleExtraWidth') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.title.extraWidth"
-          :min="0"
-          :max="100"
-          :step="0.5"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.spacing.itemGapX') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.spacing.itemGapX"
-          :min="0"
-          :max="50"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.spacing.itemGapY') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.spacing.itemGapY"
-          :min="0"
-          :max="30"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('quickLinks.marginTop') }}</div>
-        <el-slider
-          v-model="settings.quickLinks.marginTop"
-          :min="10"
-          :max="150"
-          show-input
-          :show-input-controls="false"
-          :show-tooltip="false"
-        />
-      </div>
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.iconSize"
+        :min="30"
+        :max="200"
+        :label="t('quickLinks.iconSize')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.iconRatio"
+        :min="0.1"
+        :max="1"
+        :step="0.1"
+        :label="t('quickLinks.iconRatio')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.spacing.iconTitleGap"
+        :max="50"
+        :label="t('quickLinks.spacing.iconTitleGap')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.title.extraWidth"
+        :max="100"
+        :step="0.5"
+        :label="t('quickLinks.titleExtraWidth')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.spacing.itemGapX"
+        :max="50"
+        :label="t('quickLinks.spacing.itemGapX')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.spacing.itemGapY"
+        :max="30"
+        :label="t('quickLinks.spacing.itemGapY')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.quickLinks.marginTop"
+        :min="10"
+        :max="150"
+        :label="t('quickLinks.marginTop')"
+      />
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.quickLinks.enabled"
-      :title="t('common.sections.data')"
-      :summary="t('common.sections.summary.data')"
-    >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          {{ t('quickLinks.restoreDefault') }}
-          <SyncAvailabilityIcon catalog-key="blockedTopSites" />
-        </div>
-        <el-popconfirm
-          width="220"
-          :confirm-button-text="t('newtab:common.confirm')"
-          :cancel-button-text="t('newtab:common.no')"
-          :icon="RestoreRound"
-          icon-color="#626AEF"
-          :title="t('quickLinks.restoreDefaultTitle')"
-          @confirm="restoreDefaultTopSites()"
-        >
-          <template #reference>
-            <el-button :icon="RestoreRound" circle />
-          </template>
-        </el-popconfirm>
-      </div>
+    <SettingsSection v-if="settings.quickLinks.enabled" section="data">
+      <RestoreTopSitesSetting show-sync />
     </SettingsSection>
   </div>
 </template>

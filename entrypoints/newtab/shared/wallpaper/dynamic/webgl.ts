@@ -1,0 +1,86 @@
+export const fullscreenVertexShader = `#version 300 es
+void main() {
+  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`
+
+export function createSceneContext(canvas: HTMLCanvasElement): WebGL2RenderingContext {
+  const gl = canvas.getContext('webgl2', {
+    antialias: false,
+    alpha: false,
+    depth: false,
+    stencil: false,
+    powerPreference: 'low-power',
+  })
+  if (!gl) throw new Error('WebGL2 unavailable')
+  return gl
+}
+
+export function linkSceneProgram(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+) {
+  const program = gl.createProgram()
+  if (!program) throw new Error('Could not create program')
+
+  const attach = (type: number, source: string) => {
+    const shader = gl.createShader(type)
+    if (!shader) throw new Error('Could not create shader')
+    try {
+      gl.shaderSource(shader, source)
+      gl.compileShader(shader)
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
+        throw new Error(gl.getShaderInfoLog(shader) || 'Shader error')
+      gl.attachShader(program, shader)
+      return shader
+    } finally {
+      // Attached shaders remain live until detached or their program is deleted.
+      gl.deleteShader(shader)
+    }
+  }
+  try {
+    const vertex = attach(gl.VERTEX_SHADER, vertexSource)
+    const fragment = attach(gl.FRAGMENT_SHADER, fragmentSource)
+    gl.linkProgram(program)
+    gl.detachShader(program, vertex)
+    gl.detachShader(program, fragment)
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
+      throw new Error(gl.getProgramInfoLog(program) || 'Shader linking failed')
+    return program
+  } catch (error) {
+    gl.deleteProgram(program)
+    throw error
+  }
+}
+
+export function createSceneProgram(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+) {
+  const program = linkSceneProgram(gl, vertexSource, fragmentSource)
+  const uniforms: Record<string, WebGLUniformLocation> = {}
+  const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
+  for (let i = 0; i < count; i++) {
+    const name = gl.getActiveUniform(program, i)!.name.replace(/\[0\]$/, '')
+    uniforms[name] = gl.getUniformLocation(program, name)!
+  }
+  return { program, uniforms }
+}
+
+export function createNoiseTexture(
+  gl: WebGL2RenderingContext,
+  image: { S: number; d: Uint8Array<ArrayBuffer> },
+) {
+  const noise = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, noise)
+  const { S, d } = image
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d)
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
+  return noise
+}

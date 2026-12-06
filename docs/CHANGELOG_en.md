@@ -23,6 +23,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 
 ### Improvements⚡️
 
+- Refactor and merge duplicate code to reduce code volume and optimize performance
 - Improved the wording in sync conflict management.
 
 ### Bug Fixes🐛

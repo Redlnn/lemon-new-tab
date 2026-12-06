@@ -1,34 +1,12 @@
 import { useRafFn, useSwipe, useTimeoutFn } from '@vueuse/core'
 
-export interface UseQuickLinksPagination {
-  currentPage: Ref<number>
-  totalPages: Ref<number>
-  showPagination: ComputedRef<boolean>
-  isAnimating: Ref<boolean>
-  slideDirection: Ref<'left' | 'right' | null>
-  noTransition: Ref<boolean>
-  preloadTargetPage: Ref<number | null>
-  prevPage: () => void
-  nextPage: () => void
-  goToPage: (page: number) => void
-  resetPagingTransition: () => void
-  setupSwipe: (
-    containerRef: Ref<HTMLElement | undefined | null>,
-    prevPageRef: Ref<HTMLElement | undefined | null>,
-    currentPageRef: Ref<HTMLElement | undefined | null>,
-    nextPageRef: Ref<HTMLElement | undefined | null>,
-    isDragging?: Ref<boolean>,
-    canSwipe?: Ref<boolean> | ComputedRef<boolean>,
-  ) => void
-}
-
 const ANIMATION_DURATION = 300 // ms
 
 export function useQuickLinksPagination(
   totalItems: Ref<number>,
   itemsPerPage: Ref<number>,
   allowLoop: Ref<boolean> | ComputedRef<boolean> = ref(false),
-): UseQuickLinksPagination {
+) {
   const currentPage = ref(0)
   const isAnimating = ref(false)
   const slideDirection = ref<'left' | 'right' | null>(null)

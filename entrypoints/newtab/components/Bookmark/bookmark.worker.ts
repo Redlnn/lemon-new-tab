@@ -26,157 +26,47 @@ type BookmarkIndexEntry = {
   parents: string[]
   titleLower: string
   urlLower: string
-  isFolder: boolean
 }
 
 let indexMap = new Map<string, BookmarkIndexEntry>()
 
 let cachedAllIds: string[] = []
-const collatorCache = new Map<string, Intl.Collator>()
-
-function getCollator(language: string) {
-  if (!collatorCache.has(language)) {
-    collatorCache.set(language, new Intl.Collator(language))
-  }
-  return collatorCache.get(language)!
-}
-
 //缓存排序树及其 sortMode 以避免重新计算
 let cachedSortedTree: BookmarkTreeNode[] | null = null
 let cachedSortedTreeKey: SortMode | null = null
 let currentLanguage = 'zh-CN'
+let collator: Intl.Collator | undefined
 
 // 缓存最近一次查询的结果 id 列表（用于前缀查询优化）
 let lastQuery = ''
 let lastResultIds: string[] = []
 
-// --------------------------------------------------------------------------
-// 辅助函数
-// --------------------------------------------------------------------------
-
-function createComparator(mode: SortMode, origIndexMap: Map<string, number>, language: string) {
-  const collator = getCollator(language)
-  return (a: BookmarkTreeNode, b: BookmarkTreeNode) => {
-    const aIsFolder = Array.isArray(a.children)
-    const bIsFolder = Array.isArray(b.children)
-
-    // 将文件夹强制排在最前
-    if (aIsFolder !== bIsFolder && mode !== SortMode.Original) return aIsFolder ? -1 : 1
-
-    const bothFolders = aIsFolder && bIsFolder
-    const bothLinks = !aIsFolder && !bIsFolder
-
-    const titleA = a.title || ''
-    const titleB = b.title || ''
-
-    // 按本地化名称排序
-    const compareName = () => collator.compare(titleA, titleB)
-
-    // 按创建时间排序
-    const compareCreated = () =>
-      mode === SortMode.CreatedAsc
-        ? (a.dateAdded ?? 0) - (b.dateAdded ?? 0)
-        : (b.dateAdded ?? 0) - (a.dateAdded ?? 0)
-
-    // 按修改时间排序（仅文件夹）
-    const modA = a.dateGroupModified ?? 0
-    const modB = b.dateGroupModified ?? 0
-    const compareModified = () => (mode === SortMode.ModifiedAsc ? modA - modB : modB - modA)
-
-    switch (mode) {
-      case SortMode.NameAsc:
-        return compareName()
-      case SortMode.NameDesc:
-        return -compareName()
-      case SortMode.Original:
-        return (origIndexMap.get(a.id) ?? 0) - (origIndexMap.get(b.id) ?? 0)
-      case SortMode.CreatedAsc:
-      case SortMode.CreatedDesc:
-        return compareCreated()
-      case SortMode.ModifiedAsc:
-      case SortMode.ModifiedDesc:
-        if (bothFolders) return compareModified()
-        else if (bothLinks) return 0
+function sortTree(nodes: BookmarkTreeNode[], mode: SortMode) {
+  const compareName =
+    mode === SortMode.NameAsc || mode === SortMode.NameDesc
+      ? (collator ??= new Intl.Collator(currentLanguage)).compare
+      : undefined
+  const descending =
+    mode === SortMode.NameDesc || mode === SortMode.CreatedDesc || mode === SortMode.ModifiedDesc
+  const direction = descending ? -1 : 1
+  function compare(a: BookmarkTreeNode, b: BookmarkTreeNode) {
+    const folder = Array.isArray(a.children)
+    if (folder !== Array.isArray(b.children)) return folder ? -1 : 1
+    if (compareName) return direction * compareName(a.title || '', b.title || '')
+    if (mode === SortMode.CreatedAsc || mode === SortMode.CreatedDesc) {
+      return direction * ((a.dateAdded ?? 0) - (b.dateAdded ?? 0))
     }
-    return 0
+    return folder ? direction * ((a.dateGroupModified ?? 0) - (b.dateGroupModified ?? 0)) : 0
   }
+
+  // 只对子层排序，保留顶层的浏览器顺序。叶子只读，可共享原节点。
+  function withSortedChildren(node: BookmarkTreeNode): BookmarkTreeNode {
+    return node.children
+      ? { ...node, children: node.children.map(withSortedChildren).sort(compare) }
+      : node
+  }
+  return nodes.map(withSortedChildren)
 }
-
-/**
- * 复制并按层排序书签树节点。
- * @param nodes 当前层节点
- * @param depth 当前深度（根为0）
- * @param mode 排序模式
- * @returns 排序后的节点树
- */
-function cloneAndSortTree(
-  nodes: BookmarkTreeNode[] | undefined,
-  depth: number,
-  mode: SortMode,
-  language: string,
-): BookmarkTreeNode[] {
-  if (!nodes || nodes.length === 0) return []
-
-  const origIndexMap = new Map<string, number>()
-  for (let i = 0; i < nodes.length; i++) origIndexMap.set(nodes[i]!.id, i)
-
-  const copied: BookmarkTreeNode[] = Array.from({ length: nodes.length })
-  for (let i = 0; i < nodes.length; i++) {
-    const n = nodes[i]!
-    const c: BookmarkTreeNode = { ...n }
-    if (n.children !== undefined) {
-      c.children = cloneAndSortTree(n.children, depth + 1, mode, language)
-    }
-    copied[i] = c
-  }
-
-  // 仅对子层进行排序（保留根的原始顺序以便稳定性）
-  if (depth > 0) {
-    const comparator = createComparator(mode, origIndexMap, language)
-    copied.sort(comparator)
-  }
-
-  return copied
-}
-
-// rebuild 会根据 matchedIds/keepIds 重建分支，
-// 在首次发现匹配路径时调用 onFirstPath 回调传回路径。
-function createRebuild(
-  matchedIds: Set<string>,
-  keepIds: Set<string>,
-  onFirstPath: (p: string[]) => void,
-) {
-  let foundFirst = false
-  return function rebuild(node: BookmarkTreeNode, parents: string[]): BookmarkTreeNode | null {
-    if (!keepIds.has(node.id)) return null
-
-    const isFolder = !!node.children
-
-    if (!foundFirst && matchedIds.has(node.id)) {
-      foundFirst = true
-      onFirstPath(isFolder ? [...parents, node.id] : parents)
-    }
-
-    const copy: BookmarkTreeNode = { ...node }
-    if (isFolder && node.children!.length) {
-      const nextParents = [...parents, node.id]
-      const nodeChildren = node.children!
-      const children: BookmarkTreeNode[] = []
-      for (let i = 0; i < nodeChildren.length; i++) {
-        const c = rebuild(nodeChildren[i]!, nextParents)
-        if (c) children.push(c)
-      }
-      if (children.length) copy.children = children
-      else delete copy.children
-    }
-
-    return copy
-  }
-}
-
-// --------------------------------------------------------------------------
-// 主逻辑
-// --------------------------------------------------------------------------
 
 function buildIndex() {
   const map = new Map<string, BookmarkIndexEntry>()
@@ -195,7 +85,6 @@ function buildIndex() {
         parents,
         titleLower: (node.title || '').toLowerCase(),
         urlLower: node.url ? node.url.toLowerCase() : '',
-        isFolder,
       })
 
       if (isFolder && node.children!.length) {
@@ -227,7 +116,7 @@ function getSortedTree(mode: SortMode): BookmarkTreeNode[] {
     return cachedSortedTree
   }
 
-  const sorted = cloneAndSortTree(tree, 0, mode, currentLanguage)
+  const sorted = sortTree(tree, mode)
 
   // 缓存按当前排序/语言生成的结果
   cachedSortedTree = sorted
@@ -241,19 +130,10 @@ function filter(query: string, mode: SortMode) {
 
   if (!q) {
     const source = getSortedTree(mode)
-    // 如果没有查询，返回完整排序树并默认展开第一个有内容的顶层目录
-    let firstMatchPath: string[] = []
-    for (let i = 0; i < source.length; i++) {
-      const n = source[i]!
-      if (n.children && n.children.length) {
-        firstMatchPath = [n.id]
-        break
-      }
-    }
-
+    const firstFolder = source.find((node) => node.children?.length)
     return {
-      filteredResult: source,
-      firstMatchPath,
+      nodes: mode === SortMode.Original ? null : resultNodes(source),
+      firstMatchPath: firstFolder ? [firstFolder.id] : [],
     }
   }
 
@@ -273,68 +153,35 @@ function filter(query: string, mode: SortMode) {
     }
   }
 
-  if (matchedIds.size === 0) {
-    lastQuery = q
-    lastResultIds = []
-    return {
-      filteredResult: [],
-      firstMatchPath: [],
-    }
-  }
-
-  // 3) 扩展结果集以包含匹配节点的所有祖先（以便能在树结构中展示匹配路径）
-  const keepIds = new Set<string>(matchedIds)
-
-  // 先收集所有祖先
-  for (const id of matchedIds) {
-    const parents = indexMap.get(id)?.parents
-    if (parents) {
-      for (let i = 0; i < parents.length; i++) keepIds.add(parents[i]!)
-    }
-  }
-
-  // 再为匹配到的文件夹添加所有后代
-  const visitedDescendants = new Set<string>()
-  for (const id of matchedIds) {
-    const entry = indexMap.get(id)
-    if (!entry?.isFolder || !entry.node.children?.length) continue
-
-    const stack = entry.node.children.slice()
-    while (stack.length) {
-      const current = stack.pop()!
-      if (visitedDescendants.has(current.id)) continue
-      visitedDescendants.add(current.id)
-      keepIds.add(current.id)
-      if (current.children?.length) {
-        for (let i = 0; i < current.children.length; i++) stack.push(current.children[i]!)
-      }
-    }
-  }
-
-  // 4) 基于 keepIds 从排序树中重建仅保留需要的分支（只遍历保留分支）
-  //    同时在一次遍历中确定首个匹配路径以避免重复遍历。
-  let firstPath: string[] | null = null
-  const onFirstPath = (p: string[]) => {
-    if (!firstPath) firstPath = p
-  }
-
-  const rebuild = createRebuild(matchedIds, keepIds, onFirstPath)
-
-  const source = getSortedTree(mode)
-  const result: BookmarkTreeNode[] = []
-  for (let i = 0; i < source.length; i++) {
-    const n = rebuild(source[i]!, [])
-    if (n) result.push(n)
-  }
-
-  // 5) 更新缓存（用于前缀查询加速）以及首个匹配路径
   lastQuery = q
   lastResultIds = Array.from(matchedIds)
+  if (!matchedIds.size) return { nodes: [], firstMatchPath: [] }
 
-  return {
-    filteredResult: result,
-    firstMatchPath: firstPath ?? [],
+  const keepIds = new Set(matchedIds)
+  for (const id of matchedIds) {
+    for (const parent of indexMap.get(id)!.parents) keepIds.add(parent)
   }
+
+  // 直接生成发给主线程的 ID 树。匹配的文件夹保留整棵子树，其余祖先只保留匹配分支。
+  let firstMatchPath: string[] | undefined
+  function collect(nodes: BookmarkTreeNode[]): BookmarkResultNode[] {
+    const result: BookmarkResultNode[] = []
+    for (const node of nodes) {
+      if (!keepIds.has(node.id)) continue
+      const matched = matchedIds.has(node.id)
+      if (matched && !firstMatchPath) {
+        const { parents } = indexMap.get(node.id)!
+        firstMatchPath = node.children ? [...parents, node.id] : parents
+      }
+      const entry: BookmarkResultNode = { id: node.id }
+      if (node.children)
+        entry.children = matched ? resultNodes(node.children) : collect(node.children)
+      result.push(entry)
+    }
+    return result
+  }
+  const nodes = collect(getSortedTree(mode))
+  return { nodes, firstMatchPath: firstMatchPath ?? [] }
 }
 
 // --------------------------------------------------------------------------
@@ -347,6 +194,7 @@ self.onmessage = (e: MessageEvent) => {
   try {
     if (payload.language && payload.language !== currentLanguage) {
       currentLanguage = payload.language
+      collator = undefined
       cachedSortedTree = null
       cachedSortedTreeKey = null
     }
@@ -401,11 +249,7 @@ function postResult(
     type,
     version: treeVersion,
     requestId: payload.requestId,
-    nodes:
-      !payload.query.trim() && payload.sortMode === SortMode.Original
-        ? null
-        : resultNodes(result.filteredResult),
-    firstMatchPath: result.firstMatchPath,
+    ...result,
   })
 }
 

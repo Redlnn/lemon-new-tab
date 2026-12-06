@@ -432,13 +432,8 @@ function changeLanguage(lang: string) {
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.general')"
-      :summary="t('common.sections.summary.general')"
-      content-class="settings-control-grid"
-      mobile-open
-    >
+  <div class="settings-page-grid">
+    <SettingsSection section="general" grid mobile-open>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.language') }}
@@ -485,11 +480,7 @@ function changeLanguage(lang: string) {
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.data')"
-      :summary="t('common.sections.summary.data')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection section="data" grid>
       <div
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
@@ -525,11 +516,7 @@ function changeLanguage(lang: string) {
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.danger')"
-      :summary="t('common.sections.summary.danger')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection section="danger" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearIconCache">

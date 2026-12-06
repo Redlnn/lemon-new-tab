@@ -103,11 +103,8 @@ const displayedSuggestions = computed(() =>
       : {}),
   })),
 )
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.searchBar.transparent,
-  transparency: settings.perf.searchBar.transparency,
-  blur: settings.perf.searchBar.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.searchBar)
+const surfaceClass = perf('search-suggestion-area')
 const suggestionAreaPerfClass = computed(() => [
   {
     'search-suggestion-area--upward': settings.layout.mainPosition.type.startsWith('bottom-'),
@@ -115,7 +112,7 @@ const suggestionAreaPerfClass = computed(() => [
     'search-suggestion-area--dark':
       settings.background.bgType === BgType.None && displayedSuggestions.value.length > 0,
   },
-  perf('search-suggestion-area').value,
+  surfaceClass.value,
 ])
 const areaHeight = computed(() => {
   const length = displayedSuggestions.value.length

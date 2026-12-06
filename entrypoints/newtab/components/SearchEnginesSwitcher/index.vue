@@ -32,11 +32,7 @@ const settings = useSettingsStore()
 const customSearchEngineStore = useCustomSearchEngineStore()
 const { getCustomEngineFavicon } = useCustomEngineFavicon()
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.dialog.transparent,
-  transparency: settings.perf.dialog.transparency,
-  blur: settings.perf.dialog.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.dialog)
 const enginePopperClass = perf('se-switcher-item__menu-popper')
 
 const addCustomSearchEngineRef = ref<InstanceType<typeof AddCustomSearchEngine>>()
@@ -314,7 +310,7 @@ html.colorful .se-switcher__dialog {
   touch-action: manipulation;
   cursor: pointer;
   background-color: var(--se-item-background);
-  border-radius: var(--le-radius-surface, 15px);
+  border-radius: var(--le-radius-surface);
 
   &:hover {
     background-color: var(--se-item-hover-background);
@@ -387,7 +383,7 @@ html.colorful .se-switcher__dialog {
 }
 
 .se-switcher-item__menu-popper.el-dropdown__popper.el-popper {
-  --le-radius-popper: var(--le-radius-surface, 15px);
+  --le-radius-popper: var(--le-radius-surface);
   --le-menu-padding: 4px;
   --el-popper-border-radius: var(--le-radius-popper);
 

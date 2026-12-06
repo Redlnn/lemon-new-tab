@@ -106,28 +106,17 @@ function descendsFrom(
   )
 }
 
-function buildRemoteState(
-  baseRevisionId: string,
-  baseline: SyncSnapshotV1,
-  revisions: readonly SyncRevisionV1[],
-): RemoteBuildResult | undefined {
-  const heads = findRevisionHeads(revisions)
-  if (heads.length === 0) return undefined
-  const byId = new Map(revisions.map((revision) => [revision.revisionId, revision]))
-  if (
-    byId.has(baseRevisionId) &&
-    heads.some((head) => !descendsFrom(head.revisionId, baseRevisionId, byId))
-  )
-    return undefined
-
-  return mergeRemoteRevisionHeads(baseline, revisions)
-}
-
 export function mergeRemoteRevisionHeads(
   baseline: SyncSnapshotV1,
   revisions: readonly SyncRevisionV1[],
 ): RemoteBuildResult | undefined {
-  const heads = findRevisionHeads(revisions)
+  return mergeHeads(baseline, findRevisionHeads(revisions))
+}
+
+function mergeHeads(
+  baseline: SyncSnapshotV1,
+  heads: readonly SyncRevisionV1[],
+): RemoteBuildResult | undefined {
   if (heads.length === 0) return undefined
 
   let snapshot = baseline
@@ -293,80 +282,19 @@ export function decideSynchronization(input: {
   local: SyncSnapshotV1
   revisions: readonly SyncRevisionV1[]
 }): SyncDecision {
-  input = {
-    ...input,
-    baseline: normalizeSnapshotOrder(input.baseline),
-    local: normalizeSnapshotOrder(input.local),
-  }
-  const builtRemote = buildRemoteState(input.baseRevisionId, input.baseline, input.revisions)
-  if (!builtRemote) {
-    return {
-      action: 'unknown-ancestor',
-      remoteRevisionIds: findRevisionHeads(input.revisions).map((item) => item.revisionId),
+  const heads = findRevisionHeads(input.revisions)
+  if (input.revisions.some((revision) => revision.revisionId === input.baseRevisionId)) {
+    const byId = new Map(input.revisions.map((revision) => [revision.revisionId, revision]))
+    if (heads.some((head) => !descendsFrom(head.revisionId, input.baseRevisionId, byId))) {
+      return { action: 'unknown-ancestor', remoteRevisionIds: heads.map((head) => head.revisionId) }
     }
   }
-  if (builtRemote.kind === 'conflict') {
-    return {
-      action: 'conflict',
-      base: input.baseline,
-      deviceLocal: input.local,
-      local: builtRemote.local,
-      remote: builtRemote.remote,
-      remoteRevisionIds: builtRemote.headRevisionIds,
-      remainingRemoteRevisionIds: builtRemote.remainingRemoteRevisionIds,
-      conflicts: builtRemote.conflicts,
-      stage: 'remote-branches',
-    }
-  }
-  const remote = builtRemote.state
-
-  const localChanged = !jsonEquals(input.local, input.baseline)
-  const remoteChanged = !jsonEquals(remote.snapshot, input.baseline)
-  const hasBranches = remote.headRevisionIds.length > 1
-  if (!hasBranches && jsonEquals(input.local, remote.snapshot)) {
-    return {
-      action: 'up-to-date',
-      revisionId: remote.headRevisionIds[0]!,
-      snapshot: remote.snapshot,
-    }
-  }
-  if (!localChanged && !hasBranches) {
-    const revisionId = remote.headRevisionIds[0]!
-    return remoteChanged
-      ? { action: 'apply-remote', remote, revisionId }
-      : { action: 'up-to-date', revisionId, snapshot: remote.snapshot }
-  }
-
-  const merge = mergeSyncSnapshots(input.baseline, input.local, remote.snapshot, remote.tombstones)
-  if (merge.conflicts.length > 0) {
-    return {
-      action: 'conflict',
-      base: input.baseline,
-      deviceLocal: input.local,
-      local: input.local,
-      remote: remote.snapshot,
-      remoteRevisionIds: remote.headRevisionIds,
-      remainingRemoteRevisionIds: [],
-      conflicts: merge.conflicts,
-      stage: 'local-remote',
-      tombstones: remote.tombstones,
-    }
-  }
-  if (!hasBranches && jsonEquals(merge.snapshot, remote.snapshot)) {
-    return {
-      action: 'up-to-date',
-      revisionId: remote.headRevisionIds[0]!,
-      snapshot: remote.snapshot,
-    }
-  }
-  return {
-    action: 'publish',
-    parents: remote.headRevisionIds,
-    snapshot: merge.snapshot,
-    reason: localChanged && !remoteChanged && !hasBranches ? 'local-change' : 'merge',
-    tombstones: remote.tombstones,
-    assets: remote.assets,
-  }
+  return decideMerge(
+    normalizeSnapshotOrder(input.baseline),
+    normalizeSnapshotOrder(input.local),
+    heads,
+    false,
+  )
 }
 
 export function decideInitialization(input: {
@@ -374,13 +302,22 @@ export function decideInitialization(input: {
   local: SyncSnapshotV1
   revisions: readonly SyncRevisionV1[]
 }): SyncDecision {
-  const builtRemote = mergeRemoteRevisionHeads(input.base, input.revisions)
+  return decideMerge(input.base, input.local, findRevisionHeads(input.revisions), true)
+}
+
+function decideMerge(
+  base: SyncSnapshotV1,
+  local: SyncSnapshotV1,
+  heads: readonly SyncRevisionV1[],
+  initializing: boolean,
+): SyncDecision {
+  const builtRemote = mergeHeads(base, heads)
   if (!builtRemote) return { action: 'unknown-ancestor', remoteRevisionIds: [] }
   if (builtRemote.kind === 'conflict') {
     return {
       action: 'conflict',
-      base: input.base,
-      deviceLocal: input.local,
+      base,
+      deviceLocal: local,
       local: builtRemote.local,
       remote: builtRemote.remote,
       remoteRevisionIds: builtRemote.headRevisionIds,
@@ -390,13 +327,23 @@ export function decideInitialization(input: {
     }
   }
   const remote = builtRemote.state
-  const merge = mergeSyncSnapshots(input.base, input.local, remote.snapshot, remote.tombstones)
+
+  const singleHead = heads.length === 1
+  const revisionId = heads[0]!.revisionId
+  if (singleHead && !initializing) {
+    if (jsonEquals(local, remote.snapshot)) {
+      return { action: 'up-to-date', revisionId, snapshot: remote.snapshot }
+    }
+    if (jsonEquals(local, base)) return { action: 'apply-remote', remote, revisionId }
+  }
+
+  const merge = mergeSyncSnapshots(base, local, remote.snapshot, remote.tombstones)
   if (merge.conflicts.length > 0) {
     return {
       action: 'conflict',
-      base: input.base,
-      deviceLocal: input.local,
-      local: input.local,
+      base,
+      deviceLocal: local,
+      local,
       remote: remote.snapshot,
       remoteRevisionIds: remote.headRevisionIds,
       remainingRemoteRevisionIds: [],
@@ -405,18 +352,17 @@ export function decideInitialization(input: {
       tombstones: remote.tombstones,
     }
   }
-  if (remote.headRevisionIds.length === 1 && jsonEquals(merge.snapshot, remote.snapshot)) {
-    return {
-      action: 'apply-remote',
-      remote,
-      revisionId: remote.headRevisionIds[0]!,
-    }
+  if (singleHead && jsonEquals(merge.snapshot, remote.snapshot)) {
+    return initializing
+      ? { action: 'apply-remote', remote, revisionId }
+      : { action: 'up-to-date', revisionId, snapshot: remote.snapshot }
   }
   return {
     action: 'publish',
     parents: remote.headRevisionIds,
     snapshot: merge.snapshot,
-    reason: 'merge',
+    reason:
+      singleHead && !initializing && jsonEquals(remote.snapshot, base) ? 'local-change' : 'merge',
     tombstones: remote.tombstones,
     assets: remote.assets,
   }

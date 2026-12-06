@@ -7,6 +7,7 @@ import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { useDynamicWallpaperNightTheme } from './useDynamicWallpaperTheme'
 
 type DynamicRenderer = {
+  isContextLost?: () => boolean
   startResize?: () => void
   resizeViewport: () => boolean
   resize: (bounds: DOMRect | null) => void
@@ -86,6 +87,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
         lastTick = now
         options.draw(renderer, elapsed, bounds)
       } catch (error) {
+        if (renderer?.isContextLost?.()) return
         console.error(`[${options.name}] Could not render:`, error)
         fail()
       }
@@ -103,6 +105,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       scheduleLayout()
       options.draw(renderer, elapsed, bounds)
     } catch (error) {
+      if (renderer?.isContextLost?.()) return
       console.error(`[${options.name}] Could not resize:`, error)
       fail()
     }

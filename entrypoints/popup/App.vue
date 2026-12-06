@@ -39,31 +39,29 @@ const isResetting = ref(false)
 const resetError = shallowRef<Error | null>(null)
 const includeSync = ref(false)
 
+// 此函数会被序列化到活动标签页，须保持自包含。
+function readPageFavicon() {
+  return (
+    document.querySelector<HTMLLinkElement>('link[rel~="apple-touch-icon"][href]')?.href ||
+    document.querySelector<HTMLLinkElement>('link[rel~="icon"][href]')?.href ||
+    null
+  )
+}
+
 /** 从激活页的 DOM 中读取 favicon href（通过注入 content script）。 */
 async function getFaviconFromTabDOM(tabId: number): Promise<string | null> {
   try {
     if (import.meta.env.MANIFEST_VERSION === 2) {
       // Firefox MV2: browser.scripting 不存在，改用 browser.tabs.executeScript
       const results = (await browser.tabs.executeScript(tabId, {
-        code: `(function () {
-          var s = ['link[rel~="apple-touch-icon"][href]', 'link[rel~="icon"][href]'];
-          for (var i = 0; i < s.length; i++) { var el = document.querySelector(s[i]); if (el && el.href) return el.href; }
-          return null;
-        })()`,
+        code: `(${readPageFavicon.toString()})()`,
       })) as (string | null)[]
       return results[0] ?? null
     }
     // Chrome/Edge MV3：使用 browser.scripting.executeScript
     const results = await browser.scripting.executeScript({
       target: { tabId },
-      func: () => {
-        const selectors = ['link[rel~="apple-touch-icon"][href]', 'link[rel~="icon"][href]']
-        for (const sel of selectors) {
-          const el = document.querySelector<HTMLLinkElement>(sel)
-          if (el?.href) return el.href // 在选项卡上下文中 href 已为绝对地址
-        }
-        return null
-      },
+      func: readPageFavicon,
     })
     return results[0]?.result ?? null
   } catch {
@@ -79,27 +77,15 @@ watchEffect(async () => {
     currentTabFaviconRef.value = '/favicon.png'
     return
   }
-  const builtin = getBuiltinFavicon(tab.url)
-  if (builtin) {
-    currentTabFaviconRef.value = builtin
-    return
+  const icon =
+    getBuiltinFavicon(tab.url) ||
+    tab.favIconUrl ||
+    (tab.tabId != null && (await getFaviconFromTabDOM(tab.tabId)))
+  if (icon) currentTabFaviconRef.value = icon
+  else {
+    const cached = await fetchFaviconWithCache(tab.url).catch(() => null)
+    if (cached) currentTabFaviconRef.value = cached
   }
-  if (tab.favIconUrl) {
-    currentTabFaviconRef.value = tab.favIconUrl
-    return
-  }
-  if (tab.tabId != null) {
-    const domFavicon = await getFaviconFromTabDOM(tab.tabId).catch(() => null)
-    if (domFavicon) {
-      currentTabFaviconRef.value = domFavicon
-      return
-    }
-  }
-  fetchFaviconWithCache(tab.url)
-    .then((d) => {
-      if (d) currentTabFaviconRef.value = d
-    })
-    .catch(() => {})
 })
 
 onMounted(async () => {
@@ -131,12 +117,6 @@ onMounted(async () => {
     isLoading.value = false
   }
 })
-
-function useFallbackFavicon() {
-  if (currentTabFaviconRef.value !== '/favicon.png') {
-    currentTabFaviconRef.value = '/favicon.png'
-  }
-}
 
 async function addCurrentPage() {
   if (!currentTab.value) return
@@ -191,7 +171,6 @@ function reloadPage() {
   <main class="popup">
     <section v-if="resetError" class="popup__recovery popup__recovery--error" role="alert">
       <svg class="popup__recovery-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M0 0h24v24H0z" fill="none" />
         <path
           fill="currentColor"
           fill-rule="evenodd"
@@ -207,7 +186,6 @@ function reloadPage() {
     </section>
     <section v-else-if="props.hasInvalidSettings" class="popup__recovery" :aria-busy="isResetting">
       <svg class="popup__recovery-icon" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M0 0h24v24H0z" fill="none" />
         <path
           fill="currentColor"
           fill-rule="evenodd"
@@ -225,7 +203,6 @@ function reloadPage() {
       <div class="popup__recovery-actions">
         <button type="button" class="popup__button" @click="downloadLegacySettingsBackup">
           <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M0 0h24v24H0z" fill="none" />
             <path
               fill="currentColor"
               d="M11.625 15.513q-.175-.063-.325-.213l-3.6-3.6q-.3-.3-.288-.7t.288-.7q.3-.3.713-.312t.712.287L11 12.15V5q0-.425.288-.712T12 4t.713.288T13 5v7.15l1.875-1.875q.3-.3.713-.288t.712.313q.275.3.288.7t-.288.7l-3.6 3.6q-.15.15-.325.213t-.375.062t-.375-.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"
@@ -251,9 +228,7 @@ function reloadPage() {
 
     <template v-else>
       <div class="popup__header">
-        <!-- <pin12-regular /> -->
         <svg class="popup__icon popup__icon--primary" aria-hidden="true" viewBox="0 0 12 12">
-          <path d="M0 0h12v12H0z" fill="none" />
           <path
             fill="currentColor"
             d="M8.052 1.436a1.5 1.5 0 0 0-2.38.347L4.145 4.608l-2.33.928a.5.5 0 0 0-.169.818l1.647 1.647l-2.146 2.146l-.147.854l.854-.147L4 8.708l1.646 1.646a.5.5 0 0 0 .818-.168l.933-2.332l2.821-1.526a1.5 1.5 0 0 0 .347-2.38zm-1.5.822a.5.5 0 0 1 .793-.115l2.513 2.513a.5.5 0 0 1-.116.793L6.762 7.06a.5.5 0 0 0-.226.254L5.817 9.11L2.891 6.184l1.793-.715a.5.5 0 0 0 .254-.226z"
@@ -266,9 +241,7 @@ function reloadPage() {
       </div>
       <template v-else-if="currentTab">
         <div v-if="isAdded" class="popup__success">
-          <!-- <check-round /> -->
           <svg class="popup__icon popup__icon--success" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M0 0h24v24H0z" fill="none" />
             <path
               fill="currentColor"
               d="M9 16.17L5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41z"
@@ -283,7 +256,7 @@ function reloadPage() {
                 :src="currentTabFaviconRef"
                 :alt="currentTab.title"
                 class="popup__favicon"
-                @error="useFallbackFavicon"
+                @error="currentTabFaviconRef = '/favicon.png'"
               />
               <div class="popup__site-text">
                 <span class="popup__site-title">{{ currentTab.title }}</span>
@@ -295,7 +268,6 @@ function reloadPage() {
           <div class="popup__footer">
             <div v-if="isAlreadyExists" class="popup__alert" role="alert">
               <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M0 0h24v24H0z" fill="none" />
                 <path
                   fill="currentColor"
                   fill-rule="evenodd"
@@ -312,7 +284,6 @@ function reloadPage() {
               @click="addCurrentPage"
             >
               <svg aria-hidden="true" viewBox="0 0 12 12">
-                <path d="M0 0h12v12H0z" fill="none" />
                 <path
                   fill="currentColor"
                   d="M6 1.75a.75.75 0 0 1 .75.75v2.75H9.5a.75.75 0 0 1 0 1.5H6.75V9.5a.75.75 0 0 1-1.5 0V6.75H2.5a.75.75 0 0 1 0-1.5h2.75V2.5A.75.75 0 0 1 6 1.75"
@@ -326,7 +297,6 @@ function reloadPage() {
 
       <div v-else class="popup__error">
         <svg class="popup__icon popup__icon--danger" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M0 0h24v24H0z" fill="none" />
           <path
             fill="currentColor"
             d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59L7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12L5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4"

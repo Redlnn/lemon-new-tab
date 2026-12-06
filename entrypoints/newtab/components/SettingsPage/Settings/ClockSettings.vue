@@ -5,7 +5,9 @@ import { ClockWeight } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
+import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
@@ -58,87 +60,61 @@ function formatTransparency(value: number) {
 }
 </script>
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.display')"
-      :summary="t('common.sections.summary.display')"
-      content-class="settings-control-grid"
-      mobile-open
-    >
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('newtab:common.enable') }}</div>
-        <el-switch v-model="settings.clock.enabled" />
-      </div>
+  <div class="settings-page-grid">
+    <SettingsSection section="display" grid mobile-open>
+      <SettingsSwitch
+        class="settings-control-wide"
+        v-model="settings.clock.enabled"
+        :label="t('newtab:common.enable')"
+      />
       <template v-if="settings.clock.enabled">
-        <div
-          class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
-        >
-          <div class="settings__label">{{ t('clock.newStyle') }}</div>
-          <el-switch v-model="settings.clock.newStyle" @change="handleNewStyleChange" />
-          <p class="settings__item-note">{{ t('clock.newStyleDesc') }}</p>
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('clock.hour12') }}</div>
-          <el-switch v-model="settings.clock.hour12" />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('clock.showDate') }}</div>
-          <el-switch v-model="settings.clock.showDate" />
-        </div>
-        <div
+        <SettingsSwitch
+          class="settings__item--with-note settings-control-wide"
+          v-model="settings.clock.newStyle"
+          @change="handleNewStyleChange"
+          :label="t('clock.newStyle')"
+          :note="t('clock.newStyleDesc')"
+        />
+        <SettingsSwitch v-model="settings.clock.hour12" :label="t('clock.hour12')" />
+        <SettingsSwitch v-model="settings.clock.showDate" :label="t('clock.showDate')" />
+        <SettingsSwitch
           v-if="settings.clock.showDate && isChinese"
-          class="settings__item settings__item--horizontal"
-        >
-          <div class="settings__label">{{ t('clock.showLunar') }}</div>
-          <el-switch v-model="settings.clock.showLunar" />
-        </div>
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('clock.showSeconds') }}</div>
-          <el-switch v-model="settings.clock.showSeconds" :disabled="settings.clock.newStyle" />
-          <p class="settings__item-note">{{ t('clock.secondsTip') }}</p>
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('clock.meridiem.show') }}</div>
-          <el-switch v-model="settings.clock.meridiem.show" :disabled="settings.clock.newStyle" />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('clock.meridiem.followSize') }}</div>
-          <el-switch
-            v-model="settings.clock.meridiem.followSize"
-            :disabled="!settings.clock.meridiem.show || settings.clock.newStyle"
-          />
-        </div>
+          v-model="settings.clock.showLunar"
+          :label="t('clock.showLunar')"
+        />
+        <SettingsSwitch
+          class="settings__item--with-note"
+          v-model="settings.clock.showSeconds"
+          :disabled="settings.clock.newStyle"
+          :label="t('clock.showSeconds')"
+          :note="t('clock.secondsTip')"
+        />
+        <SettingsSwitch
+          v-model="settings.clock.meridiem.show"
+          :disabled="settings.clock.newStyle"
+          :label="t('clock.meridiem.show')"
+        />
+        <SettingsSwitch
+          v-model="settings.clock.meridiem.followSize"
+          :disabled="!settings.clock.meridiem.show || settings.clock.newStyle"
+          :label="t('clock.meridiem.followSize')"
+        />
       </template>
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.clock.enabled"
-      :title="t('common.sections.appearance')"
-      :summary="t('common.sections.summary.appearance')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('clock.size.title') }}</div>
-        <el-slider
-          v-model="settings.clock.size"
-          :min="30"
-          :max="200"
-          :show-tooltip="false"
-          :show-input-controls="false"
-          show-input
-        />
-      </div>
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('clock.dateSize') }}</div>
-        <el-slider
-          v-model="settings.clock.dateSize"
-          :min="10"
-          :max="50"
-          :show-tooltip="false"
-          :show-input-controls="false"
-          show-input
-        />
-      </div>
+    <SettingsSection v-if="settings.clock.enabled" section="appearance" grid>
+      <SettingsNumberSlider
+        v-model="settings.clock.size"
+        :min="30"
+        :max="200"
+        :label="t('clock.size.title')"
+      />
+      <SettingsNumberSlider
+        v-model="settings.clock.dateSize"
+        :min="10"
+        :max="50"
+        :label="t('clock.dateSize')"
+      />
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('clock.weight.title') }}</div>
         <el-select
@@ -183,21 +159,14 @@ function formatTransparency(value: number) {
           />
         </el-select>
       </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('clock.colorful') }}</div>
-        <el-switch v-model="settings.clock.colorfulNum" />
-      </div>
-      <div
+      <SettingsSwitch v-model="settings.clock.colorfulNum" :label="t('clock.colorful')" />
+      <SettingsSwitch
         v-if="settings.clock.colorfulNum"
-        class="settings__item settings__item--horizontal settings__item--nested"
-      >
-        <div class="settings__label">{{ t('clock.gradient') }}</div>
-        <el-switch v-model="settings.clock.gradient" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('clock.shadow') }}</div>
-        <el-switch v-model="settings.clock.style.shadow" />
-      </div>
+        class="settings__item--nested"
+        v-model="settings.clock.gradient"
+        :label="t('clock.gradient')"
+      />
+      <SettingsSwitch v-model="settings.clock.style.shadow" :label="t('clock.shadow')" />
       <div class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('clock.transparency') }}</div>
         <el-slider
@@ -207,11 +176,12 @@ function formatTransparency(value: number) {
           :format-tooltip="formatTransparency"
         />
       </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('clock.blink') }}</div>
-        <el-switch v-model="settings.clock.style.blink" />
-        <p class="settings__item-note">{{ t('clock.blinkingTip') }}</p>
-      </div>
+      <SettingsSwitch
+        class="settings__item--with-note"
+        v-model="settings.clock.style.blink"
+        :label="t('clock.blink')"
+        :note="t('clock.blinkingTip')"
+      />
     </SettingsSection>
   </div>
 </template>

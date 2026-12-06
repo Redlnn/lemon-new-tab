@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { useTimeoutFn } from '@vueuse/core'
 
-import type { UploadRequestOptions } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
-import Plus from '~icons/fa7-solid/plus'
 import Globe from '~icons/fluent/globe-20-regular'
 
 import { fetchFaviconWithCache, getBuiltinFavicon } from '@/shared/media'
@@ -16,8 +14,10 @@ import {
 import { useSettingsStore } from '@/shared/settings'
 import { isValidHexColor, normalizeTo6Hex } from '@/shared/theme/utils'
 
+import FaviconUploader from '@newtab/components/FaviconUploader.vue'
 import type { QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
-import { useFaviconUpload } from '@newtab/composables/useFaviconUpload'
+import '@newtab/components/linkEditorDialog.scss'
+
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { formatUrl, isValidUrl } from '@newtab/shared/utils'
 
@@ -50,8 +50,6 @@ const data: QuickLink = reactive({
   title: '',
   favicon: '',
 })
-
-const { beforeFaviconUpload, httpRequest } = useFaviconUpload()
 
 const iconMode = ref<'auto' | 'text' | 'image'>('auto')
 const iconText = ref('')
@@ -247,7 +245,7 @@ function cancel() {
     v-model="showDialog"
     @closed="selectDestination"
     :title="dialogTitle"
-    class="link-form-dialog noselect"
+    class="link-form-dialog link-editor-dialog noselect"
     header-class="link-form-dialog__fixed"
     body-class="link-form-dialog__body"
     footer-class="link-form-dialog__fixed"
@@ -309,33 +307,17 @@ function cancel() {
               <small class="link-icon-hint">{{ t('quickLinks.textHint') }}</small>
             </div>
           </template>
-          <div v-else class="quick-links__favicon-uploader-container">
-            <el-upload
-              class="quick-links__favicon-uploader"
-              :show-file-list="false"
-              :http-request="
-                (option: UploadRequestOptions) =>
-                  httpRequest(option, (b64) => {
-                    data.favicon = b64
-                    data.faviconSource = 'user-selected'
-                  })
-              "
-              :before-upload="beforeFaviconUpload"
-              accept="image/*"
-            >
-              <img
-                v-if="data.favicon"
-                :src="data.favicon"
-                class="quick-links__favicon-uploader-img"
-                alt=""
-              />
-              <el-icon v-else class="quick-links__favicon-uploader-icon"><plus /></el-icon>
-            </el-upload>
-            <div>
-              {{ t('quickLinks.addDialog.uploadFaviconAlert') }}<br />
-              ICO、SVG、PNG、JPG、WebP
-            </div>
-          </div>
+          <favicon-uploader
+            v-else
+            :model-value="data.favicon"
+            :hint="t('quickLinks.addDialog.uploadFaviconAlert')"
+            @update:model-value="
+              (value) => {
+                data.favicon = value
+                data.faviconSource = 'user-selected'
+              }
+            "
+          />
         </div>
       </el-form-item>
     </el-form>
@@ -404,18 +386,12 @@ function cancel() {
 }
 
 .link-form-dialog {
-  --link-form-dialog-background: var(--el-dialog-bg-color);
-
   display: flex;
   flex-direction: column;
-  max-width: 93%;
   height: fit-content;
   max-height: calc(100dvh - 32px);
 
-  padding: 30px;
   margin-block: clamp(16px, calc((100dvh - 560px) / 2), 15dvh) 16px;
-
-  background-color: var(--le-dialog-background, var(--link-form-dialog-background));
 
   .link-form-dialog__body {
     min-height: 0;
@@ -425,83 +401,6 @@ function cancel() {
 
   .link-form-dialog__fixed {
     flex-shrink: 0;
-  }
-
-  --el-dialog-padding-primary: 25px;
-
-  .el-form-item--label-top .el-form-item__label {
-    margin-bottom: 6px;
-    line-height: 1;
-  }
-
-  .el-form-item {
-    --el-form-label-font-size: var(--el-font-size-small);
-  }
-
-  .el-input {
-    --el-input-border-radius: var(--le-radius-medium, 12px);
-  }
-
-  .el-alert--info {
-    --el-alert-bg-color: transparent;
-    --el-alert-title-font-size: var(--el-font-size-extra-small);
-    --el-alert-padding: 0;
-
-    .el-alert__title {
-      line-height: 1.4;
-    }
-  }
-}
-
-html.colorful .link-form-dialog {
-  --link-form-dialog-background: var(--el-color-primary-light-9);
-}
-
-.quick-links__favicon-uploader {
-  &-container {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    font-size: var(--el-font-size-extra-small);
-    line-height: 1.4;
-    color: var(--el-text-color-secondary);
-  }
-
-  // 上传图标和图片
-  &-img,
-  &-icon {
-    width: 50px;
-    height: 50px;
-  }
-
-  &-img {
-    object-fit: cover;
-  }
-
-  &-icon {
-    font-size: 20px;
-    color: var(--el-text-color-placeholder);
-    text-align: center;
-    transition: var(--el-transition-duration-fast);
-  }
-
-  & .el-upload {
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    background-color: var(--el-fill-color-blank);
-    border: 1px dashed var(--el-border-color);
-    border-radius: var(--le-radius-medium, 12px);
-    transition: var(--el-transition-duration-fast);
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--el-color-primary);
-
-      .quick-links__favicon-uploader-icon {
-        color: var(--el-color-primary);
-      }
-    }
   }
 }
 </style>

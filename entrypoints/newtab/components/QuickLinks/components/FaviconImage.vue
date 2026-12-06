@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
-import { getFaviconDisplay } from '@/shared/media'
-import { useSettingsStore } from '@/shared/settings'
-
+import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
 import { isTextIcon } from '../utils/textIcon'
 
 const props = defineProps<{
@@ -14,29 +12,7 @@ const props = defineProps<{
   alt?: string
 }>()
 
-const settings = useSettingsStore()
-// 用户保存的图标不需要解析；移除后再恢复对链接 favicon 的获取。
-const displayUrl = computed(() => (props.favicon || props.icon ? null : props.url))
-const faviconDisplay = getFaviconDisplay(
-  displayUrl,
-  computed(() => !settings.quickLinks.fallbackToTitleInitial),
-)
-const src = computed(() => props.favicon || faviconDisplay.value.src || undefined)
-const pending = computed(
-  () => !props.favicon && !props.icon && faviconDisplay.value.state === 'pending',
-)
-const fallbackInitial = computed(() => {
-  const title = props.title?.trim()
-  return title ? String.fromCodePoint(title.codePointAt(0)!) : ''
-})
-const showTitleInitialFallback = computed(
-  () =>
-    settings.quickLinks.fallbackToTitleInitial &&
-    !props.favicon &&
-    !props.icon &&
-    faviconDisplay.value.state === 'fallback' &&
-    Boolean(fallbackInitial.value),
-)
+const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLinkFavicon(() => props)
 </script>
 
 <template>

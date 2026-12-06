@@ -1,4 +1,5 @@
 import { limitCanvasScale } from '../dynamic/viewport'
+import { linkSceneProgram } from '../dynamic/webgl'
 
 import type { OceanWakeSubject } from './oceanMotion'
 
@@ -21,33 +22,12 @@ void main() {
   float soft = 1. - smoothstep(.15, 1., distance);
   color = vec4(1., 0., 0., opacity * soft);
 }`
-  const compile = (kind: number, source: string) => {
-    const shader = gl.createShader(kind)
-    if (!shader) throw new Error('Could not create wake shader')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader) || 'Wake shader failed')
-    return shader
-  }
-  const program = gl.createProgram()
+  const program = linkSceneProgram(gl, vertex, fragment)
   const texture = gl.createTexture()
   const framebuffer = gl.createFramebuffer()
   const vao = gl.createVertexArray()
   const buffer = gl.createBuffer()
-  if (!program || !texture || !framebuffer || !vao || !buffer)
-    throw new Error('Could not create wake renderer')
-  const vertexShader = compile(gl.VERTEX_SHADER, vertex),
-    fragmentShader = compile(gl.FRAGMENT_SHADER, fragment)
-  gl.attachShader(program, vertexShader)
-  gl.attachShader(program, fragmentShader)
-  gl.linkProgram(program)
-  gl.detachShader(program, vertexShader)
-  gl.detachShader(program, fragmentShader)
-  gl.deleteShader(vertexShader)
-  gl.deleteShader(fragmentShader)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program) || 'Wake program failed')
+  if (!texture || !framebuffer || !vao || !buffer) throw new Error('Could not create wake renderer')
   const sceneVao = gl.getParameter(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null
   gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer)

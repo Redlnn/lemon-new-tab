@@ -36,27 +36,12 @@ defineExpose({ ripple })
 </script>
 
 <template>
-  <div class="ocean-background" aria-hidden="true">
+  <div class="dynamic-background" aria-hidden="true">
     <canvas
       ref="canvas"
-      class="ocean-background__canvas"
+      class="dynamic-background__canvas"
       @webglcontextlost.prevent="loseContext"
       @webglcontextrestored="restoreContext"
     ></canvas>
   </div>
 </template>
-
-<style>
-.ocean-background,
-.ocean-background__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.ocean-background {
-  overflow: hidden;
-  pointer-events: none;
-}
-</style>

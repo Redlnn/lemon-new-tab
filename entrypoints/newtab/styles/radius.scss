@@ -1,11 +1,11 @@
 :root {
   --le-radius-base: 20px;
-  --le-radius-surface: calc(var(--le-radius-base, 20px) * 0.75);
-  --le-radius-medium: calc(var(--le-radius-base, 20px) * 0.6);
-  --le-radius-inner: calc(var(--le-radius-base, 20px) * 0.5);
-  --le-radius-small: calc(var(--le-radius-base, 20px) * 0.4);
-  --le-radius-tiny: calc(var(--le-radius-base, 20px) * 0.25);
-  --le-radius-micro: calc(var(--le-radius-base, 20px) * 0.15);
+  --le-radius-surface: calc(var(--le-radius-base) * 0.75);
+  --le-radius-medium: calc(var(--le-radius-base) * 0.6);
+  --le-radius-inner: calc(var(--le-radius-base) * 0.5);
+  --le-radius-small: calc(var(--le-radius-base) * 0.4);
+  --le-radius-tiny: calc(var(--le-radius-base) * 0.25);
+  --le-radius-micro: calc(var(--le-radius-base) * 0.15);
   --le-radius-popper: var(--le-radius-medium);
   --le-menu-padding: 4px;
   --le-radius-menu-item: max(0px, calc(var(--le-radius-popper) - var(--le-menu-padding)));

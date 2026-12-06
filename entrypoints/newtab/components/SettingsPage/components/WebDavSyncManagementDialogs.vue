@@ -1,3 +1,15 @@
+<script lang="ts">
+export type DialogMode =
+  | 'conflict'
+  | 'devices'
+  | 'disconnect'
+  | 'encryption'
+  | 'history'
+  | 'remote-deleted'
+  | 'repair'
+  | null
+</script>
+
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 import CallMergeRound from '~icons/ic/round-call-merge'
@@ -47,16 +59,6 @@ import type {
   SyncConflict,
   SyncConflictResolution,
 } from '@/shared/webdavSync/types'
-
-type DialogMode =
-  | 'conflict'
-  | 'devices'
-  | 'disconnect'
-  | 'encryption'
-  | 'history'
-  | 'remote-deleted'
-  | 'repair'
-  | null
 
 const props = defineProps<{ state: LocalSyncStateV1 }>()
 const emit = defineEmits<{ updated: [] }>()
@@ -867,7 +869,7 @@ watch(
   padding: 10px;
   background: var(--settings-option-background, var(--el-fill-color-light));
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
 
   header,
   div {
@@ -902,7 +904,7 @@ watch(
   padding: 12px;
   background: var(--settings-option-background, var(--el-fill-color-light));
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
 }
 
 .disconnect-actions-collapse {
@@ -1032,7 +1034,7 @@ watch(
     justify-content: space-between;
     padding: 12px;
     border: 1px solid var(--el-border-color-lighter);
-    border-radius: var(--le-radius-inner, 10px);
+    border-radius: var(--le-radius-inner);
 
     p {
       margin: 4px 0 0;

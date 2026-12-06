@@ -1,65 +1,50 @@
 <script setup lang="ts">
 import { OnLongPress } from '@vueuse/components'
-import type { Component } from 'vue'
 
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 
-import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
-import { getFaviconDisplay } from '@/shared/media'
-import { useSettingsStore } from '@/shared/settings'
+import { resolveBuiltInAppId } from '@/shared/builtinApps'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isTouchEvent } from '@newtab/shared/touch'
 import { isValidUrl } from '@newtab/shared/utils'
 
+import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
+import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
+
 import BatchRemoveButton from './BatchRemoveButton.vue'
 import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
 
 const props = defineProps<{
-  url: string
-  title: string
-  pined?: boolean
-  favicon?: string
-  icon?: Component
-  appId?: BuiltInAppId
+  item: QuickLinkViewItem
   presentation: QuickLinkItemPresentation
-  onContextMenu?: (event: MouseEvent | PointerEvent) => void
   editing?: boolean
-  onEdit?: (e: MouseEvent) => void
-  onRemove?: () => void
   keyboardDrag?: boolean
 }>()
 
+const emit = defineEmits<{
+  menu: [event: MouseEvent | PointerEvent, item: QuickLinkViewItem]
+  edit: [event: MouseEvent, id?: string]
+  remove: [id: string]
+}>()
 const dialogs = useAppDialogs()
-const settings = useSettingsStore()
-// 用户保存的图标不参与解析，移除后才恢复对链接 favicon 的获取。
-const faviconDisplay = getFaviconDisplay(
-  computed(() => (props.favicon || props.icon ? null : props.url)),
-  computed(() => !settings.quickLinks.fallbackToTitleInitial),
+const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLinkFavicon(
+  () => props.item,
 )
-const iconUrl = computed(() => props.favicon || faviconDisplay.value.src)
-const iconPending = computed(
-  () => !props.favicon && !props.icon && faviconDisplay.value.state === 'pending',
-)
-const titleInitial = computed(() => {
-  const title = props.title.trim()
-  return title ? String.fromCodePoint(title.codePointAt(0)!) : ''
-})
-const showTitleInitialFallback = computed(
-  () =>
-    settings.quickLinks.fallbackToTitleInitial &&
-    !props.favicon &&
-    !props.icon &&
-    faviconDisplay.value.state === 'fallback' &&
-    Boolean(titleInitial.value),
-)
-const safeUrl = computed(() => (isValidUrl(props.url) ? props.url : '#'))
-const appId = computed(() => resolveBuiltInAppId(props))
+const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
+const appId = computed(() => resolveBuiltInAppId(props.item))
+
+const longPressProps = {
+  as: 'a',
+  onTrigger(event: PointerEvent) {
+    if (isTouchEvent(event)) emit('menu', event, props.item)
+  },
+}
 
 function openLink(event: MouseEvent) {
   if (props.editing) {
     event.preventDefault()
-    props.onEdit?.(event)
+    emit('edit', event, props.item.id)
     return
   }
   if (!appId.value) return
@@ -79,29 +64,34 @@ function openFocusedLink(event: KeyboardEvent) {
   <div
     role="link"
     class="quick-links__item noselect"
-    :class="{ pined, 'quick-batch-item': editing }"
-    :aria-label="title"
-    :title="title"
+    :class="{ pined: item.isPinned, 'quick-batch-item': editing }"
+    :aria-label="item.title"
+    :title="item.title"
     @keydown.enter.prevent="openFocusedLink"
     @keydown.space="openFocusedLink"
     @dragstart.prevent
   >
-    <batch-remove-button v-if="editing" :title="title" @remove="onRemove?.()" />
-    <a
-      v-if="pined"
+    <batch-remove-button
+      v-if="editing"
+      :title="item.title"
+      @remove="item.id && emit('remove', item.id)"
+    />
+    <component
+      :is="item.isPinned ? 'a' : OnLongPress"
+      v-bind="item.isPinned ? undefined : longPressProps"
       class="quick-links__item-link"
       draggable="false"
       tabindex="-1"
       :href="safeUrl"
       :target="presentation.linkTarget"
       :rel="presentation.linkRel"
-      :aria-label="title"
-      @contextmenu.stop.prevent="onContextMenu"
+      :aria-label="item.title"
+      @contextmenu.stop.prevent="emit('menu', $event, item)"
       @click="openLink"
     >
       <div class="quick-links__icon-container" :style="{ marginBottom: presentation.iconTitleGap }">
         <div
-          v-if="pined && presentation.showPinnedIcon"
+          v-if="item.isPinned && presentation.showPinnedIcon"
           class="quick-links__pin-icon"
           :class="presentation.pinIconClass"
         >
@@ -113,91 +103,32 @@ function openFocusedLink(event: KeyboardEvent) {
           class="quick-links__icon"
           :class="[presentation.iconClass, { border: presentation.iconBorder }]"
         >
-          <span v-if="icon" class="span">
-            <component :is="icon" aria-hidden="true" />
+          <span v-if="item.icon" class="span">
+            <component :is="item.icon" aria-hidden="true" />
           </span>
           <span
             v-else
             class="span"
             :class="{
-              'span--pending': iconPending,
+              'span--pending': pending,
               'span--title-initial': showTitleInitialFallback,
             }"
             :style="{
-              backgroundImage: !showTitleInitialFallback && iconUrl ? `url(${iconUrl})` : undefined,
+              backgroundImage: !showTitleInitialFallback && src ? `url(${src})` : undefined,
             }"
-            >{{ showTitleInitialFallback ? titleInitial : '' }}</span
+            >{{ showTitleInitialFallback ? fallbackInitial : '' }}</span
           >
         </div>
       </div>
       <el-text
-        :data-content="title"
+        :data-content="item.title"
         v-if="presentation.showTitle"
         class="quick-links__title"
         :style="{ width: presentation.titleWidth }"
         truncated
       >
-        {{ title }}
+        {{ item.title }}
       </el-text>
-    </a>
-    <OnLongPress
-      v-else
-      as="a"
-      class="quick-links__item-link"
-      draggable="false"
-      tabindex="-1"
-      :href="safeUrl"
-      :target="presentation.linkTarget"
-      :rel="presentation.linkRel"
-      :aria-label="title"
-      @contextmenu.stop.prevent="onContextMenu"
-      @click="openLink"
-      @trigger="
-        (e: PointerEvent) => {
-          if (isTouchEvent(e)) onContextMenu?.(e)
-        }
-      "
-    >
-      <div class="quick-links__icon-container" :style="{ marginBottom: presentation.iconTitleGap }">
-        <div
-          v-if="pined && presentation.showPinnedIcon"
-          class="quick-links__pin-icon"
-          :class="presentation.pinIconClass"
-        >
-          <el-icon size="11">
-            <pin12-regular />
-          </el-icon>
-        </div>
-        <div
-          class="quick-links__icon"
-          :class="[presentation.iconClass, { border: presentation.iconBorder }]"
-        >
-          <span v-if="icon" class="span">
-            <component :is="icon" aria-hidden="true" />
-          </span>
-          <span
-            v-else
-            class="span"
-            :class="{
-              'span--pending': iconPending,
-              'span--title-initial': showTitleInitialFallback,
-            }"
-            :style="{
-              backgroundImage: !showTitleInitialFallback && iconUrl ? `url(${iconUrl})` : undefined,
-            }"
-            >{{ showTitleInitialFallback ? titleInitial : '' }}</span
-          >
-        </div>
-      </div>
-      <el-text
-        :data-content="title"
-        v-if="presentation.showTitle"
-        class="quick-links__title"
-        :style="{ width: presentation.titleWidth }"
-        truncated
-      >
-        {{ title }}
-      </el-text>
-    </OnLongPress>
+    </component>
   </div>
 </template>

@@ -1,11 +1,10 @@
 import { createFieldTextures } from '../dynamic/fieldTextures'
 import { snapshotField } from '../dynamic/fieldTransition'
 import { limitCanvasScale } from '../dynamic/viewport'
+import { fullscreenVertexShader, linkSceneProgram } from '../dynamic/webgl'
 
 import type { MapField, Point } from './model'
 
-const vertex = `#version 300 es
-void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}`
 // Transparent shore-only transition. Static details stay on the native-DPR
 // canvas below: only small paper and shared field textures are uploaded.
 const fragment = `#version 300 es
@@ -70,30 +69,9 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
   const fields = createFieldTextures(gl)
   const uniforms: Record<string, WebGLUniformLocation | null> = {}
   canvas.hidden = true
-  const compile = (kind: number, source: string) => {
-    const shader = gl.createShader(kind)
-    if (!shader) throw new Error('Could not create map transition shader')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
-      const error = gl.getShaderInfoLog(shader)
-      gl.deleteShader(shader)
-      throw new Error(error || 'Map transition shader failed')
-    }
-    return shader
-  }
-  const vs = compile(gl.VERTEX_SHADER, vertex),
-    fs = compile(gl.FRAGMENT_SHADER, fragment)
-  const program = gl.createProgram()
+  const program = linkSceneProgram(gl, fullscreenVertexShader, fragment)
   const vao = gl.createVertexArray()
-  if (!program || !vao) throw new Error('Could not create map transition program')
-  gl.attachShader(program, vs)
-  gl.attachShader(program, fs)
-  gl.linkProgram(program)
-  gl.deleteShader(vs)
-  gl.deleteShader(fs)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program) || 'Map transition program failed')
+  if (!vao) throw new Error('Could not create map transition vertex array')
   for (const name of [
     'uFrom',
     'uTo',

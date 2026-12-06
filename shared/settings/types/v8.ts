@@ -1,34 +1,22 @@
-import type { BgType, ClockWeight, DrawerDirection, SortMode } from '@/shared/enums'
-
-import type { YiyanProviderKey } from '@newtab/shared/yiyan'
+import type { BgType, ClockWeight, SortMode } from '@/shared/enums'
 
 import type { bingBackground, localBackground } from './type'
+import type { SettingsSchemaV7 } from './v7'
 
-export interface SettingsSchemaV8 {
+export interface SettingsSchemaV8 extends Pick<
+  SettingsSchemaV7,
+  'sync' | 'yiyan' | 'perf' | 'hideMajorChangelog' | 'readChangeLog' | 'pluginVersion'
+> {
   // 主题相关
-  theme: {
-    primaryColor: string
-    colorfulMode: boolean
-    monetColor: boolean
-  }
+  theme: Pick<SettingsSchemaV7, 'primaryColor' | 'colorfulMode' | 'monetColor'>
 
   // 时钟/时间显示
-  clock: {
-    enabled: boolean
-    isMeridiem: boolean
-    showMeridiem: boolean
-    showDate: boolean
-    showLunar: boolean
-    showSeconds: boolean
+  clock: Omit<SettingsSchemaV7['time'], 'small' | 'enableShadow' | 'blinkingColon'> & {
     size: 'small' | 'medium' | 'large'
     weight: ClockWeight
     meridiemFollowSize: boolean
     shadow: boolean
     blink: boolean
-    invertColor: {
-      light: boolean
-      night: boolean
-    }
   }
 
   // 搜索相关
@@ -69,74 +57,11 @@ export interface SettingsSchemaV8 {
   }
 
   // 快速访问
-  shortcut: {
-    enabled: boolean
-    enableTopSites: boolean
-    enableShadow: boolean
-    disablePaging: boolean
-    showOnSearchFocus: boolean
-    rows: number
-    columns: number
-    itemMarginH: number
-    itemMarginV: number
-    showShortcutTitle: boolean
-    showPinnedIcon: boolean
-    iconSize: number
-    iconRatio: number
+  shortcut: Omit<SettingsSchemaV7['shortcut'], 'enableAreaShadow' | 'showShortcutContainerBg'> & {
     iconMarginBottom: number
     titleExtraWidth: number
-    whiteTextInLightMode: boolean
-    marginTop: number
-    openInNewTab: boolean
   }
 
-  // 同步
-  sync: {
-    enabled: boolean
-  }
-
-  // 一言
-  yiyan: {
-    enabled: boolean
-    alwaysShow: boolean
-    provider: YiyanProviderKey
-    enableShadow: boolean
-    invertColor: {
-      light: boolean
-      night: boolean
-    }
-  }
-
-  // 性能相关
-  perf: {
-    disableBookmarkTransparent: boolean
-    disableBookmarkBlur: boolean
-    disableDialogTransparent: boolean
-    disableDialogBlur: boolean
-    disableDialogAnimation: boolean
-    disableFocusScale: boolean
-    disableFocusBlur: boolean
-    disableShortcutTransparent: boolean
-    disableShortcutBlur: boolean
-    disableSearchBarTransparent: boolean
-    disableSearchBarBlur: boolean
-    disableYiyanTransparent: boolean
-    disableYiyanBlur: boolean
-    disableSettingsBtnBlur: boolean
-    disableSettingsBtnTransparent: boolean
-    disableBgSwitchAnim: boolean
-  }
-
-  // 书签侧边栏
-  bookmark: {
-    direction: DrawerDirection
-    rightClickToOpen: boolean
-    hideBtn: boolean
-    defaultSortMode: SortMode
-  }
-
-  hideMajorChangelog: boolean
-  readChangeLog: boolean
-  pluginVersion: string
+  bookmark: SettingsSchemaV7['bookmarkSidebar'] & { defaultSortMode: SortMode }
   version: 8
 }

@@ -2,8 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
 
 import { useSettingsStore } from '@/shared/settings'
-
-import { useBingWallpaperStorge } from './wallpaperStorge'
+import { idbGet } from '@/shared/storage/idb'
 
 export const useWallpaperUrlStore = defineStore('wallpaperUrl', () => {
   const settings = useSettingsStore()
@@ -15,7 +14,7 @@ export const useWallpaperUrlStore = defineStore('wallpaperUrl', () => {
     if (resolvedId === id && bingUrl.value) return bingUrl
     if (pending?.id === id) return pending.task
     const task = (async () => {
-      const blob = id ? await useBingWallpaperStorge.getItem<Blob>(id) : null
+      const blob = id ? await idbGet('wallpaperBing', id) : null
       if (settings.background.bing.id !== id) return bingUrl
       const old = bingUrl.value
       bingUrl.value = blob ? URL.createObjectURL(blob) : ''

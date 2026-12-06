@@ -1,3 +1,5 @@
+import { fullscreenVertexShader, linkSceneProgram } from './webgl'
+
 // Bake the cellular pattern once instead of searching for cells at every pixel.
 export const waterCausticsShader = `
 uniform sampler2D uWaterCaustics;
@@ -19,11 +21,6 @@ float waterCaustics(vec2 p, float time) {
 }`
 
 export function createWaterCaustics(gl: WebGL2RenderingContext) {
-  const vertex = `#version 300 es
-void main() {
-  vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
-  gl_Position = vec4(p * 2. - 1., 0., 1.);
-}`
   const fragment = `#version 300 es
 precision highp float;
 out vec4 color;
@@ -45,30 +42,11 @@ void main() {
   float line = 1. - smoothstep(.018, .11, edge);
   color = vec4(line, line, line, 1.);
 }`
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type)
-    if (!shader) throw new Error('Could not create water shader')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader) || 'Water shader compilation failed')
-    return shader
-  }
   const texture = gl.createTexture()
   const framebuffer = gl.createFramebuffer()
-  const program = gl.createProgram()
+  const program = linkSceneProgram(gl, fullscreenVertexShader, fragment)
   const vao = gl.createVertexArray()
-  if (!texture || !framebuffer || !program || !vao)
-    throw new Error('Could not create water texture')
-  const vs = compile(gl.VERTEX_SHADER, vertex)
-  const fs = compile(gl.FRAGMENT_SHADER, fragment)
-  gl.attachShader(program, vs)
-  gl.attachShader(program, fs)
-  gl.linkProgram(program)
-  gl.deleteShader(vs)
-  gl.deleteShader(fs)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-    throw new Error(gl.getProgramInfoLog(program) || 'Water shader linking failed')
+  if (!texture || !framebuffer || !vao) throw new Error('Could not create water texture')
   const oldFramebuffer = gl.getParameter(gl.FRAMEBUFFER_BINDING) as WebGLFramebuffer | null
   const oldProgram = gl.getParameter(gl.CURRENT_PROGRAM) as WebGLProgram | null
   const oldVao = gl.getParameter(gl.VERTEX_ARRAY_BINDING) as WebGLVertexArrayObject | null

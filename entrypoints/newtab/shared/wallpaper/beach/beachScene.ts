@@ -6,6 +6,12 @@ import { snapshotField } from '../dynamic/fieldTransition'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import { createWaterCaustics } from '../dynamic/waterCaustics'
+import {
+  createNoiseTexture,
+  createSceneContext,
+  createSceneProgram,
+  fullscreenVertexShader,
+} from '../dynamic/webgl'
 
 import { createBeachFish } from './beachFish'
 import {
@@ -14,12 +20,7 @@ import {
   shouldRepositionBeachIslands,
   type BeachRect,
 } from './beachIslands'
-import {
-  beachFishFragment,
-  beachFishVertex,
-  beachFragmentShader,
-  beachVertexShader,
-} from './beachShaders'
+import { beachFishFragment, beachFishVertex, beachFragmentShader } from './beachShaders'
 
 const STEP = 5
 type BeachOptions = CURRENT_CONFIG_SCHEMA['background']['beach'] & { night: boolean }
@@ -33,14 +34,7 @@ export function createBeachScene(
   disableEntrance = false,
   showMainIsland = true,
 ) {
-  const gl = cv.getContext('webgl2', {
-    antialias: false,
-    alpha: false,
-    depth: false,
-    stencil: false,
-    powerPreference: 'low-power',
-  })
-  if (!gl) throw new Error('WebGL2 unavailable')
+  const gl = createSceneContext(cv)
   try {
     return initializeBeachScene(gl, cv, treesCanvas, treeUrls, disableEntrance, showMainIsland)
   } catch (error) {
@@ -89,48 +83,11 @@ function initializeBeachScene(
     H = innerHeight,
     Gw = 1,
     Gh = 1
-  const buildNoise = () => terrain.resize(Gw, Gh)
 
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type)
-    if (!shader) throw new Error('Could not create beach shader')
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-      throw new Error(gl.getShaderInfoLog(shader) || 'Shader error')
-    return shader
-  }
-  const createProgram = (vertexSource: string, fragmentSource: string) => {
-    const vertex = compile(gl.VERTEX_SHADER, vertexSource)
-    const fragment = compile(gl.FRAGMENT_SHADER, fragmentSource)
-    const program = gl.createProgram()
-    if (!program) throw new Error('Could not create beach program')
-    gl.attachShader(program, vertex)
-    gl.attachShader(program, fragment)
-    gl.linkProgram(program)
-    gl.deleteShader(vertex)
-    gl.deleteShader(fragment)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-      throw new Error(gl.getProgramInfoLog(program) || 'Shader linking failed')
-    const uniforms: Record<string, WebGLUniformLocation> = {}
-    for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
-      const name = gl.getActiveUniform(program, i)!.name.replace(/\[0\]$/, '')
-      uniforms[name] = gl.getUniformLocation(program, name)!
-    }
-    return { program, uniforms }
-  }
-  const { program, uniforms } = createProgram(beachVertexShader, beachFragmentShader)
+  const { program, uniforms } = createSceneProgram(gl, fullscreenVertexShader, beachFragmentShader)
   const vao = gl.createVertexArray()
   gl.bindVertexArray(vao)
-  const noise = gl.createTexture()
-  gl.bindTexture(gl.TEXTURE_2D, noise)
-  const { S, d } = makeNoiseImage()
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, S, S, 0, gl.RGBA, gl.UNSIGNED_BYTE, d)
-  gl.generateMipmap(gl.TEXTURE_2D)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
+  const noise = createNoiseTexture(gl, makeNoiseImage())
   const fieldStorage = createFieldTextures(gl)
   const birdTexture = createActorTexture(gl, 8)
   let causticsTexture: WebGLTexture | null = null
@@ -385,7 +342,7 @@ function initializeBeachScene(
     H = heightCss
     Gw = Math.ceil(W / STEP) + 2
     Gh = Math.ceil(H / STEP) + 2
-    buildNoise()
+    terrain.resize(Gw, Gh)
     const empty = P.sigma * (Math.sqrt(30) - Math.sqrt(-Math.log(0.35)))
     const oldField =
       oldFrom && oldTo
@@ -415,7 +372,7 @@ function initializeBeachScene(
   const activeRipples: { x: number; y: number; start: number }[] = []
   const fish = createBeachFish()
   const createFishPass = () => {
-    const { program, uniforms } = createProgram(beachFishVertex, beachFishFragment)
+    const { program, uniforms } = createSceneProgram(gl, beachFishVertex, beachFishFragment)
     const vao = gl.createVertexArray()
     const buffer = gl.createBuffer()
     if (!vao || !buffer) throw new Error('Could not create beach fish buffers')

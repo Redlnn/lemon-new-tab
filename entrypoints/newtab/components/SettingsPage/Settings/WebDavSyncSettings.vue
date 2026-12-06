@@ -25,19 +25,10 @@ import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 import type { LocalSyncStateV1, SyncScopePreferences } from '@/shared/webdavSync/types'
 
 import RetiredCloudSyncPanel from '../components/RetiredCloudSyncPanel.vue'
+import type { DialogMode } from '../components/WebDavSyncManagementDialogs.vue'
 import { useWebDavSyncState } from '../composables/useWebDavSyncState'
 
 import SettingsSection from './SettingsSection.vue'
-
-type DialogMode =
-  | 'conflict'
-  | 'devices'
-  | 'disconnect'
-  | 'encryption'
-  | 'history'
-  | 'remote-deleted'
-  | 'repair'
-  | null
 
 const SetupDialog = defineAsyncComponent(() => import('../components/WebDavSetupDialog.vue'))
 const ManagementDialogs = defineAsyncComponent(
@@ -57,8 +48,6 @@ const credentialsVisible = ref(false)
 const credentials = reactive({ username: '', password: '', rememberPassword: true })
 const savingCredentials = ref(false)
 const connectionAddress = ref('')
-
-const scopeKeys = SYNC_SCOPE_KEYS
 
 watch(sharedState, (value) => {
   state.value = value
@@ -123,6 +112,10 @@ const lastError = computed(() => {
   })}${statusCode}`
 })
 
+function showSyncError(error: unknown) {
+  ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+}
+
 async function refresh(checkStorage = false) {
   loading.value = true
   try {
@@ -133,7 +126,7 @@ async function refresh(checkStorage = false) {
         ? await syncNow()
         : await getSyncState()
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     throw error
   } finally {
     loading.value = false
@@ -147,7 +140,7 @@ async function runSync() {
     if (state.value.lastError) ElMessage.error(lastError.value)
     else if (!state.value.paused) ElMessage.success(t('webdavSync.messages.syncComplete'))
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     await refresh()
     throw error
   } finally {
@@ -161,7 +154,7 @@ async function changeScope(key: keyof SyncScopePreferences, value: boolean | str
   try {
     state.value = await updateSyncPreferences({ scope: { [key]: enabled } })
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     throw error
   } finally {
     updatingScope.value = null
@@ -173,7 +166,7 @@ async function changeEnabled(value: boolean | string | number) {
   try {
     state.value = await updateSyncPreferences({ enabled: Boolean(value) })
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     throw error
   } finally {
     updatingEnabled.value = false
@@ -205,7 +198,7 @@ async function restorePermission() {
     }
     await runSync()
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     throw error
   }
 }
@@ -218,7 +211,7 @@ async function saveCredentials() {
     credentialsVisible.value = false
     await runSync()
   } catch (error) {
-    ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+    showSyncError(error)
     throw error
   } finally {
     savingCredentials.value = false
@@ -235,7 +228,7 @@ onMounted(() => void refresh())
 </script>
 
 <template>
-  <div v-loading="loading" class="settings__items-container settings-page-grid webdav-sync-page">
+  <div v-loading="loading" class="settings-page-grid webdav-sync-page">
     <el-alert type="warning" :closable="false" show-icon class="settings-section--wide">
       <template #title>
         <span class="sync-experimental-title">
@@ -313,11 +306,11 @@ onMounted(() => void refresh())
       <SettingsSection
         :title="t('webdavSync.scope.title')"
         :summary="t('webdavSync.scope.summary')"
-        content-class="settings-control-grid"
+        grid
         mobile-open
       >
         <div
-          v-for="key in scopeKeys"
+          v-for="key in SYNC_SCOPE_KEYS"
           :key="key"
           class="settings__item settings__item--horizontal settings__item--with-note"
         >
@@ -329,14 +322,11 @@ onMounted(() => void refresh())
             :loading="updatingScope === key"
             @change="changeScope(key, $event)"
           />
-          <p v-if="key === 'wallpapers'" class="settings__item-note">
-            {{ t('webdavSync.scope.wallpapersNote') }}
-          </p>
-          <p v-if="key === 'onlineWallpaperUrl'" class="settings__item-note">
-            {{ t('webdavSync.scope.onlineWallpaperUrlNote') }}
-          </p>
-          <p v-if="key === 'userIcons'" class="settings__item-note">
-            {{ t('webdavSync.scope.userIconsNote') }}
+          <p
+            v-if="key === 'wallpapers' || key === 'onlineWallpaperUrl' || key === 'userIcons'"
+            class="settings__item-note"
+          >
+            {{ t(`webdavSync.scope.${key}Note`) }}
           </p>
         </div>
       </SettingsSection>
@@ -344,7 +334,7 @@ onMounted(() => void refresh())
       <SettingsSection
         :title="t('webdavSync.management.title')"
         :summary="t('webdavSync.management.summary')"
-        content-class="settings-control-grid"
+        grid
       >
         <div class="settings__item sync-button-grid settings-control-wide">
           <el-button :icon="HistoryRound" @click="dialogMode = 'history'">
@@ -441,7 +431,7 @@ onMounted(() => void refresh())
   align-items: center;
   padding: 18px;
   background: var(--settings-group-active-background);
-  border-radius: var(--le-radius-inner, 12px);
+  border-radius: var(--le-radius-inner);
 
   > svg {
     width: 30px;
@@ -492,7 +482,7 @@ onMounted(() => void refresh())
   padding: 18px;
   background: var(--settings-group-active-background);
   border: none;
-  border-radius: var(--le-radius-inner, 12px);
+  border-radius: var(--le-radius-inner);
 
   .el-collapse-item__header,
   .el-collapse-item__wrap {

@@ -14,11 +14,7 @@ const { yiyan, yiyanOrigin, load, isEnabled } = useYiYan()
 const settings = useSettingsStore()
 const { t } = useTranslation()
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.yiyan.transparent,
-  transparency: settings.perf.yiyan.transparency,
-  blur: settings.perf.yiyan.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.yiyan)
 const yiyanPerfClass = perf('yiyan', { withoutPrefix: true })
 
 onMounted(load)

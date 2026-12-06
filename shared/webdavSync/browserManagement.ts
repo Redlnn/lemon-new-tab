@@ -4,6 +4,7 @@ import { preserveExcludedScope } from './apply.ts'
 import { captureBrowserSyncSnapshot } from './browserData.ts'
 import {
   cleanupHistory,
+  createPendingOperation,
   finalizeSnapshot,
   openConfiguredVault,
   prepareIncomingWallpapers,
@@ -23,7 +24,6 @@ import { findRevisionHeads, hasConfirmedCorruptionRepair } from './syncDecision.
 import type {
   AssetReferenceV1,
   LocalSyncStateV1,
-  PendingSyncOperation,
   SyncDeviceRecordV1,
   SyncRevisionV1,
   SyncSnapshotV1,
@@ -223,11 +223,7 @@ export async function repairBrowserSyncCorruption(input: {
     return patchSyncState({ paused: true, pauseReason: 'corrupted-remote' })
   }
   const snapshot = choice === 'local' ? local : previous.snapshot
-  const pending: PendingSyncOperation = {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    startedAt: new Date().toISOString(),
-  }
+  const pending = createPendingOperation()
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
@@ -374,12 +370,7 @@ export async function removeBrowserRemoteWallpapers(): Promise<LocalSyncStateV1>
     if (Object.keys(snapshot.optional).length === 0) delete snapshot.optional
   }
   const revisionId = crypto.randomUUID()
-  const pending: PendingSyncOperation = {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    revisionId,
-    startedAt: new Date().toISOString(),
-  }
+  const pending = createPendingOperation(revisionId)
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
@@ -455,9 +446,7 @@ function prepareHistoricalSnapshot(
   return { snapshot, wallpaperUnavailable }
 }
 
-export async function previewBrowserSyncHistory(
-  revisionId: string,
-): Promise<BrowserSyncHistoryPreview> {
+async function prepareHistoryRestore(revisionId: string) {
   const opened = await openConfiguredVault()
   if (opened.state.paused)
     throw new WebDavError('conflict', 'Resolve sync status before restoring history')
@@ -469,24 +458,33 @@ export async function previewBrowserSyncHistory(
   for (const asset of opened.revisions.flatMap((revision) => revision.assets)) {
     knownAssets.set(asset.id, asset)
   }
-  const prepared = prepareHistoricalSnapshot(target, heads[0]!, knownAssets)
+  const head = heads[0]!
+  const prepared = prepareHistoricalSnapshot(target, head, knownAssets)
   const baseline = await getBaseline()
   const local = preserveExcludedScope(
     await captureBrowserSyncSnapshot(opened.state.scope),
-    baseline ?? heads[0]!.snapshot,
+    baseline ?? head.snapshot,
     opened.state.scope,
   )
+  return { ...prepared, head, knownAssets, local, opened }
+}
+
+export async function previewBrowserSyncHistory(
+  revisionId: string,
+): Promise<BrowserSyncHistoryPreview> {
+  const { head, local, opened, snapshot, wallpaperUnavailable } =
+    await prepareHistoryRestore(revisionId)
   const comparison = compareSyncSnapshots(
     local,
-    preserveExcludedScope(prepared.snapshot, local, opened.state.scope),
+    preserveExcludedScope(snapshot, local, opened.state.scope),
   )
   return {
     currentSnapshotHash: await hashCanonicalJson(local),
     differences: comparison.differences,
-    headRevisionId: heads[0]!.revisionId,
+    headRevisionId: head.revisionId,
     revisionId,
     truncated: comparison.truncated,
-    wallpaperUnavailable: opened.state.scope.wallpapers ? prepared.wallpaperUnavailable : [],
+    wallpaperUnavailable: opened.state.scope.wallpapers ? wallpaperUnavailable : [],
   }
 }
 
@@ -494,48 +492,25 @@ export async function restoreBrowserSyncHistory(
   revisionId: string,
   expected?: { currentSnapshotHash: string; headRevisionId: string },
 ): Promise<LocalSyncStateV1> {
-  const opened = await openConfiguredVault()
-  if (opened.state.paused)
-    throw new WebDavError('conflict', 'Resolve sync status before restoring history')
-  const heads = findRevisionHeads(opened.revisions)
-  if (heads.length !== 1) throw new WebDavError('conflict', 'Resolve remote branches first')
-  const target = opened.revisions.find((revision) => revision.revisionId === revisionId)
-  if (!target) throw new WebDavError('not-found', 'History revision no longer exists')
-  const knownAssets = new Map<string, AssetReferenceV1>()
-  for (const asset of opened.revisions.flatMap((revision) => revision.assets)) {
-    knownAssets.set(asset.id, asset)
+  const { head, knownAssets, local, opened, snapshot } = await prepareHistoryRestore(revisionId)
+  if (
+    expected &&
+    (head.revisionId !== expected.headRevisionId ||
+      (await hashCanonicalJson(local)) !== expected.currentSnapshotHash)
+  ) {
+    throw new WebDavError('precondition', 'Local or remote data changed after history preview')
   }
-  const { snapshot } = prepareHistoricalSnapshot(target, heads[0]!, knownAssets)
-  const baseline = await getBaseline()
-  const local = preserveExcludedScope(
-    await captureBrowserSyncSnapshot(opened.state.scope),
-    baseline ?? heads[0]!.snapshot,
-    opened.state.scope,
-  )
-  // sourcery skip: merge-nested-ifs
-  if (expected) {
-    if (
-      heads[0]!.revisionId !== expected.headRevisionId ||
-      (await hashCanonicalJson(local)) !== expected.currentSnapshotHash
-    ) {
-      throw new WebDavError('precondition', 'Local or remote data changed after history preview')
-    }
-  }
-  const pending: PendingSyncOperation = {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    startedAt: new Date().toISOString(),
-  }
+  const pending = createPendingOperation()
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
     state: opened.state,
     pending,
-    parents: [heads[0]!.revisionId],
+    parents: [head.revisionId],
     reason: 'restore',
-    snapshot: preserveExcludedScope(snapshot, heads[0]!.snapshot, opened.state.scope),
+    snapshot: preserveExcludedScope(snapshot, head.snapshot, opened.state.scope),
     expectedLocal: local,
-    tombstones: heads[0]!.tombstones,
+    tombstones: head.tombstones,
     knownAssets: [...knownAssets.values()],
     encryptionKey: opened.encryptionKey,
   })

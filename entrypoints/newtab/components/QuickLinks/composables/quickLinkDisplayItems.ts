@@ -14,107 +14,54 @@ export interface QuickLinkDisplayItem {
   groupId?: string
 }
 
+export function pinnedDisplayItem(
+  { id, url, title, favicon, icon, appId }: QuickLink,
+  originalIndex: number,
+  groupId?: string,
+): QuickLinkDisplayItem {
+  return { id, url, title, favicon, icon, appId, isPinned: true, originalIndex, groupId }
+}
+
+function topSiteDisplayItem(
+  { url, title, favicon }: TopSites.MostVisitedURL,
+  originalIndex: number,
+  groupId?: string,
+): QuickLinkDisplayItem {
+  return { url, title: title || '', favicon, isPinned: false, originalIndex, groupId }
+}
+
 export function buildQuickLinkDisplayItems(
   quickLinks: readonly QuickLink[],
   topSites: TopSites.MostVisitedURL[],
   start = 0,
   end = quickLinks.length + topSites.length,
 ): QuickLinkDisplayItem[] {
-  const quickLinksLen = quickLinks.length
   const result: QuickLinkDisplayItem[] = []
+  const pinnedEnd = Math.min(end, quickLinks.length)
+  const topEnd = Math.min(end - quickLinks.length, topSites.length)
 
-  for (let i = start; i < Math.min(end, quickLinksLen); i++) {
-    const site = quickLinks[i]!
-    result.push({
-      id: site.id,
-      url: site.url,
-      title: site.title,
-      favicon: site.favicon,
-      icon: site.icon,
-      appId: site.appId,
-      isPinned: true,
-      originalIndex: i,
-    })
+  for (let i = start; i < pinnedEnd; i++) result.push(pinnedDisplayItem(quickLinks[i]!, i))
+  for (let i = Math.max(0, start - quickLinks.length); i < topEnd; i++) {
+    result.push(topSiteDisplayItem(topSites[i]!, i))
   }
-
-  for (
-    let i = Math.max(0, start - quickLinksLen);
-    i < Math.min(end - quickLinksLen, topSites.length);
-    i++
-  ) {
-    const site = topSites[i]!
-    result.push({
-      url: site.url,
-      title: site.title || '',
-      favicon: site.favicon,
-      isPinned: false,
-      originalIndex: i,
-    })
-  }
-
   return result
 }
 
-export function buildQuickLinkGroupItems(group: QuickLinkGroup): QuickLinkDisplayItem[] {
-  const result: QuickLinkDisplayItem[] = Array.from({ length: group.items.length })
-
-  for (let i = 0, len = group.items.length; i < len; i++) {
-    const item = group.items[i]!
-    result[i] = {
-      id: item.id,
-      url: item.url,
-      title: item.title,
-      favicon: item.favicon,
-      icon: item.icon,
-      appId: item.appId,
-      isPinned: true,
-      originalIndex: i,
-      groupId: group.id,
-    }
-  }
-
-  return result
+export function buildQuickLinkGroupItems(group: QuickLinkGroup) {
+  return group.items.map((item, i) => pinnedDisplayItem(item, i, group.id))
 }
 
-export function buildTopSiteDisplayItems(
-  topSites: TopSites.MostVisitedURL[],
-  groupId?: string,
-): QuickLinkDisplayItem[] {
-  const result: QuickLinkDisplayItem[] = Array.from({ length: topSites.length })
-
-  for (let i = 0, len = topSites.length; i < len; i++) {
-    const site = topSites[i]!
-    result[i] = {
-      url: site.url,
-      title: site.title || '',
-      favicon: site.favicon,
-      isPinned: false,
-      originalIndex: i,
-      groupId,
-    }
-  }
-
-  return result
+export function buildTopSiteDisplayItems(topSites: TopSites.MostVisitedURL[], groupId?: string) {
+  return topSites.map((item, i) => topSiteDisplayItem(item, i, groupId))
 }
 
 export function withSortableIndexes<T extends QuickLinkDisplayItem>(items: T[]) {
   const sortableStoreIndexes: number[] = []
-  const nextItems: Array<T & { sortableIndex?: number }> = Array.from({ length: items.length })
-
-  for (let i = 0, len = items.length; i < len; i++) {
-    const item = items[i]!
-    if (!item.isPinned) {
-      nextItems[i] = item
-      continue
-    }
-
+  const nextItems = items.map((item): T & { sortableIndex?: number } => {
+    if (!item.isPinned) return item
     const sortableIndex = sortableStoreIndexes.length
     sortableStoreIndexes.push(item.originalIndex)
-    nextItems[i] = { ...item, sortableIndex }
-  }
-
-  return {
-    items: nextItems,
-    sortableStoreIndexes,
-  }
+    return { ...item, sortableIndex }
+  })
+  return { items: nextItems, sortableStoreIndexes }
 }

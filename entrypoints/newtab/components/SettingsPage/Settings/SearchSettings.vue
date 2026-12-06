@@ -17,7 +17,9 @@ import { BUILT_IN_SEARCH_ENGINE_KEYS, searchSuggestAPIs } from '@newtab/shared/s
 
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
+import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
@@ -86,17 +88,10 @@ function restoreBuiltInSearchEngines() {
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.general')"
-      :summary="t('common.sections.summary.general')"
-      mobile-open
-    >
+  <div class="settings-page-grid">
+    <SettingsSection section="general" mobile-open>
       <el-alert :title="t('search.tip')" type="info" show-icon :closable="false" />
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('newtab:common.enable') }}</div>
-        <el-switch v-model="settings.search.enabled" />
-      </div>
+      <SettingsSwitch v-model="settings.search.enabled" :label="t('newtab:common.enable')" />
       <div v-if="settings.search.enabled" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('search.defaultSearchEngine') }}
@@ -108,11 +103,7 @@ function restoreBuiltInSearchEngines() {
     </SettingsSection>
 
     <template v-if="settings.search.enabled">
-      <SettingsSection
-        :title="t('common.sections.behavior')"
-        :summary="t('common.sections.summary.behavior')"
-        content-class="settings-control-grid"
-      >
+      <SettingsSection section="behavior" grid>
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">
             {{ t('search.recordSearchHistory') }}
@@ -120,14 +111,12 @@ function restoreBuiltInSearchEngines() {
           </div>
           <el-switch v-model="settings.search.recordHistory" />
         </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('common.openInNewTab') }}</div>
-          <el-switch v-model="settings.search.openInNewTab" />
-        </div>
-        <div class="settings__item settings__item--horizontal settings-control-wide">
-          <div class="settings__label">{{ t('search.searchSuggestions') }}</div>
-          <el-switch v-model="settings.search.suggestionsEnabled" />
-        </div>
+        <SettingsSwitch v-model="settings.search.openInNewTab" :label="t('common.openInNewTab')" />
+        <SettingsSwitch
+          class="settings-control-wide"
+          v-model="settings.search.suggestionsEnabled"
+          :label="t('search.searchSuggestions')"
+        />
         <div class="settings__item settings__item--vertical search-settings__provider-settings">
           <div
             class="search-settings__providers"
@@ -199,53 +188,34 @@ function restoreBuiltInSearchEngines() {
         </div>
       </SettingsSection>
 
-      <SettingsSection
-        :title="t('common.sections.appearance')"
-        :summary="t('common.sections.summary.appearance')"
-        content-class="settings-control-grid"
-      >
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.alwaysExpandSearchBar') }}</div>
-          <el-switch
-            v-model="settings.search.expandAlways"
-            @change="!settings.search.expandAlways && (settings.search.showIconAlways = false)"
-          />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.launchAnim') }}</div>
-          <el-switch v-model="settings.perf.searchBar.launchAnim" />
-        </div>
-        <div class="settings__item settings__item--vertical">
-          <div class="settings__label">{{ t('search.expandWidth') }}</div>
-          <el-slider
-            v-model="settings.search.expandWidth"
-            :min="300"
-            :max="900"
-            :step="10"
-            show-input
-            :show-input-controls="false"
-            :show-tooltip="false"
-          />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.alwaysShowIcon') }}</div>
-          <el-switch
-            v-model="settings.search.showIconAlways"
-            :disabled="!settings.search.expandAlways"
-          />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.shadow') }}</div>
-          <el-switch v-model="settings.search.style.shadow" />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.border') }}</div>
-          <el-switch v-model="settings.search.style.border" />
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('search.leftAlignInput') }}</div>
-          <el-switch v-model="settings.search.leftAlignInput" />
-        </div>
+      <SettingsSection section="appearance" grid>
+        <SettingsSwitch
+          v-model="settings.search.expandAlways"
+          @change="!settings.search.expandAlways && (settings.search.showIconAlways = false)"
+          :label="t('search.alwaysExpandSearchBar')"
+        />
+        <SettingsSwitch
+          v-model="settings.perf.searchBar.launchAnim"
+          :label="t('search.launchAnim')"
+        />
+        <SettingsNumberSlider
+          v-model="settings.search.expandWidth"
+          :min="300"
+          :max="900"
+          :step="10"
+          :label="t('search.expandWidth')"
+        />
+        <SettingsSwitch
+          v-model="settings.search.showIconAlways"
+          :disabled="!settings.search.expandAlways"
+          :label="t('search.alwaysShowIcon')"
+        />
+        <SettingsSwitch v-model="settings.search.style.shadow" :label="t('search.shadow')" />
+        <SettingsSwitch v-model="settings.search.style.border" :label="t('search.border')" />
+        <SettingsSwitch
+          v-model="settings.search.leftAlignInput"
+          :label="t('search.leftAlignInput')"
+        />
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.placeholder') }}</div>
           <el-input
@@ -257,10 +227,7 @@ function restoreBuiltInSearchEngines() {
         </div>
       </SettingsSection>
 
-      <SettingsSection
-        :title="t('common.sections.data')"
-        :summary="t('common.sections.summary.data')"
-      >
+      <SettingsSection section="data">
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.restoreHiddenEngines') }}</div>
           <el-popconfirm

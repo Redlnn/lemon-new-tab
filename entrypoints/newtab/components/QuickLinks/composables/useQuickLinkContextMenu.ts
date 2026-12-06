@@ -6,10 +6,9 @@ import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
-import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
 import { isSafeUrl } from '@newtab/shared/utils'
 
-import { openQuickLinkUrl, pinQuickLink, removeQuickLink } from '../utils/quickLink'
+import { pinQuickLink, removeQuickLink } from '../utils/quickLink'
 import { blockSite } from '../utils/topSites'
 
 export type CtxQuickLinkItem = {
@@ -59,26 +58,6 @@ export function useQuickLinkContextMenu(options: {
       clientY = event.touches[0].clientY
     }
     ctxPosition.value = DOMRect.fromRect({ x: clientX, y: clientY })
-  }
-
-  const ctxOpenInNewTab = (): void => {
-    if (ctxItem.value && !resolveBuiltInAppId(ctxItem.value))
-      openQuickLinkUrl(ctxItem.value.url, '_blank')
-  }
-
-  const ctxOpenInNewWindow = (): void => {
-    if (ctxItem.value && !resolveBuiltInAppId(ctxItem.value) && isSafeUrl(ctxItem.value.url))
-      browser.windows.create({ url: ctxItem.value.url })
-  }
-
-  const ctxOpenInIncognitoWindow = async (): Promise<void> => {
-    if (ctxItem.value && !resolveBuiltInAppId(ctxItem.value) && isSafeUrl(ctxItem.value.url))
-      await openUrlInIncognitoWindow(ctxItem.value.url)
-  }
-
-  const ctxCopyLink = (): void => {
-    if (ctxItem.value && !resolveBuiltInAppId(ctxItem.value))
-      navigator.clipboard.writeText(ctxItem.value.url)
   }
 
   const ctxCreateBookmark = async (): Promise<void> => {
@@ -134,10 +113,6 @@ export function useQuickLinkContextMenu(options: {
     ctxTriggerRef,
     ctxItem,
     setCtxContext,
-    ctxOpenInNewTab,
-    ctxOpenInNewWindow,
-    ctxOpenInIncognitoWindow,
-    ctxCopyLink,
     ctxCreateBookmark,
     ctxUnpin,
     ctxPin,

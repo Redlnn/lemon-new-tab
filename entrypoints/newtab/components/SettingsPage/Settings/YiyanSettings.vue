@@ -7,6 +7,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { isProviderKey, yiyanProviders } from '@newtab/shared/yiyan'
 
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
@@ -21,17 +22,13 @@ const currentProviderNote = computed(() => {
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.general')"
-      :summary="t('common.sections.summary.general')"
-      content-class="settings-control-grid"
-      mobile-open
-    >
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('newtab:common.enable') }}</div>
-        <el-switch v-model="settings.yiyan.enabled" />
-      </div>
+  <div class="settings-page-grid">
+    <SettingsSection section="general" grid mobile-open>
+      <SettingsSwitch
+        class="settings-control-wide"
+        v-model="settings.yiyan.enabled"
+        :label="t('newtab:common.enable')"
+      />
       <el-alert
         v-if="!isChinese"
         :title="t('yiyan.description')"
@@ -40,23 +37,17 @@ const currentProviderNote = computed(() => {
         :closable="false"
       />
       <template v-if="settings.yiyan.enabled">
-        <div class="settings__item settings__item--horizontal settings__item--with-note">
-          <div class="settings__label">{{ t('yiyan.alwaysShow') }}</div>
-          <el-switch v-model="settings.yiyan.alwaysShow" />
-          <p class="settings__item-note">{{ t('yiyan.normalyShowTip') }}</p>
-        </div>
-        <div class="settings__item settings__item--horizontal">
-          <div class="settings__label">{{ t('yiyan.shadow') }}</div>
-          <el-switch v-model="settings.yiyan.style.shadow" />
-        </div>
+        <SettingsSwitch
+          class="settings__item--with-note"
+          v-model="settings.yiyan.alwaysShow"
+          :label="t('yiyan.alwaysShow')"
+          :note="t('yiyan.normalyShowTip')"
+        />
+        <SettingsSwitch v-model="settings.yiyan.style.shadow" :label="t('yiyan.shadow')" />
       </template>
     </SettingsSection>
 
-    <SettingsSection
-      v-if="settings.yiyan.enabled"
-      :title="t('common.sections.source')"
-      :summary="t('common.sections.summary.source')"
-    >
+    <SettingsSection v-if="settings.yiyan.enabled" section="source">
       <div class="settings__item settings__item--horizontal settings__item--with-note">
         <div class="settings__label">{{ t('yiyan.provider') }}</div>
         <el-select

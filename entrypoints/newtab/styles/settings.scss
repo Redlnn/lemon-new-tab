@@ -1,3 +1,7 @@
+@function dialog-color($token, $layer) {
+  @return color-mix(in oklch, var(--#{$token}), transparent var(--le-#{$layer}-transparency));
+}
+
 .settings__dialog.el-dialog {
   --settings-aside-track: 230px;
   --settings-dialog-background: var(--el-bg-color-page);
@@ -92,108 +96,30 @@ html.colorful .settings__dialog {
 }
 
 html.dialog-transparent .settings__dialog {
-  --settings-back-background: color-mix(
-    in oklch,
-    var(--el-fill-color-blank),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-back-hover-background: color-mix(
-    in oklch,
-    var(--el-fill-color-blank),
-    transparent var(--le-dialog-transparency)
-  );
-  --settings-items-background: color-mix(
-    in oklch,
-    var(--el-bg-color),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-group-active-background: color-mix(
-    in oklch,
-    var(--el-fill-color-dark),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-option-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-option-background: color-mix(
-    in oklch,
-    var(--el-bg-color-page),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-menu-hover-background: color-mix(
-    in oklch,
-    var(--el-menu-hover-bg-color),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-menu-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-aside-background: color-mix(
-    in oklch,
-    var(--el-fill-color-dark),
-    transparent var(--le-dialog-secondary-transparency)
-  );
+  --settings-back-background: #{dialog-color(el-fill-color-blank, dialog-secondary)};
+  --settings-back-hover-background: #{dialog-color(el-fill-color-blank, dialog)};
+  --settings-items-background: #{dialog-color(el-bg-color, dialog-secondary)};
+  --settings-group-active-background: #{dialog-color(el-fill-color-dark, dialog-menu)};
+  --settings-option-active-background: #{dialog-color(el-color-primary-light-9, dialog-menu)};
+  --settings-option-background: #{dialog-color(el-bg-color-page, dialog-secondary)};
+  --settings-menu-hover-background: #{dialog-color(el-menu-hover-bg-color, dialog-menu)};
+  --settings-menu-active-background: #{dialog-color(el-color-primary-light-9, dialog-menu)};
+  --settings-aside-background: #{dialog-color(el-fill-color-dark, dialog-secondary)};
 }
 
 html.dark.dialog-transparent .settings__dialog {
-  --settings-group-active-background: color-mix(
-    in oklch,
-    var(--el-fill-color-dark),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-aside-background: color-mix(
-    in oklch,
-    var(--el-fill-color-lighter),
-    transparent var(--le-dialog-secondary-transparency)
-  );
+  --settings-aside-background: #{dialog-color(el-fill-color-lighter, dialog-secondary)};
 }
 
 html.colorful.dialog-transparent .settings__dialog {
-  --settings-back-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-back-hover-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-transparency)
-  );
-  --settings-items-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-group-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
-    transparent var(--le-dialog-menu-transparency)
-  );
+  --settings-back-background: #{dialog-color(el-color-primary-light-8, dialog-secondary)};
+  --settings-back-hover-background: #{dialog-color(el-color-primary-light-9, dialog)};
+  --settings-items-background: #{dialog-color(el-color-primary-light-9, dialog-secondary)};
+  --settings-group-active-background: #{dialog-color(el-color-primary-light-8, dialog-menu)};
   --settings-aside-background: var(--le-bg-color-overlay-dialog-menu);
-  --settings-option-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-option-background: color-mix(
-    in oklch,
-    var(--el-fill-color-lighter),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --settings-menu-hover-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-menu-transparency)
-  );
-  --settings-menu-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
-    transparent var(--le-dialog-menu-transparency)
-  );
+  --settings-option-active-background: #{dialog-color(el-color-primary-light-8, dialog-menu)};
+  --settings-option-background: #{dialog-color(el-fill-color-lighter, dialog-secondary)};
+  --settings-menu-hover-background: #{dialog-color(el-color-primary-light-9, dialog-menu)};
 }
 
 .settings-header {
@@ -242,7 +168,7 @@ html.colorful.dialog-transparent .settings__dialog {
     cursor: pointer;
     background-color: var(--settings-back-background);
     border: none;
-    border-radius: var(--le-radius-surface, 15px);
+    border-radius: var(--le-radius-surface);
     box-shadow: var(--el-box-shadow-light);
     transition: var(--el-transition-duration-fast) ease;
 
@@ -271,11 +197,14 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
-.settings__items-container {
-  padding: 14px 25px;
+.settings-page-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 15px;
   margin-bottom: 10px;
   background-color: var(--settings-items-background);
-  border-radius: var(--le-radius-surface, 15px);
+  border-radius: var(--le-radius-surface);
   transition: background-color var(--el-transition-duration-fast) ease;
 
   .is-mobile & {
@@ -287,11 +216,36 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
-.settings-page-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  padding: 14px 15px;
+.settings-option {
+  padding: 12px 8px;
+  font-size: var(--el-font-size-extra-small);
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background-color: var(--settings-option-background);
+  border: 1.5px solid var(--el-border-color);
+  border-radius: var(--le-radius-inner);
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover:not(:disabled) {
+    color: var(--el-color-primary);
+    border-color: var(--el-color-primary-light-3);
+  }
+
+  &[aria-pressed='true'] {
+    color: var(--el-color-primary);
+    background-color: var(--settings-option-active-background);
+    border-color: var(--el-color-primary);
+  }
+
+  &:disabled {
+    color: var(--el-text-color-disabled);
+    cursor: not-allowed;
+    background-color: var(--settings-option-background);
+    opacity: 0.6;
+  }
 }
 
 .settings-section {
@@ -300,7 +254,7 @@ html.colorful.dialog-transparent .settings__dialog {
   min-width: 0;
   padding: 15px;
   background-color: var(--settings-group-active-background);
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
   transition: background-color var(--el-transition-duration-fast) ease;
 }
 
@@ -325,7 +279,7 @@ html.colorful.dialog-transparent .settings__dialog {
     color: var(--el-color-primary);
     outline: 2px solid var(--el-color-primary);
     outline-offset: 2px;
-    border-radius: var(--le-radius-small, 6px);
+    border-radius: var(--le-radius-small);
   }
 
   > span {
@@ -421,9 +375,8 @@ html.colorful.dialog-transparent .settings__dialog {
 }
 
 @media (width <= 599px) {
-  .settings__items-container.settings-page-grid {
+  .settings__dialog .settings-page-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
     padding: 0;
     margin-bottom: 8px;
     background-color: transparent;
@@ -481,8 +434,6 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 
   .settings-control-grid {
-    grid-template-columns: 1fr;
-
     > .settings-control-stackable {
       grid-template-columns: minmax(0, 1fr);
       gap: 8px;
@@ -557,6 +508,9 @@ html.colorful.dialog-transparent .settings__dialog {
 }
 
 .settings__item-note {
+  flex-basis: 100%;
+  grid-column: 1 / -1;
+  width: 100%;
   margin: 0;
   font-size: var(--el-font-size-extra-small);
   line-height: 1.5em;
@@ -568,12 +522,6 @@ html.colorful.dialog-transparent .settings__dialog {
     vertical-align: middle;
     opacity: 0.4;
   }
-}
-
-.settings__item-note {
-  flex-basis: 100%;
-  grid-column: 1 / -1;
-  width: 100%;
 }
 
 .settings__item--horizontal .settings__item-note {
@@ -619,7 +567,7 @@ html.colorful.dialog-transparent .settings__dialog {
   margin: 10px 0 10px 10px;
   overflow: hidden;
   background-color: var(--settings-aside-background);
-  border-radius: var(--le-radius-surface, 15px);
+  border-radius: var(--le-radius-surface);
   box-shadow: var(--el-box-shadow);
   transition:
     background-color var(--el-transition-duration-fast) ease,
@@ -676,7 +624,7 @@ html.colorful.dialog-transparent .settings__dialog {
     --el-menu-active-color: var(--el-color-primary);
     --el-menu-hover-bg-color: var(--settings-menu-hover-background);
     position: relative;
-    border-radius: var(--le-radius-inner, 10px);
+    border-radius: var(--le-radius-inner);
     transition: var(--el-transition-duration-fast) ease;
 
     .is-mobile & {

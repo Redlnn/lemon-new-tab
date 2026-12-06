@@ -14,17 +14,11 @@ import {
 
 import App from './App.vue'
 
-const preferredDark = usePreferredDark()
 watch(
-  preferredDark,
-  () => {
-    if (preferredDark.value) {
-      document.documentElement.classList.add('dark')
-      document.documentElement.classList.remove('light')
-    } else {
-      document.documentElement.classList.add('light')
-      document.documentElement.classList.remove('dark')
-    }
+  usePreferredDark(),
+  (dark) => {
+    toggleDocumentClass('dark', dark)
+    toggleDocumentClass('light', !dark)
   },
   { immediate: true },
 )
@@ -34,9 +28,7 @@ export async function bootstrapPopup() {
 
   const { compatible: isCompatible, hasSettings } = await inspectSettings()
   const app = createVaporApp(App, { hasInvalidSettings: !isCompatible })
-  const pinia = createPinia()
-
-  app.use(pinia)
+  app.use(createPinia())
   i18n(app)
 
   if (!isCompatible) {
@@ -44,8 +36,8 @@ export async function bootstrapPopup() {
     return
   }
 
-  await useSettingsStore().init(hasSettings)
   const settings = useSettingsStore()
+  await settings.init(hasSettings)
 
   changeTheme(settings.theme.primaryColor)
   toggleDocumentClass('colorful', settings.theme.colorfulMode)

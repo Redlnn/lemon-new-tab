@@ -41,27 +41,12 @@ defineExpose({ moveBoy })
 </script>
 
 <template>
-  <div class="meadow-background" aria-hidden="true">
+  <div class="dynamic-background" aria-hidden="true">
     <canvas
       ref="canvas"
-      class="meadow-background__canvas"
+      class="dynamic-background__canvas"
       @webglcontextlost.prevent="loseContext"
       @webglcontextrestored="restoreContext"
     ></canvas>
   </div>
 </template>
-
-<style>
-.meadow-background,
-.meadow-background__canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.meadow-background {
-  overflow: hidden;
-  pointer-events: none;
-}
-</style>

@@ -17,16 +17,14 @@ import ChevronLeft20Filled from '~icons/fluent/chevron-left-20-filled'
 import ChevronRight20Filled from '~icons/fluent/chevron-right-20-filled'
 import ChevronUp20Filled from '~icons/fluent/chevron-up-20-filled'
 import Edit20Filled from '~icons/fluent/edit-20-filled'
-import Pin12Regular from '~icons/fluent/pin-12-regular'
 import AddRound from '~icons/ic/round-add'
 import DeleteRound from '~icons/ic/round-delete'
 import SettingsRound from '~icons/ic/round-settings'
 
-import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
+import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
-  type QuickLink,
   type QuickLinkGroup,
 } from '@/shared/quickLinks'
 import { folderKey } from '@/shared/quickLinks/folderViewOrder'
@@ -38,8 +36,8 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 
 import BatchRemoveButton from './components/BatchRemoveButton.vue'
-import FaviconImage from './components/FaviconImage.vue'
 import FolderLink from './components/FolderLink.vue'
+import LaunchpadLink from './components/LaunchpadLink.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
 import QuickLinkDragOverlay from './components/QuickLinkDragOverlay.vue'
 import QuickLinkDropTarget from './components/QuickLinkDropTarget.vue'
@@ -52,6 +50,7 @@ import QuickLinkSortableItem from './components/QuickLinkSortableItem.vue'
 import QuickLinkVirtualGrid from './components/QuickLinkVirtualGrid.vue'
 import {
   buildQuickLinkDisplayItems,
+  pinnedDisplayItem,
   buildTopSiteDisplayItems,
 } from './composables/quickLinkDisplayItems'
 import type { QuickLinkViewItem } from './composables/quickLinksViewModel'
@@ -100,7 +99,8 @@ const { t } = useTranslation()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
 
-function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
+function openLaunchpadItem(event: MouseEvent, item: QuickLinkViewItem) {
+  if (!item.appId && editBatchLink(event, item.id)) return
   const appId = resolveBuiltInAppId(item)
   if (!appId) return
   event.preventDefault()
@@ -387,11 +387,7 @@ watch(
 )
 
 // ---- 右键菜单 ----
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.quickLinks.transparent,
-  transparency: settings.perf.quickLinks.transparency,
-  blur: settings.perf.quickLinks.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.quickLinks)
 
 const popperClass = perf('quick-links__menu-popper')
 const folderPopperClass = perf('dock-tooltip')
@@ -428,7 +424,7 @@ const groupViews = computed<GroupView[]>(() => {
           continue
         }
         items.push({
-          ...toGroupedDisplayItem(item, index, group.id),
+          ...pinnedDisplayItem(item, index, group.id),
           sortableIndex: items.length,
         })
       }
@@ -439,20 +435,6 @@ const groupViews = computed<GroupView[]>(() => {
       }
     })
 })
-
-function toGroupedDisplayItem(item: QuickLink, index: number, groupId: string) {
-  return {
-    id: item.id,
-    url: item.url,
-    title: item.title,
-    favicon: item.favicon,
-    icon: item.icon,
-    appId: item.appId,
-    isPinned: true,
-    originalIndex: index,
-    groupId,
-  }
-}
 
 function getCurrentSortableStoreIndexes() {
   return currentSortableStoreIndexes.value
@@ -963,36 +945,12 @@ onBeforeUnmount(() => {
                                   :title="item.title"
                                   @remove="removeBatchLink(item.id)"
                                 />
-                                <a
-                                  class="launchpad-item"
-                                  :class="{ 'launchpad-item--pined': item.isPinned }"
-                                  :title="item.title"
-                                  :href="item.url"
-                                  :target="settings.quickLinks.openInNewTab ? '_blank' : '_self'"
-                                  :rel="
-                                    settings.quickLinks.openInNewTab
-                                      ? 'noopener noreferrer'
-                                      : undefined
-                                  "
+                                <launchpad-link
+                                  :item="item"
+                                  :open-in-new-tab="settings.quickLinks.openInNewTab"
                                   @contextmenu.prevent="openCtxMenu($event, item)"
-                                  @click="
-                                    (item.appId || !editBatchLink($event, item.id)) &&
-                                    openBuiltInItem($event, item)
-                                  "
-                                >
-                                  <div class="launchpad-item__icon">
-                                    <favicon-image
-                                      :url="item.url"
-                                      :favicon="item.favicon"
-                                      :icon="item.icon"
-                                      :title="item.title"
-                                      :alt="item.title"
-                                    />
-                                  </div>
-                                  <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                                    {{ item.title }}
-                                  </el-text>
-                                </a>
+                                  @click="openLaunchpadItem($event, item)"
+                                />
                               </div>
                             </quick-link-sortable-item>
                           </template>
@@ -1125,30 +1083,12 @@ onBeforeUnmount(() => {
                               @remove="removeBatchLink"
                               @menu="openCtxMenu"
                             />
-                            <a
+                            <launchpad-link
                               v-else
-                              class="launchpad-item"
-                              :title="item.title"
-                              :href="item.url"
-                              :target="settings.quickLinks.openInNewTab ? '_blank' : '_self'"
-                              :rel="
-                                settings.quickLinks.openInNewTab ? 'noopener noreferrer' : undefined
-                              "
+                              :item="item"
+                              :open-in-new-tab="settings.quickLinks.openInNewTab"
                               @contextmenu.prevent="openCtxMenu($event, item)"
-                            >
-                              <div class="launchpad-item__icon">
-                                <favicon-image
-                                  :url="item.url"
-                                  :favicon="item.favicon"
-                                  :icon="item.icon"
-                                  :title="item.title"
-                                  :alt="item.title"
-                                />
-                              </div>
-                              <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                                {{ item.title }}
-                              </el-text>
-                            </a>
+                            />
                           </quick-link-sortable-item>
                         </template>
                       </quick-link-virtual-grid>
@@ -1190,35 +1130,13 @@ onBeforeUnmount(() => {
                         :title="item.title"
                         @remove="removeBatchLink(item.id)"
                       />
-                      <a
-                        class="launchpad-item"
-                        :class="{ 'launchpad-item--pined': item.isPinned }"
-                        :title="item.title"
-                        :href="item.url"
-                        :target="settings.quickLinks.openInNewTab ? '_blank' : '_self'"
-                        :rel="settings.quickLinks.openInNewTab ? 'noopener noreferrer' : undefined"
+                      <launchpad-link
+                        :item="item"
+                        :open-in-new-tab="settings.quickLinks.openInNewTab"
+                        :show-pin="settings.dock.launchpad.topSites"
                         @contextmenu.prevent="openCtxMenu($event, item)"
-                        @click="
-                          (item.appId || !editBatchLink($event, item.id)) &&
-                          openBuiltInItem($event, item)
-                        "
-                      >
-                        <div class="launchpad-item__icon">
-                          <favicon-image
-                            :url="item.url"
-                            :favicon="item.favicon"
-                            :icon="item.icon"
-                            :title="item.title"
-                            :alt="item.title"
-                          />
-                        </div>
-                        <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                          <el-icon v-if="item.isPinned && settings.dock.launchpad.topSites"
-                            ><pin12-regular
-                          /></el-icon>
-                          {{ item.title }}
-                        </el-text>
-                      </a>
+                        @click="openLaunchpadItem($event, item)"
+                      />
                     </div>
                   </template>
                 </quick-link-virtual-grid>
@@ -1283,36 +1201,13 @@ onBeforeUnmount(() => {
                           :title="item.title"
                           @remove="removeBatchLink(item.id)"
                         />
-                        <a
-                          class="launchpad-item launchpad-item--pined"
-                          :title="item.title"
-                          :href="item.url"
-                          :target="settings.quickLinks.openInNewTab ? '_blank' : '_self'"
-                          :rel="
-                            settings.quickLinks.openInNewTab ? 'noopener noreferrer' : undefined
-                          "
+                        <launchpad-link
+                          :item="item"
+                          :open-in-new-tab="settings.quickLinks.openInNewTab"
+                          :show-pin="settings.dock.launchpad.topSites"
                           @contextmenu.prevent="openCtxMenu($event, item)"
-                          @click="
-                            (item.appId || !editBatchLink($event, item.id)) &&
-                            openBuiltInItem($event, item)
-                          "
-                        >
-                          <div class="launchpad-item__icon">
-                            <favicon-image
-                              :url="item.url"
-                              :favicon="item.favicon"
-                              :icon="item.icon"
-                              :title="item.title"
-                              :alt="item.title"
-                            />
-                          </div>
-                          <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                            <el-icon v-if="settings.dock.launchpad.topSites">
-                              <pin12-regular />
-                            </el-icon>
-                            {{ item.title }}
-                          </el-text>
-                        </a>
+                          @click="openLaunchpadItem($event, item)"
+                        />
                       </div>
                     </quick-link-sortable-item>
                     <quick-link-sortable-item
@@ -1340,27 +1235,11 @@ onBeforeUnmount(() => {
                       }"
                       @touch-menu="handleLaunchpadTouchMenu"
                     >
-                      <a
-                        class="launchpad-item"
-                        :title="item.title"
-                        :href="item.url"
-                        :target="settings.quickLinks.openInNewTab ? '_blank' : '_self'"
-                        :rel="settings.quickLinks.openInNewTab ? 'noopener noreferrer' : undefined"
+                      <launchpad-link
+                        :item="item"
+                        :open-in-new-tab="settings.quickLinks.openInNewTab"
                         @contextmenu.prevent="openCtxMenu($event, item)"
-                      >
-                        <div class="launchpad-item__icon">
-                          <favicon-image
-                            :url="item.url"
-                            :favicon="item.favicon"
-                            :icon="item.icon"
-                            :title="item.title"
-                            :alt="item.title"
-                          />
-                        </div>
-                        <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                          {{ item.title }}
-                        </el-text>
-                      </a>
+                      />
                     </quick-link-sortable-item>
                   </template>
                   <!-- 无结果 -->
@@ -1598,7 +1477,7 @@ onBeforeUnmount(() => {
 
 .launchpad-group__title-drop {
   display: inline-flex;
-  border-radius: var(--le-radius-small, 8px);
+  border-radius: var(--le-radius-small);
 }
 
 .launchpad-group__title.quick-links__category-item {
@@ -1671,7 +1550,7 @@ onBeforeUnmount(() => {
   overflow: hidden;
   text-decoration: none;
   cursor: pointer;
-  border-radius: calc(var(--le-radius-base, 20px) * 0.8);
+  border-radius: calc(var(--le-radius-base) * 0.8);
   transition:
     background-color 0.15s ease,
     transform 0.15s ease;
@@ -1702,11 +1581,11 @@ onBeforeUnmount(() => {
     height: var(--launchpad-icon-size);
     margin-bottom: 8px;
     overflow: hidden;
-    border-radius: calc(var(--le-radius-base, 20px) * 0.9);
+    border-radius: calc(var(--le-radius-base) * 0.9);
     transition: 0.15s ease;
 
     @media (width <= 800px) {
-      border-radius: calc(var(--le-radius-base, 20px) * 0.7);
+      border-radius: calc(var(--le-radius-base) * 0.7);
     }
 
     img,

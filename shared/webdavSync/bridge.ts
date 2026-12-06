@@ -54,7 +54,7 @@ export function getSyncState(): Promise<LocalSyncStateV1> {
 export function inspectSyncCorruption(): Promise<BrowserCorruptionInspection> {
   return sendMessage({
     type: 'webdav-sync:inspect-corruption',
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export async function downloadSyncCorruption(
@@ -66,7 +66,7 @@ export async function downloadSyncCorruption(
     type: 'webdav-sync:download-corruption',
     revisionId,
     actualPayloadHash,
-  } satisfies WebDavSyncMessage)
+  })
   const bytes = base64ToBytes(result.base64)
   if (bytes.byteLength !== payloadSize || (await sha256Hex(bytes)) !== actualPayloadHash) {
     throw new WebDavError('corrupted', 'Downloaded backup failed integrity validation')
@@ -83,7 +83,7 @@ export function repairSyncCorruption(input: {
   return sendStateMessage({
     type: 'webdav-sync:repair-corruption',
     ...input,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function deleteSyncCorruption(
@@ -94,7 +94,7 @@ export function deleteSyncCorruption(
     type: 'webdav-sync:delete-corruption',
     revisionId,
     actualPayloadHash,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function disconnectSyncConnection(
@@ -107,7 +107,7 @@ export function disconnectSyncConnection(
     deleteRemote,
     confirmationText,
     deleteDirectory,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function previewSyncConnection(
@@ -127,25 +127,25 @@ export function connectSyncConnection(
     type: 'webdav-sync:connect',
     input,
     expected,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function getSyncConflict(): Promise<BrowserSyncConflictDetails | null> {
   return sendMessage({
     type: 'webdav-sync:get-conflict',
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function getSyncHistory(): Promise<BrowserSyncHistoryEntry[]> {
   return sendMessage({
     type: 'webdav-sync:list-history',
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function getSyncDevices(): Promise<BrowserSyncDeviceEntry[]> {
   return sendMessage({
     type: 'webdav-sync:list-devices',
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function removeRemoteSyncWallpapers(): Promise<LocalSyncStateV1> {
@@ -156,7 +156,7 @@ export function previewSyncHistory(revisionId: string): Promise<BrowserSyncHisto
   return sendMessage({
     type: 'webdav-sync:preview-history',
     revisionId,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function restoreSyncHistory(
@@ -169,7 +169,7 @@ export function restoreSyncHistory(
       currentSnapshotHash: preview.currentSnapshotHash,
       headRevisionId: preview.headRevisionId,
     },
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function updateSyncPreferences(input: {
@@ -179,7 +179,7 @@ export function updateSyncPreferences(input: {
   return sendStateMessage({
     type: 'webdav-sync:update-preferences',
     ...input,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function updateSyncCredentials(input: {
@@ -196,12 +196,12 @@ export function resolveSyncConflict(
   return sendStateMessage({
     type: 'webdav-sync:resolve-conflict',
     resolutions,
-  } satisfies WebDavSyncMessage)
+  })
 }
 
 export function unlockSyncEncryption(password: string): Promise<LocalSyncStateV1> {
   return sendStateMessage({
     type: 'webdav-sync:unlock-encryption',
     password,
-  } satisfies WebDavSyncMessage)
+  })
 }

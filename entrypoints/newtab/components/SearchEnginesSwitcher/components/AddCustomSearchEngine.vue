@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { FormInstance, UploadRequestOptions } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
-import Plus from '~icons/fa7-solid/plus'
 
 import { fetchFaviconWithCache } from '@/shared/media'
 
-import { useFaviconUpload } from '@newtab/composables/useFaviconUpload'
+import FaviconUploader from '@newtab/components/FaviconUploader.vue'
+import '@newtab/components/linkEditorDialog.scss'
+
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 
@@ -26,8 +27,6 @@ const data = ref<{
   url: '',
   icon: undefined,
 })
-
-const { beforeFaviconUpload, httpRequest } = useFaviconUpload()
 
 const isEditing = computed(() => editingId.value !== null)
 const dialogTitle = computed(() =>
@@ -126,7 +125,7 @@ defineExpose({
   <el-dialog
     v-model="showDialog"
     :title="dialogTitle"
-    class="add-custom-search-engine-dialog noselect"
+    class="link-editor-dialog noselect"
     width="450"
     append-to-body
     destroy-on-close
@@ -145,21 +144,7 @@ defineExpose({
         />
       </el-form-item>
       <el-form-item :label="t('common.icon')" label-position="top">
-        <div class="search-engine-icon-uploader-container">
-          <el-upload
-            class="search-engine-icon-uploader"
-            :show-file-list="false"
-            :http-request="
-              (option: UploadRequestOptions) => httpRequest(option, (b64) => (data.icon = b64))
-            "
-            :before-upload="beforeFaviconUpload"
-            accept="image/*"
-          >
-            <img v-if="data.icon" :src="data.icon" class="search-engine-icon-uploader-img" alt="" />
-            <el-icon v-else class="search-engine-icon-uploader-icon"><plus /></el-icon>
-          </el-upload>
-          <div>ICO、SVG、PNG、JPG、WebP</div>
-        </div>
+        <favicon-uploader v-model="data.icon" />
       </el-form-item>
     </el-form>
     <el-alert
@@ -176,91 +161,3 @@ defineExpose({
     </template>
   </el-dialog>
 </template>
-
-<style lang="scss">
-.add-custom-search-engine-dialog {
-  --add-search-engine-dialog-background: var(--el-dialog-bg-color);
-
-  max-width: 93%;
-  padding: 30px;
-
-  --el-dialog-padding-primary: 25px;
-
-  background-color: var(--le-dialog-background, var(--add-search-engine-dialog-background));
-
-  .el-form-item--label-top .el-form-item__label {
-    margin-bottom: 6px;
-    line-height: 1;
-  }
-
-  .el-form-item {
-    --el-form-label-font-size: var(--el-font-size-small);
-  }
-
-  .el-input {
-    --el-input-border-radius: var(--le-radius-medium, 12px);
-  }
-
-  .el-alert--info {
-    --el-alert-bg-color: transparent;
-    --el-alert-title-font-size: var(--el-font-size-extra-small);
-    --el-alert-padding: 0;
-
-    .el-alert__title {
-      line-height: 1.4;
-    }
-  }
-}
-
-html.colorful .add-custom-search-engine-dialog {
-  --add-search-engine-dialog-background: var(--el-color-primary-light-9);
-}
-
-// 上传图标和图片
-.search-engine-icon-uploader {
-  &-container {
-    display: flex;
-    gap: 12px;
-    align-items: center;
-    font-size: var(--el-font-size-extra-small);
-    line-height: 1.4;
-    color: var(--el-text-color-secondary);
-  }
-
-  &-img,
-  &-icon {
-    width: 50px;
-    height: 50px;
-  }
-
-  &-img {
-    object-fit: cover;
-  }
-
-  &-icon {
-    font-size: 20px;
-    color: var(--el-text-color-placeholder);
-    text-align: center;
-    transition: var(--el-transition-duration-fast);
-  }
-
-  & .el-upload {
-    position: relative;
-    overflow: hidden;
-    cursor: pointer;
-    background-color: var(--el-fill-color-blank);
-    border: 1px dashed var(--el-border-color);
-    border-radius: var(--le-radius-medium, 12px);
-    transition: var(--el-transition-duration-fast);
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--el-color-primary);
-
-      .search-engine-icon-uploader-icon {
-        color: var(--el-color-primary);
-      }
-    }
-  }
-}
-</style>

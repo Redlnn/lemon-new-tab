@@ -1,4 +1,4 @@
-import { canonicalize, jsonEquals } from '../json.ts'
+import { canonicalize, canonicalJson, jsonEquals } from '../json.ts'
 import { folderKey, linkKey, topSitesFolderKey } from '../quickLinks/folderViewOrder.ts'
 
 import { SYNC_ENTITIES } from './domains.ts'
@@ -94,21 +94,6 @@ function mergeJson(
   return local
 }
 
-function mergeAtomic(
-  category: SyncConflict['category'],
-  path: string,
-  base: MaybeJson,
-  local: MaybeJson,
-  remote: MaybeJson,
-  conflicts: SyncConflict[],
-): MaybeJson {
-  if (maybeEquals(local, remote)) return local
-  if (maybeEquals(local, base)) return remote
-  if (maybeEquals(remote, base)) return local
-  addConflict(conflicts, category, 'field', path, base, local, remote)
-  return local
-}
-
 type Entity = { id: string }
 
 function toEntityMap<T extends Entity>(items: readonly T[]): Map<string, T> {
@@ -138,8 +123,7 @@ function mergeEntities<T extends Entity>(
 
     if (!baseItem) {
       if (localItem && remoteItem) {
-        if (jsonEquals(localItem, remoteItem)) result.push(localItem)
-        else {
+        if (!jsonEquals(localItem, remoteItem)) {
           addConflict(
             conflicts,
             category,
@@ -150,43 +134,27 @@ function mergeEntities<T extends Entity>(
             remoteItem as unknown as JsonValue,
             canKeepBoth,
           )
-          result.push(localItem)
         }
+        result.push(localItem)
       } else if (localItem) result.push(localItem)
       else if (remoteItem) result.push(remoteItem)
       continue
     }
 
-    if (!localItem && !remoteItem) continue
-    if (!localItem && remoteItem) {
-      if (!jsonEquals(baseItem, remoteItem)) {
+    if (!localItem || !remoteItem) {
+      const survivor = localItem ?? remoteItem
+      if (survivor && !jsonEquals(baseItem, survivor)) {
         addConflict(
           conflicts,
           category,
           'delete-vs-modify',
           itemPath,
           baseItem as unknown as JsonValue,
-          MISSING,
-          remoteItem as unknown as JsonValue,
+          (localItem ?? MISSING) as MaybeJson,
+          (remoteItem ?? MISSING) as MaybeJson,
           canKeepBoth,
         )
-        result.push(remoteItem)
-      }
-      continue
-    }
-    if (localItem && !remoteItem) {
-      if (!jsonEquals(baseItem, localItem)) {
-        addConflict(
-          conflicts,
-          category,
-          'delete-vs-modify',
-          itemPath,
-          baseItem as unknown as JsonValue,
-          localItem as unknown as JsonValue,
-          MISSING,
-          canKeepBoth,
-        )
-        result.push(localItem)
+        result.push(survivor)
       }
       continue
     }
@@ -195,8 +163,8 @@ function mergeEntities<T extends Entity>(
       category,
       itemPath,
       canonicalize(baseItem),
-      canonicalize(localItem!),
-      canonicalize(remoteItem!),
+      canonicalize(localItem),
+      canonicalize(remoteItem),
       conflicts,
     )
     if (merged !== MISSING) result.push(merged as T)
@@ -490,7 +458,7 @@ function mergeOptional(
         conflicts,
       )
       const fixedId = before.fixedId
-        ? (mergeAtomic(
+        ? (mergeJson(
             'wallpaper',
             `${path}.fixedId`,
             before.fixedId,
@@ -546,6 +514,22 @@ function mergeOptional(
     : undefined
 }
 
+function canonicalOrMissing(value: object | undefined): MaybeJson {
+  return value ? canonicalize(value) : MISSING
+}
+
+function mergedStatus(
+  snapshot: SyncSnapshotV1,
+  local: SyncSnapshotV1,
+  remote: SyncSnapshotV1,
+): ThreeWayMergeResult['status'] {
+  const merged = canonicalJson(snapshot)
+  const matchesLocal = merged === canonicalJson(local)
+  const matchesRemote = merged === canonicalJson(remote)
+  if (matchesLocal) return matchesRemote ? 'unchanged' : 'use-local'
+  return matchesRemote ? 'use-remote' : 'merged'
+}
+
 export function mergeSyncSnapshots(
   base: SyncSnapshotV1,
   local: SyncSnapshotV1,
@@ -557,18 +541,14 @@ export function mergeSyncSnapshots(
   remote = normalizeSnapshotOrder(remote)
   const conflicts: SyncConflict[] = []
   const hasSettings = Boolean(base.settings || local.settings || remote.settings)
-  const normalizedRemoteSettings = normalizeRemoteSyncSettings(
-    base.settings ?? {},
-    remote.settings ?? {},
-  )
   const settings = hasSettings
     ? pickSyncSettings(
         mergeJson(
           'settings',
           'settings',
           pickSyncSettings(base.settings ?? {}),
-          pickSyncSettings(normalizeRemoteSyncSettings(base.settings ?? {}, local.settings ?? {})),
-          pickSyncSettings(normalizedRemoteSettings),
+          normalizeRemoteSyncSettings(base.settings ?? {}, local.settings ?? {}),
+          normalizeRemoteSyncSettings(base.settings ?? {}, remote.settings ?? {}),
           conflicts,
         ) as JsonObject,
       )
@@ -593,9 +573,9 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'quick-links',
           'quickLinks',
-          base.quickLinks ? canonicalize(base.quickLinks) : MISSING,
-          local.quickLinks ? canonicalize(local.quickLinks) : MISSING,
-          remote.quickLinks ? canonicalize(remote.quickLinks) : MISSING,
+          canonicalOrMissing(base.quickLinks),
+          canonicalOrMissing(local.quickLinks),
+          canonicalOrMissing(remote.quickLinks),
           conflicts,
         )
   const searchEngines =
@@ -609,9 +589,9 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'search-engines',
           'customSearchEngines',
-          base.customSearchEngines ? canonicalize(base.customSearchEngines) : MISSING,
-          local.customSearchEngines ? canonicalize(local.customSearchEngines) : MISSING,
-          remote.customSearchEngines ? canonicalize(remote.customSearchEngines) : MISSING,
+          canonicalOrMissing(base.customSearchEngines),
+          canonicalOrMissing(local.customSearchEngines),
+          canonicalOrMissing(remote.customSearchEngines),
           conflicts,
         )
   const notes =
@@ -620,9 +600,9 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'notes',
           'notes',
-          base.notes ? canonicalize(base.notes) : MISSING,
-          local.notes ? canonicalize(local.notes) : MISSING,
-          remote.notes ? canonicalize(remote.notes) : MISSING,
+          canonicalOrMissing(base.notes),
+          canonicalOrMissing(local.notes),
+          canonicalOrMissing(remote.notes),
           conflicts,
         )
   let snapshot: SyncSnapshotV1 = {
@@ -675,15 +655,7 @@ export function mergeSyncSnapshots(
   if (!snapshot.optional) delete snapshot.optional
   snapshot = normalizeSnapshotOrder(snapshot)
   return {
-    status: conflicts.length
-      ? 'conflict'
-      : jsonEquals(snapshot, local) && jsonEquals(snapshot, remote)
-        ? 'unchanged'
-        : jsonEquals(snapshot, local)
-          ? 'use-local'
-          : jsonEquals(snapshot, remote)
-            ? 'use-remote'
-            : 'merged',
+    status: conflicts.length ? 'conflict' : mergedStatus(snapshot, local, remote),
     snapshot,
     conflicts,
   }

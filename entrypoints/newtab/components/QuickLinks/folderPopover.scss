@@ -30,7 +30,7 @@ html.colorful .dock-tooltip {
 .dock-folder-popper.el-popper {
   max-width: calc(100dvw - 24px);
   padding: 16px;
-  border-radius: var(--le-radius-base, 20px);
+  border-radius: var(--le-radius-base);
   box-shadow: 0 12px 36px rgb(0 0 0 / 18%);
 }
 
@@ -76,7 +76,7 @@ html.colorful .dock-tooltip {
   padding: 10px 4px;
   color: var(--el-text-color-primary);
   text-decoration: none;
-  border-radius: var(--le-radius-small, 8px);
+  border-radius: var(--le-radius-small);
   transition: background-color 0.15s ease;
 }
 
@@ -94,7 +94,7 @@ html.colorful .dock-tooltip {
   height: 44px;
   overflow: hidden;
   background: var(--el-fill-color-light);
-  border-radius: var(--le-radius-medium, 12px);
+  border-radius: var(--le-radius-medium);
 }
 
 .dock-folder-panel__favicon :is(img, .favicon-image__component, .favicon-image__title-initial) {

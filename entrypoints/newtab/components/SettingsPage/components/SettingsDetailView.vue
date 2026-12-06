@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { ScrollbarInstance } from 'element-plus'
 
-import { getSettingsView } from '../composables/SettingsAsyncViews'
-import { SettingsRoute } from '../composables/useSettingsRouter'
+import { SETTINGS_PAGES, type SettingsRoute } from '../composables/SettingsAsyncViews'
 
 interface Props {
   currentRoute: SettingsRoute
@@ -12,7 +11,9 @@ interface Props {
 
 const props = defineProps<Props>()
 
-const activeView = computed(() => getSettingsView(props.currentRoute))
+const activeView = computed(() =>
+  props.currentRoute === 'menu' ? null : SETTINGS_PAGES[props.currentRoute].view,
+)
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
 
 defineExpose({

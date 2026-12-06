@@ -381,6 +381,19 @@ export type IncomingWallpaperResources = Record<
   { variant: WallpaperVariant; itemId: string; assetId: string; blob: Blob; sha256: string }
 >
 
+export function prepareRevisionSnapshot(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
+  const pluginVersion = browser.runtime.getManifest().version
+  return decodeSyncSnapshot(
+    snapshot,
+    {
+      formatVersion: 1,
+      settingsSchemaVersion: CURRENT_CONFIG_VERSION,
+      pluginVersion,
+    },
+    pluginVersion,
+  )
+}
+
 export async function prepareBrowserApply(
   operationId: string,
   revisionId: string,
@@ -389,15 +402,7 @@ export async function prepareBrowserApply(
   wallpapers?: IncomingWallpaperResources,
   origin: PendingApplyV1['origin'] = 'sync',
 ) {
-  snapshot = decodeSyncSnapshot(
-    snapshot,
-    {
-      formatVersion: 1,
-      settingsSchemaVersion: CURRENT_CONFIG_VERSION,
-      pluginVersion: browser.runtime.getManifest().version,
-    },
-    browser.runtime.getManifest().version,
-  )
+  snapshot = prepareRevisionSnapshot(snapshot)
   const validation = validateSyncSnapshot(snapshot)
   if (!validation.ok) throw new Error(validation.error)
   const resources: Array<readonly [string, Blob]> = []

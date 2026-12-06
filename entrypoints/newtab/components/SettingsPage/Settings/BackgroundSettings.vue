@@ -19,6 +19,7 @@ import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
@@ -84,12 +85,8 @@ const beforeCacheChange = async () => {
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
-    <SettingsSection
-      :title="t('common.sections.source')"
-      :summary="t('common.sections.summary.source')"
-      mobile-open
-    >
+  <div class="settings-page-grid">
+    <SettingsSection section="source" mobile-open>
       <div class="settings__item settings__item--horizontal settings__item--with-note">
         <div class="settings__label">
           {{ t('background.change') }}
@@ -116,54 +113,41 @@ const beforeCacheChange = async () => {
           {{ t('background.dynamicDisabledNote') }}
         </p>
       </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('background.showDownloadBtn') }}</div>
-        <el-switch v-model="settings.background.showDownloadBtn" />
-        <p class="settings__item-note">{{ t('background.showDownloadBtnNote') }}</p>
-      </div>
+      <SettingsSwitch
+        class="settings__item--with-note"
+        v-model="settings.background.showDownloadBtn"
+        :label="t('background.showDownloadBtn')"
+        :note="t('background.showDownloadBtnNote')"
+      />
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.behavior')"
-      :summary="t('common.sections.summary.behavior')"
-      content-class="settings-control-grid"
-    >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('background.pauseWhenHidden') }}</div>
-        <el-switch v-model="settings.background.pauseWhenHidden" />
-      </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('background.pauseWhenBlur') }}</div>
-        <el-switch
-          v-model="settings.background.pauseOnBlur"
-          :disabled="!settings.background.pauseWhenHidden"
-        />
-      </div>
+    <SettingsSection section="behavior" grid>
+      <SettingsSwitch
+        v-model="settings.background.pauseWhenHidden"
+        :label="t('background.pauseWhenHidden')"
+      />
+      <SettingsSwitch
+        class="settings__item--with-note"
+        v-model="settings.background.pauseOnBlur"
+        :disabled="!settings.background.pauseWhenHidden"
+        :label="t('background.pauseWhenBlur')"
+      />
       <p class="settings__item-note">{{ t('background.video.blurTip') }}</p>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('background.fasterBgAnim') }}</div>
-        <el-switch
-          v-model="settings.background.fastAnimation"
-          :disabled="isDynamicBgType(settings.background.bgType)"
-        />
-      </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('background.parallax') }}</div>
-        <el-switch
-          v-model="settings.background.parallax"
-          :disabled="isOnlyTouchDevice || isDynamicBgType(settings.background.bgType)"
-        />
-        <p v-if="isOnlyTouchDevice" class="settings__item-note">
-          {{ t('common.touchDeviceDisabledNote') }}
-        </p>
-      </div>
+      <SettingsSwitch
+        v-model="settings.background.fastAnimation"
+        :disabled="isDynamicBgType(settings.background.bgType)"
+        :label="t('background.fasterBgAnim')"
+      />
+      <SettingsSwitch
+        class="settings__item--with-note"
+        v-model="settings.background.parallax"
+        :disabled="isOnlyTouchDevice || isDynamicBgType(settings.background.bgType)"
+        :label="t('background.parallax')"
+        :note="isOnlyTouchDevice ? t('common.touchDeviceDisabledNote') : undefined"
+      />
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.appearance')"
-      :summary="t('common.sections.summary.appearance')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection section="appearance" grid>
       <div
         v-if="settings.background.bgType !== BgType.None"
         class="settings__item settings__item--vertical"
@@ -175,16 +159,12 @@ const beforeCacheChange = async () => {
           :disabled="isDynamicBgType(settings.background.bgType)"
         />
       </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('background.vignette') }}</div>
-        <el-switch v-model="settings.background.vignette" />
-      </div>
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">
-          {{ t('background.mask.enable') }}
-        </div>
-        <el-switch v-model="settings.background.mask.enabled" />
-      </div>
+      <SettingsSwitch v-model="settings.background.vignette" :label="t('background.vignette')" />
+      <SettingsSwitch
+        class="settings-control-wide"
+        v-model="settings.background.mask.enabled"
+        :label="t('background.mask.enable')"
+      />
       <div
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
@@ -220,11 +200,7 @@ const beforeCacheChange = async () => {
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.data')"
-      :summary="t('common.sections.summary.data')"
-      content-class="settings-control-grid"
-    >
+    <SettingsSection section="data" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('background.cache.label') }}
@@ -242,13 +218,11 @@ const beforeCacheChange = async () => {
           />
         </el-tooltip>
       </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('background.cache.noExpires') }}</div>
-        <el-switch
-          v-model="settings.background.online.cache.noExpires"
-          :disabled="!settings.background.online.cache.enabled"
-        />
-      </div>
+      <SettingsSwitch
+        v-model="settings.background.online.cache.noExpires"
+        :disabled="!settings.background.online.cache.enabled"
+        :label="t('background.cache.noExpires')"
+      />
       <div class="settings__item settings__item--horizontal settings-control-wide">
         <div class="settings__label">{{ t('background.cache.duration') }}</div>
         <el-input-number

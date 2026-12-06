@@ -8,7 +8,7 @@
   overflow: hidden;
   background-color: var(--le-dialog-background, var(--bg-switcher-background));
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--le-radius-surface, 24px);
+  border-radius: var(--le-radius-surface);
   box-shadow: 0 16px 50px rgb(0 0 0 / 18%);
   backdrop-filter: var(--le-dialog-backdrop-filter);
 
@@ -157,7 +157,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   cursor: pointer;
   background: var(--el-fill-color);
   border: 0;
-  border-radius: var(--le-radius-surface, 15px);
+  border-radius: var(--le-radius-surface);
 
   .el-image {
     width: 100%;
@@ -218,7 +218,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   cursor: pointer;
   background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
   border: 1px solid var(--el-border-color-lighter);
-  border-radius: var(--le-radius-surface, 12px);
+  border-radius: var(--le-radius-surface);
   transition:
     background-color 0.2s,
     border-color 0.2s,
@@ -255,7 +255,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   cursor: pointer;
   background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
   border: 2px solid var(--el-border-color-lighter);
-  border-radius: var(--le-radius-surface, 12px);
+  border-radius: var(--le-radius-surface);
 
   &:hover,
   &:focus-visible,
@@ -277,7 +277,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   font-size: 10px;
   color: white;
   background: var(--el-color-primary);
-  border-radius: var(--le-radius-surface, 12px);
+  border-radius: var(--le-radius-surface);
 
   &::before {
     position: absolute;
@@ -301,7 +301,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   line-height: 1;
   color: var(--el-text-color-primary);
   background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
-  border-radius: var(--le-radius-surface, 12px);
+  border-radius: var(--le-radius-surface);
 }
 
 .bg-switcher-dynamic-art {
@@ -391,7 +391,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   cursor: pointer;
   background: var(--el-fill-color);
   border: 0;
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
 
   img {
     display: block;
@@ -460,7 +460,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   cursor: pointer;
   background: transparent;
   border: 1px dashed var(--el-border-color-darker);
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
 
   span {
     font-size: 24px;
@@ -522,7 +522,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     padding: 16px;
     background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
     border: 1px solid var(--el-border-color-lighter);
-    border-radius: var(--le-radius-surface, 12px);
+    border-radius: var(--le-radius-surface);
   }
 
   .bg-switcher-color-heading,

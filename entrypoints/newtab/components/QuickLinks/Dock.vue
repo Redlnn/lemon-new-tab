@@ -55,25 +55,13 @@ function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltIn
   dialogs.open(appId)
 }
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.quickLinks.transparent,
-  transparency: settings.perf.quickLinks.transparency,
-  blur: settings.perf.quickLinks.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.quickLinks)
 
 const popperClass = perf('quick-links__menu-popper')
 
-const quickLinksTransparencyEnabled = computed(
-  () => settings.perf.quickLinks.transparent && settings.perf.quickLinks.transparency > 0,
-)
-const quickLinksBlurEnabled = computed(
-  () => quickLinksTransparencyEnabled.value && settings.perf.quickLinks.blur,
-)
 const dockClass = perf('dock')
-const dockTooltipClass = computed(
-  () =>
-    `dock-tooltip noselect${quickLinksTransparencyEnabled.value ? ' dock-tooltip--opacity' : ''}${quickLinksBlurEnabled.value ? ' dock-tooltip--blur' : ''}`,
-)
+const tooltipClass = perf('dock-tooltip')
+const dockTooltipClass = computed(() => `noselect ${tooltipClass.value}`)
 
 const { maxFitCols } = useDockLayout()
 

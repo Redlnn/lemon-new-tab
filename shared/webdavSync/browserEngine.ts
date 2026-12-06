@@ -21,6 +21,7 @@ import {
   captureBrowserSyncSnapshotResult,
   getLocalWallpaperBlob,
   prepareBrowserApply,
+  prepareRevisionSnapshot,
   applyPreparedBrowserSnapshot,
   resumePendingBrowserApply,
   type IncomingWallpaperResources,
@@ -317,18 +318,6 @@ export function mergeTombstones(
   return pruneExpiredTombstones([...values.values()])
 }
 
-function prepareRevisionSnapshot(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
-  return decodeSyncSnapshot(
-    snapshot,
-    {
-      formatVersion: 1,
-      settingsSchemaVersion: CURRENT_CONFIG_VERSION,
-      pluginVersion: browser.runtime.getManifest().version,
-    },
-    browser.runtime.getManifest().version,
-  )
-}
-
 async function createRevision(input: {
   metadata: VaultMetadataV1
   state: LocalSyncStateV1
@@ -364,6 +353,15 @@ async function createRevision(input: {
     tombstones: pruneExpiredTombstones(input.tombstones),
     assets: input.assets,
     snapshotHash: await hashCanonicalJson(snapshot),
+  }
+}
+
+export function createPendingOperation(revisionId?: string): PendingSyncOperation {
+  return {
+    operationId: crypto.randomUUID(),
+    phase: 'captured',
+    ...(revisionId ? { revisionId } : {}),
+    startedAt: new Date().toISOString(),
   }
 }
 
@@ -498,20 +496,33 @@ export async function publishAndFinalize(input: {
   corruptedRevisionToIgnore?: string
 }): Promise<void> {
   // 合并结果必须在上传任何资源及提交之前通过同一份当前结构和容量校验。
-  const cleaned = prepareRevisionSnapshot(input.snapshot)
+  let snapshot = prepareRevisionSnapshot(input.snapshot)
   let revisionId = input.pending.revisionId ?? crypto.randomUUID()
   let pending = await setPendingPhase(input.pending, 'captured', revisionId)
-  let snapshot = cleaned
   let assets: AssetReferenceV1[]
   let preservingLocalWallpapers = false
-  try {
-    assets = await resolveRevisionAssets(
+  const resolveAssets = () =>
+    resolveRevisionAssets(
       input.repository,
       input.metadata,
       snapshot,
       input.knownAssets,
       input.encryptionKey,
     )
+  async function preserveWallpapers() {
+    snapshot = prepareRevisionSnapshot(preserveBaselineWallpapers(snapshot, await getBaseline()))
+    preservingLocalWallpapers = true
+    return resolveAssets()
+  }
+  const recordStorageFull = () =>
+    patchSyncState({
+      resourceOmissions: [
+        { kind: 'wallpaper', variant: 'light', reason: 'storage-full' },
+        { kind: 'wallpaper', variant: 'dark', reason: 'storage-full' },
+      ],
+    })
+  try {
+    assets = await resolveAssets()
   } catch (error) {
     if (
       !(error instanceof WebDavError) ||
@@ -520,46 +531,35 @@ export async function publishAndFinalize(input: {
     ) {
       throw error
     }
-    snapshot = prepareRevisionSnapshot(preserveBaselineWallpapers(snapshot, await getBaseline()))
-    assets = await resolveRevisionAssets(
-      input.repository,
-      input.metadata,
-      snapshot,
-      input.knownAssets,
-      input.encryptionKey,
-    )
-    preservingLocalWallpapers = true
-    await patchSyncState({
-      resourceOmissions: [
-        { kind: 'wallpaper', variant: 'light', reason: 'storage-full' },
-        { kind: 'wallpaper', variant: 'dark', reason: 'storage-full' },
-      ],
-    })
+    assets = await preserveWallpapers()
+    await recordStorageFull()
   }
   pending = await setPendingPhase(pending, 'assets-uploaded', revisionId)
-  let revision = await createRevision({
-    metadata: input.metadata,
-    state: input.state,
-    operationId: pending.operationId,
-    revisionId,
-    parents: input.parents,
-    reason: input.reason,
-    repairedRevisionId: input.repairedRevisionId,
-    snapshot,
-    tombstones: input.tombstones,
-    assets,
-  })
-  let storedRevision = input.metadata.encrypted
-    ? await encryptRevision(input.metadata, revision, input.encryptionKey)
-    : undefined
-  try {
+  async function prepareCommit() {
+    const revision = await createRevision({
+      ...input,
+      operationId: pending.operationId,
+      revisionId,
+      snapshot,
+      assets,
+    })
+    const storedRevision = input.metadata.encrypted
+      ? await encryptRevision(input.metadata, revision, input.encryptionKey)
+      : undefined
+    return { revision, storedRevision }
+  }
+  async function publish(commit: Awaited<ReturnType<typeof prepareCommit>>) {
     await setPublishRecovery({
       operationId: pending.operationId,
       revisionId,
-      snapshotHash: revision.snapshotHash,
+      snapshotHash: commit.revision.snapshotHash,
       expectedLocal: input.expectedLocal,
     })
-    await input.repository.publishRevision(input.metadata, revision, storedRevision)
+    await input.repository.publishRevision(input.metadata, commit.revision, commit.storedRevision)
+  }
+  const commit = await prepareCommit()
+  try {
+    await publish(commit)
   } catch (error) {
     if (
       !(error instanceof WebDavError) ||
@@ -571,58 +571,23 @@ export async function publishAndFinalize(input: {
     }
     const published = await input.repository.hasPublishedRevision(
       input.metadata,
-      revision,
-      storedRevision,
+      commit.revision,
+      commit.storedRevision,
     )
-    if (published) {
-      // The server may return an error after persisting the immutable commit.
-    } else {
+    // A storage error may arrive after the immutable commit was persisted.
+    if (!published) {
       const knownPaths = new Set(input.knownAssets.map((asset) => asset.path))
       const orphanAssets = assets.filter((asset) => !knownPaths.has(asset.path))
       await input.repository.deleteRevision(input.metadata, revisionId).catch(() => undefined)
       revisionId = crypto.randomUUID()
       pending = await setPendingPhase(pending, 'assets-uploaded', revisionId)
-      snapshot = prepareRevisionSnapshot(preserveBaselineWallpapers(snapshot, await getBaseline()))
-      assets = await resolveRevisionAssets(
-        input.repository,
-        input.metadata,
-        snapshot,
-        input.knownAssets,
-        input.encryptionKey,
-      )
-      preservingLocalWallpapers = true
-      revision = await createRevision({
-        metadata: input.metadata,
-        state: input.state,
-        operationId: pending.operationId,
-        revisionId,
-        parents: input.parents,
-        reason: input.reason,
-        repairedRevisionId: input.repairedRevisionId,
-        snapshot,
-        tombstones: input.tombstones,
-        assets,
-      })
-      storedRevision = input.metadata.encrypted
-        ? await encryptRevision(input.metadata, revision, input.encryptionKey)
-        : undefined
-      await setPublishRecovery({
-        operationId: pending.operationId,
-        revisionId,
-        snapshotHash: revision.snapshotHash,
-        expectedLocal: input.expectedLocal,
-      })
-      await input.repository.publishRevision(input.metadata, revision, storedRevision)
+      assets = await preserveWallpapers()
+      await publish(await prepareCommit())
       for (const asset of orphanAssets) {
         await input.repository.deleteAsset(asset).catch(() => undefined)
       }
     }
-    await patchSyncState({
-      resourceOmissions: [
-        { kind: 'wallpaper', variant: 'light', reason: 'storage-full' },
-        { kind: 'wallpaper', variant: 'dark', reason: 'storage-full' },
-      ],
-    })
+    await recordStorageFull()
   }
   pending = await setPendingPhase(pending, 'committed', revisionId)
 
@@ -888,11 +853,7 @@ async function runSynchronizationOnce(): Promise<void> {
   const reinitialize = Boolean(
     !baselineAtStart && lastDeviceRecord && mustReinitializeDevice(lastDeviceRecord),
   )
-  let pending: PendingSyncOperation = initialState.pending ?? {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    startedAt: new Date().toISOString(),
-  }
+  let pending: PendingSyncOperation = initialState.pending ?? createPendingOperation()
   const resumeRevisionId = initialState.pending?.revisionId
   await patchSyncState({ pending })
 
@@ -1485,11 +1446,7 @@ export async function connectBrowserWebDav(
     vaultId: metadata.vaultId,
   })
   if (heads.length === 0) {
-    const pending: PendingSyncOperation = {
-      operationId: crypto.randomUUID(),
-      phase: 'captured',
-      startedAt: new Date().toISOString(),
-    }
+    const pending = createPendingOperation()
     await publishAndFinalize({
       repository: scanned.repository,
       metadata,
@@ -1581,11 +1538,7 @@ export async function connectBrowserWebDav(
     )
     return getOrCreateSyncState()
   }
-  const pending: PendingSyncOperation = {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    startedAt: new Date().toISOString(),
-  }
+  const pending = createPendingOperation()
   await publishAndFinalize({
     repository: scanned.repository,
     metadata,
@@ -1776,12 +1729,7 @@ export async function resolveBrowserSyncConflict(
   if (heads.length === 1)
     snapshot = preserveExcludedScope(snapshot, heads[0]!.snapshot, state.scope)
   const revisionId = crypto.randomUUID()
-  const pending: PendingSyncOperation = {
-    operationId: crypto.randomUUID(),
-    phase: 'captured',
-    revisionId,
-    startedAt: new Date().toISOString(),
-  }
+  const pending = createPendingOperation(revisionId)
   await patchSyncState({ pending })
   const knownAssets = new Map<string, AssetReferenceV1>()
   for (const asset of heads.flatMap((revision) => revision.assets)) {

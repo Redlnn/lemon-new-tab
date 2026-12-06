@@ -394,11 +394,7 @@ function goToGroupPage(pageInGroup: number) {
 }
 
 // ---- 共享右键菜单 ----
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.quickLinks.transparent,
-  transparency: settings.perf.quickLinks.transparency,
-  blur: settings.perf.quickLinks.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.quickLinks)
 const popperClass = perf('quick-links__menu-popper')
 const folderPopperClass = perf('dock-tooltip')
 const navBtnPerfClass = perf('quick-links__nav-btn')
@@ -973,13 +969,7 @@ const scrollGridStyle = computed(() => ({
   '--icon_border_radius': `${settings.quickLinks.iconBorderRadius}%`,
 }))
 
-const categoryPerf = usePerfClasses(() => ({
-  transparent: settings.perf.quickLinks.transparent,
-  transparency: settings.perf.quickLinks.transparency,
-  blur: settings.perf.quickLinks.blur,
-}))
-
-const categoryClass = categoryPerf('quick-links__category')
+const categoryClass = perf('quick-links__category')
 
 function getActiveGroupId() {
   if (folderView.value)
@@ -1255,17 +1245,12 @@ defineExpose({ refresh, getActiveGroupId })
                               <quick-link-item
                                 v-else
                                 keyboard-drag
-                                :url="item.url"
-                                :title="item.title"
-                                :favicon="item.favicon"
-                                :icon="item.icon"
-                                :app-id="item.appId"
-                                :pined="item.isPinned"
+                                :item="item"
                                 :editing="batchEditing && !!item.id && !item.appId"
-                                :on-edit="(e) => editBatchLink(e, item.id)"
-                                :on-remove="() => item.id && removeBatchLink(item.id)"
+                                @edit="editBatchLink"
+                                @remove="removeBatchLink"
                                 :presentation="quickLinkItemPresentation"
-                                :on-context-menu="(e) => openCtxMenu(e, item)"
+                                @menu="openCtxMenu"
                                 :tabindex="focusStore.isFocused ? -1 : 0"
                               />
                             </quick-link-sortable-item>
@@ -1451,17 +1436,12 @@ defineExpose({ refresh, getActiveGroupId })
                       batchEditing,
                       quickLinkItemPresentation,
                     ]"
-                    :url="item.url"
-                    :title="item.title"
-                    :favicon="item.favicon"
-                    :icon="item.icon"
-                    :app-id="item.appId"
-                    :pined="item.isPinned"
+                    :item="item"
                     :editing="batchEditing && !!item.id && !item.appId"
-                    :on-edit="(e) => editBatchLink(e, item.id)"
-                    :on-remove="() => item.id && removeBatchLink(item.id)"
+                    @edit="editBatchLink"
+                    @remove="removeBatchLink"
                     :presentation="quickLinkItemPresentation"
-                    :on-context-menu="(e) => openCtxMenu(e, item)"
+                    @menu="openCtxMenu"
                   />
                   <add-quick-link
                     v-if="showPrevPageAddButton"
@@ -1541,17 +1521,12 @@ defineExpose({ refresh, getActiveGroupId })
                       @touch-menu="handleQuickLinkTouchMenu"
                     >
                       <quick-link-item
-                        :url="item.url"
-                        :title="item.title"
-                        :favicon="item.favicon"
-                        :icon="item.icon"
-                        :app-id="item.appId"
-                        :pined="item.isPinned"
+                        :item="item"
                         :editing="batchEditing && !!item.id && !item.appId"
-                        :on-edit="(e) => editBatchLink(e, item.id)"
-                        :on-remove="() => item.id && removeBatchLink(item.id)"
+                        @edit="editBatchLink"
+                        @remove="removeBatchLink"
                         :presentation="quickLinkItemPresentation"
-                        :on-context-menu="(e) => openCtxMenu(e, item)"
+                        @menu="openCtxMenu"
                         :tabindex="focusStore.isFocused ? -1 : 0"
                       />
                     </quick-link-sortable-item>
@@ -1586,17 +1561,12 @@ defineExpose({ refresh, getActiveGroupId })
                       batchEditing,
                       quickLinkItemPresentation,
                     ]"
-                    :url="item.url"
-                    :title="item.title"
-                    :favicon="item.favicon"
-                    :icon="item.icon"
-                    :app-id="item.appId"
-                    :pined="item.isPinned"
+                    :item="item"
                     :editing="batchEditing && !!item.id && !item.appId"
-                    :on-edit="(e) => editBatchLink(e, item.id)"
-                    :on-remove="() => item.id && removeBatchLink(item.id)"
+                    @edit="editBatchLink"
+                    @remove="removeBatchLink"
                     :presentation="quickLinkItemPresentation"
-                    :on-context-menu="(e) => openCtxMenu(e, item)"
+                    @menu="openCtxMenu"
                   />
                   <add-quick-link
                     v-if="showNextPageAddButton"

@@ -25,44 +25,22 @@ export interface BookmarkCacheMetadata {
 
 export type BookmarkCacheEntry = BookmarkCacheMetadata | Browser.bookmarks.BookmarkTreeNode[]
 
+type Store<T> = { key: string; value: T }
+
 export interface LemonDBSchema extends DBSchema {
-  favicon: {
-    key: string
-    value: FaviconCacheEntry
-  }
-  wallpaper: {
-    key: string
-    value: Blob
-  }
-  wallpaperBing: {
-    key: string
-    value: Blob
-  }
-  wallpaperDark: {
-    key: string
-    value: Blob
-  }
-  onlineWallpaperCache: {
-    key: string
-    value: CachedImage
-  }
-  bookmarkCache: {
-    key: string
-    value: BookmarkCacheEntry
-  }
-  webdavSync: {
-    key: string
-    value: unknown
-  }
-  wallpaperLibrary: {
-    key: string
-    value: unknown
-  }
+  favicon: Store<FaviconCacheEntry>
+  wallpaper: Store<Blob>
+  wallpaperBing: Store<Blob>
+  wallpaperDark: Store<Blob>
+  onlineWallpaperCache: Store<CachedImage>
+  bookmarkCache: Store<BookmarkCacheEntry>
+  webdavSync: Store<unknown>
+  wallpaperLibrary: Store<unknown>
 }
 
 const DB_NAME = '柠檬起始页'
 const DB_VERSION = 1
-const REQUIRED_STORES: readonly StoreName[] = [
+const REQUIRED_STORES = [
   'favicon',
   'wallpaper',
   'wallpaperBing',
@@ -71,7 +49,7 @@ const REQUIRED_STORES: readonly StoreName[] = [
   'bookmarkCache',
   'webdavSync',
   'wallpaperLibrary',
-]
+] as const
 
 let dbPromise: Promise<IDBPDatabase<LemonDBSchema>> | null = null
 
@@ -129,15 +107,7 @@ export function getDB() {
   return dbPromise
 }
 
-export type StoreName =
-  | 'favicon'
-  | 'wallpaper'
-  | 'wallpaperBing'
-  | 'wallpaperDark'
-  | 'onlineWallpaperCache'
-  | 'bookmarkCache'
-  | 'webdavSync'
-  | 'wallpaperLibrary'
+export type StoreName = (typeof REQUIRED_STORES)[number]
 
 /** 获取指定 store 中某个 key 的值 */
 export async function idbGet<S extends StoreName>(

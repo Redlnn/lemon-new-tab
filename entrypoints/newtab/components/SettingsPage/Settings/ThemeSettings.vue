@@ -20,10 +20,17 @@ import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
+import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
+
+const colorModes = [
+  { value: 'auto', icon: ComputerRound, label: 'theme.mode.system' },
+  { value: 'dark', icon: DarkModeRound, label: 'theme.mode.alwaysOn' },
+  { value: 'light', icon: LightModeRound, label: 'theme.mode.alwaysOff' },
+] as const
 
 const predefineColorsMapClassic = [
   { value: '#3e3e3e', labelKey: 'theme.color.classic.ink' },
@@ -119,7 +126,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
 </script>
 
 <template>
-  <div class="settings__items-container settings-page-grid">
+  <div class="settings-page-grid">
     <SettingsSection
       :title="t('theme.mode.dark')"
       :summary="t('common.sections.summary.display')"
@@ -133,42 +140,20 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
       </div>
       <div class="settings__item theme-mode-selector">
         <button
+          v-for="mode in colorModes"
+          :key="mode.value"
           type="button"
-          class="theme-mode-card"
-          :aria-pressed="currentMode === 'auto'"
-          :class="{ 'theme-mode-card--active': currentMode === 'auto' }"
-          @click="setColorMode('auto')"
+          class="settings-option theme-mode-card"
+          :aria-pressed="currentMode === mode.value"
+          @click="setColorMode(mode.value)"
         >
-          <computer-round class="theme-mode-card__icon" />
-          <span>{{ t('theme.mode.system') }}</span>
-        </button>
-        <button
-          type="button"
-          class="theme-mode-card"
-          :aria-pressed="currentMode === 'dark'"
-          :class="{ 'theme-mode-card--active': currentMode === 'dark' }"
-          @click="setColorMode('dark')"
-        >
-          <dark-mode-round class="theme-mode-card__icon" />
-          <span>{{ t('theme.mode.alwaysOn') }}</span>
-        </button>
-        <button
-          type="button"
-          class="theme-mode-card"
-          :aria-pressed="currentMode === 'light'"
-          :class="{ 'theme-mode-card--active': currentMode === 'light' }"
-          @click="setColorMode('light')"
-        >
-          <light-mode-round class="theme-mode-card__icon" />
-          <span>{{ t('theme.mode.alwaysOff') }}</span>
+          <component :is="mode.icon" class="theme-mode-card__icon" />
+          <span>{{ t(mode.label) }}</span>
         </button>
       </div>
     </SettingsSection>
 
-    <SettingsSection
-      :title="t('common.sections.appearance')"
-      :summary="t('common.sections.summary.appearance')"
-    >
+    <SettingsSection section="appearance">
       <div class="settings__item settings__item--horizontal settings__item--with-note">
         <div class="settings__label">
           {{ t('theme.monet.label') }}
@@ -227,26 +212,25 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
           />
         </div>
       </div>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
-        <div class="settings__label">{{ t('theme.colorful.label') }}</div>
-        <el-switch v-model="settings.theme.colorfulMode" />
-        <p class="settings__item-note">{{ t('theme.colorful.desc') }}</p>
-      </div>
+      <SettingsSwitch
+        class="settings__item--with-note"
+        v-model="settings.theme.colorfulMode"
+        :label="t('theme.colorful.label')"
+        :note="t('theme.colorful.desc')"
+      />
     </SettingsSection>
 
     <SettingsSection
       :title="t('common.sections.display')"
       :summary="t('common.sections.summary.appearance')"
-      content-class="settings-control-grid"
+      grid
     >
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('clock.colorful') }}</div>
-        <el-switch v-model="settings.clock.colorfulNum" />
-      </div>
-      <div v-if="settings.clock.colorfulNum" class="settings__item settings__item--horizontal">
-        <div class="settings__label">{{ t('clock.gradient') }}</div>
-        <el-switch v-model="settings.clock.gradient" />
-      </div>
+      <SettingsSwitch v-model="settings.clock.colorfulNum" :label="t('clock.colorful')" />
+      <SettingsSwitch
+        v-if="settings.clock.colorfulNum"
+        v-model="settings.clock.gradient"
+        :label="t('clock.gradient')"
+      />
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           <span>
@@ -258,50 +242,21 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
         <el-switch v-model="settings.quickLinks.title.whiteInLightMode" />
       </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          <span>
-            <el-tag :type="tagType" size="small">
-              {{ t('clock.title') }}
-            </el-tag>
-            {{ t('clock.invertColor.light') }}
-          </span>
+      <template v-for="section in ['clock', 'yiyan'] as const" :key="section">
+        <div
+          v-for="mode in ['light', 'night'] as const"
+          :key="mode"
+          class="settings__item settings__item--horizontal"
+        >
+          <div class="settings__label">
+            <span>
+              <el-tag :type="tagType" size="small">{{ t(`${section}.title`) }}</el-tag>
+              {{ t(mode === 'light' ? 'clock.invertColor.light' : 'clock.invertColor.dark') }}
+            </span>
+          </div>
+          <el-switch v-model="settings[section].style.invertColor[mode]" />
         </div>
-        <el-switch v-model="settings.clock.style.invertColor.light" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          <span>
-            <el-tag :type="tagType" size="small">
-              {{ t('clock.title') }}
-            </el-tag>
-            {{ t('clock.invertColor.dark') }}
-          </span>
-        </div>
-        <el-switch v-model="settings.clock.style.invertColor.night" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          <span>
-            <el-tag :type="tagType" size="small">
-              {{ t('yiyan.title') }}
-            </el-tag>
-            {{ t('clock.invertColor.light') }}
-          </span>
-        </div>
-        <el-switch v-model="settings.yiyan.style.invertColor.light" />
-      </div>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          <span>
-            <el-tag :type="tagType" size="small">
-              {{ t('yiyan.title') }}
-            </el-tag>
-            {{ t('clock.invertColor.dark') }}
-          </span>
-        </div>
-        <el-switch v-model="settings.yiyan.style.invertColor.night" />
-      </div>
+      </template>
     </SettingsSection>
   </div>
 </template>
@@ -333,28 +288,6 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
   gap: 6px;
   align-items: center;
   justify-content: center;
-  padding: 12px 8px;
-  font-size: var(--el-font-size-extra-small);
-  color: var(--el-text-color-regular);
-  cursor: pointer;
-  background-color: var(--settings-option-background);
-  border: 1.5px solid var(--el-border-color);
-  border-radius: var(--le-radius-inner, 10px);
-  transition:
-    border-color var(--el-transition-duration-fast) ease,
-    background-color var(--el-transition-duration-fast) ease,
-    color var(--el-transition-duration-fast) ease;
-
-  &:hover {
-    color: var(--el-color-primary);
-    border-color: var(--el-color-primary-light-3);
-  }
-
-  &--active {
-    color: var(--el-color-primary);
-    background-color: var(--settings-option-active-background);
-    border-color: var(--el-color-primary);
-  }
 
   &__icon {
     width: 22px;

@@ -1,0 +1,37 @@
+.link-editor-dialog {
+  --link-editor-background: var(--el-dialog-bg-color);
+
+  max-width: 93%;
+  padding: 30px;
+
+  --el-dialog-padding-primary: 25px;
+
+  background-color: var(--le-dialog-background, var(--link-editor-background));
+
+  .el-form-item--label-top .el-form-item__label {
+    margin-bottom: 6px;
+    line-height: 1;
+  }
+
+  .el-form-item {
+    --el-form-label-font-size: var(--el-font-size-small);
+  }
+
+  .el-input {
+    --el-input-border-radius: var(--le-radius-medium);
+  }
+
+  .el-alert--info {
+    --el-alert-bg-color: transparent;
+    --el-alert-title-font-size: var(--el-font-size-extra-small);
+    --el-alert-padding: 0;
+
+    .el-alert__title {
+      line-height: 1.4;
+    }
+  }
+}
+
+html.colorful .link-editor-dialog {
+  --link-editor-background: var(--el-color-primary-light-9);
+}

@@ -1,14 +1,3 @@
-@mixin gen-semantic-overlay-colors($base-color, $roles) {
-  @each $role, $default-transparency in $roles {
-    --le-#{$role}-transparency: #{$default-transparency} * 1%;
-    --le-bg-color-overlay-#{$role}: color-mix(
-      in oklch,
-      #{$base-color},
-      transparent var(--le-#{$role}-transparency)
-    );
-  }
-}
-
 $semantic-overlay-roles: (
   'bookmark': 15,
   'bookmark-menu': 30,
@@ -34,11 +23,8 @@ $semantic-overlay-roles: (
 );
 
 :root {
-  --le-bg-color-overlay-opacity-60: color-mix(
-    in oklch,
-    var(--el-bg-color-overlay),
-    transparent 60%
-  );
+  --le-overlay-base: var(--el-bg-color-overlay);
+  --le-bg-color-overlay-opacity-60: color-mix(in oklch, var(--le-overlay-base), transparent 60%);
   --le-text-color-primary-opacity-65: color-mix(
     in oklch,
     var(--el-text-color-primary),
@@ -47,18 +33,20 @@ $semantic-overlay-roles: (
   --le-bg-color-page-opacity-60: color-mix(in oklch, var(--el-bg-color-page), transparent 60%);
   --le-fill-color-dark-opacity-20: color-mix(in oklch, var(--el-fill-color-dark), transparent 20%);
 
-  @include gen-semantic-overlay-colors(var(--el-bg-color-overlay), $semantic-overlay-roles);
+  @each $role, $default-transparency in $semantic-overlay-roles {
+    --le-#{$role}-transparency: #{$default-transparency} * 1%;
+    --le-bg-color-overlay-#{$role}: color-mix(
+      in oklch,
+      var(--le-overlay-base),
+      transparent var(--le-#{$role}-transparency)
+    );
+  }
 }
 
 html.colorful {
-  --le-bg-color-overlay-opacity-60: color-mix(
+  --le-overlay-base: color-mix(
     in oklch,
-    color-mix(in oklch, var(--el-bg-color-overlay) 100%, var(--el-color-primary) 30%),
-    transparent 60%
-  );
-
-  @include gen-semantic-overlay-colors(
-    color-mix(in oklch, var(--el-bg-color-overlay) 100%, var(--el-color-primary) 30%),
-    $semantic-overlay-roles
+    var(--el-bg-color-overlay) 100%,
+    var(--el-color-primary) 30%
   );
 }

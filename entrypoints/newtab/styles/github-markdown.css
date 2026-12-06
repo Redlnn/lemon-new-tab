@@ -242,7 +242,7 @@ html.dark .markdown-body {
   background-color: var(--bgColor-muted);
   border: solid 1px var(--borderColor-neutral-muted);
   border-bottom-color: var(--borderColor-neutral-muted);
-  border-radius: calc(var(--le-radius-base, 20px) * 0.3);
+  border-radius: calc(var(--le-radius-base) * 0.3);
   box-shadow: inset 0 -1px 0 var(--borderColor-neutral-muted);
 }
 
@@ -533,7 +533,7 @@ html.dark .markdown-body {
   font-size: 85%;
   white-space: break-spaces;
   background-color: var(--bgColor-neutral-muted);
-  border-radius: calc(var(--le-radius-base, 20px) * 0.3);
+  border-radius: calc(var(--le-radius-base) * 0.3);
 }
 
 .markdown-body code br,
@@ -569,7 +569,7 @@ html.dark .markdown-body {
   line-height: 1.45;
   color: var(--el-text-color-primary);
   background-color: var(--bgColor-muted);
-  border-radius: calc(var(--le-radius-base, 20px) * 0.3);
+  border-radius: calc(var(--le-radius-base) * 0.3);
 }
 
 .markdown-body pre code,

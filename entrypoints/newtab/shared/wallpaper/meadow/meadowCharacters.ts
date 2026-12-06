@@ -882,57 +882,63 @@ void main() {
         }
         gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer)
         gl.viewport(0, 0, width, height)
-        gl.useProgram(shader.p)
+        gl.useProgram(shader.program)
         gl.activeTexture(gl.TEXTURE4)
         gl.bindTexture(gl.TEXTURE_2D, texture)
         gl.activeTexture(gl.TEXTURE7)
         gl.bindTexture(gl.TEXTURE_2D, runTexture)
         gl.activeTexture(gl.TEXTURE10)
         gl.bindTexture(gl.TEXTURE_2D, frontFramesTexture)
-        gl.uniform1i(shader.U.uFrontRunSprite!, 10)
+        gl.uniform1i(shader.uniforms.uFrontRunSprite!, 10)
         gl.activeTexture(gl.TEXTURE11)
         gl.bindTexture(gl.TEXTURE_2D, backFramesTexture)
-        gl.uniform1i(shader.U.uBackRunSprite!, 11)
-        gl.uniform1f(shader.U.uRunFrame!, runFrame)
+        gl.uniform1i(shader.uniforms.uBackRunSprite!, 11)
+        gl.uniform1f(shader.uniforms.uRunFrame!, runFrame)
         const frameCrop = (activity.back ? BACK_RUN_ATLAS : FRONT_RUN_ATLAS).crops[
           Math.max(0, Math.floor(runFrame))
         ]!
         const frameCell = activity.back ? BACK_RUN_ATLAS.cell : FRONT_RUN_ATLAS.cell
         const runFrameIndex = activity.frame > 1.5 ? 1 : 0
         const runCrop = RUN_ATLAS.crops[runFrameIndex]!
-        gl.uniform4f(shader.U.uFrameCrop!, frameCrop[0], frameCrop[1], frameCrop[2], frameCrop[3])
-        gl.uniform2f(shader.U.uFrameCellSize!, frameCell[0], frameCell[1])
-        gl.uniform4f(shader.U.uRunCrop!, runCrop[0], runCrop[1], runCrop[2], runCrop[3])
-        gl.uniform2f(shader.U.uRunCellSize!, RUN_ATLAS.cell[0], RUN_ATLAS.cell[1])
-        gl.uniform1i(shader.U.uRunSprite!, 7)
-        gl.uniform1i(shader.U.uCharacter!, 4)
-        gl.uniform2f(shader.U.uRes!, width / k, height / k)
-        gl.uniform2f(shader.U.uOffset!, left / k, top / k)
-        gl.uniform3f(shader.U.uPlace!, position.x, position.y, s)
-        gl.uniform2f(shader.U.uKite!, kx, ky)
-        gl.uniform4f(shader.U.uPose!, pose.head, pose.nod, pose.reel, pose.pull)
         gl.uniform4f(
-          shader.U.uMotion!,
+          shader.uniforms.uFrameCrop!,
+          frameCrop[0],
+          frameCrop[1],
+          frameCrop[2],
+          frameCrop[3],
+        )
+        gl.uniform2f(shader.uniforms.uFrameCellSize!, frameCell[0], frameCell[1])
+        gl.uniform4f(shader.uniforms.uRunCrop!, runCrop[0], runCrop[1], runCrop[2], runCrop[3])
+        gl.uniform2f(shader.uniforms.uRunCellSize!, RUN_ATLAS.cell[0], RUN_ATLAS.cell[1])
+        gl.uniform1i(shader.uniforms.uRunSprite!, 7)
+        gl.uniform1i(shader.uniforms.uCharacter!, 4)
+        gl.uniform2f(shader.uniforms.uRes!, width / k, height / k)
+        gl.uniform2f(shader.uniforms.uOffset!, left / k, top / k)
+        gl.uniform3f(shader.uniforms.uPlace!, position.x, position.y, s)
+        gl.uniform2f(shader.uniforms.uKite!, kx, ky)
+        gl.uniform4f(shader.uniforms.uPose!, pose.head, pose.nod, pose.reel, pose.pull)
+        gl.uniform4f(
+          shader.uniforms.uMotion!,
           activity.frame,
           activity.back ? 1 : 0,
           activity.squeeze,
           activity.bob,
         )
-        gl.uniform2f(shader.U.uGround!, ...ground.line)
-        gl.uniform3f(shader.U.uContactL!, ...ground.contacts[0]!)
-        gl.uniform3f(shader.U.uContactR!, ...ground.contacts[1]!)
-        gl.uniform2f(shader.U.uBody!, ...pose.body)
-        gl.uniform2f(shader.U.uLegs!, ...pose.legs)
-        gl.uniform2f(shader.U.uHand!, ...pose.hand)
-        gl.uniform2f(shader.U.uTug!, ...pose.tugOffset)
-        gl.uniform1f(shader.U.uTension!, linePull)
-        gl.uniform1f(shader.U.uKiteRock!, kiteRock)
-        gl.uniform1f(shader.U.uFacing!, mirror ? -1 : 1)
-        gl.uniform2f(shader.U.uReelHand!, ...pose.reelHand)
-        gl.uniform1f(shader.U.uLook!, pose.look)
-        gl.uniform1f(shader.U.uScale!, k)
-        gl.uniform1f(shader.U.uTime!, time)
-        gl.uniform1f(shader.U.uRunWind!, runWind)
+        gl.uniform2f(shader.uniforms.uGround!, ...ground.line)
+        gl.uniform3f(shader.uniforms.uContactL!, ...ground.contacts[0]!)
+        gl.uniform3f(shader.uniforms.uContactR!, ...ground.contacts[1]!)
+        gl.uniform2f(shader.uniforms.uBody!, ...pose.body)
+        gl.uniform2f(shader.uniforms.uLegs!, ...pose.legs)
+        gl.uniform2f(shader.uniforms.uHand!, ...pose.hand)
+        gl.uniform2f(shader.uniforms.uTug!, ...pose.tugOffset)
+        gl.uniform1f(shader.uniforms.uTension!, linePull)
+        gl.uniform1f(shader.uniforms.uKiteRock!, kiteRock)
+        gl.uniform1f(shader.uniforms.uFacing!, mirror ? -1 : 1)
+        gl.uniform2f(shader.uniforms.uReelHand!, ...pose.reelHand)
+        gl.uniform1f(shader.uniforms.uLook!, pose.look)
+        gl.uniform1f(shader.uniforms.uScale!, k)
+        gl.uniform1f(shader.uniforms.uTime!, time)
+        gl.uniform1f(shader.uniforms.uRunWind!, runWind)
         const regions: [Vec4[], Vec4[]] = [
           [
             [-70, 25, 185, 230],
@@ -956,7 +962,7 @@ void main() {
             gl.disable(gl.SCISSOR_TEST)
             gl.clearColor(0, 0, 0, 0)
             gl.clear(gl.COLOR_BUFFER_BIT)
-            gl.uniform1f(shader.U.uShadow!, i === 0 ? 1 : 0)
+            gl.uniform1f(shader.uniforms.uShadow!, i === 0 ? 1 : 0)
             gl.enable(gl.SCISSOR_TEST)
             // 空白处不执行人物着色器；重叠小块直接覆盖同一结果，不会叠深。
             for (const [x0, y0, x1, y1] of regions[i]!) {

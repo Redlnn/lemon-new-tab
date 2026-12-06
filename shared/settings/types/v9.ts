@@ -1,17 +1,14 @@
-import type { BgType, ClockWeight, DrawerDirection, SortMode } from '@/shared/enums'
+import type { ClockWeight } from '@/shared/enums'
 
-import type { YiyanProviderKey } from '@newtab/shared/yiyan'
+import type { SettingsSchemaV8 } from './v8'
 
-import type { bingBackground, localBackground } from './type'
+type SurfaceEffects = { transparent: boolean; blur: boolean }
 
-export interface SettingsSchemaV9 {
-  // 主题相关
-  theme: {
-    primaryColor: string
-    colorfulMode: boolean
-    monetColor: boolean
-    idleHide: boolean
-  }
+export interface SettingsSchemaV9 extends Pick<
+  SettingsSchemaV8,
+  'sync' | 'hideMajorChangelog' | 'readChangeLog' | 'pluginVersion'
+> {
+  theme: SettingsSchemaV8['theme'] & { idleHide: boolean }
 
   // 时钟/时间显示
   clock: {
@@ -49,20 +46,7 @@ export interface SettingsSchemaV9 {
   }
 
   // 搜索相关
-  search: {
-    enabled: boolean
-
-    placeholder: string
-
-    expandAlways: boolean
-    showIconAlways: boolean
-
-    suggestionAPI: keyof typeof import('@newtab/shared/search').searchSuggestAPIs
-    engine: string
-
-    openInNewTab: boolean
-    recordHistory: boolean
-
+  search: Omit<SettingsSchemaV8['search'], 'shadow' | 'launchAnimation'> & {
     style: {
       shadow: boolean
       border: boolean
@@ -70,26 +54,13 @@ export interface SettingsSchemaV9 {
   }
 
   // 背景设置
-  background: {
-    bgType: BgType
-
-    vignette: boolean
+  background: Omit<SettingsSchemaV8['background'], 'mask' | 'online'> & {
     parallax: boolean
-
-    blur: number
-
     mask: {
       enabled: boolean
       light: string
       night: string
     }
-
-    pauseOnBlur: boolean // 视频壁纸
-    fastAnimation: boolean
-
-    local: localBackground
-    localDark: localBackground
-    bing: bingBackground
     online: {
       url: string
       cache: {
@@ -159,24 +130,10 @@ export interface SettingsSchemaV9 {
     }
   }
 
-  // 同步
-  sync: {
-    enabled: boolean
-  }
-
-  // 一言
-  yiyan: {
-    enabled: boolean
-    alwaysShow: boolean
-
-    provider: YiyanProviderKey
-
+  yiyan: Pick<SettingsSchemaV8['yiyan'], 'enabled' | 'alwaysShow' | 'provider'> & {
     style: {
       shadow: boolean
-      invertColor: {
-        light: boolean
-        night: boolean
-      }
+      invertColor: SettingsSchemaV8['yiyan']['invertColor']
     }
   }
 
@@ -184,51 +141,20 @@ export interface SettingsSchemaV9 {
   perf: {
     bgSwitchAnim: boolean
     dockScale: boolean
-    bookmark: {
-      transparent: boolean
-      blur: boolean
-    }
-    dialog: {
-      transparent: boolean
-      blur: boolean
-      animation: boolean
-    }
+    bookmark: SurfaceEffects
+    dialog: SurfaceEffects & { animation: boolean }
     focus: {
       scale: boolean
       blur: boolean
     }
-    shortcut: {
-      transparent: boolean
-      blur: boolean
-    }
-    searchBar: {
-      transparent: boolean
-      blur: boolean
-      launchAnim: boolean
-    }
-    yiyan: {
-      transparent: boolean
-      blur: boolean
-      ripple: boolean
-    }
-    actionBtns: {
-      blur: boolean
-      transparent: boolean
-    }
+    shortcut: SurfaceEffects
+    searchBar: SurfaceEffects & { launchAnim: boolean }
+    yiyan: SurfaceEffects & { ripple: boolean }
+    actionBtns: SurfaceEffects
   }
 
   // 书签侧边栏
-  bookmark: {
-    direction: DrawerDirection
-    rightClickToOpen: boolean
-    showBtn: boolean
-    defaultSortMode: SortMode
-  }
-
-  hideMajorChangelog: boolean
-  readChangeLog: boolean
+  bookmark: Omit<SettingsSchemaV8['bookmark'], 'hideBtn'> & { showBtn: boolean }
   faviconCacheEnabled: boolean // 图标缓存（需要 *://*/* 权限）
-
-  pluginVersion: string
   version: 9
 }

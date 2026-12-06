@@ -49,11 +49,7 @@ const { isComposing: isImeComposing } = useImeAwareDialog()
 const { t } = useTranslation()
 const settings = useSettingsStore()
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.bookmark.transparent,
-  transparency: settings.perf.bookmark.transparency,
-  blur: settings.perf.bookmark.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.bookmark)
 
 const bookmarkPerfClass = perf('bookmark')
 const bookmarkMenuPopperClass = perf('bookmark__menu-popper')
@@ -464,7 +460,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
   margin: 10px;
   overflow: hidden;
   background-color: var(--bookmark-background, var(--el-drawer-bg-color));
-  border-radius: var(--le-radius-base, 20px);
+  border-radius: var(--le-radius-base);
 
   &.el-drawer.ltr,
   &.el-drawer.rtl {
@@ -475,7 +471,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
       height: calc(100% - 40px);
 
       &::before {
-        border-radius: var(--le-radius-tiny, 5px);
+        border-radius: var(--le-radius-tiny);
       }
     }
   }
@@ -625,7 +621,7 @@ html.colorful .bookmark {
         pointer-events: none;
         content: '';
         border: 2px solid var(--el-color-primary);
-        border-radius: var(--le-radius-inner, 10px);
+        border-radius: var(--le-radius-inner);
       }
     }
 
@@ -763,7 +759,7 @@ html.colorful .bookmark {
     flex-shrink: 0;
     height: 1em;
     margin-right: 10px;
-    border-radius: var(--le-radius-micro, 3px);
+    border-radius: var(--le-radius-micro);
   }
 
   .el-text {
@@ -784,7 +780,7 @@ html.colorful .bookmark {
 }
 
 .bookmark__menu-popper.el-dropdown__popper.el-popper {
-  --le-radius-popper: var(--le-radius-surface, 15px);
+  --le-radius-popper: var(--le-radius-surface);
   --le-menu-padding: 4px;
   --el-popper-border-radius: var(--le-radius-popper);
 

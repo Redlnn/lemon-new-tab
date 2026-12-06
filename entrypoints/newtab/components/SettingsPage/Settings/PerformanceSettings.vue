@@ -15,25 +15,8 @@ const parallaxDisabled = computed(() => meadowActive.value || isOnlyTouchDevice.
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
 const MAX_WALLPAPER_BLUR = 100
-const EFFECT_SETTING_KEYS = EFFECT_SURFACES
 
 type EffectSettingKey = (typeof EFFECT_SURFACES)[number]
-
-type EffectItem = {
-  key: EffectSettingKey
-  title: string
-  transparent: Ref<boolean>
-  transparency: Ref<number>
-  blur: Ref<boolean>
-  blurIntensity: Ref<number>
-}
-
-type SwitchItem = {
-  key: string
-  label: string
-  model: Ref<boolean>
-  disabled?: Ref<boolean>
-}
 
 const effectTitleGetters: Record<EffectSettingKey, () => string> = {
   searchBar: () => t('search.title'),
@@ -53,13 +36,13 @@ function formatBackdropBlur(value: number) {
 }
 
 function toggleTransparentSettings(enable: boolean) {
-  for (const key of EFFECT_SETTING_KEYS) {
+  for (const key of EFFECT_SURFACES) {
     settings.perf[key].transparent = enable
   }
 }
 
 function toggleBlurSettings(enable: boolean) {
-  for (const key of EFFECT_SETTING_KEYS) {
+  for (const key of EFFECT_SURFACES) {
     settings.perf[key].blur = enable
   }
   if (!meadowActive.value) settings.perf.focus.blur = enable
@@ -81,7 +64,7 @@ function toggleAnimationSettings(enable: boolean) {
 }
 
 function resetTransparencyAndBlur() {
-  for (const key of EFFECT_SETTING_KEYS) {
+  for (const key of EFFECT_SURFACES) {
     settings.perf[key].transparency = defaultSettings.perf[key].transparency
     settings.perf[key].blurIntensity = defaultSettings.perf[key].blurIntensity
   }
@@ -90,84 +73,45 @@ function resetTransparencyAndBlur() {
   if (!meadowActive.value) settings.background.blur = defaultSettings.background.blur
 }
 
-const effectItems = computed<EffectItem[]>(() =>
-  EFFECT_SETTING_KEYS.map((key) => ({
+const effects = computed(() =>
+  EFFECT_SURFACES.map((key) => ({
     key,
     title: effectTitleGetters[key](),
-    transparent: toRef(settings.perf[key], 'transparent'),
-    transparency: toRef(settings.perf[key], 'transparency'),
-    blur: toRef(settings.perf[key], 'blur'),
-    blurIntensity: toRef(settings.perf[key], 'blurIntensity'),
+    model: settings.perf[key],
   })),
 )
 
-const wallpaperAnimationItems = computed<SwitchItem[]>(() => [
-  {
-    key: 'pauseWhenHidden',
-    label: t('background.pauseWhenHidden'),
-    model: toRef(settings.background, 'pauseWhenHidden'),
-  },
-  {
-    key: 'pauseOnBlur',
-    label: t('background.pauseWhenBlur'),
-    model: toRef(settings.background, 'pauseOnBlur'),
-    disabled: computed(() => !settings.background.pauseWhenHidden),
-  },
-  {
-    key: 'bgSwitchAnim',
-    label: t('perf.bgSwitchAnim'),
-    model: toRef(settings.perf, 'bgSwitchAnim'),
-  },
-  {
-    key: 'focusScale',
-    label: t('perf.focus.scale'),
-    model: toRef(settings.perf.focus, 'scale'),
-    disabled: meadowActive,
-  },
-  {
-    key: 'focusBlur',
-    label: t('perf.focus.blur'),
-    model: toRef(settings.perf.focus, 'blur'),
-    disabled: meadowActive,
-  },
-  {
-    key: 'parallax',
-    label: t('background.parallax'),
-    model: toRef(settings.background, 'parallax'),
-    disabled: parallaxDisabled,
-  },
-])
+function toggle(label: string, model: Ref<boolean>, disabled = false) {
+  return { label, model, disabled }
+}
 
-const interfaceAnimationItems = computed<SwitchItem[]>(() => [
+const animationGroups = computed(() => [
   {
-    key: 'clockBlink',
-    label: t('clock.blink'),
-    model: toRef(settings.clock.style, 'blink'),
+    title: 'perf.wallpaper',
+    touchNote: true,
+    items: [
+      toggle('background.pauseWhenHidden', toRef(settings.background, 'pauseWhenHidden')),
+      toggle(
+        'background.pauseWhenBlur',
+        toRef(settings.background, 'pauseOnBlur'),
+        !settings.background.pauseWhenHidden,
+      ),
+      toggle('perf.bgSwitchAnim', toRef(settings.perf, 'bgSwitchAnim')),
+      toggle('perf.focus.scale', toRef(settings.perf.focus, 'scale'), meadowActive.value),
+      toggle('perf.focus.blur', toRef(settings.perf.focus, 'blur'), meadowActive.value),
+      toggle('background.parallax', toRef(settings.background, 'parallax'), parallaxDisabled.value),
+    ],
   },
   {
-    key: 'launchAnim',
-    label: t('search.launchAnim'),
-    model: toRef(settings.perf.searchBar, 'launchAnim'),
-  },
-  {
-    key: 'dockEnterAnim',
-    label: t('perf.dock.enterAnim'),
-    model: toRef(settings.perf, 'dockEnterAnim'),
-  },
-  {
-    key: 'dockScale',
-    label: t('perf.dock.scale'),
-    model: toRef(settings.perf, 'dockScale'),
-  },
-  {
-    key: 'ripple',
-    label: t('perf.yiyan.ripple'),
-    model: toRef(settings.perf.yiyan, 'ripple'),
-  },
-  {
-    key: 'dialogAnimation',
-    label: t('perf.dialog.animation'),
-    model: toRef(settings.perf.dialog, 'animation'),
+    title: 'other.title',
+    items: [
+      toggle('clock.blink', toRef(settings.clock.style, 'blink')),
+      toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
+      toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
+      toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
+      toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple')),
+      toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
+    ],
   },
 ])
 </script>
@@ -175,32 +119,20 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
 <template>
   <div class="performance-preview">
     <section class="perf-panel perf-panel--compact">
-      <div class="perf-section-title">{{ t('perf.toggleAll.disable') }}</div>
-      <el-space class="perf-action-grid">
-        <el-button @click="toggleAnimationSettings(false)">
-          {{ t('perf.toggleAll.animation') }}
-        </el-button>
-        <el-button @click="toggleTransparentSettings(false)">
-          {{ t('perf.toggleAll.transparent') }}
-        </el-button>
-        <el-button @click="toggleBlurSettings(false)">
-          {{ t('perf.toggleAll.blur') }}
-        </el-button>
-      </el-space>
-      <div class="perf-section-title perf-section-title--success">
-        {{ t('perf.toggleAll.enable') }}
-      </div>
-      <el-space class="perf-action-grid">
-        <el-button @click="toggleAnimationSettings(true)">
-          {{ t('perf.toggleAll.animation') }}
-        </el-button>
-        <el-button @click="toggleTransparentSettings(true)">
-          {{ t('perf.toggleAll.transparent') }}
-        </el-button>
-        <el-button @click="toggleBlurSettings(true)">
-          {{ t('perf.toggleAll.blur') }}
-        </el-button>
-      </el-space>
+      <template v-for="enabled in [false, true]" :key="String(enabled)">
+        <div class="perf-section-title" :class="{ 'perf-section-title--success': enabled }">
+          {{ t(enabled ? 'perf.toggleAll.enable' : 'perf.toggleAll.disable') }}
+        </div>
+        <el-space class="perf-action-grid">
+          <el-button @click="toggleAnimationSettings(enabled)">{{
+            t('perf.toggleAll.animation')
+          }}</el-button>
+          <el-button @click="toggleTransparentSettings(enabled)">{{
+            t('perf.toggleAll.transparent')
+          }}</el-button>
+          <el-button @click="toggleBlurSettings(enabled)">{{ t('perf.toggleAll.blur') }}</el-button>
+        </el-space>
+      </template>
     </section>
 
     <section class="perf-panel">
@@ -211,31 +143,31 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
         </el-button>
       </div>
       <div class="perf-effect-list">
-        <article v-for="item in effectItems" :key="item.key" class="perf-effect-item">
+        <article v-for="item in effects" :key="item.key" class="perf-effect-item">
           <div class="perf-effect-header">{{ item.title }}</div>
 
           <div class="perf-effect-row">
             <span>{{ t('perf.toggleAll.transparent') }}</span>
-            <el-switch v-model="item.transparent.value" />
+            <el-switch v-model="item.model.transparent" />
           </div>
 
-          <div class="perf-slider-row" :class="{ 'is-disabled': !item.transparent.value }">
+          <div class="perf-slider-row" :class="{ 'is-disabled': !item.model.transparent }">
             <span>{{ t('perf.transparency') }}</span>
             <el-slider
-              v-model="item.transparency.value"
-              :disabled="!item.transparent.value"
+              v-model="item.model.transparency"
+              :disabled="!item.model.transparent"
               :max="MAX_TRANSPARENCY"
               :step="1"
               :format-tooltip="formatTransparency"
             />
-            <span>{{ formatTransparency(item.transparency.value) }}</span>
+            <span>{{ formatTransparency(item.model.transparency) }}</span>
           </div>
 
           <div class="perf-effect-row">
             <span>{{ t('perf.toggleAll.blur') }}</span>
             <el-switch
-              v-model="item.blur.value"
-              :disabled="!item.transparent.value || item.transparency.value === 0"
+              v-model="item.model.blur"
+              :disabled="!item.model.transparent || item.model.transparency === 0"
             />
           </div>
 
@@ -243,20 +175,20 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
             class="perf-slider-row"
             :class="{
               'is-disabled':
-                !item.transparent.value || item.transparency.value === 0 || !item.blur.value,
+                !item.model.transparent || item.model.transparency === 0 || !item.model.blur,
             }"
           >
             <span>{{ t('perf.blurIntensity') }}</span>
             <el-slider
-              v-model="item.blurIntensity.value"
+              v-model="item.model.blurIntensity"
               :disabled="
-                !item.transparent.value || item.transparency.value === 0 || !item.blur.value
+                !item.model.transparent || item.model.transparency === 0 || !item.model.blur
               "
               :max="MAX_BACKDROP_BLUR"
               :step="1"
               :format-tooltip="formatBackdropBlur"
             />
-            <span>{{ formatBackdropBlur(item.blurIntensity.value) }}</span>
+            <span>{{ formatBackdropBlur(item.model.blurIntensity) }}</span>
           </div>
         </article>
 
@@ -294,27 +226,17 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
         <h3 class="perf-panel-title">{{ t('perf.toggleAll.animation') }}</h3>
       </div>
       <div class="perf-animation-list">
-        <article class="perf-animation-card">
-          <h4>{{ t('perf.wallpaper') }}</h4>
+        <article v-for="group in animationGroups" :key="group.title" class="perf-animation-card">
+          <h4>{{ t(group.title) }}</h4>
           <div class="perf-behavior-list">
-            <div v-for="item in wallpaperAnimationItems" :key="item.key" class="perf-behavior-row">
-              <span>{{ item.label }}</span>
-              <el-switch v-model="item.model.value" :disabled="item.disabled?.value" />
+            <div v-for="item in group.items" :key="item.label" class="perf-behavior-row">
+              <span>{{ t(item.label) }}</span>
+              <el-switch v-model="item.model.value" :disabled="item.disabled" />
             </div>
           </div>
-          <p v-if="isOnlyTouchDevice" class="perf-touch-note">
+          <p v-if="group.touchNote && isOnlyTouchDevice" class="perf-touch-note">
             {{ t('common.touchDeviceDisabledNote') }}
           </p>
-        </article>
-
-        <article class="perf-animation-card">
-          <h4>{{ t('other.title') }}</h4>
-          <div class="perf-behavior-list">
-            <div v-for="item in interfaceAnimationItems" :key="item.key" class="perf-behavior-row">
-              <span>{{ item.label }}</span>
-              <el-switch v-model="item.model.value" />
-            </div>
-          </div>
         </article>
       </div>
     </section>
@@ -335,7 +257,7 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
 .perf-panel {
   padding: 15px;
   background-color: var(--settings-items-background);
-  border-radius: var(--le-radius-surface, 15px);
+  border-radius: var(--le-radius-surface);
   transition: background-color var(--el-transition-duration-fast) ease;
 }
 
@@ -381,20 +303,22 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
   line-height: 1.4;
 }
 
+.perf-animation-list,
 .perf-effect-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.perf-effect-item {
+.perf-effect-item,
+.perf-animation-card {
   display: grid;
   gap: 5px;
   align-content: start;
   min-width: 0;
   padding: 15px;
   background-color: var(--settings-group-active-background);
-  border-radius: var(--le-radius-inner, 10px);
+  border-radius: var(--le-radius-inner);
 }
 
 .perf-effect-header,
@@ -434,20 +358,8 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
   }
 }
 
-.perf-animation-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
 .perf-animation-card {
-  display: grid;
   gap: 8px;
-  align-content: start;
-  min-width: 0;
-  padding: 15px;
-  background-color: var(--settings-group-active-background);
-  border-radius: var(--le-radius-inner, 10px);
 
   h4 {
     margin: 0 0 2px;
@@ -469,7 +381,7 @@ const interfaceAnimationItems = computed<SwitchItem[]>(() => [
   line-height: 1.5;
   color: var(--el-text-color-secondary);
   background-color: var(--settings-items-background);
-  border-radius: var(--le-radius-small, 8px);
+  border-radius: var(--le-radius-small);
 }
 
 @media (width <= 720px) {

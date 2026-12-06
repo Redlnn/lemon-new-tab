@@ -78,11 +78,8 @@ const searchBorderRadius = computed(() => {
   return `${Math.round((height * settings.search.borderRadius) / 100)}px`
 })
 
-const perf = usePerfClasses(() => ({
-  transparent: settings.perf.searchBar.transparent,
-  transparency: settings.perf.searchBar.transparency,
-  blur: settings.perf.searchBar.blur,
-}))
+const perf = usePerfClasses(() => settings.perf.searchBar)
+const surfaceClass = perf('search-box__form')
 
 const formPerfClass = computed(() => [
   {
@@ -92,7 +89,7 @@ const formPerfClass = computed(() => [
     'search-box__form--always-icon': settings.search.showIconAlways,
     border: settings.search.style.border,
   },
-  perf('search-box__form').value,
+  surfaceClass.value,
 ])
 
 const searchPlaceholder = computed(() =>

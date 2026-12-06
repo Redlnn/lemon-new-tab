@@ -19,16 +19,7 @@ defineProps<{
 </script>
 <template>
   <template v-for="(entry, index) in entries" :key="index">
-    <quick-link-item
-      v-if="entry.kind === 'link'"
-      :url="entry.item.url"
-      :title="entry.item.title"
-      :favicon="entry.item.favicon"
-      :icon="entry.item.icon"
-      :app-id="entry.item.appId"
-      :pined="entry.item.isPinned"
-      :presentation="presentation"
-    />
+    <quick-link-item v-if="entry.kind === 'link'" :item="entry.item" :presentation="presentation" />
     <div v-else-if="entry.kind === 'folder'" class="quick-folders__item quick-links__item">
       <span class="quick-links__item-link">
         <span

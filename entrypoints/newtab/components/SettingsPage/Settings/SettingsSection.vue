@@ -1,28 +1,30 @@
+<script lang="ts">
+import { createSharedComposable, useMediaQuery } from '@vueuse/core'
+
+const useMobileSections = createSharedComposable(() => useMediaQuery('(max-width: 599px)'))
+</script>
+
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
 import { ref, watch } from 'vue'
 
-const props = withDefaults(
-  defineProps<{
-    title: string
-    summary?: string
-    mobileOpen?: boolean
-    contentClass?: string
-  }>(),
-  {
-    summary: '',
-    mobileOpen: false,
-    contentClass: '',
-  },
-)
+import { useTranslation } from 'i18next-vue'
 
-const isMobile = useMediaQuery('(max-width: 599px)')
+const { t } = useTranslation('settings')
+const props = defineProps<{
+  section?: string
+  title?: string
+  summary?: string
+  mobileOpen?: boolean
+  grid?: boolean
+}>()
+
+const isMobile = useMobileSections()
 const open = ref(true)
 
 watch(
   isMobile,
   (mobile) => {
-    open.value = mobile ? props.mobileOpen : true
+    open.value = !mobile || !!props.mobileOpen
   },
   { immediate: true },
 )
@@ -45,12 +47,14 @@ function handleToggle(event: Event) {
   >
     <summary @click="handleSummaryClick">
       <span>
-        <strong>{{ title }}</strong>
-        <small v-if="summary">{{ summary }}</small>
+        <strong>{{ title ?? t(`common.sections.${section}`) }}</strong>
+        <small v-if="summary || section">{{
+          summary ?? t(`common.sections.summary.${section}`)
+        }}</small>
       </span>
       <i aria-hidden="true"></i>
     </summary>
-    <div class="settings-section__content" :class="contentClass">
+    <div class="settings-section__content" :class="{ 'settings-control-grid': grid }">
       <slot />
     </div>
   </details>

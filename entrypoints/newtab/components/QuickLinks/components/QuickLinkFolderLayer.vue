@@ -136,7 +136,7 @@ function addLink() {
   left: var(--folder-x);
   padding: 16px;
   margin: 0;
-  border-radius: var(--le-radius-base, 20px);
+  border-radius: var(--le-radius-base);
   translate: var(--panel-x) var(--panel-y);
 }
 

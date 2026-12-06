@@ -5,7 +5,7 @@ import ChevronRightRound from '~icons/ic/round-chevron-right'
 
 import Icon from '@/assets/icon.svg?component'
 
-import { MENU_ITEMS } from '../composables/useSettingsRouter'
+import { SETTINGS_PAGES } from '../composables/SettingsAsyncViews'
 
 const { t } = useTranslation('settings')
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
@@ -26,10 +26,6 @@ defineProps<Props>()
 const emit = defineEmits<{
   select: [key: string]
 }>()
-
-function handleMenuSelect(key: string) {
-  emit('select', key)
-}
 </script>
 
 <template>
@@ -39,7 +35,7 @@ function handleMenuSelect(key: string) {
       :collapse="isCollapse"
       :collapse-transition="!isMobile"
       class="settings-menu"
-      @select="handleMenuSelect"
+      @select="emit('select', $event)"
     >
       <div class="settings-menu__icon">
         <el-icon v-if="!isMobile">
@@ -49,12 +45,12 @@ function handleMenuSelect(key: string) {
       </div>
       <el-scrollbar ref="scrollbar" style="height: calc(100% - 83px)">
         <el-menu-item
-          v-for="item in MENU_ITEMS"
-          :key="item.key"
-          :index="item.key"
+          v-for="(item, key) in SETTINGS_PAGES"
+          :key="key"
+          :index="key"
           class="settings-menu-item noselect"
           tabindex="0"
-          :aria-current="activeKey === item.key ? 'page' : undefined"
+          :aria-current="activeKey === key ? 'page' : undefined"
           @keydown.enter="$event.currentTarget.click()"
           @keydown.space.prevent="$event.currentTarget.click()"
         >
