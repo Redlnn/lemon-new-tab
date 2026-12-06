@@ -35,7 +35,7 @@ export function createTerrain(request: MapRequest) {
   const shoreDetails = edges.map((_, i) => shoreNoise(seed + 104 + i * 17))
   const reaches = edges.map((_, i) => depth * (i ? 0.65 + random(seed + 628, 0) * 0.2 : 1))
   const lakes: { x: number; y: number; rx: number; ry: number }[] = []
-  function sea(x: number, y: number) {
+  const sea = (x: number, y: number) => {
     let value = Infinity
     for (const [i, side] of edges.entries()) {
       const across = side === 0 ? x : side === 1 ? viewWidth - x : side === 2 ? y : viewHeight - y
@@ -50,7 +50,7 @@ export function createTerrain(request: MapRequest) {
     }
     return value
   }
-  function navigationWater(x: number, y: number) {
+  const navigationWater = (x: number, y: number) => {
     if (!navigation) return Infinity
     // Organic inland water occupies most of the navigation backdrop. Unlike a
     // UI panel its contour may retreat under the outer icons and group tabs.
@@ -118,7 +118,7 @@ export function createTerrain(request: MapRequest) {
       islands.push({ x: p.x, y: p.y, rx, ry })
     }
   }
-  function islandLand(x: number, y: number) {
+  const islandLand = (x: number, y: number) => {
     let value = -Infinity
     for (const island of islands) {
       if (Math.abs(x - island.x) > island.rx + 15 || Math.abs(y - island.y) > island.ry + 15)
@@ -147,7 +147,7 @@ export function createTerrain(request: MapRequest) {
       })
     }
   }
-  function water(x: number, y: number) {
+  const water = (x: number, y: number) => {
     let value = Math.min(Math.max(sea(x, y), islandLand(x, y)), navigationWater(x, y))
     for (const lake of lakes) {
       if (Math.abs(x - lake.x) > lake.rx + 35 || Math.abs(y - lake.y) > lake.ry + 35) continue
@@ -165,10 +165,10 @@ export function createTerrain(request: MapRequest) {
       (noise(seed + 303, x / 7, y / 7) - 0.5)
     )
   }
-  function ridge(x: number, y: number) {
+  const ridge = (x: number, y: number) => {
     return Math.pow(1 - Math.abs(noise(seed + 34, x / 230, y / 230) * 2 - 1), 5)
   }
-  function elevation(x: number, y: number) {
+  const elevation = (x: number, y: number) => {
     const d = water(x, y)
     return d < 0
       ? -0.15

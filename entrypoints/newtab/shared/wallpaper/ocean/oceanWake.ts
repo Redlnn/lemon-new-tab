@@ -48,7 +48,7 @@ void main() {
   let previousWidth = 0,
     previousHeight = 0
 
-  function draw(subjects: OceanWakeSubject[], now: number, width: number, height: number) {
+  const draw = (subjects: OceanWakeSubject[], now: number, width: number, height: number) => {
     let hasTrail = false
     for (const subject of subjects) {
       if (subject.kind < 2 && subject.trail.length > 0) {

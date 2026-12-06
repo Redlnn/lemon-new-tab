@@ -8,7 +8,7 @@ export function createFieldTextures(gl: WebGL2RenderingContext) {
   let height = 0
   let data = new Uint16Array(0)
 
-  function resize(nextWidth: number, nextHeight: number) {
+  const resize = (nextWidth: number, nextHeight: number) => {
     if (width === nextWidth && height === nextHeight) return
     width = nextWidth
     height = nextHeight
@@ -23,7 +23,7 @@ export function createFieldTextures(gl: WebGL2RenderingContext) {
     }
   }
 
-  function upload(index: number, field: Float32Array) {
+  const upload = (index: number, field: Float32Array) => {
     for (let i = 0; i < data.length; i++) {
       value[0] = field[i]!
       const x = bits[0]!

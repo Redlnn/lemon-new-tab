@@ -329,7 +329,7 @@ function decideMerge(
   const remote = builtRemote.state
 
   const singleHead = heads.length === 1
-  const revisionId = heads[0]!.revisionId
+  const { revisionId } = heads[0]!
   if (singleHead && !initializing) {
     if (jsonEquals(local, remote.snapshot)) {
       return { action: 'up-to-date', revisionId, snapshot: remote.snapshot }

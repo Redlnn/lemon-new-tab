@@ -509,7 +509,7 @@ export async function publishAndFinalize(input: {
       input.knownAssets,
       input.encryptionKey,
     )
-  async function preserveWallpapers() {
+  const preserveWallpapers = async () => {
     snapshot = prepareRevisionSnapshot(preserveBaselineWallpapers(snapshot, await getBaseline()))
     preservingLocalWallpapers = true
     return resolveAssets()
@@ -535,7 +535,7 @@ export async function publishAndFinalize(input: {
     await recordStorageFull()
   }
   pending = await setPendingPhase(pending, 'assets-uploaded', revisionId)
-  async function prepareCommit() {
+  const prepareCommit = async () => {
     const revision = await createRevision({
       ...input,
       operationId: pending.operationId,
@@ -548,7 +548,7 @@ export async function publishAndFinalize(input: {
       : undefined
     return { revision, storedRevision }
   }
-  async function publish(commit: Awaited<ReturnType<typeof prepareCommit>>) {
+  const publish = async (commit: Awaited<ReturnType<typeof prepareCommit>>) => {
     await setPublishRecovery({
       operationId: pending.operationId,
       revisionId,

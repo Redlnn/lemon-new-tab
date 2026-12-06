@@ -854,7 +854,7 @@ void main() {
           for (const subject of subjects) {
             if (subject.kind !== kind) continue
             const offset = actorCount++ * 8
-            const whale = subject.whale
+            const { whale } = subject
             actors[offset] = subject.x
             actors[offset + 1] = subject.y
             actors[offset + 2] = whale?.bodyHeading ?? subject.heading

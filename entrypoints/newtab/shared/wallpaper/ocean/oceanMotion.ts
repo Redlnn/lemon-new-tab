@@ -71,14 +71,14 @@ export function createOceanMotion() {
   const activeSubjects: OceanSubject[] = []
   const reserved = [0, 0, 0, 0]
 
-  function step(
+  const step = (
     time: number,
     dt: number,
     width: number,
     height: number,
     active: number[],
     clearance: (x: number, y: number) => number,
-  ) {
+  ) => {
     for (let kind = 0; kind < active.length; kind++) {
       while (reserved[kind]! < active[kind]!) {
         const index = reserved[kind]!++
@@ -161,7 +161,7 @@ export function createOceanMotion() {
         )
         turn = leftFree > rightFree ? -0.3 : 0.3
       }
-      const whale = subject.whale
+      const { whale } = subject
       if (whale) {
         whale.turnRate += (turn - whale.turnRate) * follow(dt, 0.42)
         turn = whale.turnRate

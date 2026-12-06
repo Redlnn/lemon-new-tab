@@ -64,7 +64,7 @@ export function shapeRivers(
     return { x: (after.x - before.x) / length, y: (after.y - before.y) / length }
   }
   const edges = new Map<Node, Point[]>()
-  function segment(node: Node) {
+  const segment = (node: Node) => {
     if (edges.has(node)) return edges.get(node)!
     const next = node.next!,
       a = node.control,

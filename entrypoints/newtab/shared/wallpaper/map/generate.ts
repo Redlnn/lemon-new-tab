@@ -168,7 +168,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
       heap.push(next, filled[next]!)
     }
   }
-  function riverFrom(id: number) {
+  const riverFrom = (id: number) => {
     const points: Point[] = []
     let current = id
     while (current >= 0 && points.length < count) {
@@ -273,7 +273,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
       map.riverWidths[r]![i] = width + (7.5 - width) * t * t
     }
   }
-  function name(id: number) {
+  const name = (id: number) => {
     // A bijection over the syllable pairs gives stable names independent of
     // which neighbouring places a moved navigation area removes.
     const n = (id * 131 + seed) % (roots.length * endings.length)
@@ -370,7 +370,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
   }
   map.places.push(...lakePorts.values())
 
-  function segmentOnLand(a: Point, b: Point, margin = 8) {
+  const segmentOnLand = (a: Point, b: Point, margin = 8) => {
     const n = Math.ceil(distance(a, b) / 8)
     for (let i = 0; i <= n; i++) {
       const t = i / Math.max(1, n)
@@ -380,7 +380,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
     return true
   }
   const landCells = new WeakMap<Place, number>()
-  function landCell(p: Place) {
+  const landCell = (p: Place) => {
     const cached = landCells.get(p)
     if (cached !== undefined) return cached
     const center = cell(p),
@@ -431,7 +431,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
     for (let head = 0; head < queue.length; head++) {
       const current = queue[head]!
       directions.forEach(([dx, dy], index) => {
-        if (!(landEdges[current]! & (1 << index))) return
+        if ((landEdges[current]! & (1 << index)) === 0) return
         const next = current + dy * cols + dx
         if (components[next]! >= 0) return
         components[next] = component
@@ -440,7 +440,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
     }
     component++
   }
-  function route(from: Place, to: Place, railway: boolean): Point[] {
+  const route = (from: Place, to: Place, railway: boolean): Point[] => {
     const onRoute = (a: Point, b: Point) => {
       if (!segmentOnLand(a, b)) return false
       if (!railway) return true
@@ -502,7 +502,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
       const x = current % cols,
         y = Math.floor(current / cols)
       for (let direction = 0; direction < directions.length; direction++) {
-        if (!(landEdges[current]! & (1 << direction))) continue
+        if ((landEdges[current]! & (1 << direction)) === 0) continue
         const [dx, dy] = directions[direction]!
         const nx = x + dx,
           ny = y + dy
@@ -548,7 +548,7 @@ export function generateMap(request: MapRequest, previous?: MapData): MapData {
     }
   links.sort((a, b) => a.length - b.length)
   const groups = new Map(map.places.map((p) => [p.id, p.id]))
-  function group(id: number): number {
+  const group = (id: number): number => {
     const p = groups.get(id)!
     return p === id ? id : group(p)
   }

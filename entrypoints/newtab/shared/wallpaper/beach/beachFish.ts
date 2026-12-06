@@ -146,7 +146,7 @@ export function createBeachFish() {
         const far = ((near / 3 - 1 + TRAIL_LENGTH) % TRAIL_LENGTH) * 3
         const t = sample - step
         const head = delay < school.sampleAge ? delay / school.sampleAge : 1
-        const trail = school.trail
+        const { trail } = school
         const heading = trail[near + 2]! + (trail[far + 2]! - trail[near + 2]!) * t
         const direction = school.heading + (heading - school.heading) * head
         const side = fish.across + Math.cos(phase) * 1.7

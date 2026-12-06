@@ -31,29 +31,29 @@ export const useLocalWallpaperStore = defineStore('localWallpaperLibrary', () =>
     void reload()
   }
 
-  async function reload() {
+  const reload = async () => {
     library.value = await readWallpaperLibrary()
   }
-  function init() {
+  const init = () => {
     return (initTask ??= reload().catch((error) => {
       initTask = undefined
       throw error
     }))
   }
-  async function changed() {
+  const changed = async () => {
     await reload()
     channel.postMessage(null)
     const { sendSyncDataChanged } = await import('@/shared/webdavSync/notifications')
     sendSyncDataChanged()
   }
-  async function select(variant: WallpaperVariant, id: string) {
+  const select = async (variant: WallpaperVariant, id: string) => {
     await updateWallpaperLibrary((value) => {
       if (value[variant].items.some((item) => item.id === id)) value[variant].fixedId = id
     })
     selected.value = { ...selected.value, [variant]: id }
     await changed()
   }
-  async function choose(variant: WallpaperVariant, advance = false) {
+  const choose = async (variant: WallpaperVariant, advance = false) => {
     await init()
     selectionTask ??= Promise.all(
       (['light', 'dark'] as const).map(async (group) => {
@@ -89,7 +89,7 @@ export const useLocalWallpaperStore = defineStore('localWallpaperLibrary', () =>
       allocations.delete(variant)
     }
   }
-  function getUrl(variant: WallpaperVariant, item: WallpaperItem) {
+  const getUrl = (variant: WallpaperVariant, item: WallpaperItem) => {
     const key = `${variant}:${item.id}:${item.sha256 ?? ''}`
     let pending = urls.get(key)
     if (!pending) {
@@ -106,7 +106,7 @@ export const useLocalWallpaperStore = defineStore('localWallpaperLibrary', () =>
     }
     return pending
   }
-  function releaseExcept(keys: Set<string>) {
+  const releaseExcept = (keys: Set<string>) => {
     for (const [key, pending] of urls) {
       if (keys.has(key)) continue
       urls.delete(key)

@@ -248,7 +248,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     ),
   )
 
-  function placeInFolderView(item: QuickLink, before: string | null | undefined) {
+  const placeInFolderView = (item: QuickLink, before: string | null | undefined) => {
     if (before === undefined) return
     const key = linkKey(item.id!)
     if (before === key) return
@@ -605,7 +605,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     return true
   }
 
-  async function reorderFolderView(order: string[]) {
+  const reorderFolderView = async (order: string[]) => {
     const root = getGroup(DEFAULT_QUICK_LINK_GROUP_ID)
     if (!root) return
     const links = new Map(root.items.map((item) => [linkKey(item.id!), item]))

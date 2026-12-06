@@ -49,7 +49,7 @@ function sortTree(nodes: BookmarkTreeNode[], mode: SortMode) {
   const descending =
     mode === SortMode.NameDesc || mode === SortMode.CreatedDesc || mode === SortMode.ModifiedDesc
   const direction = descending ? -1 : 1
-  function compare(a: BookmarkTreeNode, b: BookmarkTreeNode) {
+  const compare = (a: BookmarkTreeNode, b: BookmarkTreeNode) => {
     const folder = Array.isArray(a.children)
     if (folder !== Array.isArray(b.children)) return folder ? -1 : 1
     if (compareName) return direction * compareName(a.title || '', b.title || '')
@@ -60,7 +60,7 @@ function sortTree(nodes: BookmarkTreeNode[], mode: SortMode) {
   }
 
   // 只对子层排序，保留顶层的浏览器顺序。叶子只读，可共享原节点。
-  function withSortedChildren(node: BookmarkTreeNode): BookmarkTreeNode {
+  const withSortedChildren = (node: BookmarkTreeNode): BookmarkTreeNode => {
     return node.children
       ? { ...node, children: node.children.map(withSortedChildren).sort(compare) }
       : node
@@ -164,7 +164,7 @@ function filter(query: string, mode: SortMode) {
 
   // 直接生成发给主线程的 ID 树。匹配的文件夹保留整棵子树，其余祖先只保留匹配分支。
   let firstMatchPath: string[] | undefined
-  function collect(nodes: BookmarkTreeNode[]): BookmarkResultNode[] {
+  const collect = (nodes: BookmarkTreeNode[]): BookmarkResultNode[] => {
     const result: BookmarkResultNode[] = []
     for (const node of nodes) {
       if (!keepIds.has(node.id)) continue
