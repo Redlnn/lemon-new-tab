@@ -35,8 +35,8 @@ overrides:
   'package-json>registry-url': '^7.2.0' # 删除了 rc 依赖，rc 依赖旧版本 ini
   # -----
   # 以下是为了修复 CVE-2021-3807
-  'strip-ansi@5.2.0>ansi-regex': '4.1.1'
-  'strip-ansi@6.0.0>ansi-regex': '5.0.1'
+  'strip-ansi@5.2.0>ansi-regex': '^4.1.1'
+  'strip-ansi@6.0.0>ansi-regex': '^5.0.1'
   # -----
   'gray-matter>js-yaml': '^3.15.2' # 修复 CVE-2025-64718
   'web-ext>addons-linter': '-' # 用不到 web-ext 的格式化功能
@@ -53,6 +53,7 @@ overrides:
   '@vue/server-renderer': 'rc'
   '@vue/shared': 'rc'
   '@vue/compat': 'rc'
+  'multimatch@8.0.0>minimatch': '^11.0.10'
   typescript: 'npm:typescript-native-bridge@latest'
 
 peerDependencyRules:
