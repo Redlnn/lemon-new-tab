@@ -629,6 +629,7 @@
         "groupOrder": "分组排序",
         "linkGroup": "所在分组",
         "linkIcon": "链接图标",
+        "folderViewOrder": "链接和文件夹排序",
         "linkOrder": "快速导航排序",
         "linkTitle": "链接标题",
         "linkUrl": "链接地址",

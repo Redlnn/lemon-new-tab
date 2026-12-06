@@ -629,6 +629,7 @@
         "groupOrder": "Grup sırası",
         "linkGroup": "Bağlantı grubu",
         "linkIcon": "Bağlantı simgesi",
+        "folderViewOrder": "Bağlantı ve klasör sırası",
         "linkOrder": "Hızlı Bağlantılar sırası",
         "linkTitle": "Bağlantı başlığı",
         "linkUrl": "Bağlantı adresi",

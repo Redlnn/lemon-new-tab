@@ -65,6 +65,7 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'quickLinks.openInNewTab': 'common.openInNewTab',
   'quickLinks.paging': 'quickLinks.pagingMode',
   'quickLinks.useScroll': 'quickLinks.scrollMode',
+  'quickLinks.folderView': 'quickLinks.groupDisplay',
   'quickLinks.style.shadow': 'quickLinks.shadow',
   'quickLinks.style.border': 'quickLinks.border',
   'quickLinks.layout.rows': 'quickLinks.maxRows',
@@ -73,6 +74,7 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'quickLinks.title.extraWidth': 'quickLinks.titleExtraWidth',
   'quickLinks.title.whiteInLightMode': 'quickLinks.titleWhiteInLight',
   'dock.topSites': 'quickLinks.topSites',
+  'dock.showCustomLinks': 'quickLinks.showCustomLinks',
   'dock.showOnSearchFocus': 'quickLinks.showOnSearchFocus',
   'dock.openInNewTab': 'common.openInNewTab',
   'dock.groupId': 'dock.displayGroup',
@@ -205,8 +207,9 @@ function displayTitle(
   if (path.startsWith('quickLinks.items.')) return quickLinkTitle(conflict, context, t)
   if (path.startsWith('quickLinks.groups.')) return quickLinkGroupTitle(conflict, context, t)
   if (path.startsWith('quickLinks.location.')) return t('webdavSync.conflicts.fields.linkGroup')
-  if (path === 'quickLinks.rootOrder' || path === 'quickLinks.folderViewOrder')
-    return t('webdavSync.conflicts.fields.linkOrder')
+  if (path === 'quickLinks.rootOrder') return t('webdavSync.conflicts.fields.linkOrder')
+  if (path === 'quickLinks.folderViewOrder')
+    return t('webdavSync.conflicts.fields.folderViewOrder')
   if (path === 'quickLinks.groupOrder') return t('webdavSync.conflicts.fields.groupOrder')
   if (path === 'quickLinks') return t('quickLinks.title')
   if (path.startsWith('customSearchEngines.items.')) return searchEngineTitle(conflict, context, t)
@@ -314,6 +317,7 @@ function displayValue(
     return names.length ? names.join('、') : t('search.noSuggestionProviders')
   }
   if (conflict.path === 'settings.dock.groupId' && typeof value === 'string') {
+    if (value === '') return t('dock.noExpandedGroup')
     return (
       context.quickLinkGroups[value] ??
       t(
@@ -323,6 +327,8 @@ function displayValue(
       )
     )
   }
+  if (conflict.path === 'settings.quickLinks.folderView' && typeof value === 'boolean')
+    return t(value ? 'quickLinks.folders' : 'quickLinks.tabs')
   if (isOrderPath(conflict.path)) return t('webdavSync.conflicts.values.orderChanged')
   if (isIconPath(conflict.path)) {
     return t(

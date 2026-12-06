@@ -629,6 +629,7 @@
         "groupOrder": "分組排序",
         "linkGroup": "所屬分組",
         "linkIcon": "連結圖示",
+        "folderViewOrder": "連結與資料夾排序",
         "linkOrder": "快速連結排序",
         "linkTitle": "連結標題",
         "linkUrl": "連結網址",

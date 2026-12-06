@@ -21,6 +21,10 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - Added an option to hide custom links in the Dock when grouping and folder mode are disabled
   ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
 
+### Improvements⚡️
+
+- Improved the wording in sync conflict management.
+
 ### Bug Fixes🐛
 
 - Improved video wallpaper rendering and error handling.
