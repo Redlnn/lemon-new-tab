@@ -58,9 +58,9 @@
 
 |                浏览器                | 支持 |          说明          |
 | :----------------------------------: | :--: | :--------------------: |
-|                Chrome                |  ✅  | Chrome 116 及更高版本  |
-|                 Edge                 |  ✅  |  Edge 116 及更高版本   |
-|               Firefox                |  ✅  | Firefox 128 及更高版本 |
+|                Chrome                |  ✅  | Chrome 125 及更高版本  |
+|                 Edge                 |  ✅  |  Edge 125 及更高版本   |
+|               Firefox                |  ✅  | Firefox 147 及更高版本 |
 |            Firefox Mobile            |  ❌  |  无法取代原生新标签页  |
 |             Edge Mobile              |  ❌  |  无法取代原生新标签页  |
 | 其他基于 Chromium<br/>的移动端浏览器 |  ❓  |        未经测试        |
