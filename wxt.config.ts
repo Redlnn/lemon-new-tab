@@ -96,6 +96,7 @@ const elementPlusLayerPlugin: postcss.Plugin = {
 export default defineConfig({
   modules: ['@wxt-dev/webextension-polyfill'],
   imports: false,
+  dev: { server: { host: '127.0.0.1', origin: '127.0.0.1' } },
   manifest: ({ browser }) => (browser === 'firefox' ? firefoxManifest : chromeManifest),
   hooks: {
     'build:publicAssets': (wxt, files) => {
