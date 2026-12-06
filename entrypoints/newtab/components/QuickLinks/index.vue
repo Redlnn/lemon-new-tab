@@ -200,6 +200,7 @@ const folderAnimationClasses = computed(() => ({
   'quick-links__container--no-transition': folderPagination.noTransition.value,
 }))
 const folderViewportRef = useTemplateRef<HTMLElement>('folderViewportRef')
+const folderRootGrid = useTemplateRef<InstanceType<typeof QuickLinkVirtualGrid>[]>('folderRootGrid')
 const folderPrevRef = useTemplateRef<HTMLElement>('folderPrevRef')
 const folderCurrentRef = useTemplateRef<HTMLElement>('folderCurrentRef')
 const folderNextRef = useTemplateRef<HTMLElement>('folderNextRef')
@@ -602,9 +603,7 @@ async function moveCategoryGroup(fromIndex: number, toIndex: number) {
 }
 
 function scheduleFolderPageSwitch(point: { x: number; y: number } | null) {
-  const rect = document
-    .querySelector<HTMLElement>('.quick-links__scroll-grid')
-    ?.getBoundingClientRect()
+  const rect = (folderRootGrid.value?.[0]?.$el as HTMLElement | undefined)?.getBoundingClientRect()
   if (
     !folderPaging.value ||
     folder.value ||
@@ -1007,7 +1006,7 @@ useEventListener(window, 'keydown', (e) => {
   )
     return
   if (
-    document.querySelector('.launchpad-wrapper')?.checkVisibility() ||
+    dialogs.launchpadVisible.value ||
     document.querySelector('.el-dropdown__popper:not([aria-hidden="true"])')?.checkVisibility()
   )
     return
@@ -1149,6 +1148,11 @@ defineExpose({ refresh, getActiveGroupId })
                           <template v-else>{{ section.title }}</template>
                         </h2>
                         <quick-link-virtual-grid
+                          :ref="
+                            section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
+                              ? 'folderRootGrid'
+                              : undefined
+                          "
                           :items="section.items"
                           :page-start="
                             folderPaging && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID

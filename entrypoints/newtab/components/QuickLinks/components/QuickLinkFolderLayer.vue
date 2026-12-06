@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import '../folderPopover.scss'
+import { useEventListener } from '@vueuse/core'
+
 import { useTranslation } from 'i18next-vue'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
@@ -37,15 +39,21 @@ watch(
   () => props.anchorId,
   async (id, _, onCleanup) => {
     if (!id) return
-    window.addEventListener('resize', measureOrigin)
-    onCleanup(() => window.removeEventListener('resize', measureOrigin))
+    let cancelled = false
+    onCleanup(() => {
+      cancelled = true
+    })
     await nextTick()
+    if (cancelled) return
     anchor.value = document.getElementById(id) ?? undefined
     measureOrigin()
     visible.value = true
   },
   { immediate: true },
 )
+useEventListener(window, 'resize', () => {
+  if (visible.value) measureOrigin()
+})
 function closed() {
   emit('close')
   if (!document.querySelector('.link-form-dialog')?.checkVisibility())

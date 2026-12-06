@@ -165,7 +165,10 @@ const MAX_SCALE = computed(() => {
 })
 
 const dockRef = ref<HTMLElement | null>(null)
-const showLaunchpad = ref(false)
+const showLaunchpad = dialogs.launchpadVisible
+onBeforeUnmount(() => {
+  showLaunchpad.value = false
+})
 const launchpadLoaded = ref(false)
 const inlineDock = computed(() => settings.dock.replaceQuickLinks && !showLaunchpad.value)
 const replacementMarginTop = computed(() =>

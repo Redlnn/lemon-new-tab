@@ -47,6 +47,7 @@ function cancel() {
   resolveSelection = null
 }
 
+onBeforeUnmount(cancel)
 defineExpose({ open })
 </script>
 

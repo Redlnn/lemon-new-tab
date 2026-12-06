@@ -1,4 +1,4 @@
-import { inject, shallowReactive, type InjectionKey } from 'vue'
+import { inject, ref, shallowReactive, type InjectionKey } from 'vue'
 
 import type { QuickLinkTarget } from '@/shared/quickLinks'
 
@@ -29,14 +29,15 @@ type OpenArgs = {
 export function createAppDialogs() {
   const states = shallowReactive<Partial<Record<AppDialogName, { visible: boolean }>>>({})
   const quickLink = shallowReactive<{ request: QuickLinkDialogRequest | null }>({ request: null })
-  function open(...[name, request]: OpenArgs) {
+  const launchpadVisible = ref(false)
+  const open = (...[name, request]: OpenArgs) => {
     if (name === 'quickLink') quickLink.request = request
     states[name] = { visible: true }
   }
-  function close(name: AppDialogName) {
+  const close = (name: AppDialogName) => {
     if (states[name]) states[name] = { visible: false }
   }
-  return { states, quickLink, open, close }
+  return { states, quickLink, launchpadVisible, open, close }
 }
 export const APP_DIALOGS: InjectionKey<ReturnType<typeof createAppDialogs>> = Symbol('appDialogs')
 export function useAppDialogs() {
