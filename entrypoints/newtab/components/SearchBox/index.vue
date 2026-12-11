@@ -250,7 +250,10 @@ function navigateToUrl(url: string) {
 
 function doSearch() {
   if (suggestionArea.value?.submitActiveSuggest()) return
-  const navigableUrl = parseNavigableUrl(searchText.value)
+  // 裸域名和普通搜索词可能完全相同；只有显式协议才在未选择建议时直接打开。
+  const navigableUrl = /^https?:\/\//i.test(searchText.value.trim())
+    ? parseNavigableUrl(searchText.value)
+    : null
   if (navigableUrl) {
     navigateToUrl(navigableUrl.url)
     searchText.value = ''
