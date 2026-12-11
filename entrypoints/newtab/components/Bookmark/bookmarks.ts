@@ -55,6 +55,7 @@ function buildBookmarkNodeIndex(nodes: BookmarkTreeNode[]) {
 export const useBookmarkStore = defineStore('bookmark', () => {
   const tree = shallowRef<Browser.bookmarks.BookmarkTreeNode[]>([])
   const loaded = ref(false)
+  const loadError = ref(false)
   const sortMode = ref<SortMode>(SortMode.Original)
   const searchQuery = ref('')
   // 根据查询/排序计算后的树结果
@@ -67,6 +68,9 @@ export const useBookmarkStore = defineStore('bookmark', () => {
   let hasNativeSnapshot = false
   let treeVersion = 0
   let latestWorkerRequest = 0
+  let active = false
+  let dirty = false
+  let filterPending = false
   const pendingMoves = new Set<{ id: string; receivedEvent: boolean }>()
 
   const applyFirstMatchPath = (path: string[], force = false) => {
@@ -92,7 +96,13 @@ export const useBookmarkStore = defineStore('bookmark', () => {
   }
 
   const reloadBookmarks = (reason: string) => {
+    if (!active) {
+      dirty = true
+      return
+    }
     void loadBookmarks(true).catch((error) => {
+      dirty = true
+      loadError.value = true
       console.error(`[bookmark] Failed to reload bookmarks after ${reason}:`, error)
     })
   }
@@ -125,6 +135,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
 
   const postWorkerInit = (nodes: BookmarkTreeNode[]) => {
     if (!worker) return
+    filterPending = false
     treeVersion++
     if (!workerReady) {
       pendingWorkerInit = nodes
@@ -149,6 +160,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
   })
 
   const postWorkerPatch = (id: string, changes: { title?: string; url?: string }) => {
+    if (!worker) initWorker()
     if (!workerReady) {
       postWorkerInit(tree.value)
       return
@@ -168,7 +180,17 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     })
 
   const postWorkerFilter = () => {
+    if (!active) {
+      filterPending = true
+      return
+    }
+    if (!worker && hasBookmarkContent(tree.value)) {
+      initWorker()
+      postWorkerInit(tree.value)
+      return
+    }
     if (!workerReady) return
+    filterPending = false
     worker?.postMessage({
       type: 'FILTER',
       payload: workerQuery(),
@@ -193,13 +215,17 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         workerReady = true
         const nodes = pendingWorkerInit
         pendingWorkerInit = null
-        if (nodes) postWorkerInit(nodes)
+        if (nodes && active) postWorkerInit(nodes)
+        else if (nodes) filterPending = true
         return
       }
       if (type === 'ERROR') {
         const workerError =
           typeof e.data.error === 'string' && e.data.error ? e.data.error : 'Unknown worker error'
         console.error('Bookmark worker error:', workerError)
+        stopWorker()
+        filterPending = true
+        loadError.value = true
         ElNotification.error({
           title: i18next.t('bookmark.title'),
           message: workerError,
@@ -214,11 +240,16 @@ export const useBookmarkStore = defineStore('bookmark', () => {
       }
       if (requestId !== latestWorkerRequest) return
       if (type === 'INIT_DONE' || type === 'FILTER_DONE' || type === 'PATCH_DONE') {
+        if (!active) {
+          filterPending = true
+          return
+        }
         try {
           filteredResult.value = nodes === null ? tree.value : materializeResult(nodes)
           // 显式查询/排序即使匹配路径相同，也必须保留原来的视图重置语义。
           applyFirstMatchPath(path, type === 'FILTER_DONE')
           loaded.value = true
+          loadError.value = false
         } catch (error) {
           console.warn('[bookmark] Invalid worker result:', error)
           reloadBookmarks('worker result')
@@ -227,7 +258,9 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     }
 
     worker.onerror = (event) => {
-      workerReady = false
+      stopWorker()
+      filterPending = true
+      loadError.value = true
       const message = event.message || 'Unknown worker runtime error'
       console.error('Bookmark worker runtime error:', event)
       ElNotification.error({
@@ -245,6 +278,10 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     })
     listenToBookmarks(browser.bookmarks.onRemoved, () => reloadBookmarks('onRemoved'))
     listenToBookmarks(browser.bookmarks.onChanged, (id, changeInfo) => {
+      if (!active) {
+        dirty = true
+        return
+      }
       const node = getBookmarkNode(id)
       const fields = Object.keys(changeInfo)
       if (
@@ -267,6 +304,10 @@ export const useBookmarkStore = defineStore('bookmark', () => {
       postWorkerPatch(id, changeInfo)
     })
     listenToBookmarks(browser.bookmarks.onMoved, (id) => {
+      if (!active) {
+        dirty = true
+        return
+      }
       let deferred = false
       for (const move of pendingMoves) {
         if (move.id !== id) continue
@@ -302,7 +343,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
       useCachedTree && cachedTree
         ? cachedTree
         : ((await browser.bookmarks.getTree())[0]?.children ?? [])
-    if (request !== latestLoadRequest || reloadRequested) return
+    if (request !== latestLoadRequest || reloadRequested || !active) return
 
     tree.value = children
     hasNativeSnapshot = !useCachedTree
@@ -324,17 +365,24 @@ export const useBookmarkStore = defineStore('bookmark', () => {
   }
 
   const loadBookmarks = (forceNative = false): Promise<void> => {
+    if (!active) {
+      dirty = true
+      return Promise.resolve()
+    }
     if (loadTask) {
       if (forceNative) reloadRequested = true
       return loadTask
     }
     hasNativeSnapshot = false
+    dirty = false
+    loadError.value = false
     const task = Promise.resolve()
       .then(async () => {
-        if (loadTask !== task) return
+        if (loadTask !== task || !active) return
         forceNative ||= reloadRequested
         do {
           reloadRequested = false
+          dirty = false
           try {
             await readBookmarks(forceNative)
           } catch (error) {
@@ -342,7 +390,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
             if (!reloadRequested || loadTask !== task) throw error
           }
           forceNative = true
-        } while (reloadRequested && loadTask === task)
+        } while (active && reloadRequested && loadTask === task)
       })
       .finally(() => {
         if (loadTask === task) loadTask = null
@@ -380,6 +428,36 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     postWorkerFilter()
   }
 
+  const setActive = (value: boolean) => {
+    active = value
+    if (!value) {
+      if (loadTask) {
+        latestLoadRequest++
+        reloadRequested = false
+        dirty = true
+      }
+      return
+    }
+    if (dirty || !loaded.value) {
+      void loadBookmarks(dirty).catch((error) => {
+        dirty = true
+        loadError.value = true
+        console.error('[bookmark] Failed to load bookmarks:', error)
+      })
+    } else if (filterPending || (!worker && hasBookmarkContent(tree.value))) postWorkerFilter()
+  }
+
+  const stopWorker = () => {
+    if (worker) {
+      worker.onmessage = null
+      worker.onerror = null
+      worker.terminate()
+      worker = null
+    }
+    workerReady = false
+    pendingWorkerInit = null
+  }
+
   const terminateWorker = () => {
     if (languageChangedListener) {
       i18next.off('languageChanged', languageChangedListener)
@@ -396,14 +474,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     bookmarkListenerCleanups.clear()
     importingBookmarks = false
 
-    if (worker) {
-      worker.onmessage = null
-      worker.onerror = null
-      worker.terminate()
-      worker = null
-    }
-    workerReady = false
-    pendingWorkerInit = null
+    stopWorker()
   }
 
   const dispose = () => {
@@ -411,6 +482,9 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     latestLoadRequest++
     loadTask = null
     reloadRequested = false
+    active = false
+    dirty = false
+    filterPending = false
     pendingMoves.clear()
     terminateWorker()
     hasNativeSnapshot = false
@@ -420,11 +494,13 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     bookmarkNodeIndex.clear()
     searchQuery.value = ''
     loaded.value = false
+    loadError.value = false
   }
 
   return {
     tree,
     loaded,
+    loadError,
     sortMode,
     searchQuery,
     filteredResult,
@@ -436,6 +512,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     _setSortMode,
     setSortMode,
     updateFilteredResult: postWorkerFilter,
+    setActive,
     dispose,
   }
 })

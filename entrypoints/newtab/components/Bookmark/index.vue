@@ -89,26 +89,28 @@ function onDrawerResizeEnd(_e: MouseEvent, size: number): void {
   settings.bookmark.drawerWidth = size
 }
 
-watch(
-  opened,
-  (isOpen) => {
-    if (isOpen && !store.loaded) void store.loadBookmarks()
-  },
-  { immediate: true },
-)
+function handleDrawerOpened() {
+  store.setActive(true)
+}
 
 function handleDrawerClosed() {
   // closed 先于 model 更新，直接按关闭事件清理。
   updateStoreDebounced.cancel()
   stopTreeAnimation()
   animateTreeChanges.value = false
-  activeMap.value = {}
   preserveMoveView = false
   draggedNodeId.value = null
   dropPreview.value = null
+  openedMenuCloseFn.value?.()
+  openedMenuCloseFn.value = null
   searchQuery.value = ''
   resetVirtualScroll()
-  store.dispose()
+  if (store.searchQuery) {
+    store.searchQuery = ''
+    store.updateFilteredResult()
+  } else {
+    applyFirstMatchPath(store.firstMatchPath)
+  }
 }
 
 onBeforeUnmount(() => store.dispose())
@@ -260,24 +262,16 @@ watch(
   { flush: 'sync' },
 )
 
+function applyFirstMatchPath(path: string[]) {
+  activeMap.value = Object.fromEntries(path.map((id, index) => [index + 1, [id]]))
+}
+
 watch(
   () => store.firstMatchPath,
   (path) => {
     if (preserveMoveView) return
-
     resetVirtualScroll()
-    if (searchQuery.value.trim() === '' && path.length === 0) {
-      activeMap.value = {}
-      return
-    }
-
-    activeMap.value = {}
-    if (path.length > 0) {
-      for (let i = 0, len = path.length; i < len; i++) {
-        // 深度索引从 1 开始
-        activeMap.value[i + 1] = [path[i]!]
-      }
-    }
+    applyFirstMatchPath(path)
   },
   { immediate: true },
 )
@@ -370,10 +364,11 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
     resizable
     @resize="onDrawerResize"
     @resize-end="onDrawerResizeEnd"
+    @close="store.setActive(false)"
+    @opened="handleDrawerOpened"
     @closed="handleDrawerClosed"
     close-on-click-modal
     :close-on-press-escape="!isImeComposing"
-    destroy-on-close
   >
     <Transition name="el-fade-in" mode="out-in">
       <section style="height: 100%" v-if="drawerWidth >= 360">
@@ -430,7 +425,8 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           </el-scrollbar>
           <bookmark-edit-dialog ref="editDialogRef" />
         </template>
-        <template v-else>
+        <el-skeleton v-else-if="!store.loaded && !store.loadError" class="bookmark-loading" :rows="4" animated />
+        <template v-else-if="store.loaded">
           <div class="bookmark-404">
             <div class="bookmark-404--icon">🧐</div>
             <code class="bookmark-404--title">404</code>
@@ -454,6 +450,16 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
 
 <style lang="scss">
 @use '@newtab/styles/mixins/acrylic.scss' as acrylic;
+
+.el-drawer-fade-enter-from .bookmark.el-drawer.rtl,
+.el-drawer-fade-leave-to .bookmark.el-drawer.rtl {
+  transform: translateX(calc(100% + 74px));
+}
+
+.el-drawer-fade-enter-from .bookmark.el-drawer.ltr,
+.el-drawer-fade-leave-to .bookmark.el-drawer.ltr {
+  transform: translateX(calc(-100% - 74px));
+}
 
 .bookmark {
   max-width: calc(100% - 20px);
@@ -544,6 +550,10 @@ html.colorful .bookmark {
     flex-shrink: 0;
     width: 150px;
   }
+}
+
+.bookmark-loading {
+  padding: 10px 20px;
 }
 
 .bookmark-404 {
