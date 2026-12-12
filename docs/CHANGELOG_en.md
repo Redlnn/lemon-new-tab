@@ -10,27 +10,44 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 
 ### New Features✨
 
-- Added support for random animated wallpapers
+- **Wallpaper:** Added support for random animated wallpapers
   ([#126](https://github.com/Redlnn/lemon-new-tab/issues/126)).
-- Added folder support to Quick Links and Launchpad
+- **Navigation:** Added folder support to Quick Links and Launchpad
   ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
-- Custom links now support text icons
+- **Navigation:** Custom links now support text icons
   ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
-- Added a quick edit mode to the Quick Links and Launchpad context menus
+- **Navigation:** Added a quick edit mode to the Quick Links and Launchpad context menus
   ([#129](https://github.com/Redlnn/lemon-new-tab/issues/129)).
-- Added an option to hide custom links in the Dock when grouping and folder mode are disabled
+- **Navigation:** Added an option to hide custom links in the Dock when grouping and folder mode are disabled
   ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
+- **Wallpaper:** Renamed the Map wallpaper to “Old Map” and added a dedicated night palette and town lights.
+- **Wallpaper:** Improved the beach wallpaper's night scene and kayak interactions, and added a blue tears effect.
+- **Wallpaper:** Added a girl character to the Meadow wallpaper, with options to choose her or switch characters randomly.
+- **Wallpaper:** Meadow cats now face a random direction.
 
 ### Improvements⚡️
 
-- Refactor and merge duplicate code to reduce code volume and optimize performance
+- **Wallpaper:** Improved animated wallpaper rendering and video memory usage, with fewer unnecessary redraws when paging.
+- **Bookmarks:** Improved bookmark sidebar loading and refreshing.
+- **Search:** Improved the shadow around search suggestions in dark mode.
+- Refactored and consolidated duplicate code to reduce code size and improve performance.
 - Improved the wording in sync conflict management.
+- Improved new tab startup, settings saves, and frequent interactions.
+- Improved WebDAV sync, conflict handling, and data recovery performance and reliability.
 
 ### Bug Fixes🐛
 
-- Improved video wallpaper rendering and error handling.
-- Fixed the quote text displaying an incorrect color on hover in dark mode
+- **Wallpaper:** Improved video wallpaper rendering and error handling.
+- **Quote:** Fixed the quote text displaying an incorrect color on hover in dark mode
   ([#128](https://github.com/Redlnn/lemon-new-tab/issues/128)).
+- **Search:** Fixed search terms containing dots being mistaken for URLs and opened directly
+  ([#131](https://github.com/Redlnn/lemon-new-tab/issues/131)).
+- **Bookmarks:** Fixed Chromium bookmark changes not refreshing promptly and context menu actions using stale data.
+- **Navigation:** Fixed looped paging animations.
+- **Wallpaper:** Fixed flickering in the Meadow boy's running animation.
+- **Wallpaper:** Fixed animated wallpaper cloud size controls.
+- **Wallpaper:** Fixed flickering caused by preloading Monet colors for random wallpapers.
+- Removed duplicate cards from the FAQ.
 
 ## 4.2.0 (Nov 22, 2026)
 
