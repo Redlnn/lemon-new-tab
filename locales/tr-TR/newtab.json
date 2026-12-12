@@ -31,6 +31,7 @@
     "delete": {
       "confirm": "“{{name}}” öğesini silmek istediğinizden emin misiniz?",
       "confirmFolder": "“{{name}}” bir klasördür. Silinmesi, içindeki tüm yer imlerini de silecektir. Emin misiniz?",
+      "error": "Yer imi silinemedi",
       "success": "“{{title}}” silindi"
     },
     "expandHint": "Yer imlerini görüntülemek için lütfen yan çubuğu genişletin",

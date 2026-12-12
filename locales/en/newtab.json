@@ -31,6 +31,7 @@
     "delete": {
       "confirm": "Are you sure you want to delete “{{name}}”?",
       "confirmFolder": "“{{name}}” is a folder. Deleting it will also delete all bookmarks inside it. Are you sure?",
+      "error": "Failed to delete bookmark",
       "success": "“{{title}}” has been deleted"
     },
     "expandHint": "Please expand the sidebar to view bookmarks",

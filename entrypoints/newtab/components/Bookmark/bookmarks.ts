@@ -48,6 +48,34 @@ function buildBookmarkNodeIndex(nodes: BookmarkTreeNode[]) {
   bookmarkNodeIndex = nextIndex
 }
 
+function replaceBookmarkNode(
+  nodes: BookmarkTreeNode[],
+  id: string,
+  changes: { title?: string; url?: string },
+): BookmarkTreeNode[] | null {
+  for (let i = 0; i < nodes.length; i++) {
+    const node = nodes[i]!
+    if (node.id === id) {
+      const updated: BookmarkTreeNode = { ...node, ...changes }
+      bookmarkNodeIndex.set(id, updated)
+      const next = nodes.slice()
+      next[i] = updated
+      return next
+    }
+    if (node.children?.length) {
+      const nextChildren = replaceBookmarkNode(node.children, id, changes)
+      if (nextChildren) {
+        const updatedParent: BookmarkTreeNode = { ...node, children: nextChildren }
+        bookmarkNodeIndex.set(node.id, updatedParent)
+        const next = nodes.slice()
+        next[i] = updatedParent
+        return next
+      }
+    }
+  }
+  return null
+}
+
 export const useBookmarkStore = defineStore('bookmark', () => {
   const tree = shallowRef<Browser.bookmarks.BookmarkTreeNode[]>([])
   const loaded = ref(false)
@@ -294,8 +322,12 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         reloadBookmarks('onChanged')
         return
       }
-      Object.assign(node, changeInfo)
-      triggerRef(tree)
+      const nextTree = replaceBookmarkNode(tree.value, id, changeInfo)
+      if (!nextTree) {
+        reloadBookmarks('onChanged')
+        return
+      }
+      tree.value = nextTree
       showNativeTree()
       postWorkerPatch(id, changeInfo)
     })

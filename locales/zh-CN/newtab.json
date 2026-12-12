@@ -31,6 +31,7 @@
     "delete": {
       "confirm": "你确定要删除「{{name}}」吗？",
       "confirmFolder": "「{{name}}」是一个目录，删除他会把其中所有书签一起删除，确定吗？",
+      "error": "删除书签失败",
       "success": "已删除「 {{title}}」"
     },
     "expandHint": "请展开侧边栏以查看书签",

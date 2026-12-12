@@ -31,6 +31,7 @@
     "delete": {
       "confirm": "你確定要刪除「{{name}}」嗎？",
       "confirmFolder": "「{{name}}」係一個資料夾，刪除佢會將其中所有書籤一齊刪除，確定嗎？",
+      "error": "刪除書籤失敗",
       "success": "已刪除「 {{title}}」"
     },
     "expandHint": "請展開側欄以查看書籤",

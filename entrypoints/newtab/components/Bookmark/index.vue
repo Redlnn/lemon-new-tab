@@ -166,15 +166,20 @@ async function deleteMenuTarget() {
         type: 'warning',
       },
     )
-
-    if (target.node.children) {
-      browser.bookmarks.removeTree(target.node.id)
-    } else {
-      browser.bookmarks.remove(target.node.id)
-    }
-    ElMessage.success(t('bookmark.delete.success', { title: target.node.title }))
   } catch {
     return
+  }
+
+  try {
+    if (target.node.children) {
+      await browser.bookmarks.removeTree(target.node.id)
+    } else {
+      await browser.bookmarks.remove(target.node.id)
+    }
+    ElMessage.success(t('bookmark.delete.success', { title: target.node.title }))
+  } catch (error) {
+    console.error('Failed to delete bookmark:', error)
+    ElMessage.error(t('bookmark.delete.error'))
   }
 }
 
