@@ -1,17 +1,11 @@
 import type { UploadProps, UploadRequestOptions } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
-import { isImageFile } from '@/shared/media'
+import { blobToDataURL, isImageFile } from '@/shared/media'
+
+import { formatBytes } from '@newtab/shared/utils'
 
 const WARN_SIZE_KB = 1024
-
-function formatBytes(bytes: number) {
-  if (bytes === 0) return '0 B'
-  const unit = 1024
-  const units = ['B', 'KB', 'MB', 'GB']
-  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(unit)), units.length - 1)
-  return `${parseFloat((bytes / Math.pow(unit, index)).toFixed(2))} ${units[index]}`
-}
 
 export function useFaviconUpload() {
   const { t } = useTranslation()
@@ -35,23 +29,8 @@ export function useFaviconUpload() {
     return true
   }
 
-  const fileToBase64 = async (file: File): Promise<string> => {
-    return await new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.readAsDataURL(file)
-      reader.onloadend = () => {
-        if (typeof reader.result === 'string') {
-          resolve(reader.result)
-        } else {
-          reject(new Error('Failed to read favicon file'))
-        }
-      }
-      reader.onerror = reject
-    })
-  }
-
   const httpRequest = async (option: UploadRequestOptions, onDone: (base64: string) => void) => {
-    const base64 = await fileToBase64(option.file as File)
+    const base64 = await blobToDataURL(option.file as File)
     onDone(base64)
   }
 

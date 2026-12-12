@@ -1,6 +1,9 @@
 // shared/media/faviconFetch.ts
 import { browser, storage } from '#imports'
 
+import { IS_CHROMIUM } from '@/shared/env'
+import { createSerialQueue } from '@/shared/serialQueue'
+
 import { getBuiltinFavicon } from './builtinFavicons'
 import {
   clearFaviconCacheEntries,
@@ -14,24 +17,16 @@ import {
 } from './faviconCache'
 import { createFaviconRequests } from './faviconRequests'
 
-const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA
-
 // ---------------------------------------------------------------------------
 // 图标缓存总开关（由设置控制，默认关闭）
 // ---------------------------------------------------------------------------
 let _cacheEnabled = false
 let cacheGeneration = 0
 let cleanupTimer: ReturnType<typeof setTimeout> | null = null
-let l2MutationQueue = Promise.resolve()
+const queueL2Mutation = createSerialQueue()
 let faviconHydrationTask: Promise<unknown> | null = null
 let lastCleanupAt = 0
 const PERSISTENT_CLEANUP_INTERVAL = 10_000
-
-function queueL2Mutation(task: () => Promise<void>): Promise<void> {
-  const next = l2MutationQueue.then(task, task)
-  l2MutationQueue = next.catch(() => {})
-  return next
-}
 
 function cancelScheduledCleanup(): void {
   if (cleanupTimer) clearTimeout(cleanupTimer)
@@ -148,7 +143,7 @@ const faviconFailureStorage = storage.defineItem<string[]>('session:faviconFetch
 })
 const failedFaviconKeys = new Set<string>()
 let faviconFailureHydrationTask: Promise<void> | null = null
-let faviconFailureWriteQueue = Promise.resolve()
+const queueFaviconFailureWrite = createSerialQueue()
 
 // ---------------------------------------------------------------------------
 // 常见 favicon 路径（策略 B/D 共用）
@@ -212,13 +207,40 @@ async function writeFaviconCacheEntry(
 // ---------------------------------------------------------------------------
 
 /** 将 Blob 转换为 base64 数据 URL */
-function blobToDataURL(blob: Blob): Promise<string> {
+export function blobToDataURL(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader()
-    reader.onload = () => resolve(reader.result as string)
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result)
+      else reject(new Error('Failed to read blob as data URL'))
+    }
     reader.onerror = reject
     reader.readAsDataURL(blob)
   })
+}
+
+function hasAllHostPermission(): Promise<boolean> {
+  return browser.permissions.contains({ origins: ['*://*/*'] }).catch(() => false)
+}
+
+async function fetchResponseAsDataUrl(
+  url: string | URL,
+  options?: { signal?: AbortSignal; requireImageContentType?: boolean },
+): Promise<string | null> {
+  try {
+    const resp = await fetch(url, options?.signal ? { signal: options.signal } : undefined)
+    if (!resp.ok) return null
+    const contentType = resp.headers.get('content-type') ?? ''
+    if (options?.requireImageContentType) {
+      if (!contentType.startsWith('image/')) return null
+    } else if (contentType.startsWith('text/') || contentType.includes('html')) {
+      return null
+    }
+    const blob = await resp.blob()
+    return blob.size > 0 ? await blobToDataURL(blob) : null
+  } catch {
+    return null
+  }
 }
 
 /** 从任意 URL 字符串中提取规范化的 origin（例如 https://example.com）。若解析失败则返回 null。 */
@@ -262,8 +284,7 @@ function rememberFaviconFailure(origin: string, cacheEnabled = _cacheEnabled): v
   }
 
   const keys = [...failedFaviconKeys]
-  const next = faviconFailureWriteQueue.then(() => faviconFailureStorage.setValue(keys))
-  faviconFailureWriteQueue = next.catch(() => {})
+  void queueFaviconFailureWrite(() => faviconFailureStorage.setValue(keys)).catch(() => {})
 }
 
 /** 标记图片加载失败，避免同一会话内继续请求该站点。 */
@@ -289,18 +310,10 @@ function parseHtmlAttributes(tag: string): Record<string, string> {
 /** 给定图标 URL，尝试获取其内容并转换为 base64 数据 URL。失败时返回 null。 */
 async function fetchIconAsDataUrl(iconUrl: string): Promise<string | null> {
   if (iconUrl.startsWith('data:')) return iconUrl
-
-  try {
-    const resp = await fetch(iconUrl, { signal: AbortSignal.timeout(5000) })
-    if (!resp.ok) return null
-    const contentType = resp.headers.get('content-type') ?? ''
-    if (!contentType.startsWith('image/')) return null
-    const blob = await resp.blob()
-    if (blob.size === 0) return null
-    return await blobToDataURL(blob)
-  } catch {
-    return null
-  }
+  return fetchResponseAsDataUrl(iconUrl, {
+    signal: AbortSignal.timeout(5000),
+    requireImageContentType: true,
+  })
 }
 
 /** 在给定 HTML 片段中扫描 <link> 标签，尝试获取其中声明的 favicon 图标。会跳过已尝试过的 URL。 */
@@ -378,35 +391,47 @@ async function tryFetchIconFromDiscoveredLinkTags(
   return null
 }
 
-/** 使用 HTMLImageElement 试探给定 URL 是否可用（无需 CORS，基于加载结果判断）。 */
-function probeImageUrl(url: string, signal: AbortSignal): Promise<boolean> {
+/** 通过 HTMLImageElement 加载或试探给定 URL 是否可用，支持 AbortSignal 中断与可选 decode。 */
+export function loadImageElement(
+  src: string,
+  signal: AbortSignal,
+  options?: { decode?: boolean; clearOnSuccess?: boolean },
+): Promise<boolean> {
   return new Promise((resolve) => {
-    const img = new Image()
-
+    const image = new Image()
     let settled = false
-    const done = (result: boolean) => {
+
+    const finish = (success: boolean) => {
       if (settled) return
       settled = true
-
       signal.removeEventListener('abort', onAbort)
-      img.onload = null
-      img.onerror = null
-
-      // 尝试中断加载（有些浏览器有效）
-      img.src = ''
-
-      resolve(result)
+      image.onload = null
+      image.onerror = null
+      if (!success || options?.clearOnSuccess) image.src = ''
+      resolve(success)
     }
 
-    const onAbort = () => done(false)
+    const onAbort = () => finish(false)
     if (signal.aborted) return onAbort()
-
     signal.addEventListener('abort', onAbort, { once: true })
-
-    img.onload = () => done(true)
-    img.onerror = () => done(false)
-
-    img.src = url
+    image.onload = () => {
+      if (!options?.decode) {
+        finish(true)
+        return
+      }
+      try {
+        const decodeTask = image.decode?.()
+        if (!decodeTask) {
+          finish(true)
+          return
+        }
+        void decodeTask.catch(() => {}).then(() => finish(true))
+      } catch {
+        finish(true)
+      }
+    }
+    image.onerror = () => finish(false)
+    image.src = src
   })
 }
 
@@ -457,14 +482,9 @@ async function probeCommonPaths(
 
 /** 策略 B：尝试常见的 favicon 路径并获取 base64，需要泛域名主机权限。 */
 function fetchViaDirectUrls(origin: string, signal: AbortSignal): Promise<string | null> {
-  return probeCommonPaths(origin, signal, async (url, probeSignal) => {
-    const resp = await fetch(url, { signal: probeSignal })
-    if (!resp.ok) return null
-    const contentType = resp.headers.get('content-type') ?? ''
-    if (contentType.startsWith('text/') || contentType.includes('html')) return null
-    const blob = await resp.blob()
-    return blob.size ? blobToDataURL(blob) : null
-  })
+  return probeCommonPaths(origin, signal, (url, probeSignal) =>
+    fetchResponseAsDataUrl(url, { signal: probeSignal }),
+  )
 }
 
 /** 策略 A：通过读取目标页面的 <link rel="icon"> 标签获取 favicon
@@ -515,7 +535,7 @@ async function fetchViaPageLinkIcon(pageUrl: string): Promise<string | null> {
 /** 策略 C：通过 Image 元素探测常见路径（无需 CORS，仅返回 URL）。 */
 function probeViaImageElement(origin: string, signal: AbortSignal): Promise<string | null> {
   return probeCommonPaths(origin, signal, async (url, probeSignal) =>
-    (await probeImageUrl(url, probeSignal)) ? url : null,
+    (await loadImageElement(url, probeSignal, { clearOnSuccess: true })) ? url : null,
   )
 }
 
@@ -545,7 +565,7 @@ export async function fetchFaviconWithCache(
 
   await hydrateFaviconFailures()
   if (failedFaviconKeys.has(faviconFailureKey(origin))) {
-    return allowChromiumNativeFallback && _cacheEnabled && isChromium
+    return allowChromiumNativeFallback && _cacheEnabled && IS_CHROMIUM
       ? fetchViaChromeFaviconApi(pageUrl)
       : null
   }
@@ -597,14 +617,12 @@ async function doFetch(
     let probeTimedOut = false
 
     // 缓存关闭时优先复用浏览器已经拥有的图标，避免每次新标签页都重新发起网络请求。
-    if (!_cacheEnabled && isChromium) {
+    if (!_cacheEnabled && IS_CHROMIUM) {
       data = await fetchViaChromeFaviconApi(pageUrl)
     }
 
     // Chromium 内部接口失败或其他浏览器才需要检查泛域名权限。
-    const hasHostPerm = data
-      ? false
-      : await browser.permissions.contains({ origins: ['*://*/*'] }).catch(() => false)
+    const hasHostPerm = data ? false : await hasAllHostPermission()
 
     // 策略 A：读取页面声明的 icon 链接（需要主机权限）
     if (!data && hasHostPerm) {
@@ -628,7 +646,7 @@ async function doFetch(
 
     // 缓存开启时，所有常规策略都失败且未启用标题首字母兜底，才使用 Chromium
     // 自带的图标。该结果只用于当前展示，不能写入任意一级缓存。
-    if (!data && cacheEnabledAtStart && allowChromiumNativeFallback && isChromium) {
+    if (!data && cacheEnabledAtStart && allowChromiumNativeFallback && IS_CHROMIUM) {
       data = await fetchViaChromeFaviconApi(pageUrl)
       usedChromiumNativeFallback = Boolean(data)
     }
@@ -687,38 +705,22 @@ export async function warmFaviconCache(
   let finalType: FaviconCacheEntry['type'] = type
 
   // 已经是 base64 数据则直接使用
-  if (type === 'base64' || (typeof faviconData === 'string' && faviconData.startsWith('data:'))) {
+  if (type === 'base64' || faviconData.startsWith('data:')) {
     finalType = 'base64'
-  } else {
+  } else if (await hasAllHostPermission()) {
     // 对于 URL 类型，优先尝试抓取传入的 faviconData（它通常是具体图片的 URL），
     // 将其转换为 base64 后再存储。不要调用 fetchViaDirectUrls 去尝试常见路径。
-    try {
-      const hasHostPerm = await browser.permissions
-        .contains({ origins: ['*://*/*'] })
-        .catch(() => false)
-
-      if (hasHostPerm) {
-        try {
-          await withFetchSlot(async () => {
-            const targetUrl = new URL(faviconData, pageUrl)
-            const resp = await fetch(targetUrl, { signal: AbortSignal.timeout(5000) })
-            if (resp.ok) {
-              const contentType = resp.headers.get('content-type') ?? ''
-              if (!contentType.startsWith('text/') && !contentType.includes('html')) {
-                const blob = await resp.blob()
-                if (blob.size > 0) {
-                  finalData = await blobToDataURL(blob)
-                  finalType = 'base64'
-                }
-              }
-            }
-          })
-        } catch {
-          // 直接抓取失败则忽略，回落使用传入的 URL
-        }
+    const fetched = await withFetchSlot(async () => {
+      try {
+        const targetUrl = new URL(faviconData, pageUrl)
+        return await fetchResponseAsDataUrl(targetUrl, { signal: AbortSignal.timeout(5000) })
+      } catch {
+        return null
       }
-    } catch {
-      // 忽略任何错误，回落到传入的 faviconData
+    })
+    if (fetched) {
+      finalData = fetched
+      finalType = 'base64'
     }
   }
 

@@ -4,6 +4,7 @@ import { unref, watch } from 'vue'
 export * from './verify'
 export { getBuiltinFavicon } from './builtinFavicons'
 export {
+  blobToDataURL,
   clearFaviconCache,
   fetchFaviconWithCache,
   hydrateFaviconCache,
@@ -12,7 +13,12 @@ export {
   warmFaviconCache,
 } from './faviconFetch'
 
-import { fetchFaviconWithCache, markFaviconFetchFailed, peekFaviconFromL1 } from './faviconFetch'
+import {
+  fetchFaviconWithCache,
+  loadImageElement,
+  markFaviconFetchFailed,
+  peekFaviconFromL1,
+} from './faviconFetch'
 import { createFaviconRequests } from './faviconRequests'
 
 export function getFaviconURL(url: string | Ref<string | null>): Ref<string> {
@@ -82,41 +88,6 @@ function waitForAnimationFrames(count: number): Promise<void> {
   })
 }
 
-function loadFaviconImage(src: string, signal: AbortSignal): Promise<boolean> {
-  return new Promise((resolve) => {
-    const image = new Image()
-    let settled = false
-
-    const finish = (success: boolean) => {
-      if (settled) return
-      settled = true
-      signal.removeEventListener('abort', onAbort)
-      image.onload = null
-      image.onerror = null
-      if (!success) image.src = ''
-      resolve(success)
-    }
-
-    const onAbort = () => finish(false)
-    if (signal.aborted) return onAbort()
-    signal.addEventListener('abort', onAbort, { once: true })
-    image.onload = () => {
-      try {
-        const decodeTask = image.decode?.()
-        if (!decodeTask) {
-          finish(true)
-          return
-        }
-        void decodeTask.catch(() => {}).then(() => finish(true))
-      } catch {
-        finish(true)
-      }
-    }
-    image.onerror = () => finish(false)
-    image.src = src
-  })
-}
-
 /**
  * 返回 favicon 的展示状态。L1 未命中时保持图标位空白，避免默认图标在真实图标到达前闪现。
  */
@@ -154,7 +125,9 @@ export function getFaviconDisplay(
     )
     if (currentSeq !== seq) return
     const loaded = favicon
-      ? await requestFaviconPreload(favicon, (signal) => loadFaviconImage(favicon, signal))
+      ? await requestFaviconPreload(favicon, (signal) =>
+          loadImageElement(favicon, signal, { decode: true }),
+        )
       : undefined
     if (currentSeq !== seq) return
     if (!favicon || !loaded) {
