@@ -353,7 +353,7 @@ export async function repairBrowserSyncCorruption(input: {
     snapshot,
     expectedLocal: local,
     tombstones: previous.tombstones,
-    knownAssets: scan.valid.flatMap((revision) => revision.assets),
+    knownAssets: previous.assets,
     encryptionKey: opened.encryptionKey,
     corruptedRevisionToIgnore: commit.revisionId,
   })
@@ -476,7 +476,7 @@ export async function removeBrowserRemoteWallpapers(): Promise<LocalSyncStateV1>
       head.tombstones,
       deriveSnapshotTombstones(head.snapshot, snapshot, revisionId),
     ),
-    knownAssets: opened.revisions.flatMap((revision) => revision.assets),
+    knownAssets: head.assets,
     encryptionKey: opened.encryptionKey,
   })
   // 明确移除远端壁纸后，以“不含壁纸”为基线；再次开启会重新发布本机文件。
@@ -601,7 +601,8 @@ export async function restoreBrowserSyncHistory(
     snapshot: preserveExcludedScope(snapshot, head.snapshot, opened.state.scope),
     expectedLocal: local,
     tombstones: head.tombstones,
-    knownAssets: [...knownAssets.values()],
+    knownAssets: head.assets,
+    fallbackAssets: [...knownAssets.values()],
     encryptionKey: opened.encryptionKey,
   })
   return getOrCreateSyncState()

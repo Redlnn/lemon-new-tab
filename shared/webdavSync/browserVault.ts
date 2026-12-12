@@ -650,6 +650,7 @@ export async function publishAndFinalize(input: {
   expectedLocal: SyncSnapshotV1
   tombstones: TombstoneV1[]
   knownAssets: AssetReferenceV1[]
+  fallbackAssets?: AssetReferenceV1[]
   encryptionKey?: CryptoKey
   corruptedRevisionToIgnore?: string
 }): Promise<void> {
@@ -666,6 +667,7 @@ export async function publishAndFinalize(input: {
       snapshot,
       input.knownAssets,
       input.encryptionKey,
+      input.fallbackAssets,
     )
   const preserveWallpapers = async () => {
     snapshot = prepareRevisionSnapshot(preserveBaselineWallpapers(snapshot, await getBaseline()))
@@ -837,12 +839,13 @@ function wallpaperRole(variant: 'dark' | 'light'): AssetReferenceV1['role'] {
   return variant === 'light' ? 'wallpaper-light' : 'wallpaper-dark'
 }
 
-async function resolveRevisionAssets(
+export async function resolveRevisionAssets(
   repository: WebDavVaultRepository,
   metadata: VaultMetadataV1,
   snapshot: SyncSnapshotV1,
   knownAssets: readonly AssetReferenceV1[],
   encryptionKey?: CryptoKey,
+  fallbackAssets: readonly AssetReferenceV1[] = [],
 ): Promise<AssetReferenceV1[]> {
   const wallpapers = snapshot.optional?.wallpapers
   if (!wallpapers?.light?.items.length && !wallpapers?.dark?.items.length) return []
@@ -851,6 +854,11 @@ async function resolveRevisionAssets(
   for (const asset of knownAssets) {
     const key = keyOf(asset.id, asset.sha256)
     if (!knownByKey.has(key)) knownByKey.set(key, asset)
+  }
+  const fallbackByKey = new Map<string, AssetReferenceV1>()
+  for (const asset of fallbackAssets) {
+    const key = keyOf(asset.id, asset.sha256)
+    if (!fallbackByKey.has(key)) fallbackByKey.set(key, asset)
   }
   const resolvedKeys = new Set<string>()
   const result: AssetReferenceV1[] = []
@@ -865,7 +873,19 @@ async function resolveRevisionAssets(
         continue
       }
       const role = wallpaperRole(variant)
-      const localWallpaper = await getLocalWallpaperData(variant, reference.sha256)
+      let localWallpaper = await getLocalWallpaperData(variant, reference.sha256)
+      if (!localWallpaper) {
+        // 历史恢复引用非 head 素材时，不复用可能即将被清理的旧路径，改为读取后按新 UUID 重传。
+        const fallback = fallbackByKey.get(key)
+        if (fallback) {
+          const blob = await readWallpaperAsset(repository, metadata, fallback, encryptionKey)
+          localWallpaper = {
+            blob,
+            bytes: new Uint8Array(await blob.arrayBuffer()),
+            sha256: fallback.sha256,
+          }
+        }
+      }
       if (!localWallpaper) {
         throw new WebDavError('corrupted', 'Selected local wallpaper is unavailable')
       }
