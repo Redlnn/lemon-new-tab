@@ -45,8 +45,8 @@ function openAddDialog() {
   showDialog.value = true
 }
 
-function openEditDialog(index: number) {
-  const target = customSearchEngineStore.items[index]
+function openEditDialog(engineId: string) {
+  const target = customSearchEngineStore.items.find((item) => item.id === engineId)
   if (!target) return
   modelForm.value?.resetFields()
   editingId.value = target.id

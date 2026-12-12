@@ -57,13 +57,21 @@ function selectCustomEngine(engineId: string) {
   settings.search.engine = engineId
 }
 
-function editCustomEngine(index: number) {
-  addCustomSearchEngineRef.value?.openEditDialog(index)
+function editCustomEngine(engineId: string) {
+  const engine = customSearchEngineStore.items.find((item) => item.id === engineId)
+  if (!engine) {
+    closeOpenedMenu()
+    return
+  }
+  addCustomSearchEngineRef.value?.openEditDialog(engine.id)
 }
 
-async function deleteCustomEngine(index: number) {
-  const engine = customSearchEngineStore.items[index]
-  if (!engine) return
+async function deleteCustomEngine(engineId: string) {
+  const engine = customSearchEngineStore.items.find((item) => item.id === engineId)
+  if (!engine) {
+    closeOpenedMenu()
+    return
+  }
 
   try {
     await ElMessageBox.confirm(
@@ -76,13 +84,13 @@ async function deleteCustomEngine(index: number) {
       },
     )
 
-    const targetIndex = customSearchEngineStore.items.findIndex((item) => item.id === engine.id)
+    const targetIndex = customSearchEngineStore.items.findIndex((item) => item.id === engineId)
     if (targetIndex < 0) return
-    const currentIndex = availableEngineIds.value.indexOf(engine.id)
+    const currentIndex = availableEngineIds.value.indexOf(engineId)
     customSearchEngineStore.items.splice(targetIndex, 1)
     await customSearchEngineStore.save()
 
-    if (settings.search.engine !== engine.id) return
+    if (settings.search.engine !== engineId) return
     const available = availableEngineIds.value
     if (available.length > 0) {
       settings.search.engine = available[Math.max(currentIndex, 0) % available.length]!
@@ -100,7 +108,7 @@ async function deleteCustomEngine(index: number) {
 
 type SearchEngineMenuTarget =
   | { group: 'built-in'; id: BuiltInSearchEngineKey }
-  | { group: 'custom'; index: number }
+  | { group: 'custom'; id: string }
 
 const menuDropdownRef = useTemplateRef<DropdownInstance>('menuDropdownRef')
 const {
@@ -218,7 +226,7 @@ async function handleDragEnd(event: DragEndEvent) {
             :is-active="settings.search.engine === engine.id"
             :icon-url="getCustomEngineFavicon(engine)"
             @select="selectCustomEngine"
-            @open-menu="openEngineMenu({ group: 'custom', index }, $event)"
+            @open-menu="openEngineMenu({ group: 'custom', id: engine.id }, $event)"
           />
           <div
             role="button"
@@ -254,10 +262,10 @@ async function handleDragEnd(event: DragEndEvent) {
       <template #dropdown>
         <el-dropdown-menu v-if="menuTarget" class="noselect">
           <template v-if="menuTarget.group === 'custom'">
-            <el-dropdown-item :icon="Edit16Regular" @click="editCustomEngine(menuTarget.index)">
+            <el-dropdown-item :icon="Edit16Regular" @click="editCustomEngine(menuTarget.id)">
               <span>{{ t('common.edit') }}</span>
             </el-dropdown-item>
-            <el-dropdown-item :icon="Delete16Regular" @click="deleteCustomEngine(menuTarget.index)">
+            <el-dropdown-item :icon="Delete16Regular" @click="deleteCustomEngine(menuTarget.id)">
               <span>{{ t('common.delete') }}</span>
             </el-dropdown-item>
           </template>
