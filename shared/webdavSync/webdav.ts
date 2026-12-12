@@ -898,6 +898,15 @@ export class WebDavVaultRepository {
     return result
   }
 
+  async listCommitIds(metadata: VaultMetadataV1): Promise<Set<string>> {
+    const entries = await this.client.list(this.generationPath(metadata, 'commits'))
+    return new Set(
+      entries
+        .filter((entry) => !entry.isCollection && /\.json$/i.test(entry.name))
+        .map((entry) => entry.name.slice(0, -5)),
+    )
+  }
+
   async listCommits(metadata: VaultMetadataV1): Promise<CommitRecordV1[]> {
     const path = this.generationPath(metadata, 'commits')
     const entries = await this.client.list(path).catch(async (error) => {
@@ -1060,16 +1069,7 @@ export class WebDavVaultRepository {
       }
       keep.add(revisionId)
     }
-    if (removing.length > 0) {
-      for (const revisionId of removing) await this.deleteRevision(metadata, revisionId)
-      const remainingCommits = await this.listCommits(metadata)
-      if (
-        remainingCommits.length !== keep.size ||
-        remainingCommits.some((commit) => !keep.has(commit.revisionId))
-      ) {
-        return
-      }
-    }
+    for (const revisionId of removing) await this.deleteRevision(metadata, revisionId)
     const retainedAssets = new Set(
       revisions
         .filter((revision) => keep.has(revision.revisionId))
@@ -1077,22 +1077,35 @@ export class WebDavVaultRepository {
     )
     const graceCutoff = Date.now() - ORPHAN_RESOURCE_GRACE_MS
     const assetRoot = `${root}/assets`
+    const orphanAssets: string[] = []
     for (const entry of await this.client.list(assetRoot)) {
       if (entry.isCollection) continue
       const path = generationRelativePath(metadata.generationId, `assets/${entry.name}`)
       const modified = Date.parse(entry.lastModified ?? '')
       if (!retainedAssets.has(path) && Number.isFinite(modified) && modified < graceCutoff) {
-        await this.client.delete(`${assetRoot}/${entry.name}`, true)
+        orphanAssets.push(`${assetRoot}/${entry.name}`)
       }
     }
     const revisionRoot = `${root}/revisions`
+    const orphanRevisions: string[] = []
     for (const entry of await this.client.list(revisionRoot)) {
       if (entry.isCollection) continue
       const id = entry.name.replace(/\.(?:bin|json)$/i, '')
       const modified = Date.parse(entry.lastModified ?? '')
       if (!keep.has(id) && Number.isFinite(modified) && modified < graceCutoff) {
-        await this.client.delete(`${revisionRoot}/${entry.name}`, true)
+        orphanRevisions.push(`${revisionRoot}/${entry.name}`)
       }
+    }
+    if (orphanAssets.length > 0 || orphanRevisions.length > 0) {
+      const remainingCommitIds = await this.listCommitIds(metadata)
+      if (
+        remainingCommitIds.size !== keep.size ||
+        [...remainingCommitIds].some((id) => !keep.has(id))
+      ) {
+        return
+      }
+      for (const path of orphanAssets) await this.client.delete(path, true)
+      for (const path of orphanRevisions) await this.client.delete(path, true)
     }
     const deviceCutoff = Date.now() - HISTORY_RETENTION_MS
     const deviceRoot = `${root}/devices`

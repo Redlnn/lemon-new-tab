@@ -199,6 +199,15 @@ async function scanCorruptedRevisions(opened: OpenedConfiguredVault) {
       throw error
     }
   }
+  if (corrupted.length > 0) {
+    const refreshedIds = await opened.repository.listCommitIds(opened.metadata)
+    if (corrupted.some((commit) => !refreshedIds.has(commit.revisionId))) {
+      throw new WebDavError(
+        'precondition',
+        'Committed revisions changed during remote history cleanup',
+      )
+    }
+  }
   return { corrupted, valid }
 }
 

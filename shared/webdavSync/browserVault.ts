@@ -410,8 +410,7 @@ export async function readRevisions(
     if (!(error instanceof WebDavError) || error.category !== 'corrupted') {
       throw error
     }
-    const refreshedCommits = await repository.listCommits(metadata)
-    const refreshedIds = new Set(refreshedCommits.map((commit) => commit.revisionId))
+    const refreshedIds = await repository.listCommitIds(metadata)
     if (commits.some((commit) => !refreshedIds.has(commit.revisionId))) {
       throw new WebDavError(
         'precondition',
