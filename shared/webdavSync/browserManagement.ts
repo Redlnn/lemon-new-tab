@@ -1,66 +1,76 @@
-import { fatalUtf8Decoder, hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
+import { hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
 
-import { preserveExcludedScope } from './apply.ts'
+import { preserveExcludedScope, stripSnapshotWallpapers } from './apply.ts'
 import { captureBrowserSyncSnapshot } from './browserData.ts'
 import {
+  applyRemoteRevision,
   cleanupHistory,
+  createClient,
   createPendingOperation,
-  finalizeSnapshot,
-  openConfiguredVault,
-  prepareIncomingWallpapers,
-  publishAndFinalize,
+  decryptVaultPayload,
   mergeTombstones,
-  readRevisions,
-  type BrowserSyncDeviceEntry,
-  type BrowserSyncHistoryEntry,
-  type BrowserSyncHistoryPreview,
-} from './browserEngine.ts'
-import { bytesToBase64, createEncryptionAad, decryptSyncBytes } from './crypto.ts'
-import { compareSyncSnapshots } from './differences.ts'
+  openConfiguredVault,
+  publishAndFinalize,
+  readRevisionPayload,
+  type OpenedConfiguredVault,
+} from './browserVault.ts'
+import { bytesToBase64 } from './crypto.ts'
+import { compareSyncSnapshots, type SyncDifference } from './differences.ts'
 import { WebDavError } from './errors.ts'
-import { deriveSnapshotTombstones } from './lifecycle.ts'
-import { getBaseline, getOrCreateSyncState, patchSyncState, setBaseline } from './localState.ts'
+import { deriveSnapshotTombstones, HISTORY_RETENTION_MS } from './lifecycle.ts'
+import {
+  clearWebDavConnection,
+  getBaseline,
+  getOrCreateSyncState,
+  patchSyncState,
+  saveWebDavPassword,
+  setBaseline,
+  webDavSyncConfigStorage,
+} from './localState.ts'
+import { DELETE_REMOTE_CONFIRMATION } from './messages.ts'
 import { findRevisionHeads, hasConfirmedCorruptionRepair } from './syncDecision.ts'
 import type {
   AssetReferenceV1,
+  CommitRecordV1,
   LocalSyncStateV1,
   SyncDeviceRecordV1,
+  SyncRevisionReason,
   SyncRevisionV1,
   SyncSnapshotV1,
   VaultMetadataV1,
 } from './types.ts'
+import {
+  parseJsonBytes,
+  requireConfiguredVaultInspection,
+  WebDavVaultRepository,
+} from './webdav.ts'
 
-export async function listBrowserSyncHistory(): Promise<BrowserSyncHistoryEntry[]> {
-  const opened = await openConfiguredVault()
-  const availableAssets = new Set(
-    opened.revisions.flatMap((revision) => revision.assets.map((asset) => asset.id)),
-  )
-  return [...opened.revisions]
-    .sort(
-      (left, right) =>
-        Date.parse(right.createdAt) - Date.parse(left.createdAt) ||
-        right.revisionId.localeCompare(left.revisionId),
-    )
-    .map((revision) => ({
-      createdAt: revision.createdAt,
-      deviceId: revision.device.id,
-      deviceName: revision.device.name,
-      integrity: 'verified' as const,
-      reason: revision.reason,
-      revisionId: revision.revisionId,
-      wallpaperAvailable: Object.fromEntries(
-        (['light', 'dark'] as const)
-          .map((variant) => [
-            variant,
-            revision.snapshot.optional?.wallpapers?.[variant]
-              ? revision.snapshot.optional.wallpapers[variant]!.items.every((item) =>
-                  availableAssets.has(item.assetId),
-                )
-              : undefined,
-          ])
-          .filter(([, available]) => available !== undefined),
-      ),
-    }))
+export interface BrowserSyncHistoryEntry {
+  createdAt: string
+  deviceId: string
+  deviceName: string
+  integrity: 'verified'
+  reason: SyncRevisionReason
+  revisionId: string
+  wallpaperAvailable: { dark?: boolean; light?: boolean }
+}
+
+export interface BrowserSyncHistoryPreview {
+  currentSnapshotHash: string
+  differences: SyncDifference[]
+  headRevisionId: string
+  revisionId: string
+  truncated: boolean
+  wallpaperUnavailable: Array<'dark' | 'light'>
+}
+
+export interface BrowserSyncDeviceEntry {
+  deviceId: string
+  firstSeenAt: string
+  lastRevisionId: string
+  lastSeenAt: string
+  name: string
+  stale: boolean
 }
 
 export interface BrowserCorruptionInspection {
@@ -73,10 +83,89 @@ export interface BrowserCorruptionInspection {
   previousRevisionId?: string
 }
 
-async function inspectCorruptedPayload(
-  opened: Awaited<ReturnType<typeof openConfiguredVault>>,
-  commit: Awaited<ReturnType<typeof scanCorruptedRevisions>>['corrupted'][number],
-) {
+export async function updateBrowserWebDavCredentials(input: {
+  username?: string
+  password: string
+  rememberPassword: boolean
+}): Promise<LocalSyncStateV1> {
+  const config = await webDavSyncConfigStorage.getValue()
+  const state = await getOrCreateSyncState()
+  if (!config || !state.configured || !input.password)
+    throw new WebDavError('authentication', 'WebDAV credentials are required')
+  const next = {
+    ...config,
+    username: input.username?.trim() || config.username,
+    rememberPassword: input.rememberPassword,
+  }
+  const repository = new WebDavVaultRepository(createClient(next, input.password), next.directory)
+  requireConfiguredVaultInspection(await repository.inspect(), { vaultId: state.vaultId })
+  await saveWebDavPassword(input.password, input.rememberPassword)
+  await webDavSyncConfigStorage.setValue(next)
+  return patchSyncState({ retry: undefined })
+}
+
+export async function updateBrowserSyncPreferences(input: {
+  enabled?: boolean
+  scope?: Partial<LocalSyncStateV1['scope']>
+}): Promise<LocalSyncStateV1> {
+  return patchSyncState((state) => ({
+    scope: { ...state.scope, ...input.scope },
+    ...(input.enabled !== undefined ? { enabled: input.enabled } : {}),
+  }))
+}
+
+export async function disconnectBrowserWebDav(input: {
+  deleteRemote: boolean
+  confirmationText?: string
+  deleteDirectory?: boolean
+}): Promise<LocalSyncStateV1> {
+  const state = await getOrCreateSyncState()
+  if (!state.configured) return state
+  if (input.deleteRemote) {
+    if (input.confirmationText !== DELETE_REMOTE_CONFIRMATION || !state.vaultId) {
+      throw new WebDavError('forbidden', 'Remote deletion confirmation is invalid')
+    }
+    const opened = await openConfiguredVault({ readRevisions: false })
+    await opened.repository.deleteOwnedVault(state.vaultId, input.deleteDirectory)
+  }
+  await clearWebDavConnection()
+  return getOrCreateSyncState()
+}
+
+export async function listBrowserSyncHistory(): Promise<BrowserSyncHistoryEntry[]> {
+  const opened = await openConfiguredVault()
+  const availableAssets = new Set(
+    opened.revisions.flatMap((revision) => revision.assets.map((asset) => asset.id)),
+  )
+  return [...opened.revisions]
+    .sort(
+      (left, right) =>
+        Date.parse(right.createdAt) - Date.parse(left.createdAt) ||
+        right.revisionId.localeCompare(left.revisionId),
+    )
+    .map((revision) => {
+      const wallpaperAvailable: { dark?: boolean; light?: boolean } = {}
+      for (const variant of ['light', 'dark'] as const) {
+        const group = revision.snapshot.optional?.wallpapers?.[variant]
+        if (group) {
+          wallpaperAvailable[variant] = group.items.every((item) =>
+            availableAssets.has(item.assetId),
+          )
+        }
+      }
+      return {
+        createdAt: revision.createdAt,
+        deviceId: revision.device.id,
+        deviceName: revision.device.name,
+        integrity: 'verified' as const,
+        reason: revision.reason,
+        revisionId: revision.revisionId,
+        wallpaperAvailable,
+      }
+    })
+}
+
+async function inspectCorruptedPayload(opened: OpenedConfiguredVault, commit: CommitRecordV1) {
   try {
     const bytes = await opened.repository.readStoredPayloadUnchecked(commit)
     return { bytes, hash: await sha256Hex(bytes), missing: false as const }
@@ -88,19 +177,20 @@ async function inspectCorruptedPayload(
   }
 }
 
-async function scanCorruptedRevisions(opened: Awaited<ReturnType<typeof openConfiguredVault>>) {
+async function scanCorruptedRevisions(opened: OpenedConfiguredVault) {
   const commits = await opened.repository.listCommits(opened.metadata)
   const valid: SyncRevisionV1[] = []
-  const corrupted: typeof commits = []
+  const corrupted: CommitRecordV1[] = []
   for (const commit of commits) {
     try {
-      const [revision] = await readRevisions(
+      const loaded = await readRevisionPayload(
         opened.repository,
         opened.metadata,
+        commit,
         opened.encryptionKey,
-        [commit],
+        false,
       )
-      if (revision) valid.push(revision)
+      valid.push(loaded.revision)
     } catch (error) {
       if (error instanceof WebDavError && error.category === 'corrupted') {
         corrupted.push(commit)
@@ -112,8 +202,35 @@ async function scanCorruptedRevisions(opened: Awaited<ReturnType<typeof openConf
   return { corrupted, valid }
 }
 
+function isRepairConfirmed(
+  valid: readonly SyncRevisionV1[],
+  corruptedRevisionId: string,
+  head: SyncRevisionV1,
+  baseRevisionId: string | undefined,
+): boolean {
+  return (
+    hasConfirmedCorruptionRepair(valid, corruptedRevisionId) ||
+    (head.reason === 'repair' && head.revisionId === baseRevisionId)
+  )
+}
+
+function assertCorruptedPayloadMatches(
+  payload: Awaited<ReturnType<typeof inspectCorruptedPayload>>,
+  expectedHash: string | undefined,
+  message: string,
+  downloaded?: boolean,
+): void {
+  if (
+    payload.missing
+      ? expectedHash !== undefined || Boolean(downloaded)
+      : payload.hash !== expectedHash
+  ) {
+    throw new WebDavError('precondition', message)
+  }
+}
+
 export async function inspectBrowserSyncCorruption(): Promise<BrowserCorruptionInspection> {
-  const opened = await openConfiguredVault(false)
+  const opened = await openConfiguredVault({ readRevisions: false })
   const scan = await scanCorruptedRevisions(opened)
   if (scan.corrupted.length === 0) {
     throw new WebDavError('precondition', 'No damaged revision is available for corruption repair')
@@ -145,7 +262,7 @@ export async function downloadBrowserCorruptedPayload(input: {
   actualPayloadHash: string
   revisionId: string
 }): Promise<{ base64: string; filename: string }> {
-  const opened = await openConfiguredVault(false)
+  const opened = await openConfiguredVault({ readRevisions: false })
   const commit = (await opened.repository.listCommits(opened.metadata)).find(
     (item) => item.revisionId === input.revisionId,
   )
@@ -166,7 +283,7 @@ export async function repairBrowserSyncCorruption(input: {
   downloaded: boolean
   revisionId: string
 }): Promise<LocalSyncStateV1> {
-  const opened = await openConfiguredVault(false)
+  const opened = await openConfiguredVault({ readRevisions: false })
   const scan = await scanCorruptedRevisions(opened)
   if (scan.corrupted.length !== 1 || scan.corrupted[0]!.revisionId !== input.revisionId) {
     throw new WebDavError('precondition', 'Damaged revision changed before repair')
@@ -176,21 +293,23 @@ export async function repairBrowserSyncCorruption(input: {
   if (!payload.missing && !input.downloaded) {
     throw new WebDavError('forbidden', 'Download the damaged file first')
   }
-  if (
-    payload.missing
-      ? input.actualPayloadHash !== undefined || input.downloaded
-      : payload.hash !== input.actualPayloadHash
-  ) {
-    throw new WebDavError('precondition', 'Damaged revision changed before repair')
-  }
+  assertCorruptedPayloadMatches(
+    payload,
+    input.actualPayloadHash,
+    'Damaged revision changed before repair',
+    input.downloaded,
+  )
   const validHeads = findRevisionHeads(scan.valid)
   if (validHeads.length !== 1) {
     throw new WebDavError('conflict', 'Valid revisions do not have one safe previous version')
   }
   const previous = validHeads[0]!
-  const repairAlreadyConfirmed =
-    hasConfirmedCorruptionRepair(scan.valid, commit.revisionId) ||
-    (previous.reason === 'repair' && opened.state.baseRevisionId === previous.revisionId)
+  const repairAlreadyConfirmed = isRepairConfirmed(
+    scan.valid,
+    commit.revisionId,
+    previous,
+    opened.state.baseRevisionId,
+  )
   if (repairAlreadyConfirmed && opened.state.baseRevisionId === previous.revisionId) {
     return patchSyncState({ paused: true, pauseReason: 'corrupted-remote' })
   }
@@ -201,32 +320,24 @@ export async function repairBrowserSyncCorruption(input: {
     throw new WebDavError('conflict', 'Choose local data or the previous cloud version')
   }
   if (repairAlreadyConfirmed && choice === 'previous') {
-    const wallpapers = await prepareIncomingWallpapers(
-      opened.repository,
-      opened.metadata,
-      opened.state,
-      previous.snapshot,
-      previous.assets,
-      opened.encryptionKey,
-    )
-    await finalizeSnapshot({
-      operationId: crypto.randomUUID(),
+    await applyRemoteRevision({
+      repository: opened.repository,
+      metadata: opened.metadata,
+      state: opened.state,
       revisionId: previous.revisionId,
       snapshot: previous.snapshot,
       expectedLocal: local,
-      state: opened.state,
-      apply: true,
-      wallpapers,
+      assets: previous.assets,
+      encryptionKey: opened.encryptionKey,
     })
     return patchSyncState({ paused: true, pauseReason: 'corrupted-remote' })
   }
   const snapshot = choice === 'local' ? local : previous.snapshot
-  const pending = createPendingOperation()
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
     state: opened.state,
-    pending,
+    pending: createPendingOperation(),
     parents: [previous.revisionId],
     reason: repairAlreadyConfirmed ? 'local-change' : 'repair',
     repairedRevisionId: repairAlreadyConfirmed ? undefined : commit.revisionId,
@@ -244,7 +355,7 @@ export async function deleteBrowserCorruptedRevision(input: {
   actualPayloadHash?: string
   revisionId: string
 }): Promise<LocalSyncStateV1> {
-  const opened = await openConfiguredVault(false)
+  const opened = await openConfiguredVault({ readRevisions: false })
   const scan = await scanCorruptedRevisions(opened)
   const damaged = scan.corrupted.find((commit) => commit.revisionId === input.revisionId)
   const heads = findRevisionHeads(scan.valid)
@@ -258,21 +369,16 @@ export async function deleteBrowserCorruptedRevision(input: {
     throw new WebDavError('precondition', 'Repair state changed before damaged data was deleted')
   }
   const payload = await inspectCorruptedPayload(opened, damaged)
-  if (
-    payload.missing
-      ? input.actualPayloadHash !== undefined
-      : payload.hash !== input.actualPayloadHash
-  ) {
-    throw new WebDavError('precondition', 'Damaged revision changed before deletion')
-  }
-  const repairConfirmed =
-    hasConfirmedCorruptionRepair(scan.valid, damaged.revisionId) ||
-    (current.reason === 'repair' && current.revisionId === opened.state.baseRevisionId)
-  if (!repairConfirmed) {
+  assertCorruptedPayloadMatches(
+    payload,
+    input.actualPayloadHash,
+    'Damaged revision changed before deletion',
+  )
+  if (!isRepairConfirmed(scan.valid, damaged.revisionId, current, opened.state.baseRevisionId)) {
     throw new WebDavError('precondition', 'The verified repair revision is no longer current')
   }
   await opened.repository.deleteRevision(opened.metadata, damaged.revisionId)
-  await cleanupHistory(opened.repository, opened.metadata, opened.encryptionKey)
+  await cleanupHistory(opened.repository, opened.metadata, opened.encryptionKey, scan.valid)
   return patchSyncState({
     paused: false,
     pauseReason: undefined,
@@ -284,32 +390,15 @@ export async function listBrowserSyncDevices(): Promise<BrowserSyncDeviceEntry[]
   const opened = await openConfiguredVault()
   const records = new Map<string, SyncDeviceRecordV1>()
   for (const stored of await opened.repository.listDevicePayloads(opened.metadata)) {
-    let { bytes } = stored
-    if (opened.metadata.encrypted) {
-      if (!opened.encryptionKey) {
-        throw new WebDavError('encryption-locked', 'Encrypted WebDAV vault is locked')
-      }
-      try {
-        bytes = await decryptSyncBytes(
-          opened.encryptionKey,
-          bytes,
-          createEncryptionAad({
-            vaultId: opened.metadata.vaultId,
-            generationId: opened.metadata.generationId,
-            objectType: 'device',
-            objectId: stored.deviceId,
-          }),
-        )
-      } catch {
-        throw new WebDavError('corrupted', 'Encrypted device record could not be authenticated')
-      }
-    }
-    let value: unknown
-    try {
-      value = JSON.parse(fatalUtf8Decoder.decode(bytes)) as unknown
-    } catch {
-      throw new WebDavError('corrupted', 'Device record is invalid')
-    }
+    const bytes = await decryptVaultPayload(
+      opened.metadata,
+      stored.bytes,
+      'device',
+      stored.deviceId,
+      opened.encryptionKey,
+      'Encrypted device record could not be authenticated',
+    )
+    const value = parseJsonBytes(bytes, 'Device record')
     const record = validateDeviceRecord(value, opened.metadata, stored.deviceId)
     records.set(record.deviceId, record)
   }
@@ -337,7 +426,7 @@ export async function listBrowserSyncDevices(): Promise<BrowserSyncDeviceEntry[]
       }
     }
   }
-  const staleBefore = Date.now() - 180 * 86_400_000
+  const staleBefore = Date.now() - HISTORY_RETENTION_MS
   return [...records.values()]
     .sort((left, right) => Date.parse(right.lastSeenAt) - Date.parse(left.lastSeenAt))
     .map((record) => ({
@@ -363,17 +452,13 @@ export async function removeBrowserRemoteWallpapers(): Promise<LocalSyncStateV1>
   await patchSyncState({ scope })
   const local = preserveExcludedScope(await captureBrowserSyncSnapshot(scope), head.snapshot, scope)
   const snapshot = structuredClone(local)
-  if (snapshot.optional) {
-    delete snapshot.optional.wallpapers
-    if (Object.keys(snapshot.optional).length === 0) delete snapshot.optional
-  }
+  stripSnapshotWallpapers(snapshot)
   const revisionId = crypto.randomUUID()
-  const pending = createPendingOperation(revisionId)
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
     state: { ...opened.state, scope },
-    pending,
+    pending: createPendingOperation(revisionId),
     parents: [head.revisionId],
     reason: 'local-change',
     snapshot,
@@ -385,12 +470,11 @@ export async function removeBrowserRemoteWallpapers(): Promise<LocalSyncStateV1>
     knownAssets: opened.revisions.flatMap((revision) => revision.assets),
     encryptionKey: opened.encryptionKey,
   })
-  const state = await getOrCreateSyncState()
   // 明确移除远端壁纸后，以“不含壁纸”为基线；再次开启会重新发布本机文件。
   await setBaseline(snapshot)
-  return patchSyncState({
+  return patchSyncState((state) => ({
     resourceOmissions: state.resourceOmissions.filter((item) => item.kind !== 'wallpaper'),
-  })
+  }))
 }
 
 function validateDeviceRecord(
@@ -498,12 +582,11 @@ export async function restoreBrowserSyncHistory(
   ) {
     throw new WebDavError('precondition', 'Local or remote data changed after history preview')
   }
-  const pending = createPendingOperation()
   await publishAndFinalize({
     repository: opened.repository,
     metadata: opened.metadata,
     state: opened.state,
-    pending,
+    pending: createPendingOperation(),
     parents: [head.revisionId],
     reason: 'restore',
     snapshot: preserveExcludedScope(snapshot, head.snapshot, opened.state.scope),

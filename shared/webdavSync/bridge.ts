@@ -3,13 +3,12 @@ import { browser } from 'wxt/browser'
 import { sha256Hex } from '../json.ts'
 
 import type {
-  BrowserWebDavSetupInput,
-  BrowserWebDavSetupPreview,
+  BrowserCorruptionInspection,
+  BrowserSyncDeviceEntry,
   BrowserSyncHistoryEntry,
   BrowserSyncHistoryPreview,
-  BrowserSyncDeviceEntry,
-} from './browserEngine.ts'
-import type { BrowserCorruptionInspection } from './browserManagement.ts'
+} from './browserManagement.ts'
+import type { BrowserWebDavSetupInput, BrowserWebDavSetupPreview } from './browserSetup.ts'
 import type { SyncConflictDisplayContext } from './conflictPresentation.ts'
 import { base64ToBytes } from './crypto.ts'
 import { deserializeWebDavError, WebDavError, type SerializedWebDavError } from './errors.ts'

@@ -1,9 +1,10 @@
 import { jsonEquals } from '../json.ts'
 
+import { pruneInlineImages } from './apply.ts'
 import { applyConflictCandidate, readConflictValue } from './conflicts.ts'
 import { mergeSyncSnapshots } from './merge.ts'
 import { normalizeRemoteSyncSettings } from './settingsWhitelist.ts'
-import { normalizeSnapshotOrder } from './snapshotOrder.ts'
+import { normalizeSnapshotOrder, repairSnapshotOrders } from './snapshotOrder.ts'
 import type {
   AssetReferenceV1,
   SyncConflict,
@@ -104,13 +105,6 @@ function descendsFrom(
         parentId === baseRevisionId || descendsFrom(parentId, baseRevisionId, byId, visited),
     ),
   )
-}
-
-export function mergeRemoteRevisionHeads(
-  baseline: SyncSnapshotV1,
-  revisions: readonly SyncRevisionV1[],
-): RemoteBuildResult | undefined {
-  return mergeHeads(baseline, findRevisionHeads(revisions))
 }
 
 function mergeHeads(
@@ -237,12 +231,15 @@ export function resolveRemoteBranchConflicts(input: {
     snapshot = mergeSyncSnapshots(input.baseline, snapshot, revision.snapshot).snapshot
   }
   for (const conflict of conflicts) {
-    const selection = selections.get(conflict.id)!
-    if (selection.choice !== 'candidate') throw new TypeError('Invalid candidate selection')
+    const selection = selections.get(conflict.id) as Extract<
+      SyncConflictResolution,
+      { choice: 'candidate' }
+    >
     applyConflictCandidate(snapshot, candidates.get(selection.candidateId)!, conflict)
   }
   // 规范化删除后的顺序及图标引用，移除未选中候选的内嵌资源。
-  snapshot = mergeSyncSnapshots(snapshot, snapshot, snapshot).snapshot
+  pruneInlineImages(snapshot)
+  snapshot = repairSnapshotOrders(snapshot)
   const validation = validateSyncSnapshot(snapshot)
   if (!validation.ok) throw new TypeError(validation.error)
   return snapshot

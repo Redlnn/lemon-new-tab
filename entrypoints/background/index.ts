@@ -8,7 +8,7 @@ import {
 } from '@/shared/extensionUpdate'
 import { createSerialQueue } from '@/shared/serialQueue'
 import { createSyncConflictDetails } from '@/shared/webdavSync/conflictDetails'
-import { SyncCoordinator } from '@/shared/webdavSync/coordinator'
+import { nextSyncRetry, SYNC_RETRY_ALARM, SyncCoordinator } from '@/shared/webdavSync/coordinator'
 import { SYNC_DATA_KEYS } from '@/shared/webdavSync/domains'
 import { serializeWebDavError, WebDavError } from '@/shared/webdavSync/errors'
 import {
@@ -20,7 +20,6 @@ import {
 } from '@/shared/webdavSync/localState'
 import { isWebDavSyncMessage, type WebDavSyncMessage } from '@/shared/webdavSync/messages'
 import { hasExactWebDavPermission } from '@/shared/webdavSync/permissions'
-import { nextSyncRetry, SYNC_RETRY_ALARM } from '@/shared/webdavSync/retry'
 import {
   syncSettingsChanged,
   syncWallpaperSettingsChanged,
@@ -60,7 +59,7 @@ export default defineBackground(() => {
       )
     },
     synchronize: async () => {
-      const { synchronizeBrowser } = await import('@/shared/webdavSync/browserEngine')
+      const { synchronizeBrowser } = await import('@/shared/webdavSync/browserSync')
       await synchronizeBrowser()
       const state = await getOrCreateSyncState()
       const retry = nextSyncRetry(state)
@@ -105,15 +104,15 @@ export default defineBackground(() => {
       if (!(await hasExactWebDavPermission(message.input.connection.baseUrl))) {
         throw new WebDavError('forbidden', 'WebDAV host permission is not granted')
       }
-      const { previewBrowserWebDavSetup } = await import('@/shared/webdavSync/browserEngine')
+      const { previewBrowserWebDavSetup } = await import('@/shared/webdavSync/browserSetup')
       return previewBrowserWebDavSetup(message.input)
     }
     if (message.type === 'webdav-sync:connect') {
-      const { connectBrowserWebDav } = await import('@/shared/webdavSync/browserEngine')
+      const { connectBrowserWebDav } = await import('@/shared/webdavSync/browserSetup')
       return coordinator.runExclusive(() => connectBrowserWebDav(message.input, message.expected))
     }
     if (message.type === 'webdav-sync:disconnect') {
-      const { disconnectBrowserWebDav } = await import('@/shared/webdavSync/browserLifecycle')
+      const { disconnectBrowserWebDav } = await import('@/shared/webdavSync/browserManagement')
       return coordinator.runExclusive(() =>
         disconnectBrowserWebDav({
           deleteRemote: message.deleteRemote,
@@ -177,20 +176,20 @@ export default defineBackground(() => {
         try {
           await resumePendingBrowserApply()
         } catch (error) {
-          const { recordSyncFailure } = await import('@/shared/webdavSync/browserEngine')
+          const { recordSyncFailure } = await import('@/shared/webdavSync/browserSync')
           await recordSyncFailure(error)
         }
       })
       return undefined
     }
     if (message.type === 'webdav-sync:unlock-encryption') {
-      const { unlockBrowserEncryption } = await import('@/shared/webdavSync/browserEngine')
+      const { unlockBrowserEncryption } = await import('@/shared/webdavSync/browserSetup')
       const state = await coordinator.runExclusive(() => unlockBrowserEncryption(message.password))
       await coordinator.trigger('manual')
       return state
     }
     if (message.type === 'webdav-sync:resolve-conflict') {
-      const { resolveBrowserSyncConflict } = await import('@/shared/webdavSync/browserEngine')
+      const { resolveBrowserSyncConflict } = await import('@/shared/webdavSync/browserSync')
       return coordinator.runExclusive(() => resolveBrowserSyncConflict(message.resolutions))
     }
     if (message.type === 'webdav-sync:restore-history') {
@@ -204,7 +203,8 @@ export default defineBackground(() => {
       return coordinator.runExclusive(() => repairBrowserSyncCorruption(message))
     }
     if (message.type === 'webdav-sync:update-preferences') {
-      const { updateBrowserSyncPreferences } = await import('@/shared/webdavSync/browserLifecycle')
+      const { updateBrowserSyncPreferences } =
+        await import('@/shared/webdavSync/browserManagement')
       return coordinator.runExclusive(() =>
         updateBrowserSyncPreferences({
           enabled: message.enabled,
@@ -214,7 +214,7 @@ export default defineBackground(() => {
     }
     if (message.type === 'webdav-sync:update-credentials') {
       const { updateBrowserWebDavCredentials } =
-        await import('@/shared/webdavSync/browserLifecycle')
+        await import('@/shared/webdavSync/browserManagement')
       return coordinator.runExclusive(() => updateBrowserWebDavCredentials(message))
     }
     if (message.type === 'webdav-sync:immediate') {

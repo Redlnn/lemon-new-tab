@@ -1,12 +1,11 @@
 import { isPlainRecord } from '../json.ts'
 
-import type {
-  BrowserWebDavSetupInput,
-  BrowserWebDavSetupPreview,
-  BrowserSyncHistoryPreview,
-} from './browserEngine.ts'
+import type { BrowserSyncHistoryPreview } from './browserManagement.ts'
+import type { BrowserWebDavSetupInput, BrowserWebDavSetupPreview } from './browserSetup.ts'
 import { SYNC_SCOPE_KEYS } from './domains.ts'
 import type { LocalSyncStateV1, SyncConflictResolution } from './types.ts'
+
+export const DELETE_REMOTE_CONFIRMATION = 'DELETE WEBDAV DATA'
 
 export type WebDavSyncMessage =
   | {
