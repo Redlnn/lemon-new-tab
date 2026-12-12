@@ -33,6 +33,27 @@ function notes(snapshot: SyncSnapshotV1): Notes {
   return snapshot.notes
 }
 
+interface OrderReinsertionSpec {
+  target: string[]
+  source: readonly string[]
+}
+
+interface DeferredOrderInsertion {
+  descriptor: ConflictEntityDescriptor
+  source: SyncSnapshotV1
+  sourceId: string
+  insertedId: string
+}
+
+export interface ConflictOrderTracker {
+  deferred: DeferredOrderInsertion[]
+  explicitPaths: Set<string>
+}
+
+export function createConflictOrderTracker(): ConflictOrderTracker {
+  return { deferred: [], explicitPaths: new Set() }
+}
+
 interface ConflictEntityDescriptor {
   kind:
     | 'wallpaper-light'
@@ -44,13 +65,11 @@ interface ConflictEntityDescriptor {
   prefix: string
   readItems: (snapshot: SyncSnapshotV1) => readonly { id: string }[] | undefined
   target: (snapshot: SyncSnapshotV1) => { items: EntityValue[]; order: string[] }
-  insertOrder?: (
-    fallbackOrder: string[],
+  resolveOrder?: (
     target: SyncSnapshotV1,
     source: SyncSnapshotV1,
     sourceId: string,
-    insertedId: string,
-  ) => void
+  ) => OrderReinsertionSpec & { orderPath?: string }
 }
 
 function wallpaperDescriptor(variant: 'light' | 'dark'): ConflictEntityDescriptor {
@@ -63,13 +82,14 @@ function wallpaperDescriptor(variant: 'light' | 'dark'): ConflictEntityDescripto
       if (!group) throw new TypeError('Wallpaper conflict has no group')
       return { items: group.items as unknown as EntityValue[], order: group.order }
     },
-    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
-      insertAfterSource(
-        fallbackOrder,
-        source.optional?.wallpapers?.[variant]?.order ?? [],
-        sourceId,
-        insertedId,
-      )
+    resolveOrder(target, source) {
+      const group = target.optional?.wallpapers?.[variant]
+      if (!group) throw new TypeError('Wallpaper conflict has no group')
+      return {
+        target: group.order,
+        source: source.optional?.wallpapers?.[variant]?.order ?? [],
+        orderPath: `optional.wallpapers.${variant}.order`,
+      }
     },
   }
 }
@@ -85,19 +105,26 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
       const links = quickLinks(snapshot)
       return { items: links.items as unknown as EntityValue[], order: links.rootOrder }
     },
-    insertOrder(fallbackOrder, target, source, sourceId, insertedId) {
+    resolveOrder(target, source, sourceId) {
+      const targetLinks = quickLinks(target)
       const sourceLinks = quickLinks(source)
       const sourceGroup = sourceLinks.groups.find((group) => group.itemIds.includes(sourceId))
       if (!sourceGroup) {
-        insertAfterSource(fallbackOrder, sourceLinks.rootOrder, sourceId, insertedId)
-        return
+        return {
+          target: targetLinks.rootOrder,
+          source: sourceLinks.rootOrder,
+          orderPath: 'quickLinks.rootOrder',
+        }
       }
-      const targetGroup = quickLinks(target).groups.find((group) => group.id === sourceGroup.id)
+      const targetGroup = targetLinks.groups.find((group) => group.id === sourceGroup.id)
       if (targetGroup) {
-        insertAfterSource(targetGroup.itemIds, sourceGroup.itemIds, sourceId, insertedId)
-      } else {
-        fallbackOrder.push(insertedId)
+        return {
+          target: targetGroup.itemIds,
+          source: sourceGroup.itemIds,
+          orderPath: `quickLinks.groups.${targetGroup.id}.itemIds`,
+        }
       }
+      return { target: targetLinks.rootOrder, source: [] }
     },
   },
   {
@@ -108,8 +135,12 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
       const links = quickLinks(snapshot)
       return { items: links.groups as unknown as EntityValue[], order: links.groupOrder }
     },
-    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
-      insertAfterSource(fallbackOrder, quickLinks(source).groupOrder, sourceId, insertedId)
+    resolveOrder(target, source) {
+      return {
+        target: quickLinks(target).groupOrder,
+        source: quickLinks(source).groupOrder,
+        orderPath: 'quickLinks.groupOrder',
+      }
     },
   },
   {
@@ -120,8 +151,12 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
       const engines = searchEngines(snapshot)
       return { items: engines.items as unknown as EntityValue[], order: engines.order }
     },
-    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
-      insertAfterSource(fallbackOrder, searchEngines(source).order, sourceId, insertedId)
+    resolveOrder(target, source) {
+      return {
+        target: searchEngines(target).order,
+        source: searchEngines(source).order,
+        orderPath: 'customSearchEngines.order',
+      }
     },
   },
   {
@@ -173,6 +208,7 @@ export function resolveSyncConflicts(input: {
   if (choices.size !== input.resolutions.length)
     throw new TypeError('Conflict resolution is duplicated')
   const snapshot = structuredClone(merged.snapshot)
+  const orderTracker = createConflictOrderTracker()
   for (const conflict of merged.conflicts) {
     const resolution = choices.get(conflict.id)
     if (!resolution) throw new TypeError(`Conflict resolution is missing: ${conflict.id}`)
@@ -180,17 +216,26 @@ export function resolveSyncConflicts(input: {
       if (!conflict.canKeepBoth) {
         throw new TypeError(`Conflict cannot keep both values: ${conflict.id}`)
       }
-      keepBothEntities(snapshot, input.local, input.remote, conflict, resolution.duplicateId)
+      keepBothEntities(
+        snapshot,
+        input.local,
+        input.remote,
+        conflict,
+        resolution.duplicateId,
+        orderTracker,
+      )
     } else {
       applyConflictCandidate(
         snapshot,
         resolution.choice === 'local' ? input.local : input.remote,
         conflict,
         resolution.choice === 'local' ? conflict.local : conflict.remote,
+        orderTracker,
       )
     }
   }
   if (choices.size !== merged.conflicts.length) throw new TypeError('Unknown conflict resolution')
+  flushConflictOrders(snapshot, orderTracker)
   repairWallpaperGroupOrders(snapshot)
   pruneInlineImages(snapshot)
   const validation = validateSyncSnapshot(snapshot)
@@ -232,17 +277,21 @@ export function applyConflictCandidate(
   source: SyncSnapshotV1,
   conflict: SyncConflict,
   value = readConflictValue(source, conflict),
+  orderTracker?: ConflictOrderTracker,
 ): void {
+  const localTracker = orderTracker ?? createConflictOrderTracker()
   if (
     conflict.kind === 'delete-vs-modify' ||
     conflict.kind === 'simultaneous-create' ||
     /^notes\.items\.[^.]+$/.test(conflict.path)
   ) {
-    applyEntity(target, source, conflict, value)
+    applyEntity(target, source, conflict, value, localTracker)
   } else {
+    if (conflict.kind === 'order') localTracker.explicitPaths.add(conflict.path)
     applyPathValue(target, conflict.path, value, value !== undefined)
   }
   if (source.inlineImages) target.inlineImages = { ...target.inlineImages, ...source.inlineImages }
+  if (!orderTracker) flushConflictOrders(target, localTracker)
 }
 
 function applyEntity(
@@ -250,6 +299,7 @@ function applyEntity(
   source: SyncSnapshotV1,
   conflict: SyncConflict,
   value: JsonValue | undefined,
+  orderTracker: ConflictOrderTracker,
 ): void {
   const { descriptor, rest: id } = requireEntityMatch(conflict.path)
   const destination = descriptor.target(target)
@@ -271,7 +321,9 @@ function applyEntity(
     entity.itemIds = itemIds
   }
   destination.items.push(entity)
-  descriptor.insertOrder?.(destination.order, target, source, id, id)
+  if (descriptor.resolveOrder) {
+    orderTracker.deferred.push({ descriptor, source, sourceId: id, insertedId: id })
+  }
 }
 
 function keepBothEntities(
@@ -280,6 +332,7 @@ function keepBothEntities(
   remote: SyncSnapshotV1,
   conflict: SyncConflict,
   duplicateId: string,
+  orderTracker: ConflictOrderTracker,
 ): void {
   if (!duplicateId || duplicateId.length > 128)
     throw new TypeError('Duplicate entity ID is invalid')
@@ -299,12 +352,19 @@ function keepBothEntities(
     removeEntity(destination, target, descriptor, originalId)
   } else if (conflict.kind === 'field') {
     // 便签字段冲突已聚合为整个实体，保留本机原文并复制远端原文。
-    applyEntity(target, local, conflict, localValue)
+    applyEntity(target, local, conflict, localValue, orderTracker)
   }
   const duplicate = { ...(structuredClone(modified) as JsonObject), id: duplicateId } as EntityValue
   destination.items.push(duplicate)
   const source = duplicateRemote || !localValue ? remote : local
-  descriptor.insertOrder?.(destination.order, target, source, originalId, duplicateId)
+  if (descriptor.resolveOrder) {
+    orderTracker.deferred.push({
+      descriptor,
+      source,
+      sourceId: originalId,
+      insertedId: duplicateId,
+    })
+  }
 }
 
 function removeEntity(
@@ -339,39 +399,120 @@ function removeEntity(
   }
 }
 
-function insertAfterSource(
-  target: string[],
-  source: readonly string[],
-  sourceId: string,
-  insertedId: string,
+export function flushConflictOrders(
+  snapshot: SyncSnapshotV1,
+  tracker: ConflictOrderTracker,
 ): void {
-  const sourceIndex = source.indexOf(sourceId)
-  if (sourceIndex < 0) {
-    target.push(insertedId)
-    return
-  }
-  if (sourceId !== insertedId) {
-    const selfIndex = target.indexOf(sourceId)
-    if (selfIndex >= 0) {
-      target.splice(selfIndex + 1, 0, insertedId)
-      return
+  if (!tracker.deferred.length) return
+  const byTarget = new Map<
+    string[],
+    { explicit: boolean; entries: { source: readonly string[]; sourceId: string; insertedId: string }[] }
+  >()
+  for (const item of tracker.deferred) {
+    const resolved = item.descriptor.resolveOrder?.(snapshot, item.source, item.sourceId)
+    if (!resolved) continue
+    let group = byTarget.get(resolved.target)
+    if (!group) {
+      group = {
+        explicit: Boolean(resolved.orderPath && tracker.explicitPaths.has(resolved.orderPath)),
+        entries: [],
+      }
+      byTarget.set(resolved.target, group)
     }
+    group.entries.push({
+      source: resolved.source,
+      sourceId: item.sourceId,
+      insertedId: item.insertedId,
+    })
   }
-  for (let i = sourceIndex - 1; i >= 0; i--) {
-    const prevIndex = target.indexOf(source[i]!)
-    if (prevIndex >= 0) {
-      target.splice(prevIndex + 1, 0, insertedId)
-      return
+
+  for (const [target, { explicit, entries }] of byTarget) {
+    if (!explicit) {
+      // 移除合并阶段为未决冲突实体临时补到末尾的占位项，避免相邻冲突互相错锚。
+      const pendingIds = new Set(entries.map((entry) => entry.insertedId))
+      const cleaned = target.filter((id) => !pendingIds.has(id))
+      if (cleaned.length !== target.length) target.splice(0, target.length, ...cleaned)
     }
-  }
-  for (let i = sourceIndex + 1; i < source.length; i++) {
-    const nextIndex = target.indexOf(source[i]!)
-    if (nextIndex >= 0) {
-      target.splice(nextIndex, 0, insertedId)
-      return
+    const targetPos = new Map(target.map((id, index) => [id, index]))
+    const anchorsBySource = new Map<
+      readonly string[],
+      { prevAnchor: Int32Array; nextAnchor: Int32Array; indexById: Map<string, number> }
+    >()
+    const getAnchors = (source: readonly string[]) => {
+      let cached = anchorsBySource.get(source)
+      if (cached) return cached
+      const len = source.length
+      const prevAnchor = new Int32Array(len)
+      const nextAnchor = new Int32Array(len)
+      const indexById = new Map<string, number>()
+      let last = -1
+      for (let i = 0; i < len; i++) {
+        const id = source[i]!
+        indexById.set(id, i)
+        prevAnchor[i] = last
+        const pos = targetPos.get(id)
+        if (pos !== undefined) last = pos
+      }
+      let next = -1
+      for (let i = len - 1; i >= 0; i--) {
+        nextAnchor[i] = next
+        const pos = targetPos.get(source[i]!)
+        if (pos !== undefined) next = pos
+      }
+      cached = { prevAnchor, nextAnchor, indexById }
+      anchorsBySource.set(source, cached)
+      return cached
     }
+
+    const ranked = entries
+      .map((entry, order) => {
+        const anchors = getAnchors(entry.source)
+        return {
+          entry,
+          anchors,
+          sourceIndex: anchors.indexById.get(entry.sourceId) ?? -1,
+          order,
+        }
+      })
+      .sort((a, b) => {
+        const aMissing = a.sourceIndex < 0 ? 1 : 0
+        const bMissing = b.sourceIndex < 0 ? 1 : 0
+        return aMissing - bMissing || a.sourceIndex - b.sourceIndex || a.order - b.order
+      })
+
+    const buckets = new Map<number, string[]>()
+    for (const { entry, anchors, sourceIndex } of ranked) {
+      if (targetPos.has(entry.insertedId)) continue
+      let slot = target.length
+      if (sourceIndex >= 0) {
+        const selfIndex =
+          entry.sourceId !== entry.insertedId ? targetPos.get(entry.sourceId) : undefined
+        if (selfIndex !== undefined) {
+          slot = selfIndex + 1
+        } else if (anchors.prevAnchor[sourceIndex]! >= 0) {
+          slot = anchors.prevAnchor[sourceIndex]! + 1
+        } else if (anchors.nextAnchor[sourceIndex]! >= 0) {
+          slot = anchors.nextAnchor[sourceIndex]!
+        } else if (sourceIndex === 0) {
+          slot = 0
+        }
+      }
+      let bucket = buckets.get(slot)
+      if (!bucket) {
+        bucket = []
+        buckets.set(slot, bucket)
+      }
+      bucket.push(entry.insertedId)
+    }
+
+    const rebuilt: string[] = []
+    for (let i = 0; i <= target.length; i++) {
+      const bucket = buckets.get(i)
+      if (bucket) rebuilt.push(...bucket)
+      if (i < target.length) rebuilt.push(target[i]!)
+    }
+    target.splice(0, target.length, ...rebuilt)
   }
-  target.splice(sourceIndex === 0 ? 0 : target.length, 0, insertedId)
 }
 
 function applyPathValue(

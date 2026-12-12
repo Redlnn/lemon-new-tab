@@ -1,7 +1,12 @@
 import { jsonEquals } from '../json.ts'
 
 import { pruneInlineImages } from './apply.ts'
-import { applyConflictCandidate, readConflictValue } from './conflicts.ts'
+import {
+  applyConflictCandidate,
+  createConflictOrderTracker,
+  flushConflictOrders,
+  readConflictValue,
+} from './conflicts.ts'
 import { mergeSyncSnapshots } from './merge.ts'
 import { normalizeRemoteSyncSettings } from './settingsWhitelist.ts'
 import { normalizeSnapshotOrder, repairSnapshotOrders } from './snapshotOrder.ts'
@@ -230,13 +235,21 @@ export function resolveRemoteBranchConflicts(input: {
   for (const revision of findRevisionHeads(input.revisions)) {
     snapshot = mergeSyncSnapshots(input.baseline, snapshot, revision.snapshot).snapshot
   }
+  const orderTracker = createConflictOrderTracker()
   for (const conflict of conflicts) {
     const selection = selections.get(conflict.id) as Extract<
       SyncConflictResolution,
       { choice: 'candidate' }
     >
-    applyConflictCandidate(snapshot, candidates.get(selection.candidateId)!, conflict)
+    applyConflictCandidate(
+      snapshot,
+      candidates.get(selection.candidateId)!,
+      conflict,
+      undefined,
+      orderTracker,
+    )
   }
+  flushConflictOrders(snapshot, orderTracker)
   // 规范化删除后的顺序及图标引用，移除未选中候选的内嵌资源。
   pruneInlineImages(snapshot)
   snapshot = repairSnapshotOrders(snapshot)
