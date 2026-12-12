@@ -25,7 +25,6 @@ import { useSettingsStore } from '@/shared/settings'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
-import { QUICK_LINK_OPENED_MENU_CLOSE_FN } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import AddQuickLink from './components/AddQuickLink.vue'
@@ -420,7 +419,6 @@ const quickLinkItemPresentation = computed<QuickLinkItemPresentation>(() => {
 
 // 记录当前打开的右键菜单关闭函数，实现全局唯一
 const openedMenuCloseFn = ref<(() => void) | null>(null)
-provide(QUICK_LINK_OPENED_MENU_CLOSE_FN, openedMenuCloseFn)
 
 const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ctxMenuRef')
 const groupCtxMenuRef =

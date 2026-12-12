@@ -115,15 +115,7 @@ export function buildQuickLinkPages(
       ),
     )
   }
-  return result.length > 0
-    ? result
-    : splitQuickLinkPages(
-        options.defaultGroupId,
-        [],
-        false,
-        options.slotsPerPage,
-        options.hideAddButton,
-      )
+  return result
 }
 
 export function buildQuickLinkScrollSections(

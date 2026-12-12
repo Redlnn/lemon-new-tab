@@ -8,7 +8,7 @@ import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isSafeUrl } from '@newtab/shared/utils'
 
-import { pinQuickLink, removeQuickLink } from '../utils/quickLink'
+import { removeQuickLink } from '../utils/quickLink'
 import { blockSite } from '../utils/topSites'
 
 export type CtxQuickLinkItem = {
@@ -84,12 +84,8 @@ export function useQuickLinkContextMenu(options: {
   }
 
   const ctxPin = async (): Promise<void> => {
-    if (!ctxItem.value || ctxItem.value.isPinned) return
-    if (options.onPin) {
-      await options.onPin(ctxItem.value)
-      return
-    }
-    await pinQuickLink(quickLinksStore, refreshFn, ctxItem.value.url, ctxItem.value.title)
+    if (!ctxItem.value || ctxItem.value.isPinned || !options.onPin) return
+    await options.onPin(ctxItem.value)
   }
 
   const ctxMove = async (): Promise<void> => {

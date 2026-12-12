@@ -63,8 +63,7 @@ import {
   getDndData,
   getPointerClientPoint,
   getSortableMoveState,
-  getSortableStoreIndexes,
-  launchpadDndSensors,
+  quickLinkDndSensors,
   virtualQuickLinkDndSensors,
   persistQuickLinkDndMove,
   quickLinkContainerDndId,
@@ -230,7 +229,9 @@ const currentItems = computed(() => {
   return buildQuickLinkDisplayItems(quickLinks.value, topSites.value, start, end)
 })
 
-const currentSortableStoreIndexes = computed(() => getSortableStoreIndexes(currentItems.value))
+const currentSortableStoreIndexes = computed(() =>
+  currentItems.value.filter((item) => item.isPinned).map((item) => item.originalIndex),
+)
 const currentSortableIndexByStoreIndex = computed(
   () =>
     new Map(
@@ -435,10 +436,6 @@ const groupViews = computed<GroupView[]>(() => {
       }
     })
 })
-
-function getCurrentSortableStoreIndexes() {
-  return currentSortableStoreIndexes.value
-}
 
 function getFlatSortableIndex(storeIndex: number) {
   return currentSortableIndexByStoreIndex.value.get(storeIndex) ?? 0
@@ -735,7 +732,7 @@ onBeforeUnmount(() => {
             <DragDropProvider
               :key="dndRenderKey"
               :sensors="
-                settings.quickLinks.grouping ? virtualQuickLinkDndSensors : launchpadDndSensors
+                settings.quickLinks.grouping ? virtualQuickLinkDndSensors : quickLinkDndSensors
               "
               @dragStart="handleLaunchpadDragStart"
               @dragMove="handleLaunchpadDragMove"
@@ -1151,16 +1148,15 @@ onBeforeUnmount(() => {
                 mode="out-in"
               >
                 <quick-link-drop-target
-                  :key="isSearching ? 'search' : page"
+                  :key="page"
                   :id="quickLinkContainerDndId('launchpad', legacyDndGroupId, page)"
                   class="launchpad-grid"
                   :style="{ '--lp-cols': COLS }"
-                  :disabled="isSearching"
                   :data="{
                     kind: 'quick-link-container',
                     source: 'launchpad',
                     groupId: legacyDndGroupId,
-                    sortableIndex: getCurrentSortableStoreIndexes().length,
+                    sortableIndex: currentSortableStoreIndexes.length,
                     storeIndex: currentFlatContainerInsertIndex,
                     pageIndex: page,
                   }"
@@ -1174,7 +1170,6 @@ onBeforeUnmount(() => {
                       "
                       :index="getFlatSortableIndex(item.originalIndex)"
                       :group="legacyDndGroupId"
-                      :disabled="isSearching"
                       :data="{
                         kind: 'quick-link',
                         source: 'launchpad',
@@ -1217,7 +1212,7 @@ onBeforeUnmount(() => {
                       "
                       :index="item.originalIndex"
                       :group="topSitesGroupId"
-                      :disabled="isSearching ? true : { draggable: false, droppable: true }"
+                      :disabled="{ draggable: false, droppable: true }"
                       :data="{
                         kind: 'quick-link',
                         source: 'launchpad',
@@ -1242,17 +1237,9 @@ onBeforeUnmount(() => {
                       />
                     </quick-link-sortable-item>
                   </template>
-                  <!-- 无结果 -->
-                  <div
-                    v-if="currentItems.length === 0 && isSearching"
-                    class="launchpad-empty"
-                    style="pointer-events: none"
-                  >
-                    {{ t('dock.launchpad.empty') }}
-                  </div>
                   <!-- 添加按钮（仅最后一页显示）-->
                   <div
-                    v-if="!isSearching && page === pageCount - 1"
+                    v-if="page === pageCount - 1"
                     role="button"
                     tabindex="0"
                     class="launchpad-item"
@@ -1478,12 +1465,6 @@ onBeforeUnmount(() => {
 .launchpad-group__title-drop {
   display: inline-flex;
   border-radius: var(--le-radius-small);
-}
-
-.launchpad-group__title.quick-links__category-item {
-  padding: 0;
-  background: transparent;
-  border-radius: 0;
 }
 
 .launchpad-group__actions {

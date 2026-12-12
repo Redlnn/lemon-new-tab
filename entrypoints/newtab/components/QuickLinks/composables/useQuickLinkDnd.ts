@@ -57,9 +57,7 @@ export type QuickLinkMoveTarget = {
 }
 
 export type SortableMoveState = {
-  fromGroupId?: string
   toGroupId?: string
-  fromSortableIndex?: number
   toSortableIndex?: number
 }
 
@@ -215,8 +213,6 @@ export const virtualQuickLinkDndSensors = [
   }),
 ]
 
-export const launchpadDndSensors = createQuickLinkDndSensors()
-
 export function quickLinkDndId(
   source: QuickLinkDndSource,
   groupId: string,
@@ -290,32 +286,16 @@ export function getPointerClientPoint(event: unknown): { x: number; y: number } 
 export function getSortableMoveState(source: unknown): SortableMoveState {
   const sortable = source as
     | {
-        initialGroup?: unknown
         group?: unknown
-        initialIndex?: unknown
         index?: unknown
       }
     | null
     | undefined
 
   return {
-    fromGroupId: typeof sortable?.initialGroup === 'string' ? sortable.initialGroup : undefined,
     toGroupId: typeof sortable?.group === 'string' ? sortable.group : undefined,
-    fromSortableIndex:
-      typeof sortable?.initialIndex === 'number' ? sortable.initialIndex : undefined,
     toSortableIndex: typeof sortable?.index === 'number' ? sortable.index : undefined,
   }
-}
-
-export function getSortableStoreIndexes<T extends { isPinned: boolean; originalIndex: number }>(
-  items: T[],
-) {
-  const result: number[] = []
-  for (let i = 0, len = items.length; i < len; i++) {
-    const item = items[i]!
-    if (item.isPinned) result.push(item.originalIndex)
-  }
-  return result
 }
 
 export function resolveStoreIndexFromSortableIndex(

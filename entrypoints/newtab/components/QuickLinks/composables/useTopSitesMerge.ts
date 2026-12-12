@@ -8,11 +8,7 @@ import { rawTopSites } from '../utils/topSites'
 
 export interface TopSitesMergeOptions {
   quickLinks: readonly { url: string }[]
-  columns?: number
-  maxRows?: number
   limit?: number
-  /** 不截断结果，返回所有去重后的 top sites */
-  noCap?: boolean
 }
 
 const WWW_RE = /^www\./
@@ -35,12 +31,7 @@ export function mergeTopSites(
   options: TopSitesMergeOptions,
 ): TopSites.MostVisitedURL[] {
   // 构建 URL Set 用于快速去重
-  const { quickLinks, columns, maxRows, noCap } = options
-  const limit =
-    options.limit ??
-    (!noCap && typeof columns === 'number' && typeof maxRows === 'number'
-      ? Math.max(0, Math.trunc(columns * maxRows - 1 - quickLinks.length))
-      : Infinity)
+  const { quickLinks, limit = Infinity } = options
   if (!limit || !topSites.length) return []
   const quickLinkUrlsSet = new Set<string>()
   for (let i = 0, len = quickLinks.length; i < len; i++) {

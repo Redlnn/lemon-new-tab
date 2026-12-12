@@ -133,7 +133,6 @@ watchEffect(
       </span>
     </button>
   </quick-link-sortable-item>
-  <div class="quick-folders__overlay" />
 </template>
 <style>
 .quick-folders__item {

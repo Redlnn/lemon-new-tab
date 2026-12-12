@@ -11,7 +11,6 @@ defineProps<{ item: QuickLinkViewItem; openInNewTab: boolean; showPin?: boolean 
 <template>
   <a
     class="launchpad-item"
-    :class="{ 'launchpad-item--pined': item.isPinned }"
     :title="item.title"
     :href="item.url"
     :target="openInNewTab ? '_blank' : '_self'"

@@ -347,15 +347,6 @@ function openDockItemMenu(
   })
 }
 
-function onItemContextmenu(
-  event: MouseEvent | TouchEvent | PointerEvent,
-  item: { url: string; title?: string },
-  isPinned: boolean,
-  originalIndex: number,
-): void {
-  openDockItemMenu(event, item, isPinned, originalIndex)
-}
-
 function onItemLongPress(
   event: PointerEvent,
   item: { url: string; title?: string },
@@ -522,7 +513,7 @@ defineExpose({ refresh, toggleLaunchpad })
             :target="settings.dock.openInNewTab ? '_blank' : '_self'"
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
             @contextmenu.stop.prevent="
-              onItemContextmenu($event, item, true, quickLinks.indexOf(item))
+              openDockItemMenu($event, item, true, quickLinks.indexOf(item))
             "
             @click="openBuiltInItem($event, item)"
           >
@@ -586,7 +577,7 @@ defineExpose({ refresh, toggleLaunchpad })
             :aria-label="item.title"
             :target="settings.dock.openInNewTab ? '_blank' : '_self'"
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
-            @contextmenu.stop.prevent="onItemContextmenu($event, item, false, j)"
+            @contextmenu.stop.prevent="openDockItemMenu($event, item, false, j)"
             @click="openBuiltInItem($event, item)"
             @trigger="onItemLongPress($event, item, false, j)"
           >
@@ -722,7 +713,6 @@ html.colorful .dock:not(.dock--opacity) {
   img,
   .favicon-image__component,
   .favicon-image__title-initial {
-    width: 75%;
     width: var(--item-ratio);
     height: var(--item-ratio);
     border-radius: calc(var(--scale, 1) * var(--dock-icon-radius));

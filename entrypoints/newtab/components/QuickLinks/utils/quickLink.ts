@@ -1,12 +1,7 @@
 import i18next from 'i18next'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
-import {
-  DEFAULT_QUICK_LINK_GROUP_ID,
-  useQuickLinksStore,
-  type QuickLinkTarget,
-} from '@/shared/quickLinks'
-import { useSettingsStore } from '@/shared/settings'
+import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
 
 import { isValidUrl } from '@newtab/shared/utils'
 
@@ -74,20 +69,11 @@ export async function pinQuickLink(
   title: string,
   favicon?: string,
 ) {
-  if (useSettingsStore().quickLinks.grouping) {
-    await store.addQuickLinkToGroup(DEFAULT_QUICK_LINK_GROUP_ID, {
-      url,
-      title,
-      favicon,
-      faviconSource: favicon ? 'automatic' : undefined,
-    })
-  } else {
-    await store.addFlatQuickLink({
-      url,
-      title,
-      favicon,
-      faviconSource: favicon ? 'automatic' : undefined,
-    })
-  }
+  await store.addFlatQuickLink({
+    url,
+    title,
+    favicon,
+    faviconSource: favicon ? 'automatic' : undefined,
+  })
   await refresh()
 }

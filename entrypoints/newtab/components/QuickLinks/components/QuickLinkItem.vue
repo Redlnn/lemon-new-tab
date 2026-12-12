@@ -64,7 +64,7 @@ function openFocusedLink(event: KeyboardEvent) {
   <div
     role="link"
     class="quick-links__item noselect"
-    :class="{ pined: item.isPinned, 'quick-batch-item': editing }"
+    :class="{ 'quick-batch-item': editing }"
     :aria-label="item.title"
     :title="item.title"
     @keydown.enter.prevent="openFocusedLink"
@@ -121,7 +121,6 @@ function openFocusedLink(event: KeyboardEvent) {
         </div>
       </div>
       <el-text
-        :data-content="item.title"
         v-if="presentation.showTitle"
         class="quick-links__title"
         :style="{ width: presentation.titleWidth }"

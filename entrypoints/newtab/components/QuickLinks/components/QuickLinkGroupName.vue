@@ -129,8 +129,8 @@ defineExpose({ beginEdit })
   </button>
 </template>
 
-<style scoped lang="scss">
-.quick-links__category-item--plain {
+<style>
+.quick-links__category-item.quick-links__category-item--plain {
   display: inline-flex;
   padding: 0;
   font-size: inherit;
