@@ -133,56 +133,66 @@ function permissionAvailability(
     : included()
 }
 
+const EXCLUDED_BY_DESIGN_REASONS: Partial<Record<SyncCatalogKey, string>> = {
+  searchHistory: 'sync.availability.searchHistoryLocal',
+  faviconCache: 'sync.availability.faviconCacheLocal',
+  bookmarks: 'sync.availability.bookmarksBrowserManaged',
+  onlineWallpaperCache: 'sync.availability.onlineWallpaperCacheLocal',
+}
+
+const SCOPE_AVAILABILITY_RULES: Partial<
+  Record<SyncCatalogKey, { enabled: (scope: SyncScopePreferences) => boolean; reasonKey: string }>
+> = {
+  settings: {
+    enabled: (scope) => scope.settings,
+    reasonKey: 'sync.availability.settingsScopeDisabled',
+  },
+  quickLinks: {
+    enabled: (scope) => scope.quickLinks,
+    reasonKey: 'sync.availability.quickLinksScopeDisabled',
+  },
+  notes: {
+    enabled: (scope) => scope.notes,
+    reasonKey: 'sync.availability.notesScopeDisabled',
+  },
+  customSearchEngines: {
+    enabled: (scope) => scope.customSearchEngines,
+    reasonKey: 'sync.availability.searchEnginesScopeDisabled',
+  },
+  'ui.language': {
+    enabled: (scope) => scope.uiPreferences,
+    reasonKey: 'sync.availability.uiScopeDisabled',
+  },
+  'ui.colorMode': {
+    enabled: (scope) => scope.uiPreferences,
+    reasonKey: 'sync.availability.uiScopeDisabled',
+  },
+  blockedTopSites: {
+    enabled: (scope) => scope.blockedTopSites,
+    reasonKey: 'sync.availability.blockedTopSitesScopeDisabled',
+  },
+  onlineWallpaperUrl: {
+    enabled: (scope) => scope.onlineWallpaperUrl,
+    reasonKey: 'sync.availability.onlineWallpaperUrlScopeDisabled',
+  },
+  userIcons: {
+    enabled: (scope) => scope.userIcons && (scope.quickLinks || scope.customSearchEngines),
+    reasonKey: 'sync.availability.userIconsScopeDisabled',
+  },
+}
+
 export function getSyncAvailability(
   key: SyncCatalogKey,
   context: AvailabilityContext,
 ): SyncAvailability {
-  if (key === 'settings')
-    return context.scope.settings
-      ? included()
-      : excludedByUser('sync.availability.settingsScopeDisabled')
-  if (key === 'quickLinks')
-    return context.scope.quickLinks
-      ? included()
-      : excludedByUser('sync.availability.quickLinksScopeDisabled')
-  if (key === 'notes')
-    return context.scope.notes ? included() : excludedByUser('sync.availability.notesScopeDisabled')
-  if (key === 'customSearchEngines')
-    return context.scope.customSearchEngines
-      ? included()
-      : excludedByUser('sync.availability.searchEnginesScopeDisabled')
-  if (key === 'ui.language' || key === 'ui.colorMode')
-    return context.scope.uiPreferences
-      ? included()
-      : excludedByUser('sync.availability.uiScopeDisabled')
-  if (key === 'searchHistory') return excludedByDesign('sync.availability.searchHistoryLocal')
-  if (key === 'blockedTopSites') {
-    return context.scope.blockedTopSites
-      ? included()
-      : excludedByUser('sync.availability.blockedTopSitesScopeDisabled')
-  }
-  if (key === 'onlineWallpaperUrl') {
-    return context.scope.onlineWallpaperUrl
-      ? included()
-      : excludedByUser('sync.availability.onlineWallpaperUrlScopeDisabled')
-  }
-  if (key === 'userIcons') {
-    return context.scope.userIcons &&
-      (context.scope.quickLinks || context.scope.customSearchEngines)
-      ? included()
-      : excludedByUser('sync.availability.userIconsScopeDisabled')
+  const excludedReason = EXCLUDED_BY_DESIGN_REASONS[key]
+  if (excludedReason) return excludedByDesign(excludedReason)
+  const scopeRule = SCOPE_AVAILABILITY_RULES[key]
+  if (scopeRule) {
+    return scopeRule.enabled(context.scope) ? included() : excludedByUser(scopeRule.reasonKey)
   }
   if (key === 'wallpaper.light' || key === 'wallpaper.dark') {
     return wallpaperAvailability(key === 'wallpaper.light' ? 'light' : 'dark', context)
-  }
-  if (key === 'faviconCache') {
-    return excludedByDesign('sync.availability.faviconCacheLocal')
-  }
-  if (key === 'bookmarks') {
-    return excludedByDesign('sync.availability.bookmarksBrowserManaged')
-  }
-  if (key === 'onlineWallpaperCache') {
-    return excludedByDesign('sync.availability.onlineWallpaperCacheLocal')
   }
   return permissionAvailability(
     key === 'permission.monet' ? 'monet' : key === 'permission.favicon' ? 'favicon' : 'wallpaper',
@@ -196,16 +206,14 @@ export function toSyncQuickLinks(
 ): SyncQuickLinksDataV1 {
   const groups = data.groups?.length ? data.groups : []
   const sourceItems = groups.length ? groups.flatMap((group) => group.items) : data.items
-  const items = new Map<string, CapturableQuickLink & { id: string }>()
+  const seenIds = new Set<string>()
+  const items: SyncQuickLinksDataV1['items'] = []
 
   for (const item of sourceItems) {
     if (!item.id) throw new Error('Quick Link is missing its stable ID')
-    if (items.has(item.id)) throw new Error(`Duplicate Quick Link ID: ${item.id}`)
-    items.set(item.id, { ...item, id: item.id })
-  }
-
-  return {
-    items: [...items.values()].map((item) => ({
+    if (seenIds.has(item.id)) throw new Error(`Duplicate Quick Link ID: ${item.id}`)
+    seenIds.add(item.id)
+    items.push({
       id: item.id,
       url: item.url,
       title: item.title,
@@ -213,7 +221,11 @@ export function toSyncQuickLinks(
       ...(includeUserSelectedIcons && item.faviconSource === 'user-selected' && item.favicon
         ? { favicon: item.favicon }
         : {}),
-    })),
+    })
+  }
+
+  return {
+    items,
     rootOrder: groups.length ? [] : data.items.map((item) => item.id!),
     groups: groups.map((group) => ({
       id: group.id,

@@ -6,13 +6,20 @@ import { SYNC_SCOPE_KEYS } from './domains.ts'
 import { pickSyncSettings } from './settingsWhitelist.ts'
 import { normalizeSnapshotOrder } from './snapshotOrder.ts'
 import type { SyncSnapshotV1 } from './types.ts'
-import { validateSyncSnapshot } from './validation.ts'
+import { validateStoredSyncSnapshot } from './validation.ts'
 import { requireSupportedSource, type SyncSource } from './version.ts'
 
+function cloneField<V>(value: V): V {
+  return value !== null && typeof value === 'object' ? structuredClone(value) : value
+}
+
 function fields<T extends object>(value: T, keys: readonly (keyof T)[]): T {
-  return Object.fromEntries(
-    keys.filter((key) => value[key] !== undefined).map((key) => [key, structuredClone(value[key])]),
-  ) as T
+  const result = {} as T
+  for (const key of keys) {
+    const item = value[key]
+    if (item !== undefined) result[key] = cloneField(item)
+  }
+  return result
 }
 
 /** 原始传输内容/hash 已验证后，生成只包含当前结构的工作副本。 */
@@ -79,7 +86,7 @@ export function decodeSyncSnapshot(
   snapshot.inlineImages = value.inlineImages
   pruneInlineImages(snapshot)
   if (snapshot.notes) assertNoteSnapshotSize({ notes: snapshot.notes.items })
-  const validation = validateSyncSnapshot(snapshot)
+  const validation = validateStoredSyncSnapshot(snapshot)
   if (!validation.ok) {
     if (validation.error === 'Sync snapshot is too large')
       throw new NoteSaveError('snapshotTooLarge')

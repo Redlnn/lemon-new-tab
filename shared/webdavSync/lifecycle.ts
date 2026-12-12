@@ -1,12 +1,13 @@
 import { SYNC_ENTITIES } from './domains.ts'
 import type { SyncSnapshotV1, TombstoneV1 } from './types.ts'
 
+export const DAY_MS = 24 * 60 * 60 * 1000
 export const TOMBSTONE_RETENTION_DAYS = 180
 export const HISTORY_RETENTION_DAYS = 180
+export const HISTORY_RETENTION_MS = HISTORY_RETENTION_DAYS * DAY_MS
 export const MAX_HISTORY_VERSIONS = 10
 export const MIN_COMPLETE_HISTORY_VERSIONS = 2
-export const ORPHAN_RESOURCE_GRACE_MS = 24 * 60 * 60 * 1000
-const DAY_MS = 24 * 60 * 60 * 1000
+export const ORPHAN_RESOURCE_GRACE_MS = DAY_MS
 const ENTITY_TYPES = new Set<string>(SYNC_ENTITIES.map(({ type }) => type))
 
 export function createTombstone(

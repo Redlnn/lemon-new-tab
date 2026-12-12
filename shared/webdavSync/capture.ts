@@ -1,6 +1,7 @@
-import { isPlainRecord, sha256Hex, utf8Encoder } from '../json.ts'
+import { sha256Hex, utf8Encoder } from '../json.ts'
 import { projectNote } from '../notes/model.ts'
 
+import { collectInlineImageRefs } from './apply.ts'
 import {
   MAX_SYNC_INLINE_IMAGE_BYTES,
   MAX_SYNC_INLINE_IMAGES_BYTES,
@@ -19,12 +20,9 @@ import type {
 } from './types.ts'
 
 function onlineWallpaperUrl(settings: unknown): string | undefined {
-  if (!isPlainRecord(settings)) return undefined
-  const { background } = settings
-  if (!isPlainRecord(background)) return undefined
-  const { online } = background
-  if (!isPlainRecord(online)) return undefined
-  return typeof online.url === 'string' ? online.url : undefined
+  const url = (settings as { background?: { online?: { url?: unknown } } } | null | undefined)
+    ?.background?.online?.url
+  return typeof url === 'string' ? url : undefined
 }
 
 export function captureSyncSnapshot(context: CaptureContext): SyncSnapshotV1 {
@@ -142,8 +140,10 @@ export async function deduplicateInlineImages(
   })
   const unique = new Map<string, ImageCandidate>()
   const owners = new Map<string, ImageCandidate[]>()
+  const sizes = new Map<string, number>()
   for (const candidate of valid) {
     unique.set(candidate.hash, candidate)
+    sizes.set(candidate.hash, candidate.bytes)
     const references = owners.get(candidate.hash) ?? []
     references.push(candidate)
     owners.set(candidate.hash, references)
@@ -153,7 +153,6 @@ export async function deduplicateInlineImages(
     else candidate.owner.iconHash = candidate.hash
   }
   const counts = new Map<string, number>()
-  const sizes = new Map<string, number>()
   let total = 0
   const retain = (hash: string) => {
     const count = counts.get(hash) ?? 0
@@ -202,9 +201,8 @@ export async function inlineImageHashesAreValid(snapshot: SyncSnapshotV1): Promi
   for (const [hash, value] of Object.entries(images)) {
     if ((await sha256Hex(value)) !== hash) return false
   }
-  const references = [
-    ...(snapshot.quickLinks?.items.map((item) => item.faviconHash) ?? []),
-    ...(snapshot.customSearchEngines?.items.map((item) => item.iconHash) ?? []),
-  ].filter((hash): hash is string => Boolean(hash))
-  return references.every((hash) => Object.hasOwn(images, hash))
+  for (const hash of collectInlineImageRefs(snapshot)) {
+    if (!Object.hasOwn(images, hash)) return false
+  }
+  return true
 }

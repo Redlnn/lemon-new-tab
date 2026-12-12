@@ -7,6 +7,7 @@ import {
   MAX_SYNC_SNAPSHOT_BYTES,
   MAX_SYNC_WALLPAPER_BYTES,
 } from './catalog.ts'
+import { SYNC_SCOPE_KEYS } from './domains.ts'
 import { pickSyncSettings } from './settingsWhitelist.ts'
 import type {
   AssetReferenceV1,
@@ -25,7 +26,8 @@ export const MAX_STORED_REVISION_BYTES = MAX_REVISION_BYTES + 64 * 1024
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+export const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const HASH_PATTERN = /^[0-9a-f]{64}$/i
 const REVISION_REASONS = new Set<SyncRevisionReason>([
   'initial',
@@ -36,7 +38,7 @@ const REVISION_REASONS = new Set<SyncRevisionReason>([
   'import',
 ])
 
-function isUuid(value: unknown): value is string {
+export function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID_PATTERN.test(value)
 }
 
@@ -120,10 +122,7 @@ function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>):
         isPlainRecord(group) &&
         isEntityId(group.id) &&
         typeof group.name === 'string' &&
-        Array.isArray(group.itemIds) &&
-        group.itemIds.every(isEntityId) &&
-        new Set(group.itemIds).size === group.itemIds.length &&
-        group.itemIds.every((id) => itemIds.has(id)),
+        isUniqueIdList(group.itemIds, itemIds),
     )
   ) {
     return false
@@ -205,6 +204,18 @@ function isBlockedTopSites(value: unknown): boolean {
   })
 }
 
+function isWallpaperBlobMeta(value: Record<string, unknown>): boolean {
+  return (
+    typeof value.size === 'number' &&
+    Number.isSafeInteger(value.size) &&
+    value.size >= 0 &&
+    value.size <= MAX_SYNC_WALLPAPER_BYTES &&
+    typeof value.mimeType === 'string' &&
+    value.mimeType.startsWith('image/') &&
+    isHash(value.sha256)
+  )
+}
+
 function isWallpaper(value: unknown): boolean {
   return (
     isPlainRecord(value) &&
@@ -212,31 +223,19 @@ function isWallpaper(value: unknown): boolean {
     /^[a-zA-Z0-9_-]+$/.test(value.id) &&
     typeof value.assetId === 'string' &&
     /^sha256-[0-9a-f]{64}$/i.test(value.assetId) &&
-    typeof value.size === 'number' &&
-    Number.isSafeInteger(value.size) &&
-    value.size >= 0 &&
-    value.size <= MAX_SYNC_WALLPAPER_BYTES &&
-    typeof value.mimeType === 'string' &&
-    value.mimeType.startsWith('image/') &&
-    isHash(value.sha256) &&
+    isWallpaperBlobMeta(value) &&
     value.assetId === `sha256-${value.sha256}`
   )
 }
 
 function isWallpaperGroup(value: unknown): boolean {
-  if (
-    !isPlainRecord(value) ||
-    !Array.isArray(value.items) ||
-    !value.items.every(isWallpaper) ||
-    !Array.isArray(value.order)
-  )
+  if (!isPlainRecord(value) || !Array.isArray(value.items) || !value.items.every(isWallpaper))
     return false
-  const ids = new Set(value.items.map((item) => (item as { id: string }).id))
+  const typedItems = value.items as Array<{ id: string }>
+  if (!hasUniqueIds(typedItems)) return false
+  const ids = new Set(typedItems.map((item) => item.id))
   return (
-    ids.size === value.items.length &&
-    value.order.length === ids.size &&
-    new Set(value.order).size === ids.size &&
-    value.order.every((id) => typeof id === 'string' && ids.has(id)) &&
+    hasExactOrder(value.order, ids) &&
     typeof value.fixedId === 'string' &&
     (!value.fixedId || ids.has(value.fixedId))
   )
@@ -255,19 +254,10 @@ function isWallpapers(value: unknown): boolean {
 
 export function isSyncScope(value: unknown): value is SyncScopePreferences {
   if (!isPlainRecord(value)) return false
-  const keys: Array<Exclude<keyof SyncScopePreferences, 'notes'>> = [
-    'settings',
-    'quickLinks',
-    'customSearchEngines',
-    'uiPreferences',
-    'blockedTopSites',
-    'wallpapers',
-    'onlineWallpaperUrl',
-    'userIcons',
-  ]
-  return (
-    keys.every((key) => typeof value[key] === 'boolean') &&
-    (value.notes === undefined || typeof value.notes === 'boolean')
+  return SYNC_SCOPE_KEYS.every((key) =>
+    key === 'notes'
+      ? value[key] === undefined || typeof value[key] === 'boolean'
+      : typeof value[key] === 'boolean',
   )
 }
 
@@ -359,13 +349,7 @@ function isAsset(value: unknown): value is AssetReferenceV1 {
     isEntityId(value.id) &&
     isSafeRelativePath(value.path) &&
     (value.role === 'wallpaper-dark' || value.role === 'wallpaper-light') &&
-    typeof value.size === 'number' &&
-    Number.isSafeInteger(value.size) &&
-    value.size >= 0 &&
-    value.size <= MAX_SYNC_WALLPAPER_BYTES &&
-    typeof value.mimeType === 'string' &&
-    value.mimeType.startsWith('image/') &&
-    isHash(value.sha256)
+    isWallpaperBlobMeta(value)
   )
 }
 

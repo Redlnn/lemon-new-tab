@@ -1,9 +1,14 @@
 import { canonicalize, isJsonObject, jsonEquals, stringArraysEqual } from '../json.ts'
 import { folderKey, linkKey, topSitesFolderKey } from '../quickLinks/folderViewOrder.ts'
 
+import { pruneInlineImages } from './apply.ts'
 import { SYNC_ENTITIES } from './domains.ts'
 import { pruneExpiredTombstones } from './lifecycle.ts'
-import { normalizeRemoteSyncSettings, pickSyncSettings } from './settingsWhitelist.ts'
+import {
+  completeSyncSettings,
+  mergeProjectedSettings,
+  pickSyncSettings,
+} from './settingsWhitelist.ts'
 import { normalizeSnapshotOrder } from './snapshotOrder.ts'
 import type {
   JsonObject,
@@ -427,9 +432,11 @@ function mergeOptional(
         conflicts,
       )
       const validIds = new Set(items.map((item) => item.id))
+      const oursOrderSet = new Set(ours.order)
+      const theirsOrderSet = new Set(theirs.order)
       const sharedIds = new Set(
         before.order.filter(
-          (id) => validIds.has(id) && ours.order.includes(id) && theirs.order.includes(id),
+          (id) => validIds.has(id) && oursOrderSet.has(id) && theirsOrderSet.has(id),
         ),
       )
       const order = mergeOrder(
@@ -453,13 +460,20 @@ function mergeOptional(
         : ours.fixedId || theirs.fixedId
       // 新增项保留在所属列表的相邻项旁，不能因三方合并被统一挪到末尾。
       const mergedOrder = [...order]
+      const mergedSet = new Set(mergedOrder)
       for (const sequence of [ours.order, theirs.order]) {
-        for (const [index, id] of sequence.entries()) {
-          if (!validIds.has(id) || mergedOrder.includes(id)) continue
-          const next = sequence
-            .slice(index + 1)
-            .find((candidate) => mergedOrder.includes(candidate))
+        for (let index = 0; index < sequence.length; index += 1) {
+          const id = sequence[index]!
+          if (!validIds.has(id) || mergedSet.has(id)) continue
+          let next: string | undefined
+          for (let cursor = index + 1; cursor < sequence.length; cursor += 1) {
+            if (mergedSet.has(sequence[cursor]!)) {
+              next = sequence[cursor]
+              break
+            }
+          }
           mergedOrder.splice(next ? mergedOrder.indexOf(next) : mergedOrder.length, 0, id)
+          mergedSet.add(id)
         }
       }
       wallpapers[variant] = {
@@ -524,18 +538,20 @@ export function mergeSyncSnapshots(
   remote = normalizeSnapshotOrder(remote)
   const conflicts: SyncConflict[] = []
   const hasSettings = Boolean(base.settings || local.settings || remote.settings)
-  const settings = hasSettings
-    ? pickSyncSettings(
-        mergeJson(
-          'settings',
-          'settings',
-          pickSyncSettings(base.settings ?? {}),
-          normalizeRemoteSyncSettings(base.settings ?? {}, local.settings ?? {}),
-          normalizeRemoteSyncSettings(base.settings ?? {}, remote.settings ?? {}),
-          conflicts,
-        ) as JsonObject,
-      )
-    : undefined
+  let settings: JsonValue | undefined
+  if (hasSettings) {
+    const baseSettings = pickSyncSettings(base.settings ?? {})
+    const completeBase = completeSyncSettings(base.settings ?? {})
+    const localSettings = mergeProjectedSettings(
+      structuredClone(completeBase),
+      pickSyncSettings(local.settings ?? {}),
+    )
+    const remoteSettings = mergeProjectedSettings(
+      completeBase,
+      pickSyncSettings(remote.settings ?? {}),
+    )
+    settings = mergeJson('settings', 'settings', baseSettings, localSettings, remoteSettings, conflicts)
+  }
   const ui = mergeJson('ui', 'ui', base.ui, local.ui, remote.ui, conflicts)
   const scope = { ...local.scope }
   const quickLinks =
@@ -617,17 +633,7 @@ export function mergeSyncSnapshots(
           )
       }
     }
-  const usedImages = new Set(
-    [
-      ...(snapshot.quickLinks?.items.map((item) => item.faviconHash) ?? []),
-      ...(snapshot.customSearchEngines?.items.map((item) => item.iconHash) ?? []),
-    ].filter((hash): hash is string => Boolean(hash)),
-  )
-  const images = { ...base.inlineImages, ...local.inlineImages, ...remote.inlineImages }
-  snapshot.inlineImages = Object.fromEntries(
-    Object.entries(images).filter(([hash]) => usedImages.has(hash)),
-  )
-  if (Object.keys(snapshot.inlineImages).length === 0) delete snapshot.inlineImages
+  pruneInlineImages(snapshot, base, local, remote)
   if (!snapshot.optional) delete snapshot.optional
   snapshot = normalizeSnapshotOrder(snapshot)
   return {

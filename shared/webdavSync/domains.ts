@@ -17,6 +17,10 @@ export const SYNC_DOMAINS = [
 }[]
 
 export const SYNC_SCOPE_KEYS = SYNC_DOMAINS.map(({ id }) => id)
+
+export function syncScopeLabelKey(key: string): string {
+  return key === 'quickLinks' ? 'quickLinks.title' : `webdavSync.scope.${key}`
+}
 export const SYNC_DATA_KEYS = new Set<string>(
   SYNC_DOMAINS.flatMap(({ storageKey }) => (storageKey ? [storageKey] : [])),
 )

@@ -248,14 +248,33 @@ function preserveEntityIcons(result: SyncSnapshotV1, baseline: SyncSnapshotV1): 
   }
 }
 
-export function pruneInlineImages(snapshot: SyncSnapshotV1, baseline?: SyncSnapshotV1): void {
-  const used = new Set(
-    [
-      ...(snapshot.quickLinks?.items.map((item) => item.faviconHash) ?? []),
-      ...(snapshot.customSearchEngines?.items.map((item) => item.iconHash) ?? []),
-    ].filter((hash): hash is string => Boolean(hash)),
-  )
-  const available = { ...baseline?.inlineImages, ...snapshot.inlineImages }
+export function collectInlineImageRefs(snapshot: SyncSnapshotV1): Set<string> {
+  const used = new Set<string>()
+  for (const item of snapshot.quickLinks?.items ?? []) {
+    if (item.faviconHash) used.add(item.faviconHash)
+  }
+  for (const item of snapshot.customSearchEngines?.items ?? []) {
+    if (item.iconHash) used.add(item.iconHash)
+  }
+  return used
+}
+
+export function stripSnapshotWallpapers(snapshot: SyncSnapshotV1): void {
+  if (!snapshot.optional?.wallpapers) return
+  delete snapshot.optional.wallpapers
+  if (Object.keys(snapshot.optional).length === 0) delete snapshot.optional
+}
+
+export function pruneInlineImages(
+  snapshot: SyncSnapshotV1,
+  ...sources: readonly (Pick<SyncSnapshotV1, 'inlineImages'> | undefined)[]
+): void {
+  const used = collectInlineImageRefs(snapshot)
+  const available: Record<string, string> = {}
+  for (const source of sources) {
+    if (source?.inlineImages) Object.assign(available, source.inlineImages)
+  }
+  if (snapshot.inlineImages) Object.assign(available, snapshot.inlineImages)
   const images = Object.fromEntries(Object.entries(available).filter(([hash]) => used.has(hash)))
   if (Object.keys(images).length) snapshot.inlineImages = images
   else delete snapshot.inlineImages
@@ -289,33 +308,47 @@ export function expectedAppliedSnapshot(
   beforeApply: SyncSnapshotV1,
   target: SyncSnapshotV1,
 ): SyncSnapshotV1 {
-  const result = preserveExcludedScope(beforeApply, target, target.scope)
-  if (target.scope.quickLinks && target.quickLinks) copyCategory(result, target, 'quickLinks')
-  if (target.scope.notes && target.notes) copyCategory(result, target, 'notes')
-  if (target.scope.customSearchEngines && target.customSearchEngines)
-    copyCategory(result, target, 'customSearchEngines')
-  if (target.scope.uiPreferences && target.ui) copyCategory(result, target, 'ui')
-  if (!target.scope.userIcons) preserveEntityIcons(result, beforeApply)
-  result.inlineImages = { ...beforeApply.inlineImages, ...target.inlineImages }
-  for (const key of ['blockedTopSites', 'onlineWallpaperUrl'] as const) {
-    preserveOptionalField(
-      result,
-      target,
-      key,
-      target.scope[key] && target.optional?.[key] !== undefined,
-    )
+  const scope = { ...target.scope }
+  const result: SyncSnapshotV1 = { scope }
+
+  const pickCategory = <K extends 'quickLinks' | 'notes' | 'customSearchEngines' | 'ui'>(
+    key: K,
+    enabled: boolean,
+  ) => {
+    const value = target[key] !== undefined ? target[key] : enabled ? beforeApply[key] : undefined
+    if (value !== undefined) result[key] = structuredClone(value) as SyncSnapshotV1[K]
   }
-  if (target.scope.wallpapers && target.optional?.wallpapers) {
-    result.optional ??= {}
-    result.optional.wallpapers = structuredClone(target.optional.wallpapers)
-  }
-  if (target.scope.settings) {
-    const targetSettings = target.settings ?? {}
-    const settings = mergeSyncSettingValues(beforeApply.settings ?? {}, targetSettings)
+  pickCategory('quickLinks', scope.quickLinks)
+  pickCategory('notes', scope.notes)
+  pickCategory('customSearchEngines', scope.customSearchEngines)
+  pickCategory('ui', scope.uiPreferences)
+
+  if (scope.settings) {
+    const settings = mergeSyncSettingValues(beforeApply.settings ?? {}, target.settings ?? {})
     if (Object.keys(settings).length) result.settings = settings
-    else delete result.settings
+  } else if (target.settings !== undefined) {
+    result.settings = pickSyncSettings(target.settings)
   }
-  pruneInlineImages(result)
+
+  for (const key of ['blockedTopSites', 'onlineWallpaperUrl', 'wallpapers'] as const) {
+    const value =
+      target.optional?.[key] !== undefined
+        ? target.optional[key]
+        : scope[key]
+          ? beforeApply.optional?.[key]
+          : undefined
+    if (value !== undefined) {
+      result.optional ??= {}
+      result.optional[key] = structuredClone(value) as never
+    }
+  }
+
+  if (!scope.userIcons) {
+    preserveEntityIcons(result, beforeApply)
+  } else if (!scope.quickLinks && !scope.customSearchEngines) {
+    preserveEntityIcons(result, target)
+  }
+  pruneInlineImages(result, beforeApply, target)
   return normalizeSnapshotOrder(result)
 }
 
@@ -328,9 +361,8 @@ export function preserveBaselineWallpapers(
   if (wallpapers) {
     result.optional ??= {}
     result.optional.wallpapers = structuredClone(wallpapers)
-  } else if (result.optional?.wallpapers) {
-    delete result.optional.wallpapers
-    if (Object.keys(result.optional).length === 0) delete result.optional
+  } else {
+    stripSnapshotWallpapers(result)
   }
   return normalizeSnapshotOrder(result)
 }

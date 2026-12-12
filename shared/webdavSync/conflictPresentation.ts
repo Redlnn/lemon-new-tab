@@ -5,6 +5,7 @@ import {
 } from '../searchSuggestionProviders.ts'
 import type { SettingPath } from '../settings/paths.ts'
 
+import { syncScopeLabelKey } from './domains.ts'
 import type { JsonValue, SyncConflict, SyncSnapshotV1 } from './types.ts'
 
 export type ConflictTranslator = {
@@ -246,8 +247,8 @@ export function displaySyncCategory(
   return t(`webdavSync.conflicts.categories.${category}`)
 }
 
-function displayScopeLabel(key: string, t: ConflictTranslator): string {
-  return key === 'quickLinks' ? t('quickLinks.title') : t(`webdavSync.scope.${key}`)
+export function displayScopeLabel(key: string, t: ConflictTranslator): string {
+  return t(syncScopeLabelKey(key))
 }
 
 function quickLinkTitle(
@@ -480,9 +481,18 @@ function displayBackgroundType(value: JsonValue, t: ConflictTranslator): string 
   return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
 }
 
+let cachedLanguageNames: { locale: string; display: Intl.DisplayNames } | undefined
+
 function displayLanguage(value: JsonValue): string {
   if (typeof value !== 'string') return String(value)
-  return new Intl.DisplayNames([navigator.language], { type: 'language' }).of(value) ?? value
+  const locale = navigator.language
+  if (cachedLanguageNames?.locale !== locale) {
+    cachedLanguageNames = {
+      locale,
+      display: new Intl.DisplayNames([locale], { type: 'language' }),
+    }
+  }
+  return cachedLanguageNames.display.of(value) ?? value
 }
 
 function stringField(

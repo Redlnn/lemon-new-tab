@@ -40,6 +40,84 @@ export function normalizeSyncQuickLinks(links: SyncQuickLinksDataV1): SyncQuickL
   }
 }
 
+function cleanOrder(order: readonly string[], validIds: ReadonlySet<string>): string[] {
+  const result: string[] = []
+  const seen = new Set<string>()
+  for (const id of order) {
+    if (validIds.has(id) && !seen.has(id)) {
+      seen.add(id)
+      result.push(id)
+    }
+  }
+  if (seen.size < validIds.size) {
+    result.push(...[...validIds].filter((id) => !seen.has(id)).sort())
+  }
+  return result
+}
+
+export function repairWallpaperGroupOrders(snapshot: SyncSnapshotV1): void {
+  for (const variant of ['light', 'dark'] as const) {
+    const group = snapshot.optional?.wallpapers?.[variant]
+    if (!group) continue
+    const ids = new Set(group.items.map((item) => item.id))
+    group.order = cleanOrder(group.order, ids)
+    if (!ids.has(group.fixedId)) group.fixedId = group.order[0] ?? ''
+  }
+}
+
+/** 清理冲突决议后可能残留的孤儿排序引用，替代昂贵的自我三路合并。 */
+export function repairSnapshotOrders(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
+  if (snapshot.quickLinks) {
+    const links = snapshot.quickLinks
+    const itemIds = new Set(links.items.map((item) => item.id))
+    const groupIds = new Set(links.groups.map((group) => group.id))
+    links.groupOrder = cleanOrder(links.groupOrder, groupIds)
+    const assigned = new Set<string>()
+    for (const group of links.groups) {
+      const next: string[] = []
+      for (const id of group.itemIds) {
+        if (itemIds.has(id) && !assigned.has(id)) {
+          assigned.add(id)
+          next.push(id)
+        }
+      }
+      group.itemIds = next
+    }
+    const rootOrder: string[] = []
+    for (const id of links.rootOrder) {
+      if (itemIds.has(id) && !assigned.has(id)) {
+        assigned.add(id)
+        rootOrder.push(id)
+      }
+    }
+    if (assigned.size < itemIds.size) {
+      rootOrder.push(...[...itemIds].filter((id) => !assigned.has(id)).sort())
+    }
+    links.rootOrder = rootOrder
+    if (links.folderViewOrder !== undefined) {
+      if (links.groups.length) {
+        const defaultGroup = links.groups.find((group) => group.id === 'default')
+        const validFolderKeys = new Set([
+          ...[...(defaultGroup?.itemIds ?? []), ...rootOrder].map(linkKey),
+          ...links.groups
+            .filter((group) => group.id !== 'default')
+            .map((group) => folderKey(group.id)),
+          topSitesFolderKey,
+        ])
+        links.folderViewOrder = cleanOrder(links.folderViewOrder, validFolderKeys)
+      } else {
+        delete links.folderViewOrder
+      }
+    }
+  }
+  if (snapshot.customSearchEngines) {
+    const ids = new Set(snapshot.customSearchEngines.items.map((item) => item.id))
+    snapshot.customSearchEngines.order = cleanOrder(snapshot.customSearchEngines.order, ids)
+  }
+  repairWallpaperGroupOrders(snapshot)
+  return normalizeSnapshotOrder(snapshot)
+}
+
 /** 仅规范化工作副本；签名和哈希始终使用原始远端内容。 */
 export function normalizeSnapshotOrder(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
   return {

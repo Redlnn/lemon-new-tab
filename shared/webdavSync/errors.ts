@@ -69,3 +69,13 @@ export function webDavErrorKey(error: unknown): string {
     ? `webdavSync.setup.errors.${SETUP_ERROR_KEYS[category]}`
     : `webdavSync.errors.${category}`
 }
+
+export function formatWebDavError(
+  error: unknown,
+  t: {
+    (key: string): string
+    (key: string, options: { defaultValue: string }): string
+  },
+): string {
+  return t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') })
+}

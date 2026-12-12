@@ -7,7 +7,7 @@ export function pickSyncSettings(settings: unknown): JsonObject {
   return projectSettings(settings, { syncOnly: true }) as JsonObject
 }
 
-function completeSyncSettings(settings: unknown): JsonObject {
+export function completeSyncSettings(settings: unknown): JsonObject {
   return projectSettings(settings, { syncOnly: true, defaults: true }) as JsonObject
 }
 
@@ -25,7 +25,7 @@ export function syncWallpaperSettingsChanged(previous: unknown, next: unknown): 
 }
 
 /** Both trees are owned by the caller's projection. */
-function mergeProjectedSettings(target: JsonObject, incoming: JsonObject): JsonObject {
+export function mergeProjectedSettings(target: JsonObject, incoming: JsonObject): JsonObject {
   for (const [key, value] of Object.entries(incoming)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     const current = target[key]
@@ -43,9 +43,7 @@ export function applySyncSettings<T>(current: T, incoming: JsonObject): T {
 
 /** 缺少字段表示旧发布尚未携带，沿用比较基线；未知字段不会进入工作数据。 */
 export function normalizeRemoteSyncSettings(baseline: JsonObject, remote: JsonObject): JsonObject {
-  return pickSyncSettings(
-    mergeProjectedSettings(completeSyncSettings(baseline), pickSyncSettings(remote)),
-  )
+  return mergeProjectedSettings(completeSyncSettings(baseline), pickSyncSettings(remote))
 }
 
 /** 只合并同步字段，不引入完整设置或本机元数据。 */

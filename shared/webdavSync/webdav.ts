@@ -11,18 +11,19 @@ import {
 } from '../json.ts'
 
 import { classifyWebDavAddress } from './address.ts'
-import { MAX_PBKDF2_ITERATIONS, MIN_PBKDF2_ITERATIONS } from './crypto.ts'
+import { MAX_SYNC_WALLPAPER_BYTES } from './catalog.ts'
+import { bytesToBase64, MAX_PBKDF2_ITERATIONS, MIN_PBKDF2_ITERATIONS } from './crypto.ts'
 import { WebDavError } from './errors.ts'
 import {
-  HISTORY_RETENTION_DAYS,
+  HISTORY_RETENTION_MS,
   MAX_HISTORY_VERSIONS,
   MIN_COMPLETE_HISTORY_VERSIONS,
   ORPHAN_RESOURCE_GRACE_MS,
 } from './lifecycle.ts'
 import type { AssetReferenceV1, CommitRecordV1, SyncRevisionV1, VaultMetadataV1 } from './types.ts'
 import {
+  isUuid,
   MAX_METADATA_BYTES,
-  MAX_REVISION_BYTES,
   MAX_STORED_REVISION_BYTES,
   validateCommitRecord,
   validateSyncRevision,
@@ -34,7 +35,6 @@ const METADATA_TIMEOUT_MS = 30_000
 const ASSET_TIMEOUT_MS = 120_000
 const MAX_REDIRECTS = 3
 const PRODUCT_ID = 'lemon-new-tab'
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 export interface WebDavConnection {
   baseUrl: string
@@ -138,10 +138,7 @@ export function resolveWebDavRedirect(source: URL, value: string): URL {
 }
 
 function encodeBasicCredentials(username: string, password: string): string {
-  const bytes = utf8Encoder.encode(`${username}:${password}`)
-  let binary = ''
-  for (const byte of bytes) binary += String.fromCharCode(byte)
-  return `Basic ${btoa(binary)}`
+  return `Basic ${bytesToBase64(utf8Encoder.encode(`${username}:${password}`))}`
 }
 
 function toRelativePath(path: string): string {
@@ -210,9 +207,10 @@ function directText(element: Element | undefined): string | undefined {
 }
 
 function firstDavElement(parent: Element, localName: string): Element | undefined {
-  const namespaced = parent.getElementsByTagNameNS('DAV:', localName)[0]
-  if (namespaced) return namespaced
-  return [...parent.getElementsByTagNameNS('*', localName)][0]
+  return (
+    parent.getElementsByTagNameNS('DAV:', localName)[0] ??
+    parent.getElementsByTagNameNS('*', localName)[0]
+  )
 }
 
 function parseMultiStatusResponses(xml: string): Element[] {
@@ -232,15 +230,11 @@ function parseMultiStatusResponses(xml: string): Element[] {
   if (document.documentElement?.localName !== 'multistatus') {
     throw new WebDavError('invalid-response', 'WebDAV returned no multistatus document')
   }
-  const responseElements = [
-    ...document.getElementsByTagNameNS('DAV:', 'response'),
-    ...document.getElementsByTagNameNS('*', 'response'),
-  ]
-  const uniqueElements = [...new Set(responseElements)]
-  if (uniqueElements.length > MAX_PROPFIND_ENTRIES) {
+  const elements = Array.from(document.getElementsByTagNameNS('*', 'response'))
+  if (elements.length > MAX_PROPFIND_ENTRIES) {
     throw new WebDavError('response-too-large', 'WebDAV directory contains too many entries')
   }
-  return uniqueElements
+  return elements
 }
 
 export function parseWebDavMultiStatus(xml: string, requestUrl: URL): WebDavEntry[] {
@@ -542,12 +536,46 @@ function normalizeVaultDirectory(directory: string): string {
   return normalized
 }
 
-function parseJson(bytes: Uint8Array, kind: string): unknown {
+export function parseJsonBytes(bytes: Uint8Array, kind: string): unknown {
   try {
     return JSON.parse(fatalUtf8Decoder.decode(bytes))
   } catch {
     throw new WebDavError('corrupted', `${kind} is not valid JSON`)
   }
+}
+
+async function hasMatchingIntegrity(
+  bytes: Uint8Array<ArrayBuffer>,
+  expectedSize: number,
+  expectedHash: string,
+): Promise<boolean> {
+  return bytes.byteLength === expectedSize && (await sha256Hex(bytes)) === expectedHash
+}
+
+function generationRelativePath(generationId: string, subPath = ''): string {
+  return subPath ? `generations/${generationId}/${subPath}` : `generations/${generationId}`
+}
+
+function revisionExtension(metadata: Pick<VaultMetadataV1, 'encrypted'>): 'bin' | 'json' {
+  return metadata.encrypted ? 'bin' : 'json'
+}
+
+export interface PreparedWallpaperBytes {
+  bytes: Uint8Array<ArrayBuffer>
+  mimeType: string
+  sha256: string
+}
+
+async function prepareWallpaperUpload(
+  blob: Blob,
+  precomputed?: PreparedWallpaperBytes,
+): Promise<PreparedWallpaperBytes> {
+  if (blob.size > MAX_SYNC_WALLPAPER_BYTES || !blob.type.toLowerCase().startsWith('image/')) {
+    throw new WebDavError('response-too-large', 'Wallpaper asset is unsupported or too large')
+  }
+  if (precomputed) return precomputed
+  const bytes = new Uint8Array(await blob.arrayBuffer())
+  return { bytes, mimeType: blob.type, sha256: await sha256Hex(bytes) }
 }
 
 function validateVaultMetadata(value: unknown): VaultMetadataV1 {
@@ -579,10 +607,8 @@ function validateVaultMetadata(value: unknown): VaultMetadataV1 {
         encryption.keyCheck.length <= 256
   const valid =
     record.formatVersion === 1 &&
-    typeof record.vaultId === 'string' &&
-    UUID_PATTERN.test(record.vaultId) &&
-    typeof record.generationId === 'string' &&
-    UUID_PATTERN.test(record.generationId) &&
+    isUuid(record.vaultId) &&
+    isUuid(record.generationId) &&
     typeof record.encrypted === 'boolean' &&
     validEncryption
   if (!valid) throw new WebDavError('corrupted', 'WebDAV ownership marker is invalid')
@@ -594,7 +620,10 @@ async function buildCommitRecord(
   revision: SyncRevisionV1,
   storedPayload: Uint8Array<ArrayBuffer>,
 ): Promise<CommitRecordV1> {
-  const revisionPath = `generations/${metadata.generationId}/revisions/${revision.revisionId}.${metadata.encrypted ? 'bin' : 'json'}`
+  const revisionPath = generationRelativePath(
+    metadata.generationId,
+    `revisions/${revision.revisionId}.${revisionExtension(metadata)}`,
+  )
   return {
     formatVersion: 1,
     vaultId: metadata.vaultId,
@@ -618,10 +647,17 @@ export class WebDavVaultRepository {
     this.directory = normalizeVaultDirectory(directory)
   }
 
+  private generationPath(metadata: VaultMetadataV1, subPath = ''): string {
+    return `${this.directory}/${generationRelativePath(metadata.generationId, subPath)}`
+  }
+
   async inspect(): Promise<WebDavVaultInspection> {
     try {
       const { bytes } = await this.client.get(`${this.directory}/vault.json`)
-      return { state: 'ready', metadata: validateVaultMetadata(parseJson(bytes, 'Vault marker')) }
+      return {
+        state: 'ready',
+        metadata: validateVaultMetadata(parseJsonBytes(bytes, 'Vault marker')),
+      }
     } catch (error) {
       if (!(error instanceof WebDavError) || error.category !== 'not-found') throw error
     }
@@ -640,9 +676,7 @@ export class WebDavVaultRepository {
   }
 
   async initialize(metadata: VaultMetadataV1): Promise<void> {
-    if (validateVaultMetadata(metadata).product !== PRODUCT_ID) {
-      throw new WebDavError('foreign-vault', 'WebDAV ownership marker is invalid')
-    }
+    validateVaultMetadata(metadata)
     const inspection = await this.inspect()
     if (inspection.state === 'ready') {
       if (inspection.metadata.vaultId !== metadata.vaultId) {
@@ -671,7 +705,7 @@ export class WebDavVaultRepository {
 
   async prepareGeneration(metadata: VaultMetadataV1): Promise<void> {
     validateVaultMetadata(metadata)
-    const generationRoot = `${this.directory}/generations/${metadata.generationId}`
+    const generationRoot = this.generationPath(metadata)
     await this.client.ensureCollection(`${generationRoot}/commits`)
     await this.client.ensureCollection(`${generationRoot}/revisions`)
     await this.client.ensureCollection(`${generationRoot}/assets`)
@@ -696,12 +730,12 @@ export class WebDavVaultRepository {
     if (revision.vaultId !== metadata.vaultId || revision.generationId !== metadata.generationId) {
       throw new WebDavError('corrupted', 'Revision does not belong to the active vault generation')
     }
-    if (storedPayload.byteLength > MAX_REVISION_BYTES + 64 * 1024) {
+    if (storedPayload.byteLength > MAX_STORED_REVISION_BYTES) {
       throw new WebDavError('response-too-large', 'Revision payload exceeds its size limit')
     }
 
     const commit = await buildCommitRecord(metadata, revision, storedPayload)
-    const commitPath = `${this.directory}/generations/${metadata.generationId}/commits/${revision.revisionId}.json`
+    const commitPath = this.generationPath(metadata, `commits/${revision.revisionId}.json`)
     await this.putImmutable(
       `${this.directory}/${commit.payloadPath}`,
       storedPayload,
@@ -731,16 +765,25 @@ export class WebDavVaultRepository {
     metadata: VaultMetadataV1,
     role: AssetReferenceV1['role'],
     blob: Blob,
+    precomputed?: PreparedWallpaperBytes,
   ): Promise<AssetReferenceV1> {
-    if (blob.size > 20 * 1024 * 1024 || !blob.type.toLowerCase().startsWith('image/')) {
-      throw new WebDavError('response-too-large', 'Wallpaper asset is unsupported or too large')
+    const prepared = await prepareWallpaperUpload(blob, precomputed)
+    const id = `sha256-${prepared.sha256}`
+    const path = generationRelativePath(metadata.generationId, `assets/${id}.blob`)
+    await this.putImmutable(
+      `${this.directory}/${path}`,
+      prepared.bytes,
+      prepared.sha256,
+      ASSET_TIMEOUT_MS,
+    )
+    return {
+      id,
+      path,
+      role,
+      size: prepared.bytes.byteLength,
+      mimeType: prepared.mimeType,
+      sha256: prepared.sha256,
     }
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    const sha256 = await sha256Hex(bytes)
-    const id = `sha256-${sha256}`
-    const path = `generations/${metadata.generationId}/assets/${id}.blob`
-    await this.putImmutable(`${this.directory}/${path}`, bytes, sha256, ASSET_TIMEOUT_MS)
-    return { id, path, role, size: bytes.byteLength, mimeType: blob.type, sha256 }
   }
 
   async publishEncryptedAsset(
@@ -749,27 +792,31 @@ export class WebDavVaultRepository {
     blob: Blob,
     storageId: string,
     storedPayload: Uint8Array<ArrayBuffer>,
+    precomputed?: PreparedWallpaperBytes,
   ): Promise<AssetReferenceV1> {
-    if (!metadata.encrypted || !UUID_PATTERN.test(storageId)) {
+    if (!metadata.encrypted || !isUuid(storageId)) {
       throw new WebDavError('invalid-response', 'Encrypted wallpaper target is invalid')
     }
-    if (blob.size > 20 * 1024 * 1024 || !blob.type.toLowerCase().startsWith('image/')) {
-      throw new WebDavError('response-too-large', 'Wallpaper asset is unsupported or too large')
-    }
-    if (storedPayload.byteLength > blob.size + 64 * 1024) {
+    const prepared = await prepareWallpaperUpload(blob, precomputed)
+    if (storedPayload.byteLength > prepared.bytes.byteLength + 64 * 1024) {
       throw new WebDavError('response-too-large', 'Encrypted wallpaper exceeds its size limit')
     }
-    const bytes = new Uint8Array(await blob.arrayBuffer())
-    const sha256 = await sha256Hex(bytes)
-    const id = `sha256-${sha256}`
-    const path = `generations/${metadata.generationId}/assets/${storageId}.bin`
+    const id = `sha256-${prepared.sha256}`
+    const path = generationRelativePath(metadata.generationId, `assets/${storageId}.bin`)
     await this.putImmutable(
       `${this.directory}/${path}`,
       storedPayload,
       await sha256Hex(storedPayload),
       ASSET_TIMEOUT_MS,
     )
-    return { id, path, role, size: bytes.byteLength, mimeType: blob.type, sha256 }
+    return {
+      id,
+      path,
+      role,
+      size: prepared.bytes.byteLength,
+      mimeType: prepared.mimeType,
+      sha256: prepared.sha256,
+    }
   }
 
   async readAsset(asset: AssetReferenceV1): Promise<Blob> {
@@ -778,7 +825,7 @@ export class WebDavVaultRepository {
       asset.size,
       ASSET_TIMEOUT_MS,
     )
-    if (bytes.byteLength !== asset.size || (await sha256Hex(bytes)) !== asset.sha256) {
+    if (!(await hasMatchingIntegrity(bytes, asset.size, asset.sha256))) {
       throw new WebDavError('corrupted', 'Wallpaper asset failed integrity validation')
     }
     return new Blob([bytes], { type: asset.mimeType })
@@ -803,10 +850,7 @@ export class WebDavVaultRepository {
       }
       throw error
     }
-    if (
-      bytes.byteLength !== commit.payloadSize ||
-      (await sha256Hex(bytes)) !== commit.payloadHash
-    ) {
+    if (!(await hasMatchingIntegrity(bytes, commit.payloadSize, commit.payloadHash))) {
       throw new WebDavError('corrupted', 'Committed revision payload failed integrity validation')
     }
     return bytes
@@ -824,24 +868,20 @@ export class WebDavVaultRepository {
     deviceId: string,
     bytes: Uint8Array<ArrayBuffer>,
   ): Promise<void> {
-    if (!UUID_PATTERN.test(deviceId) || bytes.byteLength > MAX_METADATA_BYTES) {
+    if (!isUuid(deviceId) || bytes.byteLength > MAX_METADATA_BYTES) {
       throw new WebDavError('invalid-response', 'Device record is invalid')
     }
-    const extension = metadata.encrypted ? 'bin' : 'json'
-    const path = `${this.directory}/generations/${metadata.generationId}/devices/${deviceId}.${extension}`
+    const path = this.generationPath(metadata, `devices/${deviceId}.${revisionExtension(metadata)}`)
     await this.client.put(path, bytes, { timeoutMs: METADATA_TIMEOUT_MS })
     const stored = await this.client.get(path, bytes.byteLength, METADATA_TIMEOUT_MS)
-    if (
-      stored.bytes.byteLength !== bytes.byteLength ||
-      (await sha256Hex(stored.bytes)) !== (await sha256Hex(bytes))
-    ) {
+    if (!sameBytes(stored.bytes, bytes)) {
       throw new WebDavError('corrupted', 'Device record could not be verified')
     }
   }
 
   async listDevicePayloads(metadata: VaultMetadataV1): Promise<StoredDevicePayload[]> {
-    const root = `${this.directory}/generations/${metadata.generationId}/devices`
-    const extension = metadata.encrypted ? 'bin' : 'json'
+    const root = this.generationPath(metadata, 'devices')
+    const extension = revisionExtension(metadata)
     const entries = (await this.client.list(root)).filter(
       (entry) => !entry.isCollection && entry.name.endsWith(`.${extension}`),
     )
@@ -849,19 +889,17 @@ export class WebDavVaultRepository {
     const result: StoredDevicePayload[] = []
     for (const entry of entries) {
       const deviceId = entry.name.slice(0, -(extension.length + 1))
-      if (!UUID_PATTERN.test(deviceId)) {
+      if (!isUuid(deviceId)) {
         throw new WebDavError('corrupted', 'Device record name is invalid')
       }
-      const stored = await this.client.get(`${root}/${entry.name}`, MAX_METADATA_BYTES)
-      const bytes = new Uint8Array(stored.bytes.byteLength)
-      bytes.set(stored.bytes)
+      const { bytes } = await this.client.get(`${root}/${entry.name}`, MAX_METADATA_BYTES)
       result.push({ bytes, deviceId })
     }
     return result
   }
 
   async listCommits(metadata: VaultMetadataV1): Promise<CommitRecordV1[]> {
-    const path = `${this.directory}/generations/${metadata.generationId}/commits`
+    const path = this.generationPath(metadata, 'commits')
     const entries = await this.client.list(path).catch(async (error) => {
       if (!(error instanceof WebDavError) || error.category !== 'not-found') throw error
       await this.prepareVaultDirectories(metadata)
@@ -871,7 +909,7 @@ export class WebDavVaultRepository {
     const commits: CommitRecordV1[] = []
     for (const entry of files) {
       const { bytes } = await this.client.get(`${path}/${entry.name}`)
-      const raw = parseJson(bytes, 'Commit record')
+      const raw = parseJsonBytes(bytes, 'Commit record')
       if (isPlainRecord(raw) && typeof raw.formatVersion === 'number' && raw.formatVersion > 1) {
         throw new WebDavError('format-too-new', 'Commit format is newer than this extension')
       }
@@ -883,7 +921,10 @@ export class WebDavVaultRepository {
       ) {
         throw new WebDavError('corrupted', 'Commit record belongs to another vault generation')
       }
-      const expectedPayloadPath = `generations/${metadata.generationId}/revisions/${validation.value.revisionId}.${metadata.encrypted ? 'bin' : 'json'}`
+      const expectedPayloadPath = generationRelativePath(
+        metadata.generationId,
+        `revisions/${validation.value.revisionId}.${revisionExtension(metadata)}`,
+      )
       if (
         entry.name !== `${validation.value.revisionId}.json` ||
         validation.value.payloadPath !== expectedPayloadPath ||
@@ -941,10 +982,10 @@ export class WebDavVaultRepository {
   }
 
   async deleteRevision(metadata: VaultMetadataV1, revisionId: string): Promise<void> {
-    const root = `${this.directory}/generations/${metadata.generationId}`
+    const root = this.generationPath(metadata)
     await this.client.delete(`${root}/commits/${revisionId}.json`, true)
     await this.client.delete(
-      `${root}/revisions/${revisionId}.${metadata.encrypted ? 'bin' : 'json'}`,
+      `${root}/revisions/${revisionId}.${revisionExtension(metadata)}`,
       true,
     )
   }
@@ -966,17 +1007,15 @@ export class WebDavVaultRepository {
       return
     }
 
-    const root = `${this.directory}/generations/${metadata.generationId}`
+    const root = this.generationPath(metadata)
     const commitEntries = (await this.client.list(`${root}/commits`)).filter(
       (entry) => !entry.isCollection && entry.name.endsWith('.json'),
     )
     const commitEntryById = new Map(commitEntries.map((entry) => [entry.name.slice(0, -5), entry]))
-    const before = await this.listCommits(metadata)
     const expectedIds = new Set(revisions.map((revision) => revision.revisionId))
     if (
-      before.length !== expectedIds.size ||
-      before.some((commit) => !expectedIds.has(commit.revisionId)) ||
-      commitEntryById.size !== expectedIds.size
+      commitEntryById.size !== expectedIds.size ||
+      [...expectedIds].some((id) => !commitEntryById.has(id))
     ) {
       return
     }
@@ -1007,7 +1046,7 @@ export class WebDavVaultRepository {
     const countKeep = new Set(
       ordered.slice(0, MAX_HISTORY_VERSIONS).map((revision) => revision.revisionId),
     )
-    const cutoff = Date.now() - HISTORY_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    const cutoff = Date.now() - HISTORY_RETENTION_MS
     const removing: string[] = []
     const keep = new Set<string>()
     for (const { revisionId } of revisions) {
@@ -1024,14 +1063,15 @@ export class WebDavVaultRepository {
       }
       keep.add(revisionId)
     }
-    for (const revisionId of removing) await this.deleteRevision(metadata, revisionId)
-
-    const remainingCommits = await this.listCommits(metadata)
-    if (
-      remainingCommits.length !== keep.size ||
-      remainingCommits.some((commit) => !keep.has(commit.revisionId))
-    ) {
-      return
+    if (removing.length > 0) {
+      for (const revisionId of removing) await this.deleteRevision(metadata, revisionId)
+      const remainingCommits = await this.listCommits(metadata)
+      if (
+        remainingCommits.length !== keep.size ||
+        remainingCommits.some((commit) => !keep.has(commit.revisionId))
+      ) {
+        return
+      }
     }
     const retainedAssets = new Set(
       revisions
@@ -1042,7 +1082,7 @@ export class WebDavVaultRepository {
     const assetRoot = `${root}/assets`
     for (const entry of await this.client.list(assetRoot)) {
       if (entry.isCollection) continue
-      const path = `generations/${metadata.generationId}/assets/${entry.name}`
+      const path = generationRelativePath(metadata.generationId, `assets/${entry.name}`)
       const modified = Date.parse(entry.lastModified ?? '')
       if (!retainedAssets.has(path) && Number.isFinite(modified) && modified < graceCutoff) {
         await this.client.delete(`${assetRoot}/${entry.name}`, true)
@@ -1057,7 +1097,7 @@ export class WebDavVaultRepository {
         await this.client.delete(`${revisionRoot}/${entry.name}`, true)
       }
     }
-    const deviceCutoff = Date.now() - HISTORY_RETENTION_DAYS * 24 * 60 * 60 * 1000
+    const deviceCutoff = Date.now() - HISTORY_RETENTION_MS
     const deviceRoot = `${root}/devices`
     for (const entry of await this.client.list(deviceRoot)) {
       const modified = Date.parse(entry.lastModified ?? '')
@@ -1075,10 +1115,7 @@ export class WebDavVaultRepository {
   ): Promise<void> {
     try {
       const stored = await this.client.get(path, bytes.byteLength, timeoutMs)
-      if (
-        stored.bytes.byteLength === bytes.byteLength &&
-        (await sha256Hex(stored.bytes)) === expectedHash
-      ) {
+      if (await hasMatchingIntegrity(stored.bytes, bytes.byteLength, expectedHash)) {
         return
       }
       throw new WebDavError('precondition', 'Immutable WebDAV object already exists')
@@ -1091,21 +1128,14 @@ export class WebDavVaultRepository {
       // PUT 响应丢失时核实不可变身份；确认已保存便继续提交。
       try {
         const saved = await this.client.get(path, bytes.byteLength, ASSET_TIMEOUT_MS)
-        if (
-          saved.bytes.byteLength === bytes.byteLength &&
-          (await sha256Hex(saved.bytes)) === expectedHash
-        )
-          return
+        if (await hasMatchingIntegrity(saved.bytes, bytes.byteLength, expectedHash)) return
       } catch {
         /* 保留原请求的错误分类。 */
       }
       throw error
     }
     const stored = await this.client.get(path, bytes.byteLength, ASSET_TIMEOUT_MS)
-    if (
-      stored.bytes.byteLength !== bytes.byteLength ||
-      (await sha256Hex(stored.bytes)) !== expectedHash
-    ) {
+    if (!(await hasMatchingIntegrity(stored.bytes, bytes.byteLength, expectedHash))) {
       throw new WebDavError(
         'corrupted',
         'Immutable WebDAV object does not match the pending upload',

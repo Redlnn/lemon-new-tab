@@ -101,8 +101,8 @@ export async function decryptSyncBytes(
   ) {
     throw new Error('Encrypted payload header is invalid')
   }
-  const iv = envelope.slice(MAGIC.byteLength, MAGIC.byteLength + IV_BYTES)
-  const ciphertext = envelope.slice(MAGIC.byteLength + IV_BYTES)
+  const iv = envelope.subarray(MAGIC.byteLength, MAGIC.byteLength + IV_BYTES)
+  const ciphertext = envelope.subarray(MAGIC.byteLength + IV_BYTES)
   try {
     return new Uint8Array(
       await crypto.subtle.decrypt(
@@ -147,12 +147,7 @@ export async function unlockVaultEncryption(
   generationId: string,
   metadata: VaultEncryptionMetadataV1,
 ): Promise<CryptoKey> {
-  if (
-    metadata.algorithm !== 'AES-256-GCM' ||
-    metadata.kdf !== 'PBKDF2-HMAC-SHA-256' ||
-    metadata.iterations < MIN_PBKDF2_ITERATIONS ||
-    metadata.iterations > MAX_PBKDF2_ITERATIONS
-  ) {
+  if (metadata.algorithm !== 'AES-256-GCM' || metadata.kdf !== 'PBKDF2-HMAC-SHA-256') {
     throw new Error('Encrypted vault uses unsupported parameters')
   }
   const key = await deriveEncryptionKey(password, base64ToBytes(metadata.salt), metadata.iterations)

@@ -2,6 +2,7 @@ import { isJsonObject } from '../json.ts'
 
 import { pruneInlineImages } from './apply.ts'
 import { mergeSyncSnapshots } from './merge.ts'
+import { repairWallpaperGroupOrders } from './snapshotOrder.ts'
 import type {
   JsonObject,
   JsonValue,
@@ -30,6 +31,122 @@ function searchEngines(snapshot: SyncSnapshotV1): SearchEngines {
 function notes(snapshot: SyncSnapshotV1): Notes {
   if (!snapshot.notes) throw new TypeError('Note conflict has no data')
   return snapshot.notes
+}
+
+interface ConflictEntityDescriptor {
+  kind:
+    | 'wallpaper-light'
+    | 'wallpaper-dark'
+    | 'quick-link'
+    | 'quick-link-group'
+    | 'custom-search-engine'
+    | 'note'
+  prefix: string
+  readItems: (snapshot: SyncSnapshotV1) => readonly { id: string }[] | undefined
+  target: (snapshot: SyncSnapshotV1) => { items: EntityValue[]; order: string[] }
+  insertOrder?: (
+    fallbackOrder: string[],
+    target: SyncSnapshotV1,
+    source: SyncSnapshotV1,
+    sourceId: string,
+    insertedId: string,
+  ) => void
+}
+
+function wallpaperDescriptor(variant: 'light' | 'dark'): ConflictEntityDescriptor {
+  return {
+    kind: variant === 'light' ? 'wallpaper-light' : 'wallpaper-dark',
+    prefix: `optional.wallpapers.${variant}.items.`,
+    readItems: (snapshot) => snapshot.optional?.wallpapers?.[variant]?.items,
+    target(snapshot) {
+      const group = snapshot.optional?.wallpapers?.[variant]
+      if (!group) throw new TypeError('Wallpaper conflict has no group')
+      return { items: group.items as unknown as EntityValue[], order: group.order }
+    },
+    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
+      insertAfterSource(
+        fallbackOrder,
+        source.optional?.wallpapers?.[variant]?.order ?? [],
+        sourceId,
+        insertedId,
+      )
+    },
+  }
+}
+
+const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
+  wallpaperDescriptor('light'),
+  wallpaperDescriptor('dark'),
+  {
+    kind: 'quick-link',
+    prefix: 'quickLinks.items.',
+    readItems: (snapshot) => snapshot.quickLinks?.items,
+    target(snapshot) {
+      const links = quickLinks(snapshot)
+      return { items: links.items as unknown as EntityValue[], order: links.rootOrder }
+    },
+    insertOrder(fallbackOrder, target, source, sourceId, insertedId) {
+      const sourceLinks = quickLinks(source)
+      const sourceGroup = sourceLinks.groups.find((group) => group.itemIds.includes(sourceId))
+      if (!sourceGroup) {
+        insertAfterSource(fallbackOrder, sourceLinks.rootOrder, sourceId, insertedId)
+        return
+      }
+      const targetGroup = quickLinks(target).groups.find((group) => group.id === sourceGroup.id)
+      if (targetGroup) {
+        insertAfterSource(targetGroup.itemIds, sourceGroup.itemIds, sourceId, insertedId)
+      } else {
+        fallbackOrder.push(insertedId)
+      }
+    },
+  },
+  {
+    kind: 'quick-link-group',
+    prefix: 'quickLinks.groups.',
+    readItems: (snapshot) => snapshot.quickLinks?.groups,
+    target(snapshot) {
+      const links = quickLinks(snapshot)
+      return { items: links.groups as unknown as EntityValue[], order: links.groupOrder }
+    },
+    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
+      insertAfterSource(fallbackOrder, quickLinks(source).groupOrder, sourceId, insertedId)
+    },
+  },
+  {
+    kind: 'custom-search-engine',
+    prefix: 'customSearchEngines.items.',
+    readItems: (snapshot) => snapshot.customSearchEngines?.items,
+    target(snapshot) {
+      const engines = searchEngines(snapshot)
+      return { items: engines.items as unknown as EntityValue[], order: engines.order }
+    },
+    insertOrder(fallbackOrder, _target, source, sourceId, insertedId) {
+      insertAfterSource(fallbackOrder, searchEngines(source).order, sourceId, insertedId)
+    },
+  },
+  {
+    kind: 'note',
+    prefix: 'notes.items.',
+    readItems: (snapshot) => snapshot.notes?.items,
+    target: (snapshot) => ({ items: notes(snapshot).items as unknown as EntityValue[], order: [] }),
+  },
+]
+
+function matchEntityPath(
+  path: string,
+): { descriptor: ConflictEntityDescriptor; rest: string } | undefined {
+  for (const descriptor of CONFLICT_ENTITY_DESCRIPTORS) {
+    if (path.startsWith(descriptor.prefix)) {
+      return { descriptor, rest: path.slice(descriptor.prefix.length) }
+    }
+  }
+  return undefined
+}
+
+function requireEntityMatch(path: string) {
+  const matched = matchEntityPath(path)
+  if (!matched) throw new TypeError(`Unsupported entity conflict: ${path}`)
+  return matched
 }
 
 export function resolveSyncConflicts(input: {
@@ -74,13 +191,7 @@ export function resolveSyncConflicts(input: {
     }
   }
   if (choices.size !== merged.conflicts.length) throw new TypeError('Unknown conflict resolution')
-  for (const variant of ['light', 'dark'] as const) {
-    const group = snapshot.optional?.wallpapers?.[variant]
-    if (!group) continue
-    const ids = new Set(group.items.map((item) => item.id))
-    group.order = [...new Set([...group.order, ...ids])].filter((id) => ids.has(id))
-    if (!ids.has(group.fixedId)) group.fixedId = group.order[0] ?? ''
-  }
+  repairWallpaperGroupOrders(snapshot)
   pruneInlineImages(snapshot)
   const validation = validateSyncSnapshot(snapshot)
   if (!validation.ok) throw new TypeError(validation.error)
@@ -93,23 +204,16 @@ export function readConflictValue(
   conflict: SyncConflict,
 ): JsonValue | undefined {
   const { path } = conflict
-  for (const [prefix, items] of [
-    ['optional.wallpapers.light.items.', snapshot.optional?.wallpapers?.light?.items],
-    ['optional.wallpapers.dark.items.', snapshot.optional?.wallpapers?.dark?.items],
-    ['quickLinks.items.', snapshot.quickLinks?.items],
-    ['quickLinks.groups.', snapshot.quickLinks?.groups],
-    ['customSearchEngines.items.', snapshot.customSearchEngines?.items],
-    ['notes.items.', snapshot.notes?.items],
-  ] as const) {
-    if (!path.startsWith(prefix)) continue
-    const fragment = path.slice(prefix.length)
+  const matched = matchEntityPath(path)
+  if (matched) {
+    const { descriptor, rest } = matched
     const wholeEntity = [conflict.base, conflict.local, conflict.remote].some(
-      (value) => isJsonObject(value) && fragment === value.id,
+      (value) => isJsonObject(value) && rest === value.id,
     )
-    const separator = wholeEntity ? -1 : fragment.lastIndexOf('.')
-    const id = separator < 0 ? fragment : fragment.slice(0, separator)
-    const keys = separator < 0 ? [] : fragment.slice(separator + 1).split('.')
-    let value: unknown = items?.find((item) => item.id === id)
+    const separator = wholeEntity ? -1 : rest.lastIndexOf('.')
+    const id = separator < 0 ? rest : rest.slice(0, separator)
+    const keys = separator < 0 ? [] : rest.slice(separator + 1).split('.')
+    let value: unknown = descriptor.readItems(snapshot)?.find((item) => item.id === id)
     for (const key of keys) value = (value as JsonObject | undefined)?.[key]
     return value as JsonValue | undefined
   }
@@ -141,82 +245,33 @@ export function applyConflictCandidate(
   if (source.inlineImages) target.inlineImages = { ...target.inlineImages, ...source.inlineImages }
 }
 
-function entityTarget(
-  snapshot: SyncSnapshotV1,
-  conflict: SyncConflict,
-): { items: EntityValue[]; order: string[] } {
-  for (const variant of ['light', 'dark'] as const) {
-    if (!conflict.path.startsWith(`optional.wallpapers.${variant}.items.`)) continue
-    const group = snapshot.optional?.wallpapers?.[variant]
-    if (!group) throw new TypeError('Wallpaper conflict has no group')
-    return { items: group.items as unknown as EntityValue[], order: group.order }
-  }
-  if (conflict.path.startsWith('quickLinks.items.')) {
-    const links = quickLinks(snapshot)
-    return {
-      items: links.items as unknown as EntityValue[],
-      order: links.rootOrder,
-    }
-  }
-  if (conflict.path.startsWith('quickLinks.groups.')) {
-    const links = quickLinks(snapshot)
-    return {
-      items: links.groups as unknown as EntityValue[],
-      order: links.groupOrder,
-    }
-  }
-  if (conflict.path.startsWith('customSearchEngines.items.')) {
-    const engines = searchEngines(snapshot)
-    return {
-      items: engines.items as unknown as EntityValue[],
-      order: engines.order,
-    }
-  }
-  if (conflict.path.startsWith('notes.items.')) {
-    return { items: notes(snapshot).items as unknown as EntityValue[], order: [] }
-  }
-  throw new TypeError(`Unsupported entity conflict: ${conflict.path}`)
-}
-
-function entityId(conflict: SyncConflict): string {
-  if (conflict.path.startsWith('optional.wallpapers.'))
-    return conflict.path.slice(conflict.path.indexOf('.items.') + '.items.'.length)
-  const prefix = conflict.path.startsWith('quickLinks.items.')
-    ? 'quickLinks.items.'
-    : conflict.path.startsWith('quickLinks.groups.')
-      ? 'quickLinks.groups.'
-      : conflict.path.startsWith('notes.items.')
-        ? 'notes.items.'
-        : 'customSearchEngines.items.'
-  return conflict.path.slice(prefix.length)
-}
-
 function applyEntity(
   target: SyncSnapshotV1,
   source: SyncSnapshotV1,
   conflict: SyncConflict,
   value: JsonValue | undefined,
 ): void {
-  const id = entityId(conflict)
-  const destination = entityTarget(target, conflict)
-  removeEntity(destination, target, conflict, id)
+  const { descriptor, rest: id } = requireEntityMatch(conflict.path)
+  const destination = descriptor.target(target)
+  removeEntity(destination, target, descriptor, id)
   if (!value || typeof value !== 'object' || Array.isArray(value)) return
   const entity = structuredClone(value) as EntityValue
-  if (conflict.path.startsWith('quickLinks.groups.')) {
+  if (descriptor.kind === 'quick-link-group') {
     const sourceGroup = quickLinks(source).groups.find((group) => group.id === id)
     const targetLinks = quickLinks(target)
     const validIds = new Set(targetLinks.items.map((item) => item.id))
     const itemIds = sourceGroup?.itemIds.filter((itemId) => validIds.has(itemId)) ?? []
-    for (const itemId of itemIds) {
-      targetLinks.rootOrder = targetLinks.rootOrder.filter((item) => item !== itemId)
+    if (itemIds.length) {
+      const movedIds = new Set(itemIds)
+      targetLinks.rootOrder = targetLinks.rootOrder.filter((item) => !movedIds.has(item))
       for (const group of targetLinks.groups) {
-        group.itemIds = group.itemIds.filter((item) => item !== itemId)
+        group.itemIds = group.itemIds.filter((item) => !movedIds.has(item))
       }
     }
     entity.itemIds = itemIds
   }
   destination.items.push(entity)
-  insertEntityOrder(destination.order, target, source, conflict, id, id)
+  descriptor.insertOrder?.(destination.order, target, source, id, id)
 }
 
 function keepBothEntities(
@@ -228,20 +283,20 @@ function keepBothEntities(
 ): void {
   if (!duplicateId || duplicateId.length > 128)
     throw new TypeError('Duplicate entity ID is invalid')
-  const originalId = entityId(conflict)
-  const destination = entityTarget(target, conflict)
+  const { descriptor, rest: originalId } = requireEntityMatch(conflict.path)
+  const destination = descriptor.target(target)
   if (destination.items.some((item) => item.id === duplicateId)) {
     throw new TypeError('Duplicate entity ID already exists')
   }
-  const localValue = Object.hasOwn(conflict, 'local') ? conflict.local : undefined
-  const remoteValue = Object.hasOwn(conflict, 'remote') ? conflict.remote : undefined
+  const localValue = conflict.local
+  const remoteValue = conflict.remote
   const duplicateRemote = conflict.kind === 'simultaneous-create' || conflict.kind === 'field'
   const modified = duplicateRemote ? remoteValue : (localValue ?? remoteValue)
   if (!modified || typeof modified !== 'object' || Array.isArray(modified)) {
     throw new TypeError('Conflict has no entity to duplicate')
   }
   if (conflict.kind === 'delete-vs-modify') {
-    removeEntity(destination, target, conflict, originalId)
+    removeEntity(destination, target, descriptor, originalId)
   } else if (conflict.kind === 'field') {
     // 便签字段冲突已聚合为整个实体，保留本机原文并复制远端原文。
     applyEntity(target, local, conflict, localValue)
@@ -249,75 +304,39 @@ function keepBothEntities(
   const duplicate = { ...(structuredClone(modified) as JsonObject), id: duplicateId } as EntityValue
   destination.items.push(duplicate)
   const source = duplicateRemote || !localValue ? remote : local
-  insertEntityOrder(destination.order, target, source, conflict, originalId, duplicateId)
+  descriptor.insertOrder?.(destination.order, target, source, originalId, duplicateId)
 }
 
 function removeEntity(
   target: { items: EntityValue[]; order: string[] },
   snapshot: SyncSnapshotV1,
-  conflict: SyncConflict,
+  descriptor: ConflictEntityDescriptor,
   id: string,
 ): void {
   const index = target.items.findIndex((item) => item.id === id)
-  const links = conflict.path.startsWith('quickLinks.') ? quickLinks(snapshot) : undefined
-  const removedGroup = conflict.path.startsWith('quickLinks.groups.')
-    ? links?.groups.find((group) => group.id === id)
-    : undefined
+  const links =
+    descriptor.kind === 'quick-link' || descriptor.kind === 'quick-link-group'
+      ? quickLinks(snapshot)
+      : undefined
+  const removedGroup =
+    descriptor.kind === 'quick-link-group'
+      ? links?.groups.find((group) => group.id === id)
+      : undefined
   if (index >= 0) target.items.splice(index, 1)
   target.order.splice(0, target.order.length, ...target.order.filter((item) => item !== id))
-  if (conflict.path.startsWith('quickLinks.items.')) {
+  if (descriptor.kind === 'quick-link') {
     for (const group of links!.groups) {
       group.itemIds = group.itemIds.filter((item) => item !== id)
     }
-  } else if (conflict.path.startsWith('quickLinks.groups.') && removedGroup) {
+  } else if (descriptor.kind === 'quick-link-group' && removedGroup) {
+    const existingRoot = new Set(links!.rootOrder)
     for (const itemId of removedGroup.itemIds) {
-      if (!links!.rootOrder.includes(itemId)) {
+      if (!existingRoot.has(itemId)) {
+        existingRoot.add(itemId)
         links!.rootOrder.push(itemId)
       }
     }
   }
-}
-
-function insertEntityOrder(
-  fallbackOrder: string[],
-  target: SyncSnapshotV1,
-  source: SyncSnapshotV1,
-  conflict: SyncConflict,
-  sourceId: string,
-  insertedId: string,
-): void {
-  if (conflict.path.startsWith('quickLinks.items.')) {
-    const sourceLinks = quickLinks(source)
-    const sourceGroup = sourceLinks.groups.find((group) => group.itemIds.includes(sourceId))
-    if (!sourceGroup) {
-      insertAfterSource(fallbackOrder, sourceLinks.rootOrder, sourceId, insertedId)
-      return
-    }
-    const targetGroup = quickLinks(target).groups.find((group) => group.id === sourceGroup.id)
-    if (targetGroup) {
-      insertAfterSource(targetGroup.itemIds, sourceGroup.itemIds, sourceId, insertedId)
-    } else {
-      fallbackOrder.push(insertedId)
-    }
-    return
-  }
-  if (conflict.path.startsWith('quickLinks.groups.')) {
-    insertAfterSource(fallbackOrder, quickLinks(source).groupOrder, sourceId, insertedId)
-    return
-  }
-  if (conflict.path.startsWith('optional.wallpapers.')) {
-    const variant = conflict.path.split('.')[2] as 'light' | 'dark'
-    insertAfterSource(
-      fallbackOrder,
-      source.optional?.wallpapers?.[variant]?.order ?? [],
-      sourceId,
-      insertedId,
-    )
-    return
-  }
-  if (conflict.path.startsWith('notes.items.')) return
-  const sourceOrder = searchEngines(source).order
-  insertAfterSource(fallbackOrder, sourceOrder, sourceId, insertedId)
 }
 
 function insertAfterSource(
@@ -338,35 +357,17 @@ function applyPathValue(
   value: JsonValue | undefined,
   present: boolean,
 ): void {
-  for (const variant of ['light', 'dark'] as const) {
-    const prefix = `optional.wallpapers.${variant}.items.`
-    if (path.startsWith(prefix)) {
-      const group = snapshot.optional?.wallpapers?.[variant]
-      if (!group) throw new TypeError('Wallpaper conflict has no group')
-      applyEntityField(
-        group.items as unknown as EntityValue[],
-        path.slice(prefix.length),
-        value,
-        present,
-      )
+  const matched = matchEntityPath(path)
+  if (matched) {
+    if (matched.descriptor.kind === 'quick-link-group') {
+      applyQuickLinkGroupPath(snapshot, matched.rest, value, present)
       return
     }
+    applyEntityField(matched.descriptor.target(snapshot).items, matched.rest, value, present)
+    return
   }
   if (path.startsWith('quickLinks.location.')) {
     moveQuickLink(snapshot, path.slice('quickLinks.location.'.length), present ? value : undefined)
-    return
-  }
-  if (path.startsWith('quickLinks.items.')) {
-    applyEntityField(
-      quickLinks(snapshot).items as unknown as EntityValue[],
-      path.slice('quickLinks.items.'.length),
-      value,
-      present,
-    )
-    return
-  }
-  if (path.startsWith('quickLinks.groups.')) {
-    applyQuickLinkGroupPath(snapshot, path.slice('quickLinks.groups.'.length), value, present)
     return
   }
   if (path === 'quickLinks.folderViewOrder') {
@@ -378,24 +379,6 @@ function applyPathValue(
   if (path === 'quickLinks.rootOrder' || path === 'quickLinks.groupOrder') {
     const key = path.endsWith('rootOrder') ? 'rootOrder' : 'groupOrder'
     quickLinks(snapshot)[key] = present && Array.isArray(value) ? ([...value] as string[]) : []
-    return
-  }
-  if (path.startsWith('customSearchEngines.items.')) {
-    applyEntityField(
-      searchEngines(snapshot).items as unknown as EntityValue[],
-      path.slice('customSearchEngines.items.'.length),
-      value,
-      present,
-    )
-    return
-  }
-  if (path.startsWith('notes.items.')) {
-    applyEntityField(
-      notes(snapshot).items as unknown as EntityValue[],
-      path.slice('notes.items.'.length),
-      value,
-      present,
-    )
     return
   }
   if (path === 'customSearchEngines.order') {
