@@ -19,6 +19,8 @@ useDroppable({
   data: computed(() => props.data),
   disabled: computed(() => Boolean(props.disabled)),
 })
+
+defineExpose({ element: elementRef })
 </script>
 
 <template>

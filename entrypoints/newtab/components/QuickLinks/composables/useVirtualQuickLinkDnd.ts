@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue'
+import { onBeforeUnmount, ref, watch } from 'vue'
 
 import type { DragEndEvent, DragMoveEvent, DragStartEvent } from '@dnd-kit/vue'
 
@@ -7,6 +7,7 @@ import { folderKey, linkKey } from '@/shared/quickLinks/folderViewOrder'
 
 import type { QuickLinkDisplayItem } from './quickLinkDisplayItems'
 import { getDndData, type QuickLinkDndData } from './useQuickLinkDnd'
+import { useVirtualGridViewport, type ViewportClipCache } from './useVirtualGridViewport'
 
 export const virtualItemKey = (item: QuickLinkDisplayItem) =>
   `${item.isPinned ? 'pin' : 'top'}:${item.id ?? item.url}`
@@ -17,7 +18,7 @@ export interface VirtualQuickLinkGrid {
   items: () => QuickLinkDisplayItem[]
   columns: () => number
   enabled: () => boolean
-  hit: (point: { x: number; y: number }) => number | null
+  hit: (point: { x: number; y: number }, clipCache?: ViewportClipCache) => number | null
   reveal: (index: number, focus?: boolean) => Promise<void>
 }
 
@@ -33,6 +34,7 @@ export function useVirtualQuickLinkDnd() {
       : source.value?.origin === 'pinned' && source.value.id
         ? linkKey(source.value.id)
         : undefined
+  const { scrollVersion } = useVirtualGridViewport()
   const preview = ref<{ groupId: string; index: number } | null>(null)
   let pointer: { x: number; y: number } | null = null
   let keyboard = false
@@ -54,6 +56,7 @@ export function useVirtualQuickLinkDnd() {
     const layer = element?.closest('.quick-folder-layer')
     const layerGroup =
       layer?.querySelector<HTMLElement>('[data-virtual-group]')?.dataset.virtualGroup
+    const clipCache: ViewportClipCache = new Map()
     for (const grid of folder ? [folder] : layoutGrids) {
       if (
         (folderSource.value && !grid.order?.()) ||
@@ -61,7 +64,7 @@ export function useVirtualQuickLinkDnd() {
         (layer && grid.groupId !== layerGroup)
       )
         continue
-      const index = grid.hit(pointer)
+      const index = grid.hit(pointer, clipCache)
       if (index !== null) {
         next = { groupId: grid.groupId, index }
         break
@@ -71,6 +74,16 @@ export function useVirtualQuickLinkDnd() {
       preview.value = next
     }
   }
+
+  const scheduleLocate = () => {
+    if (frame || !pointer || keyboard || (!source.value && !folderSource.value)) return
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      locate()
+    })
+  }
+
+  watch(scrollVersion, scheduleLocate)
 
   const start = (event: DragStartEvent) => {
     const data = getDndData(event.operation.source)
@@ -96,18 +109,19 @@ export function useVirtualQuickLinkDnd() {
         -1)
     preview.value = index < 0 ? null : { groupId, index }
     if (keyboard) return
-    const track = () => {
-      locate()
-      frame = requestAnimationFrame(track)
-    }
-    frame = requestAnimationFrame(track)
+    scheduleLocate()
   }
 
   const move = (event: DragMoveEvent) => {
     if (!source.value && !folderSource.value) return
     if (!keyboard) {
       if (event.nativeEvent instanceof PointerEvent) {
-        pointer = { x: event.nativeEvent.clientX, y: event.nativeEvent.clientY }
+        const nextX = event.nativeEvent.clientX
+        const nextY = event.nativeEvent.clientY
+        if (!pointer || pointer.x !== nextX || pointer.y !== nextY) {
+          pointer = { x: nextX, y: nextY }
+          scheduleLocate()
+        }
       }
       return
     }
@@ -147,7 +161,14 @@ export function useVirtualQuickLinkDnd() {
     void grid.reveal(Math.min(next.index, (grid.order?.()?.length ?? next.index + 1) - 1))
   }
 
+  const cancelLocate = () => {
+    if (!frame) return
+    cancelAnimationFrame(frame)
+    frame = 0
+  }
+
   const mixedDestination = (event: DragEndEvent) => {
+    cancelLocate()
     locate()
     const drop = preview.value
     const key = mixedKey()
@@ -157,7 +178,7 @@ export function useVirtualQuickLinkDnd() {
   }
 
   const destination = (event: DragEndEvent) => {
-    cancelAnimationFrame(frame)
+    cancelLocate()
     locate()
     const drop = preview.value
     if (event.canceled || !source.value || !drop) return null
@@ -192,7 +213,7 @@ export function useVirtualQuickLinkDnd() {
   }
 
   const finish = async (restoreFocus = true) => {
-    cancelAnimationFrame(frame)
+    cancelLocate()
     const oldSource = source.value
     const key = mixedKey()
     if (restoreFocus && keyboard && (oldSource || key)) {
@@ -220,11 +241,22 @@ export function useVirtualQuickLinkDnd() {
     pointer = null
   }
   onBeforeUnmount(() => {
-    cancelAnimationFrame(frame)
+    cancelLocate()
     grids.clear()
     layoutGrids.clear()
   })
-  return { grids, layoutGrids, source, preview, start, move, mixedDestination, destination, finish }
+  return {
+    grids,
+    layoutGrids,
+    source,
+    preview,
+    start,
+    move,
+    invalidate: scheduleLocate,
+    mixedDestination,
+    destination,
+    finish,
+  }
 }
 
 export type VirtualQuickLinkDnd = ReturnType<typeof useVirtualQuickLinkDnd>

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import '../folderPopover.scss'
-import { useEventListener } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
@@ -51,8 +50,10 @@ watch(
   },
   { immediate: true },
 )
-useEventListener(window, 'resize', () => {
-  if (visible.value) measureOrigin()
+watch(visible, (open, _, onCleanup) => {
+  if (!open) return
+  window.addEventListener('resize', measureOrigin)
+  onCleanup(() => window.removeEventListener('resize', measureOrigin))
 })
 function closed() {
   emit('close')
