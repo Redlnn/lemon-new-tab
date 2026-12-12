@@ -346,9 +346,32 @@ function insertAfterSource(
   insertedId: string,
 ): void {
   const sourceIndex = source.indexOf(sourceId)
-  const previous = sourceIndex > 0 ? source[sourceIndex - 1] : undefined
-  const targetIndex = previous ? target.indexOf(previous) + 1 : target.length
-  target.splice(Math.max(0, targetIndex), 0, insertedId)
+  if (sourceIndex < 0) {
+    target.push(insertedId)
+    return
+  }
+  if (sourceId !== insertedId) {
+    const selfIndex = target.indexOf(sourceId)
+    if (selfIndex >= 0) {
+      target.splice(selfIndex + 1, 0, insertedId)
+      return
+    }
+  }
+  for (let i = sourceIndex - 1; i >= 0; i--) {
+    const prevIndex = target.indexOf(source[i]!)
+    if (prevIndex >= 0) {
+      target.splice(prevIndex + 1, 0, insertedId)
+      return
+    }
+  }
+  for (let i = sourceIndex + 1; i < source.length; i++) {
+    const nextIndex = target.indexOf(source[i]!)
+    if (nextIndex >= 0) {
+      target.splice(nextIndex, 0, insertedId)
+      return
+    }
+  }
+  target.splice(sourceIndex === 0 ? 0 : target.length, 0, insertedId)
 }
 
 function applyPathValue(
