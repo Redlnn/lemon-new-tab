@@ -118,6 +118,24 @@ function isSameQuickLink(current: QuickLink, next: QuickLink): boolean {
   )
 }
 
+function clampIndex(index: number, length: number): number {
+  return Math.max(0, Math.min(index, length))
+}
+
+function updateItemInList(list: QuickLink[], index: number, quickLink: QuickLink): boolean {
+  const current = list[index]
+  if (!current) return false
+  const next = withStableId(quickLink, current)
+  if (isSameQuickLink(current, next)) return false
+  list.splice(index, 1, next)
+  return true
+}
+
+function removeItemFromList(list: QuickLink[], index: number): QuickLink | null {
+  if (!list[index]) return null
+  return list.splice(index, 1)[0]!
+}
+
 function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
   return { ...item, id: item.id ?? current?.id ?? crypto.randomUUID() }
 }
@@ -149,10 +167,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
         group.id === DEFAULT_QUICK_LINK_GROUP_ID
           ? getDefaultGroupName()
           : i18next.t('newtab:quickLinks.groups.untitled', { index: index + 1 })
-      let id = group.id || crypto.randomUUID()
-      while (seenIds.has(id)) {
-        id = crypto.randomUUID()
-      }
+      const id = group.id && !seenIds.has(group.id) ? group.id : crypto.randomUUID()
       seenIds.add(id)
 
       return {
@@ -208,8 +223,9 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     order?: string[],
   ) => {
     folderViewOrder.value = order
+    const hasGroups = Boolean(nextGroups?.length)
     const normalized = ensureQuickLinksStableIds({
-      items: nextItems.map(withRuntimeIcon),
+      items: hasGroups ? [] : nextItems.map(withRuntimeIcon),
       groups: nextGroups?.map((group) => ({
         ...group,
         items: group.items.map(withRuntimeIcon),
@@ -457,29 +473,21 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   }
 
   const updateFlatQuickLink = async (index: number, quickLink: QuickLink) => {
-    const current = flatItems.value[index]
-    if (!current) return false
-    const next = withStableId(quickLink, current)
-    if (isSameQuickLink(current, next)) return false
-    flatItems.value.splice(index, 1, next)
+    if (!updateItemInList(flatItems.value, index, quickLink)) return false
     await save()
     return true
   }
 
   const removeFlatQuickLink = async (index: number): Promise<QuickLink | null> => {
-    if (!flatItems.value[index]) return null
-    const [removed] = flatItems.value.splice(index, 1)
+    const removed = removeItemFromList(flatItems.value, index)
+    if (!removed) return null
     await save()
-    return removed ?? null
+    return removed
   }
 
   const updateQuickLinkInGroup = async (groupId: string, index: number, quickLink: QuickLink) => {
     const group = getGroup(groupId)
-    const current = group?.items[index]
-    if (!current) return
-    const next = withStableId(quickLink, current)
-    if (isSameQuickLink(current, next)) return
-    group.items.splice(index, 1, next)
+    if (!group || !updateItemInList(group.items, index, quickLink)) return
     await save()
   }
 
@@ -488,18 +496,17 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     index: number,
   ): Promise<QuickLink | null> => {
     const group = getGroup(groupId)
-    if (!group?.items[index]) return null
-    const [removed] = group.items.splice(index, 1)
+    const removed = group ? removeItemFromList(group.items, index) : null
+    if (!removed) return null
     await save()
-    return removed ?? null
+    return removed
   }
 
   const moveQuickLinkToGroup = async (fromGroupId: string, index: number, toGroupId: string) => {
     const fromGroup = getGroup(fromGroupId)
     const toGroup = getGroupForInsert(toGroupId)
-    if (!fromGroup?.items[index] || !toGroup) return
-    const [quickLink] = fromGroup.items.splice(index, 1)
-    if (!quickLink) return
+    const quickLink = fromGroup && toGroup ? removeItemFromList(fromGroup.items, index) : null
+    if (!quickLink || !toGroup) return
     toGroup.items.push(quickLink)
     await save()
   }
@@ -513,9 +520,10 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   }: MoveQuickLinkOptions) => {
     const fromGroup = getGroup(fromGroupId)
     const toGroup = getGroupForInsert(toGroupId)
-    if (!fromGroup?.items[fromIndex] || !toGroup) return false
+    const item = fromGroup?.items[fromIndex]
+    if (!fromGroup || !item || !toGroup) return false
 
-    placeInFolderView(fromGroup.items[fromIndex]!, beforeFolderViewKey)
+    placeInFolderView(item, beforeFolderViewKey)
     if (fromGroup.id === toGroup.id) {
       const nextItems = moveQuickLinkArrayItem(fromGroup.items, fromIndex, toIndex)
       if (nextItems) fromGroup.items = nextItems
@@ -525,8 +533,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     }
 
     const [quickLink] = fromGroup.items.splice(fromIndex, 1)
-    if (!quickLink) return false
-    toGroup.items.splice(Math.max(0, Math.min(toIndex, toGroup.items.length)), 0, quickLink)
+    toGroup.items.splice(clampIndex(toIndex, toGroup.items.length), 0, quickLink!)
     await save()
     return true
   }
@@ -541,7 +548,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const insertFlatQuickLink = async ({ quickLink, index }: InsertFlatQuickLinkOptions) => {
     const duplicateIndex = findFlatQuickLinkIndexByUrl(quickLink.url)
-    const insertIndex = Math.max(0, Math.min(index, flatItems.value.length))
+    const insertIndex = clampIndex(index, flatItems.value.length)
 
     if (duplicateIndex >= 0) {
       const toIndex = duplicateIndex < insertIndex ? insertIndex - 1 : insertIndex
@@ -564,7 +571,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     const toGroup = getGroupForInsert(groupId)
     if (!toGroup) return false
 
-    const insertIndex = Math.max(0, Math.min(index, toGroup.items.length))
+    const insertIndex = clampIndex(index, toGroup.items.length)
     const duplicate = findGroupedQuickLinkByUrl(quickLink.url)
 
     if (duplicate) {
@@ -614,17 +621,24 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const reorderGroups = async (orderedIds: readonly string[]) => {
     const rawCurrentGroups = toRaw(groupState.value).map((g) => toRaw(g))
+    if (orderedIds.length !== rawCurrentGroups.length) return false
+
     const idToGroup = new Map(rawCurrentGroups.map((g) => [g.id, g]))
-    if (
-      orderedIds.length !== rawCurrentGroups.length ||
-      new Set(orderedIds).size !== orderedIds.length ||
-      orderedIds.some((id) => !idToGroup.has(id)) ||
-      orderedIds.every((id, index) => id === rawCurrentGroups[index]?.id)
-    ) {
-      return false
+    const seen = new Set<string>()
+    const nextGroups: QuickLinkGroup[] = []
+    let changed = false
+
+    for (let index = 0; index < orderedIds.length; index++) {
+      const id = orderedIds[index]!
+      const group = idToGroup.get(id)
+      if (!group || seen.has(id)) return false
+      seen.add(id)
+      nextGroups.push(group)
+      if (id !== rawCurrentGroups[index]?.id) changed = true
     }
 
-    groupState.value = orderedIds.map((id) => idToGroup.get(id)!)
+    if (!changed) return false
+    groupState.value = nextGroups
     await save()
     return true
   }
