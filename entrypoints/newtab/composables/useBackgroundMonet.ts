@@ -10,6 +10,7 @@ import {
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
 import { disposeMonetWorker, extractMonetColors } from '@newtab/shared/theme'
 import beachPalette from '@newtab/shared/wallpaper/beach/beachPalette.json'
+import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import mapPalette from '@newtab/shared/wallpaper/map/mapPalette.json'
 // 从无云、无角色的草地画面采样 #97bb67，预先生成明暗两套莫奈颜色。
 import meadowPalette from '@newtab/shared/wallpaper/meadow/meadowPalette.json'
@@ -86,6 +87,7 @@ export function useBackgroundMonet(options: {
   refreshOnline: () => Promise<void>
 }) {
   const settings = useSettingsStore()
+  const dynamicSelection = useDynamicSelection()
   let requestVersion = 0
   let pending: { sourceKey: string; request: number } | undefined
   let appliedSourceKey = ''
@@ -159,19 +161,19 @@ export function useBackgroundMonet(options: {
       document.documentElement.classList.toggle('monet', enabled)
       if (
         !enabled ||
-        isDynamicBgType(settings.background.bgType) ||
+        isDynamicBgType(dynamicSelection.current.value) ||
         !options.backgroundUrl.value ||
         options.isVideo.value
       )
         return
-      if (settings.background.bgType === BgType.Online) await options.refreshOnline()
+      if (dynamicSelection.current.value === BgType.Online) await options.refreshOnline()
       await ensure({ force: true, immediate: true })
     },
     { immediate: true },
   )
 
   watch(
-    () => [settings.theme.monetColor, settings.background.bgType] as const,
+    () => [settings.theme.monetColor, dynamicSelection.current.value] as const,
     ([enabled, type]) => {
       if (!enabled || !isDynamicBgType(type)) return
       invalidate()

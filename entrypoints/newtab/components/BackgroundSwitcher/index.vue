@@ -138,10 +138,12 @@ function resetDynamicSettings() {
 const dynamicSettingsChanged = computed(() => {
   const type = effectiveDynamicType.value
   if (!isDynamicBgType(type)) return false
-  return !jsonEquals(settings.background.dynamic, {
-    ...defaultSettings.background.dynamic,
-    random: settings.background.dynamic.random,
-  })
+  return (
+    !jsonEquals(settings.background.dynamic, {
+      ...defaultSettings.background.dynamic,
+      random: settings.background.dynamic.random,
+    }) || !jsonEquals(settings.background[type], defaultSettings.background[type])
+  )
 })
 const maskColors = computed(() => ({
   light: settings.background.mask.light,
@@ -807,6 +809,36 @@ function open(url: string) {
                     "
                   />
                 </label>
+                <label>
+                  <span>{{ t('background.meadow.cloudSize') }}</span>
+                  <el-slider
+                    v-model="
+                      settings.background[effectiveDynamicType as 'meadow' | 'ocean'].cloudSize
+                    "
+                    :min="40"
+                    :max="200"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.meadow.cloudCover') }}</span>
+                  <el-slider
+                    v-model="
+                      settings.background[effectiveDynamicType as 'meadow' | 'ocean'].cloudCover
+                    "
+                    :min="0"
+                    :max="1"
+                    :step="0.05"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.meadow.flow') }}</span>
+                  <el-slider
+                    v-model="settings.background[effectiveDynamicType as 'meadow' | 'ocean'].flow"
+                    :min="0"
+                    :max="3"
+                    :step="0.1"
+                  />
+                </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Map">
                 <label v-for="key in mapCountKeys" :key="key">
@@ -835,28 +867,6 @@ function open(url: string) {
               </template>
               <template v-if="effectiveDynamicType === BgType.Ocean">
                 <label>
-                  <span>{{ t('background.meadow.cloudSize') }}</span>
-                  <el-slider v-model="settings.background.ocean.cloudSize" :min="40" :max="200" />
-                </label>
-                <label>
-                  <span>{{ t('background.meadow.cloudCover') }}</span>
-                  <el-slider
-                    v-model="settings.background.ocean.cloudCover"
-                    :min="0"
-                    :max="1"
-                    :step="0.05"
-                  />
-                </label>
-                <label>
-                  <span>{{ t('background.meadow.flow') }}</span>
-                  <el-slider
-                    v-model="settings.background.ocean.flow"
-                    :min="0"
-                    :max="3"
-                    :step="0.1"
-                  />
-                </label>
-                <label>
                   <span>{{ t('background.ocean.glints') }}</span>
                   <el-switch
                     v-model="settings.background.ocean.waterCaustics"
@@ -884,32 +894,6 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Meadow">
-                <label>
-                  <span>{{ t('background.meadow.navigationCloudSize') }}</span>
-                  <el-slider
-                    v-model="settings.background.dynamic.navigationCloudSize"
-                    :min="40"
-                    :max="150"
-                  />
-                </label>
-                <label>
-                  <span>{{ t('background.meadow.cloudCover') }}</span>
-                  <el-slider
-                    v-model="settings.background.meadow.cloudCover"
-                    :min="0"
-                    :max="1"
-                    :step="0.05"
-                  />
-                </label>
-                <label>
-                  <span>{{ t('background.meadow.flow') }}</span>
-                  <el-slider
-                    v-model="settings.background.meadow.flow"
-                    :min="0"
-                    :max="3"
-                    :step="0.1"
-                  />
-                </label>
                 <label>
                   <span>{{ t('background.meadow.showBoy') }}</span>
                   <el-switch v-model="settings.background.meadow.showBoy" />

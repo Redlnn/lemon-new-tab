@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { applyStoredMonetColors, getMonetColors } from '@/shared/theme'
 
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
+import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 
 import App from './App.vue'
 import { setupAutoSaveSettings } from './shared/autoSaveSettings'
@@ -56,8 +57,9 @@ export const main = async (hasSettings: boolean) => {
 
   setupAutoSaveSettings(settings)
 
-  // 与首屏挂载并行加载当前壁纸的分包，避免动态壁纸首帧再等待模块下载。
-  if (isDynamicBgType(settings.background.bgType)) {
+  // 与首屏挂载并行加载当前实际生效壁纸的分包，避免动态壁纸首帧再等待模块下载。
+  const activeBgType = useDynamicSelection().current.value
+  if (isDynamicBgType(activeBgType)) {
     // 动态壁纸各自是独立分包，只预热当前选中的那一份，其余保持按需加载。
     const dynamicWallpaperLoaders: Partial<Record<BgType, () => Promise<unknown>>> = {
       [BgType.Meadow]: () => import('./components/MeadowBackground.vue'),
@@ -65,7 +67,7 @@ export const main = async (hasSettings: boolean) => {
       [BgType.Ocean]: () => import('./components/OceanBackground.vue'),
       [BgType.Map]: () => import('./components/MapBackground.vue'),
     }
-    void dynamicWallpaperLoaders[settings.background.bgType]?.().catch((error) => {
+    void dynamicWallpaperLoaders[activeBgType]?.().catch((error) => {
       console.error('[newtab] Failed to preload dynamic wallpaper:', error)
     })
   }

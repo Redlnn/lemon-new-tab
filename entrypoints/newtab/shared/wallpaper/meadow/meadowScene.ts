@@ -41,7 +41,7 @@ type MeadowOptions = {
   cloudCover: number
   flow: number
   showNavigationCloud: boolean
-  navigationCloudSize?: number
+  navigationCloudSize: number
   showBoy: boolean
   showCat: boolean
   catCount?: number
@@ -73,6 +73,7 @@ export function createDynamicScene(
     MORPH_MS = 1800
   const P = {
     sigma: 72,
+    skyCloudScale: 1,
     warp: 40,
     edge: 10,
     cover: 0.3,
@@ -553,8 +554,8 @@ void main() {
           continue
         }
         // 飘出画面：从上风那边画面外重新飘进来
-        if (c.x - c.hw > W + 50) {
-          const n = makeSkyCloud(-c.hw - 50)
+        if (c.x - c.hw * P.skyCloudScale > W + 50) {
+          const n = makeSkyCloud(-c.hw * P.skyCloudScale - 50)
           n.grow = 1
           skyClouds[i] = n
         }
@@ -672,12 +673,16 @@ void main() {
         list[i + 2] = r * (1 + 0.04 * Math.sin(flowT * (0.09 + 0.035 * ph) + ph * 6.283))
       }
       // 天上的小云
+      const cloudScale = P.skyCloudScale
       for (const c of skyClouds) {
-        const g = c.grow * c.grow * (3 - 2 * c.grow)
+        const g = c.grow * c.grow * (3 - 2 * c.grow) * cloudScale
         c.circles.forEach(([dx, dy, r, ph], i) => {
+          const sx = dx * cloudScale
+          const sy = dy * cloudScale
+          const sr = r * cloudScale
           const rb = r * g * (1 + 0.04 * Math.sin(flowT * (0.09 + 0.035 * ph) + ph * 6.283 + i))
           if (rb > 0.5)
-            list.push(c.x + dx + wobX(dx, dy, r, ph), c.y + dy + wobY(dx, dy, r, ph), rb, ph) // 天上的云：按云自己的坐标算，整朵飘的时候也在轻轻翻动
+            list.push(c.x + sx + wobX(sx, sy, sr, ph), c.y + sy + wobY(sx, sy, sr, ph), rb, ph) // 天上的云：按云自己的坐标算，整朵飘的时候也在轻轻翻动
         })
       }
       if (!list.length) {
@@ -1101,10 +1106,11 @@ void main() {
         bounds?.width !== lastBounds?.width ||
         bounds?.height !== lastBounds?.height
       const sizeChanged =
-        P.sigma !== (options.navigationCloudSize ?? options.cloudSize) ||
+        P.sigma !== options.navigationCloudSize ||
         P.showNavigationCloud !== (options.showNavigationCloud ? 1 : 0)
       P.showNavigationCloud = options.showNavigationCloud ? 1 : 0
-      P.sigma = options.navigationCloudSize ?? options.cloudSize
+      P.sigma = options.navigationCloudSize
+      P.skyCloudScale = options.cloudSize / 72
       P.cover = options.cloudCover
       P.flow = options.flow
       P.showBoy = !ocean && options.showBoy && !options.night ? 1 : 0

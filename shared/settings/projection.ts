@@ -77,6 +77,7 @@ const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'bookmark.drawerWidth': [200, Number.MAX_SAFE_INTEGER],
   'background.dynamic.navigationCloudSize': [40, 150],
   'background.map.navigationLakeSize': [40, 200],
+  'background.meadow.cloudSize': [40, 200],
   'background.meadow.catCount': [0, 3],
   'background.map.trains': [0, 10],
   'background.map.ships': [0, 10],
