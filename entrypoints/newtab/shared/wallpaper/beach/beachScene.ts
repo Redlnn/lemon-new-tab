@@ -11,6 +11,7 @@ import {
   createSceneContext,
   createSceneProgram,
   fullscreenVertexShader,
+  setSceneScissor,
 } from '../dynamic/webgl'
 
 import { createBeachFish } from './beachFish'
@@ -185,9 +186,15 @@ function initializeBeachScene(
     y: Math.random() * H,
     angle: Math.random() * 6.28,
     phase: Math.random() * 6.28,
+    speed: bird ? 40 : 7 + Math.random() * 3,
     bird,
   })
   const kayakCapacity = kay.length / 4
+  // Sample every 0.75s for a nine-second trail, independent of frame rate.
+  const wake = new Float32Array(kayakCapacity * 12 * 4).fill(-1)
+  const avoidance = new Float32Array(kayakCapacity)
+  const nextWakeSlot = new Uint8Array(kayakCapacity)
+  const lastWake = new Float64Array(kayakCapacity).fill(-Infinity)
   const agents = Array.from({ length: kayakCapacity }, () => createAgent(false))
   const upload = (index: number, field: Field) => {
     fieldStorage.resize(Gw, Gh)
@@ -269,12 +276,14 @@ function initializeBeachScene(
     transitionStart = firstLayout && disableEntrance ? sceneTime - 2600 : sceneTime
     transitionDuration = firstLayout ? 2600 : 1800
     treesDirty = true
-    for (const agent of agents.filter((item) => !item.bird)) {
+    for (let i = 0; i < kayakCapacity; i++) {
+      const agent = agents[i]!
       if (sampleArr(next.s, agent.x, agent.y) >= 150) continue
       for (let attempt = 0; attempt < 200; attempt++) {
         const x = random() * W,
           y = random() * H
         if (sampleArr(next.s, x, y) < 170) continue
+        wake.fill(-1, i * 48, (i + 1) * 48)
         agent.x = x
         agent.y = y
         break
@@ -359,14 +368,8 @@ function initializeBeachScene(
     right: number,
     bottom: number,
   ) => {
-    const l = Math.max(0, Math.floor(((x + left) * scale) / 2) * 2)
-    const r = Math.min(cv.width, Math.ceil(((x + right) * scale) / 2) * 2)
-    const b = Math.max(0, Math.floor((cv.height - (y + bottom) * scale) / 2) * 2)
-    const t = Math.min(cv.height, Math.ceil((cv.height - (y + top) * scale) / 2) * 2)
-    if (r > l && t > b) {
-      gl.scissor(l, b, r - l, t - b)
+    if (setSceneScissor(gl, scale, x + left, y + top, x + right, y + bottom))
       gl.drawArrays(gl.TRIANGLES, 0, 3)
-    }
   }
   let pendingField: { sigma: number; warp: number; palms: number; since: number } | undefined
   const activeRipples: { x: number; y: number; start: number }[] = []
@@ -419,12 +422,15 @@ function initializeBeachScene(
   const draw = (time: number, bounds: Bounds | null, options: BeachOptions) => {
     sceneTime = time * 1000
     if (P.night !== options.night) {
+      if (!options.night) wake.fill(-1)
       P.night = options.night
       treesDirty = true
     }
     P.shoal = options.shoal
     P.shallow = options.shallow
-    P.kayaks = options.kayaks
+    const visibleKayaks = options.night && options.restKayaksAtNight ? 0 : options.kayaks
+    if (visibleKayaks < P.kayaks) wake.fill(-1, visibleKayaks * 48)
+    P.kayaks = visibleKayaks
     P.birds = options.birds
     const mainIslandChanged = showMainIsland !== options.showMainIsland
     showMainIsland = options.showMainIsland
@@ -469,6 +475,31 @@ function initializeBeachScene(
     kay.fill(0)
     while (agents.length < kayakCapacity + P.birds) agents.push(createAgent(true))
     agents.length = kayakCapacity + P.birds
+    // Predict closest approach from the same frame for both boats.
+    avoidance.fill(0)
+    for (let i = 0; i < P.kayaks; i++) {
+      const a = agents[i]!
+      for (let j = i + 1; j < P.kayaks; j++) {
+        const b = agents[j]!
+        const dx = b.x - a.x
+        const dy = b.y - a.y
+        const vx = b.speed * Math.cos(b.angle) - a.speed * Math.cos(a.angle)
+        const vy = b.speed * Math.sin(b.angle) - a.speed * Math.sin(a.angle)
+        const t = -(dx * vx + dy * vy) / Math.max(0.001, vx * vx + vy * vy)
+        if (t < 0) continue
+        const risk = Math.max(
+          0,
+          1 - Math.hypot(dx, dy) / 85,
+          (1 - Math.min(1, Math.hypot(dx + t * vx, dy + t * vy) / 76)) * (1 - t / 10),
+        )
+        if (risk === 0) continue
+        // Both turn starboard in a head-on encounter. Only the trailing boat yields when overtaking.
+        if (dx * Math.cos(a.angle) + dy * Math.sin(a.angle) >= 0)
+          avoidance[i] = Math.max(avoidance[i]!, risk)
+        if (dx * Math.cos(b.angle) + dy * Math.sin(b.angle) <= 0)
+          avoidance[j] = Math.max(avoidance[j]!, risk)
+      }
+    }
     const birds = birdTexture.reserve(P.birds)
     agents.forEach((agent, i) => {
       if (!agent.bird && i >= P.kayaks) return
@@ -497,10 +528,21 @@ function initializeBeachScene(
           Math.cos(Math.atan2(gy, gx) - agent.angle),
         )
         agent.angle += Math.sign(delta) * Math.min(Math.abs(delta), dt)
-      }
+      } else if (!agent.bird) agent.angle += avoidance[i]! * dt
       agent.phase += dt * (agent.bird ? 4 : 2.4)
-      agent.x += Math.cos(agent.angle) * dt * (agent.bird ? 40 : 8)
-      agent.y += Math.sin(agent.angle) * dt * (agent.bird ? 40 : 8)
+      const distance = agent.speed * dt * (agent.bird ? 1 : 1 - avoidance[i]! * 0.75)
+      agent.x += Math.cos(agent.angle) * distance
+      agent.y += Math.sin(agent.angle) * distance
+      if (!agent.bird && options.night && time - lastWake[i]! >= 0.75) {
+        const slot = nextWakeSlot[i]!
+        const offset = (i * 12 + slot) * 4
+        wake[offset] = agent.x - 17 * Math.cos(agent.angle)
+        wake[offset + 1] = agent.y - 17 * Math.sin(agent.angle)
+        wake[offset + 2] = agent.angle
+        wake[offset + 3] = time
+        nextWakeSlot[i] = (slot + 1) % 12
+        lastWake[i] = time
+      }
       const data = agent.bird ? birds : kay
       const offset = (agent.bird ? i - kayakCapacity : i) * 4
       data[offset] = agent.x
@@ -568,17 +610,19 @@ function initializeBeachScene(
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     // Only shade boats, birds and their shadows where they can affect the image.
     // Align to 2px so derivatives use the same pixel groups as the full-screen pass.
-    gl.uniform1f(u.uKayN!, options.night ? 0 : P.kayaks)
+    gl.uniform1f(u.uKayN!, P.kayaks)
+    if (options.night) gl.uniform4fv(u.uWake!, wake)
     gl.uniform1i(u.uBirdN!, P.birds)
     gl.enable(gl.SCISSOR_TEST)
     try {
       for (let i = 0; i < agents.length; i++) {
         const agent = agents[i]!
-        if (!agent.bird && (i >= P.kayaks || options.night)) continue
+        if (!agent.bird && i >= P.kayaks) continue
         if (agent.bird) {
           drawRegion(agent.x, agent.y, -22, -22, 22, 22)
           drawRegion(agent.x + 34, agent.y + 55, -22, -22, 22, 22)
-        } else drawRegion(agent.x, agent.y, -36, -36, 48, 52)
+        } else if (options.night) drawRegion(agent.x, agent.y, -125, -125, 125, 125)
+        else drawRegion(agent.x, agent.y, -36, -36, 48, 52)
       }
     } finally {
       gl.disable(gl.SCISSOR_TEST)
@@ -630,7 +674,9 @@ function initializeBeachScene(
         Math.PI * 2,
       )
       treeContext.fill()
-      treeContext.filter = options.night ? 'brightness(0.58) saturate(0.72)' : 'none'
+      treeContext.filter = options.night
+        ? 'grayscale(1) sepia(1) hue-rotate(182deg) saturate(2.2) brightness(0.31)'
+        : 'none'
       treeContext.drawImage(image, x, y, width, height)
       treeContext.restore()
     }

@@ -74,6 +74,7 @@ uniform float uScale, uSeed, uTime, uSpeed, uRunup, uShallow, uShoal, uGrain, uD
 uniform float uKayN;
 uniform vec4 uKay[4];          // x, y, 朝向, 划桨相位
 uniform vec4 uRip[6];
+uniform vec4 uWake[48]; // Twelve stern samples per kayak: position, heading, birth time.
 uniform int uBirdN;
 uniform highp sampler2D uBird; // x, y, 朝向, 翅膀展开程度
 ${beachField}
@@ -84,14 +85,14 @@ out vec4 o;
 // 海：近岸 → 远处
 const vec3 SEA0 = vec3(0.74, 0.93, 0.87), SEA1 = vec3(0.47, 0.87, 0.84), SEA2 = vec3(0.17, 0.76, 0.81);
 const vec3 SEA3 = vec3(0.03, 0.66, 0.79), SEA4 = vec3(0.00, 0.56, 0.73);
-const vec3 NIGHT_SEA0 = vec3(0.21, 0.31, 0.40), NIGHT_SEA1 = vec3(0.14, 0.25, 0.36), NIGHT_SEA2 = vec3(0.10, 0.22, 0.35);
-const vec3 NIGHT_SEA3 = vec3(0.06, 0.16, 0.29), NIGHT_SEA4 = vec3(0.035, 0.11, 0.23);
+const vec3 NIGHT_SEA0 = vec3(0.10, 0.18, 0.30), NIGHT_SEA1 = vec3(0.08, 0.15, 0.26), NIGHT_SEA2 = vec3(0.065, 0.13, 0.24);
+const vec3 NIGHT_SEA3 = vec3(0.045, 0.10, 0.21), NIGHT_SEA4 = vec3(0.027, 0.068, 0.16);
 // 沙：干 → 最湿（淡紫灰）
 const vec3 SAND0 = vec3(0.97, 0.93, 0.88), SAND1 = vec3(0.91, 0.85, 0.84), SAND2 = vec3(0.82, 0.76, 0.79), SAND3 = vec3(0.71, 0.67, 0.75);
-const vec3 NIGHT_SAND0 = vec3(0.43, 0.46, 0.51), NIGHT_SAND1 = vec3(0.35, 0.39, 0.47), NIGHT_SAND2 = vec3(0.28, 0.33, 0.43), NIGHT_SAND3 = vec3(0.22, 0.28, 0.39);
-const vec3 FOAM = vec3(0.98, 0.99, 0.98), NIGHT_FOAM = vec3(0.39, 0.49, 0.62);
+const vec3 NIGHT_SAND0 = vec3(0.15, 0.18, 0.24), NIGHT_SAND1 = vec3(0.13, 0.16, 0.23), NIGHT_SAND2 = vec3(0.11, 0.14, 0.21), NIGHT_SAND3 = vec3(0.09, 0.12, 0.20);
+const vec3 FOAM = vec3(0.98, 0.99, 0.98), NIGHT_FOAM = vec3(0.29, 0.59, 0.99);
 // 湿沙：被水泡过的沙子，比干沙深一点、偏黄（岸边那一圈都往这个颜色靠）
-const vec3 WETSAND = vec3(0.93, 0.86, 0.72), NIGHT_WETSAND = vec3(0.31, 0.36, 0.44);
+const vec3 WETSAND = vec3(0.93, 0.86, 0.72), NIGHT_WETSAND = vec3(0.10, 0.14, 0.22);
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 // 颗粒和反光点用的随机数（Dave Hoskins 的 hash12）：对整数格子坐标也足够"乱"，不会排成行列
@@ -102,6 +103,22 @@ float hash2(vec2 p) {
 }
 float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
 vec4 N(vec2 p, float scale) { return texture(uNoise, p / scale + uSeed * 0.013); }
+
+// Diffuse cobalt around the disturbed water, with brighter colonies inside the foam.
+vec3 plankton(vec2 p, float mist, float foam, float crest) {
+  vec2 drift = vec2(1.6, -0.9) * uTime;
+  vec4 cloud = N(p + drift, 380.);
+  vec4 grain = N(p - drift + 8. * cloud.rg, 56.);
+  float colonies = ss(.28, .74, cloud.b * .45 + grain.g * .55);
+  vec2 cell = floor(p / 4.);
+  vec2 center = .23 + .54 * vec2(hash2(cell + 3.7), hash2(cell + 19.3));
+  float pin = 1. - ss(.15, .90, length(fract(p / 4.) - center) * 4.);
+  float flecks = pin * ss(.48, .73, grain.r) * (.55 + .45 * sin(2. * uTime + cell.x + cell.y));
+  return vec3(.033, .105, .38) * mist * (.38 + .62 * cloud.g)
+       + vec3(.042, .16, .41) * foam * colonies
+       + vec3(.24, .55, .86) * foam * flecks
+       + vec3(.13, .37, .66) * crest * (.55 + .45 * colonies);
+}
 
 vec3 seaRamp(float v) {
   vec3 sea0 = mix(SEA0, NIGHT_SEA0, uNight), sea1 = mix(SEA1, NIGHT_SEA1, uNight);
@@ -157,6 +174,27 @@ vec2 paddleSD(vec2 q, float ph) {
 // 海鸥（俯视，x 朝前）：返回 (身子, 翅膀, 翅膀上的位置 0 根 → 1 尖)；span = 翅膀展开程度，扇动时变短
 ${beachGullShader}
 
+// RGB stores the static sand contribution; alpha transmits the animated water.
+vec4 beachBed(vec2 p, float s, float shoreE, float g1, float g2, float gAmt) {
+  if (s <= 2.) {
+    float wet = ss(-7.0 - 3.0 * shoreE, 1.0, s) * 0.2;
+    vec3 col = mix(sandRamp((g1 - 0.5) * 0.1 * gAmt), wetSandColor(), wet * 3.0);
+    col *= 1.0 - 0.03 * ss(0.4, 0.8, N(p, 900.0).r) * (1.0 - wet);               // 干沙上极轻的大块明暗
+    return vec4(col, 0.);
+  }
+  float shoal = uShoal;
+  float k = clamp(ss(shoal * 0.15, shoal * 1.25, s) + (g2 - 0.5) * 0.16 * gAmt, 0.0, 1.0);
+  vec3 color = vec3(0.);
+  if (k < 1.0) {
+    vec3 bed = mix(mix(vec3(0.97, 0.91, 0.79),vec3(.27,.34,.40),uNight), mix(vec3(0.88, 0.90, 0.77),vec3(.20,.29,.36),uNight), ss(0.0, shoal, s));
+    vec3 tint = mix(mix(vec3(0.93, 0.99, 0.96),vec3(.28,.40,.48),uNight), mix(vec3(0.62, 0.92, 0.88),vec3(.18,.34,.44),uNight), ss(0.0, shoal * 0.9, s));
+    color = bed * tint * (1. - k);
+  }
+  float transmission = ss(2., 38., s);
+  vec3 shore = mix(sandRamp((g1 - .5) * .1 * gAmt), wetSandColor(), .6);
+  return vec4(mix(shore, color, transmission), k * transmission);
+}
+
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uScale - gl_FragCoord.y) / uScale;
   float t = uTime;
@@ -205,7 +243,9 @@ void main() {
     sW = mix(s, (fR + fL + fD + fU) * 0.25 + (s - s0), ss(-2.0, -16.0, s));
   }
 
+  vec4 bedLayer = beachBed(p, s, shoreE, g1, g2, gAmt);
   vec3 col;
+  float bioMist = 0., bioFoam = 0., bioCrest = 0.;
   if (s > 2.0) {
     // ---------- 海 ----------
     float depth = pow(clamp(max(s - uShoal * 0.45, 0.0) / (uShallow * 1.3), 0.0, 1.0), 0.62);
@@ -238,16 +278,7 @@ void main() {
     if (causticsDepth > 0.0)
       col = mix(col, mix(vec3(.72, .97, 1.), vec3(.19, .32, .48), uNight), waterCaustics(p, t) * causticsDepth);
 
-    // 透明浅滩：水浅到能看见沙底，越往外越被青绿色盖住（过渡同样用颗粒喷出来）
-    float shoal = uShoal;
-    float k = clamp(ss(shoal * 0.15, shoal * 1.25, s) + (g2 - 0.5) * 0.16 * gAmt, 0.0, 1.0);
-    if (k < 1.0) {
-      vec3 bed = mix(mix(vec3(0.97, 0.91, 0.79),vec3(.27,.34,.40),uNight), mix(vec3(0.88, 0.90, 0.77),vec3(.20,.29,.36),uNight), ss(0.0, shoal, s));
-      vec3 tint = mix(mix(vec3(0.93, 0.99, 0.96),vec3(.28,.40,.48),uNight), mix(vec3(0.62, 0.92, 0.88),vec3(.18,.34,.44),uNight), ss(0.0, shoal * 0.9, s));
-      col = mix(bed * tint, col, k);
-    }
-    // 贴岸的一段水底是湿沙：从岸线处的湿沙色慢慢过渡到浅滩的沙底色，和沙滩那边接得上，水里没有一道边
-    col = mix(col, mix(sandRamp((g1 - 0.5) * 0.1 * gAmt), wetSandColor(), 0.6), 1.0 - ss(2.0, 38.0, s));
+    col = bedLayer.rgb + col * bedLayer.a;
 
     // 皮划艇的影子（清澈的水，影子落在海底）
     float shadow = 0.0;
@@ -295,12 +326,14 @@ void main() {
     float burst = exp(-fu * 4.5) * ss(0.0, 0.04, fu);
     float spray = exp(-dd / (6.0 * wv)) * burst * energy * 0.45;
     float foam = max(crest, step(g2, max(spray, crestSpray)));
-    col = mix(col, foamColor(), foam);
+    if (uNight > .5) {
+      bioMist = energy * exp(-dd / 43.) + vis * exp(-dpx / (5. * cw));
+      bioFoam = crestSpray * 2.3 + spray;
+      bioCrest = crest * (1. - ss(.3 * cw, 1.3 * cw, dpx));
+    } else col = mix(col, FOAM, foam);
   } else {
     // ---------- 沙滩（干沙 + 靠水的一窄条常湿带）----------
-    float wet = ss(-7.0 - 3.0 * shoreE, 1.0, s) * 0.2;
-    col = mix(sandRamp((g1 - 0.5) * 0.1 * gAmt), wetSandColor(), wet * 3.0);
-    col *= 1.0 - 0.03 * ss(0.4, 0.8, N(p, 900.0).r) * (1.0 - wet);               // 干沙上极轻的大块明暗
+    col = bedLayer.rgb;
   }
 
   // ---------- 一层层冲上沙滩的薄水 ----------
@@ -347,20 +380,49 @@ void main() {
       float front = layers[j].x, a = layers[j].y, amp = layers[j].z;
       float cov = ss(front - 1.0, front + layers[j].w, sW);
       float lace = laceNet * cov * ss(0.4, 0.6, a) * (1.0 - ss(0.7, 1.4, a)) * wk;
-      col = mix(col, foamColor(), lace * 0.75);
+      if (uNight < .5) col = mix(col, FOAM, lace * .75);
       float edgeK = a < 0.45 ? 1.0 : 1.0 - ss(0.45, 1.05, a);
       float d = sW - front;
       float lineE = (1.0 - ss(0.8 * wv, 1.9 * wv, abs(d - 0.9 * wv))) * edgeK * onSand;    // 前沿白边
       float sprayE = exp(-max(d, 0.0) / (5.0 * wv)) * cov * edgeK * 0.5 * onSand;         // 白边身后的颗粒水雾
-      col = mix(col, foamColor(), max(lineE * 0.95, step(g1, sprayE)));
+      if (uNight > .5) {
+        bioMist = max(bioMist, exp(-abs(d) / (8. * wv)) * edgeK * onSand + filmA * wk);
+        bioFoam = max(bioFoam, sprayE * 2. + lace * .55);
+        bioCrest = max(bioCrest, lineE * (1. - ss(.35 * wv, 1.35 * wv, abs(d - .9 * wv))));
+      } else col = mix(col, FOAM, max(lineE * .95, step(g1, sprayE)));
     }
   }
+
+  if (uNight > .5 && bioMist + bioFoam + bioCrest > .002)
+    col += plankton(p, bioMist, bioFoam, bioCrest);
 
   // ---------- 皮划艇 ----------
   for (int i = 0; i < 4; i++) {
     if (float(i) >= uKayN) break;
     vec4 k = uKay[i];
     vec2 q = rot(-k.z) * (p - k.xy);
+    if (uNight > .5) {
+      if (dot(q,q) > 125. * 125. || s < 2.) continue;
+      float trail = 0.;
+      for (int j = 0; j < 12; j++) {
+        vec4 samplePoint = uWake[i * 12 + j];
+        float age = t - samplePoint.w;
+        if (age >= 9. || samplePoint.w < 0.) continue;
+        vec2 local = rot(-samplePoint.z) * (p - samplePoint.xy);
+        vec2 lobe = vec2(local.x / 7., (abs(local.y) - 3. - age * .8) / (3. + age * .42));
+        trail = max(trail, exp(-dot(lobe, lobe)) * (1. - ss(0., 9., age)));
+      }
+      float hullGlow = exp(-max(hullSD(q), 0.) / 4.8);
+      float bladeGlow = exp(-max(paddleSD(q, k.w).y, 0.) / 3.5)
+                      * (.55 + .45 * sin(k.w) * sign(q.y));
+      float water = ss(2., 12., s);
+      if (trail + hullGlow + bladeGlow > .002) {
+        vec4 eddies = N(p + vec2(t * .7, -t * .4), 85.);
+        float drops = ss(.41, .72, eddies.g);
+        col += water * (plankton(p, .8 * trail + hullGlow, .65 * trail + hullGlow + bladeGlow, .5 * bladeGlow)
+                     + vec3(.10, .37, .62) * trail * drops * drops);
+      }
+    }
     if (dot(q, q) > 900.0) continue;
     float sd = hullSD(q);
     vec2 pd = paddleSD(q, k.w);
@@ -378,17 +440,18 @@ void main() {
       hull = mix(hull, vec3(0.97, 0.96, 0.9), 1.0 - ss(1.0, 1.6, length(q - vec2(-12.0, 0.0))));
       // 座舱
       hull = mix(hull, vec3(0.30, 0.24, 0.20), 1.0 - ss(0.0, 0.6, length((q - vec2(-1.0, 0.0)) / vec2(6.0, 2.8)) - 1.0));
+      hull = mix(hull, vec3(.035, .075, .14) + hull.r * vec3(.08,.13,.23), uNight);
       kc = mix(kc, hull, mh); a = max(a, mh);
     }
     // 人：橙色救生衣 + 深色头
     float body = ss(0.5, -0.5, length(q - vec2(-1.5, 0.0)) - 3.3);
-    kc = mix(kc, vec3(0.96, 0.55, 0.18), body);
+    kc = mix(kc, mix(vec3(0.96, 0.55, 0.18), vec3(.26,.30,.39), uNight), body);
     float head = ss(0.5, -0.5, length(q - vec2(0.2, 0.0)) - 2.0);
     kc = mix(kc, vec3(0.22, 0.17, 0.16), head);
     // 桨
     float sh = ss(0.5, -0.5, pd.x), bl = ss(0.5, -0.5, pd.y);
     kc = mix(kc, vec3(0.28, 0.24, 0.26), sh);
-    kc = mix(kc, vec3(0.90, 0.28, 0.22), bl);
+    kc = mix(kc, mix(vec3(0.90, 0.28, 0.22), vec3(.30,.53,.77), uNight), bl);
     col = kc;
   }
 

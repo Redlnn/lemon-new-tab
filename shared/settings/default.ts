@@ -124,6 +124,7 @@ export const defaultSettings = {
       shallow: 260,
       palms: 4,
       kayaks: 2,
+      restKayaksAtNight: false,
       birds: 3,
       showMainIsland: true,
       waterCaustics: true,

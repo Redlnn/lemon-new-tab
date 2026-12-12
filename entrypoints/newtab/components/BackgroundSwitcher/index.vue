@@ -218,12 +218,12 @@ const resolutionBusy = ref(false)
 const groups = ['light', 'dark'] as const
 const label = (key: string) => t(`background.library.${key}`)
 const beachControls = [
+  { key: 'kayaks', min: 0, max: 4 },
   { key: 'sigma', min: 40, max: 150 },
   { key: 'warp', min: 0, max: 80 },
   { key: 'shoal', min: 0, max: 300 },
   { key: 'shallow', min: 120, max: 700 },
   { key: 'palms', min: 0, max: 10 },
-  { key: 'kayaks', min: 0, max: 4 },
   { key: 'birds', min: 0, max: 10 },
   { key: 'fishSchools', min: 0, max: 8 },
 ] as const
@@ -957,6 +957,13 @@ function open(url: string) {
                     :max="control.max"
                     :disabled="!settings.background.beach.waterCaustics"
                     :aria-label="t(`background.beach.${control.key}`)"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.beach.restKayaksAtNight') }}</span>
+                  <el-switch
+                    v-model="settings.background.beach.restKayaksAtNight"
+                    :aria-label="t('background.beach.restKayaksAtNight')"
                   />
                 </label>
                 <label v-for="control in beachControls" :key="control.key">

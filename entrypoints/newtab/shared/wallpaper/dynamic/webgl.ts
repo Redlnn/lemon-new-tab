@@ -16,6 +16,26 @@ export function createSceneContext(canvas: HTMLCanvasElement): WebGL2RenderingCo
   return gl
 }
 
+// Scene coordinates start at the top left. Align to fragment quads so derivatives
+// at a clipped edge match the full-screen pass, including on odd-sized canvases.
+export function setSceneScissor(
+  gl: WebGL2RenderingContext,
+  scale: number,
+  left: number,
+  top: number,
+  right: number,
+  bottom: number,
+) {
+  const height = gl.drawingBufferHeight
+  const x0 = Math.max(0, 2 * Math.floor((left * scale) / 2))
+  const x1 = Math.min(gl.drawingBufferWidth, 2 * Math.ceil((right * scale) / 2))
+  const y0 = Math.max(0, 2 * Math.floor((height - bottom * scale) / 2))
+  const y1 = Math.min(height, 2 * Math.ceil((height - top * scale) / 2))
+  if (x1 <= x0 || y1 <= y0) return false
+  gl.scissor(x0, y0, x1 - x0, y1 - y0)
+  return true
+}
+
 export function linkSceneProgram(
   gl: WebGL2RenderingContext,
   vertexSource: string,

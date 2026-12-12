@@ -80,6 +80,7 @@ export interface SettingsSchemaV12 extends Omit<
       shallow: number
       palms: number
       kayaks: number
+      restKayaksAtNight: boolean
       birds: number
       showMainIsland: boolean
       waterCaustics: boolean
