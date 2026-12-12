@@ -94,13 +94,9 @@ const {
   open: openVirtualMenu,
   close: closeOpenedMenu,
 } = useVirtualContextMenu<BookmarkMenuTarget>(menuDropdownRef)
-const menuNode = computed(() => {
-  const id = menuTarget.value?.id
-  if (!id) return null
-  // 依赖 store.tree 引用变更，使原生树节点替换或重载后自动拿到最新节点。
-  void store.tree
-  return store.getBookmarkNode(id)
-})
+const menuNode = computed(() =>
+  menuTarget.value ? store.getBookmarkNode(menuTarget.value.id) : null,
+)
 watch(menuNode, (node) => {
   if (menuTarget.value && !node) closeOpenedMenu()
 })

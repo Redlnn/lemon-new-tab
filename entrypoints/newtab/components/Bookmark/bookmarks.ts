@@ -131,7 +131,10 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     })
   }
 
-  const getBookmarkNode = (id: string) => bookmarkNodeIndex.get(id) ?? null
+  const getBookmarkNode = (id: string) => {
+    void tree.value
+    return bookmarkNodeIndex.get(id) ?? null
+  }
 
   const getBookmarkChildrenCount = (parentId: string) => {
     return getBookmarkNode(parentId)?.children?.length ?? null
