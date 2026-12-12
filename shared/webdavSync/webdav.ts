@@ -638,6 +638,8 @@ async function buildCommitRecord(
   }
 }
 
+const UUID_ASSET_FILE_PATTERN = /^[0-9a-f-]{36}\.(?:blob|bin)$/i
+
 export class WebDavVaultRepository {
   readonly directory: string
   private readonly client: WebDavClient
@@ -769,7 +771,7 @@ export class WebDavVaultRepository {
   ): Promise<AssetReferenceV1> {
     const prepared = await prepareWallpaperUpload(blob, precomputed)
     const id = `sha256-${prepared.sha256}`
-    const path = generationRelativePath(metadata.generationId, `assets/${id}.blob`)
+    const path = generationRelativePath(metadata.generationId, `assets/${crypto.randomUUID()}.blob`)
     await this.putImmutable(
       `${this.directory}/${path}`,
       prepared.bytes,
@@ -1079,7 +1081,8 @@ export class WebDavVaultRepository {
     const assetRoot = `${root}/assets`
     const orphanAssets: string[] = []
     for (const entry of await this.client.list(assetRoot)) {
-      if (entry.isCollection) continue
+      // 仅清理按单次上传生成的 UUID 素材；跳过遗留内容寻址文件，避免与旧客户端复用路径竞争。
+      if (entry.isCollection || !UUID_ASSET_FILE_PATTERN.test(entry.name)) continue
       const path = generationRelativePath(metadata.generationId, `assets/${entry.name}`)
       const modified = Date.parse(entry.lastModified ?? '')
       if (!retainedAssets.has(path) && Number.isFinite(modified) && modified < graceCutoff) {
