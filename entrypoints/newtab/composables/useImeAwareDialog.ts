@@ -1,18 +1,14 @@
-import { useEventListener } from '@vueuse/core'
+import { createSharedComposable, useEventListener } from '@vueuse/core'
 
-export function useImeAwareDialog() {
+export const useImeAwareDialog = createSharedComposable(() => {
   const isComposing = ref(false)
 
-  const handleCompositionStart = () => {
+  useEventListener(document, 'compositionstart', () => {
     isComposing.value = true
-  }
-
-  const handleCompositionEnd = () => {
+  })
+  useEventListener(document, 'compositionend', () => {
     isComposing.value = false
-  }
-
-  useEventListener(document, 'compositionstart', handleCompositionStart)
-  useEventListener(document, 'compositionend', handleCompositionEnd)
+  })
 
   return { isComposing }
-}
+})

@@ -29,26 +29,13 @@ import { parseNavigableUrl } from '@newtab/shared/search/url'
 import SearchEngineMenu from './components/SearchEngineMenu.vue'
 import SearchSuggestionArea from './components/SearchSuggestionArea.vue'
 
-type SearchSuggestionAreaController = {
-  clearActiveSuggest: () => void
-  clearSearchSuggestions: () => void
-  showSearchHistories: () => Promise<void>
-  handleInput: (text: string) => void
-  navigateActiveSuggest: (
-    direction: number,
-    currentText: string,
-    originText: string | null,
-  ) => { searchText: string; originSearchText: string | null } | null
-  submitActiveSuggest: () => boolean
-}
-
 const searchBox = useTemplateRef('searchBox')
 const searchForm = useTemplateRef('searchForm')
 const searchInput = useTemplateRef('searchInput')
 const { start: focusSearchInputLater } = useTimeoutFn(() => searchInput.value?.focus(), 10, {
   immediate: false,
 })
-const suggestionArea = ref<SearchSuggestionAreaController>()
+const suggestionArea = useTemplateRef<InstanceType<typeof SearchSuggestionArea>>('suggestionArea')
 const searchEngineMenuRef = ref<typeof SearchEngineMenu>()
 const searchSuggestionListId = 'search-suggestion-list'
 const activeSuggestionOptionId = ref<string>()
@@ -99,9 +86,12 @@ const searchPlaceholder = computed(() =>
 function resetSearch() {
   searchText.value = ''
   originSearchText.value = null
-  suggestionArea.value?.clearSearchSuggestions()
   searchForm.value?.classList.remove('search-box__form--focus')
-  focusStore.blur()
+  if (focusStore.isFocused) {
+    focusStore.blur()
+  } else {
+    suggestionArea.value?.clearSearchSuggestions()
+  }
 }
 
 watch(isWindowFocused, (isFocused) => {
@@ -139,8 +129,11 @@ function handleEsc(event?: KeyboardEvent) {
 
 function handleFocus() {
   searchForm.value?.classList.add('search-box__form--focus')
-  focusStore.focus()
-  suggestionArea.value?.showSearchHistories()
+  if (!focusStore.isFocused) {
+    focusStore.focus()
+  } else {
+    void suggestionArea.value?.showSearchHistories()
+  }
 }
 
 // 处理输入事件

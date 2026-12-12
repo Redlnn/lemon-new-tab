@@ -81,7 +81,9 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
 
   changeDocument()
   isChinese.value = i18next.language.startsWith('zh')
-  await patchUiPreferences({ language: i18next.language })
+  if (uiPreferences.language !== i18next.language) {
+    await patchUiPreferences({ language: i18next.language })
+  }
 
   i18next.off('languageChanged') // 避免重复绑定事件
   i18next.on('languageChanged', (lng: string) => {

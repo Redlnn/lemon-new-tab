@@ -71,10 +71,6 @@ function normalizeQuickLinkGroupName(name: string, fallback: string): string {
   return (trimmed || fallback).slice(0, MAX_QUICK_LINK_GROUP_NAME_LENGTH)
 }
 
-function hasQuickLinksData(data: QuickLinksData): boolean {
-  return data.items.length > 0 || (data.groups?.length ?? 0) > 0
-}
-
 function toStorageQuickLink(item: QuickLink): QuickLink {
   const quickLink: QuickLink = {
     id: item.id ?? crypto.randomUUID(),
@@ -179,14 +175,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     return groupId === DEFAULT_QUICK_LINK_GROUP_ID ? ensureDefaultGroup() : getGroup(groupId)
   }
 
-  const getDefaultGroupItems = () => getGroup(DEFAULT_QUICK_LINK_GROUP_ID)?.items ?? []
-
-  const getGroupItemCount = (groupId: string) => {
-    if (groupId === DEFAULT_QUICK_LINK_GROUP_ID) {
-      return getDefaultGroupItems().length
-    }
-    return getGroup(groupId)?.items.length ?? 0
-  }
+  const getGroupItemCount = (groupId: string) => getGroup(groupId)?.items.length ?? 0
 
   const flatUrlIndex = computed(() => {
     const result = new Map<string, number>()
@@ -281,7 +270,6 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     defaultQuickLinksData,
     rebaseQuickLinkChanges,
   )
-  const persistSnapshot = (snapshot: QuickLinksData) => writer.save(snapshot)
 
   const init = async () => {
     if (initTask) return await initTask
@@ -291,7 +279,12 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
       const quickLinksData = await getQuickLinksStorageValue()
       writer.reset(quickLinksData)
       loaded.value = true
-      await queueGroupingChange()
+      const needsGroupingReconcile = settings.quickLinks.grouping
+        ? !groupState.value.some((group) => group.id === DEFAULT_QUICK_LINK_GROUP_ID)
+        : groupState.value.length > 0
+      if (needsGroupingReconcile) {
+        await queueGroupingChange()
+      }
     })()
 
     try {
@@ -299,14 +292,6 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     } finally {
       initTask = null
     }
-  }
-
-  const replace = (data: QuickLinksData) => {
-    if (!loaded.value && !hasQuickLinksData(data)) {
-      return
-    }
-    applyItems(data.items, data.groups, data.folderViewOrder)
-    loaded.value = true
   }
 
   const syncApplying = ref(false)
@@ -424,7 +409,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
       applyItems(data.items, data.groups, data.folderViewOrder)
       loaded.value = true
     }
-    await persistSnapshot(getSnapshot())
+    await writer.save()
   }
 
   const createGroup = async (name: string): Promise<QuickLinkGroup> => {
@@ -694,7 +679,6 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     groups,
     loaded,
     init,
-    replace,
     save,
     getGroup,
     getGroupItemCount,

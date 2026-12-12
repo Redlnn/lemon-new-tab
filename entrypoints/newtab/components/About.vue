@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useDateFormat, useNow } from '@vueuse/core'
-
 import Chrome from '~icons/fa7-brands/chrome'
 import Edge from '~icons/fa7-brands/edge'
 import Firefox from '~icons/fa7-brands/firefox-browser'
@@ -13,7 +11,7 @@ import { version } from '@/package.json'
 import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
-const year = useDateFormat(useNow(), 'YYYY')
+const year = new Date().getFullYear()
 
 const opened = defineModel<boolean>({ required: true })
 </script>

@@ -3,29 +3,24 @@ import { browser, storage } from '#imports'
 export async function downloadLegacySettingsBackup() {
   const { downloadJSON } = await import('@/shared/download')
 
-  const settings = await browser.storage.local.get('settings')
-  const quickLinksData = await browser.storage.local.get(['quickLinks', 'bookmark'])
-  const customSearchEngine = await browser.storage.local.get('customSearchEngine')
+  const backupData = await browser.storage.local.get([
+    'settings',
+    'quickLinks',
+    'bookmark',
+    'customSearchEngine',
+  ])
 
-  downloadJSON(
-    { ...settings, ...quickLinksData, ...customSearchEngine },
-    `lemon-new-tab-backup-${new Date().toISOString()}.json`,
-  )
+  downloadJSON(backupData, `lemon-new-tab-backup-${new Date().toISOString()}.json`)
 }
 
 /** 清除扩展持久化数据；默认保留历史云端数据，避免用户未选择时一并删除。 */
 export async function clearExtensionData({ includeSync = false }: { includeSync?: boolean } = {}) {
   const { idbClearAll } = await import('@/shared/storage/idb')
-  const { clearWallpaperLibrary } = await import('@/shared/wallpaperLibrary')
-  await clearWallpaperLibrary()
 
-  const tasks = [
-    localStorage.clear(),
-    sessionStorage.clear(),
-    idbClearAll(),
-    storage.clear('local'),
-    storage.clear('session'),
-  ]
+  localStorage.clear()
+  sessionStorage.clear()
+
+  const tasks = [idbClearAll(), storage.clear('local'), storage.clear('session')]
   if (includeSync) tasks.push(storage.clear('sync'))
   await Promise.all(tasks)
 }

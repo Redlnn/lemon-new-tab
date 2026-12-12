@@ -95,7 +95,9 @@ const currentSettingsStorage = {
       throw new Error(`Cannot save settings with version ${value.version}`)
     }
 
-    const { metadata } = await getCurrentSettings()
+    const storedMeta = (await storedSettings.getMeta()) as { v?: number; [key: string]: unknown }
+    const metadata =
+      storedMeta.v === CURRENT_CONFIG_VERSION ? storedMeta : (await getCurrentSettings()).metadata
     await browser.storage.local.set({
       settings: value,
       settings$: { ...metadata, v: CURRENT_CONFIG_VERSION },

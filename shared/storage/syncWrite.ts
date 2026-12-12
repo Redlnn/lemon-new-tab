@@ -111,6 +111,8 @@ export function createDraftWriter<T>(
       base = next
       pending++
       try {
+        let savedInLock: T | undefined
+        let versionAtLockEnd = 0
         await withSyncWriteLock(async () => {
           const changes = localChanges(before, next)
           let hash: string | undefined
@@ -118,11 +120,15 @@ export function createDraftWriter<T>(
             const current = await storage.getValue()
             const merged = rebase(changes.before, changes.next, current)
             if (jsonEquals(current, merged)) {
+              savedInLock = current
+              versionAtLockEnd = receivedVersion
               failed = undefined
               return
             }
             hash = rememberEcho(merged)
             await storage.setValue(merged)
+            savedInLock = merged
+            versionAtLockEnd = receivedVersion
             failed = undefined
           } catch (error) {
             if (hash) echoes.delete(hash)
@@ -131,14 +137,18 @@ export function createDraftWriter<T>(
           }
         })
         if (pending === 1) {
-          const version = receivedVersion
-          const latest = await storage.getValue()
-          if (pending === 1) {
-            const saved = version === receivedVersion ? latest : received
-            const draft = rebase(base, readDraft(), saved)
-            base = structuredClone(saved)
-            applyDraft(draft)
+          let saved: T
+          if (savedInLock !== undefined && versionAtLockEnd === receivedVersion) {
+            saved = savedInLock
+          } else {
+            const version = receivedVersion
+            const latest = await storage.getValue()
+            if (pending !== 1) return
+            saved = version === receivedVersion ? latest : received
           }
+          const draft = rebase(base, readDraft(), saved)
+          base = structuredClone(saved)
+          applyDraft(draft)
         }
       } catch (error) {
         if (pending === 1) base = before
