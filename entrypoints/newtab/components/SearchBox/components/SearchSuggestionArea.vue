@@ -397,6 +397,10 @@ defineExpose({
 
   &--shadow {
     box-shadow: var(--el-box-shadow);
+
+    html.dark & {
+      box-shadow: var(--el-box-shadow-light);
+    }
   }
 
   &--upward {
