@@ -81,7 +81,8 @@ const dropPreview = ref<BookmarkDropPreview | null>(null)
 let preserveMoveView = false
 
 interface BookmarkMenuTarget {
-  node: Browser.bookmarks.BookmarkTreeNode
+  id: string
+  url?: string
   depth: number
   favicon: string
 }
@@ -93,7 +94,17 @@ const {
   open: openVirtualMenu,
   close: closeOpenedMenu,
 } = useVirtualContextMenu<BookmarkMenuTarget>(menuDropdownRef)
-const menuIsFolder = computed(() => Boolean(menuTarget.value?.node.children))
+const menuNode = computed(() => {
+  const id = menuTarget.value?.id
+  if (!id) return null
+  // 依赖 store.tree 引用变更，使原生树节点替换或重载后自动拿到最新节点。
+  void store.tree
+  return store.getBookmarkNode(id)
+})
+watch(menuNode, (node) => {
+  if (menuTarget.value && !node) closeOpenedMenu()
+})
+const menuIsFolder = computed(() => Boolean(menuNode.value?.children))
 const menuIsTopLevel = computed(() => (menuTarget.value?.depth ?? 1) === 1)
 const menuExpandeds = computed(() => {
   const depth = menuTarget.value?.depth
@@ -104,14 +115,22 @@ const menuCanCollapseOther = computed(() => {
   if (!target || !menuIsFolder.value) return false
   const list = menuExpandeds.value
   if (list.length === 0) return false
-  return !(list.length === 1 && list[0] === String(target.node.id))
+  return !(list.length === 1 && list[0] === String(target.id))
 })
 
-function openBookmarkMenu(
-  payload: BookmarkMenuTarget & { event: MouseEvent | TouchEvent | PointerEvent },
-) {
+function openBookmarkMenu(payload: {
+  node: Browser.bookmarks.BookmarkTreeNode
+  depth: number
+  favicon: string
+  event: MouseEvent | TouchEvent | PointerEvent
+}) {
   openVirtualMenu(
-    { node: payload.node, depth: payload.depth, favicon: payload.favicon },
+    {
+      id: payload.node.id,
+      url: payload.node.url,
+      depth: payload.depth,
+      favicon: payload.favicon,
+    },
     payload.event,
   )
 }
@@ -122,11 +141,15 @@ function openMenuLinkInNewTab(url: string) {
 
 async function addMenuTargetToQuickLinks() {
   const target = menuTarget.value
-  if (!target?.node.url || !isValidUrl(target.node.url)) return
+  const node = menuNode.value
+  if (!target || !node?.url || !isValidUrl(node.url)) {
+    closeOpenedMenu()
+    return
+  }
   const quickLink = {
-    url: target.node.url,
-    title: target.node.title || '',
-    favicon: target.favicon,
+    url: node.url,
+    title: node.title || '',
+    favicon: target.url === node.url ? target.favicon : undefined,
     faviconSource: 'automatic' as const,
   }
   if (settings.quickLinks.grouping) {
@@ -148,17 +171,26 @@ async function addMenuTargetToQuickLinks() {
 }
 
 function editMenuTarget() {
-  if (menuTarget.value) editDialogRef.value?.openEditDialog(menuTarget.value.node)
+  const node = menuNode.value
+  if (!node) {
+    closeOpenedMenu()
+    return
+  }
+  editDialogRef.value?.openEditDialog(node)
 }
 
 async function deleteMenuTarget() {
-  const target = menuTarget.value
-  if (!target) return
+  const node = menuNode.value
+  if (!node) {
+    closeOpenedMenu()
+    return
+  }
+  const { id, title, children } = node
   try {
     await ElMessageBox.confirm(
-      target.node.children
-        ? t('bookmark.delete.confirmFolder', { name: target.node.title })
-        : t('bookmark.delete.confirm', { name: target.node.title }),
+      children
+        ? t('bookmark.delete.confirmFolder', { name: title })
+        : t('bookmark.delete.confirm', { name: title }),
       t('common.warning'),
       {
         confirmButtonText: t('common.delete'),
@@ -170,13 +202,16 @@ async function deleteMenuTarget() {
     return
   }
 
+  const latest = store.getBookmarkNode(id)
+  if (!latest) return
+
   try {
-    if (target.node.children) {
-      await browser.bookmarks.removeTree(target.node.id)
+    if (latest.children) {
+      await browser.bookmarks.removeTree(id)
     } else {
-      await browser.bookmarks.remove(target.node.id)
+      await browser.bookmarks.remove(id)
     }
-    ElMessage.success(t('bookmark.delete.success', { title: target.node.title }))
+    ElMessage.success(t('bookmark.delete.success', { title: latest.title }))
   } catch (error) {
     console.error('Failed to delete bookmark:', error)
     ElMessage.error(t('bookmark.delete.error'))
@@ -185,9 +220,12 @@ async function deleteMenuTarget() {
 
 function collapseMenuSiblings(all = false) {
   const target = menuTarget.value
-  if (!target) return
+  if (!target || !menuNode.value) {
+    closeOpenedMenu()
+    return
+  }
   const depth = target.depth
-  const self = String(target.node.id)
+  const self = String(target.id)
   const list = activeMap.value[depth] ?? []
 
   if (all) {
@@ -537,10 +575,10 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
       :popper-class="bookmarkMenuPopperClass"
     >
       <template #dropdown>
-        <el-dropdown-menu v-if="menuTarget" class="noselect">
+        <el-dropdown-menu v-if="menuNode" class="noselect">
           <template v-if="!menuIsFolder">
             <link-menu-actions
-              :url="menuTarget.node.url || undefined"
+              :url="menuNode.url || undefined"
               divide-copy
               @open-tab="openMenuLinkInNewTab"
             />
