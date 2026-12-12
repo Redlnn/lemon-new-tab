@@ -133,6 +133,7 @@ uniform sampler2D uCat;
 uniform vec4 uCatRect;
 uniform vec2 uCatShadow;
 uniform float uCatTail;
+uniform float uCatMirror;
 #endif
 uniform highp sampler2D uCirc;   // 云的圆（CPU 算好、按格子分好）：每格最多 CIRC_K 个，(x, y, 半径, 色调)，半径 0 = 没有了
 uniform vec2 uCGrid;             // 格子数
@@ -287,10 +288,12 @@ void main() {
   // 只在猫所在的小矩形内启用这份着色器，猫与贴地阴影同样位于云层之下。
   vec2 catUV=(p-uCatRect.xy)/uCatRect.zw;
   vec2 catShadowUV=(p-uCatShadow-uCatRect.xy)/uCatRect.zw;
-  vec4 cat=catColor(catUV);
-  float catShadow=catColor(catShadowUV).a;
   float inCat=step(0.,catUV.x)*step(0.,catUV.y)*step(catUV.x,1.)*step(catUV.y,1.);
   float inShadow=step(0.,catShadowUV.x)*step(0.,catShadowUV.y)*step(catShadowUV.x,1.)*step(catShadowUV.y,1.);
+  catUV.x=mix(catUV.x,1.-catUV.x,uCatMirror);
+  catShadowUV.x=mix(catShadowUV.x,1.-catShadowUV.x,uCatMirror);
+  vec4 cat=catColor(catUV);
+  float catShadow=catColor(catShadowUV).a;
   col=mix(col,col*mix(SHADOW,NIGHT_SHADOW,uNight),catShadow*inShadow*.78);
   col=mix(col,cat.rgb,cat.a*inCat);
 #endif
@@ -988,6 +991,7 @@ void main() {
             gl.uniform4f(U.uCatRect!, ...cat.rect)
             gl.uniform2f(U.uCatShadow!, ...cat.shadow)
             gl.uniform1f(U.uCatTail!, cat.tail)
+            gl.uniform1f(U.uCatMirror!, cat.mirror ? 1 : 0)
             gl.drawArrays(gl.TRIANGLES, 0, 3)
           }
         } finally {

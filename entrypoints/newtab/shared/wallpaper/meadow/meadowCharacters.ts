@@ -1047,17 +1047,17 @@ void main() {
 
   const createMeadowCatScene = () => {
     const sources = chooseMeadowCats(assets.cats)
-    const cats: { texture: WebGLTexture | null; ready: boolean }[] = []
+    const cats: { texture: WebGLTexture | null; ready: boolean; mirror: boolean }[] = []
     let layout = '',
       signature = '',
       routeState: BoyState | null = null,
       places: ReturnType<typeof meadowCatChoosePlace>[] = []
     let time = 0,
       previousTime: number | null = null
-    const loadCat = (source: string) => {
-      const cat = { texture: gl.createTexture(), ready: false }
+    const loadCat = ({ asset, mirror }: (typeof sources)[number]) => {
+      const cat = { texture: gl.createTexture(), ready: false, mirror }
       loadWebGLImageTexture(gl, {
-        url: source,
+        url: asset,
         texture: cat.texture,
         pendingImages,
         isDisposed,
@@ -1116,6 +1116,7 @@ void main() {
             rect,
             shadow,
             tail: meadowCatTailAngle(time, seed + index * 1301),
+            mirror: cat.mirror,
             bounds: [rect[0] - 2, rect[1] - 2, size + shadow[0] + 4, size + shadow[1] + 4] as Vec4,
           })
         }
