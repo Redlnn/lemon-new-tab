@@ -7,7 +7,7 @@ import {
 
 import type { SyncQuickLinksDataV1, SyncSnapshotV1 } from './types.ts'
 
-const byId = (left: { id: string }, right: { id: string }) =>
+export const byId = (left: { id: string }, right: { id: string }) =>
   left.id < right.id ? -1 : left.id > right.id ? 1 : 0
 
 export function normalizeSyncQuickLinks(links: SyncQuickLinksDataV1): SyncQuickLinksDataV1 {
@@ -40,7 +40,7 @@ export function normalizeSyncQuickLinks(links: SyncQuickLinksDataV1): SyncQuickL
   }
 }
 
-function cleanOrder(order: readonly string[], validIds: ReadonlySet<string>): string[] {
+export function cleanOrder(order: readonly string[], validIds: ReadonlySet<string>): string[] {
   const result: string[] = []
   const seen = new Set<string>()
   for (const id of order) {
@@ -59,6 +59,7 @@ export function repairWallpaperGroupOrders(snapshot: SyncSnapshotV1): void {
   for (const variant of ['light', 'dark'] as const) {
     const group = snapshot.optional?.wallpapers?.[variant]
     if (!group) continue
+    group.items.sort(byId)
     const ids = new Set(group.items.map((item) => item.id))
     group.order = cleanOrder(group.order, ids)
     if (!ids.has(group.fixedId)) group.fixedId = group.order[0] ?? ''
@@ -120,6 +121,7 @@ export function repairSnapshotOrders(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
 
 /** 仅规范化工作副本；签名和哈希始终使用原始远端内容。 */
 export function normalizeSnapshotOrder(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
+  const wallpapers = snapshot.optional?.wallpapers
   return {
     ...snapshot,
     ...(snapshot.quickLinks
@@ -132,6 +134,22 @@ export function normalizeSnapshotOrder(snapshot: SyncSnapshotV1): SyncSnapshotV1
           customSearchEngines: {
             ...snapshot.customSearchEngines,
             items: [...snapshot.customSearchEngines.items].sort(byId),
+          },
+        }
+      : {}),
+    ...(wallpapers
+      ? {
+          optional: {
+            ...snapshot.optional,
+            wallpapers: {
+              ...wallpapers,
+              ...(wallpapers.light
+                ? { light: { ...wallpapers.light, items: [...wallpapers.light.items].sort(byId) } }
+                : {}),
+              ...(wallpapers.dark
+                ? { dark: { ...wallpapers.dark, items: [...wallpapers.dark.items].sort(byId) } }
+                : {}),
+            },
           },
         }
       : {}),

@@ -123,7 +123,7 @@ export async function captureBrowserSyncSnapshotResult(
       const ids = items.map((item) => item.id)
       const previousFixed = baseline?.optional?.wallpapers?.[variant]?.fixedId
       snapshot.optional.wallpapers[variant] = {
-        items: [...items].sort((a, b) => a.id.localeCompare(b.id)),
+        items: [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
         order: ids,
         fixedId: ids.includes(group.fixedId)
           ? group.fixedId
