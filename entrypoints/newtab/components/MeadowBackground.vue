@@ -20,7 +20,6 @@ const { running, night, loseContext, restoreContext, getRenderer } = useDynamicW
       {
         ...settings.background.meadow,
         navigationCloudSize: settings.background.dynamic.navigationCloudSize,
-        catCount: settings.background.meadow.catCount,
         night: night.value,
       },
       settings.quickLinks.enabled && !settings.quickLinks.useScroll,

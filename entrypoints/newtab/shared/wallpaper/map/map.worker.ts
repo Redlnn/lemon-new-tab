@@ -12,15 +12,12 @@ export type MapFrame = {
   paper?: ImageBitmap
   field: MapField
   motion: MotionData
-  milliseconds: number
-  counts: Record<string, number>
 }
 export type MapPreview = {
   id: number
   scale: number
   bitmap: ImageBitmap
   preview: true
-  milliseconds: number
 }
 export type MapError = { id: number; error: string }
 let previous:
@@ -35,8 +32,6 @@ let previous:
 self.onmessage = (event: MessageEvent<MapRequest>) => {
   const request = event.data
   try {
-    const start = performance.now()
-    let previewMs = 0
     if (request.preview) {
       const scale = 0.5
       const canvas = new OffscreenCanvas(
@@ -47,13 +42,11 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
       const texture = paperTexture(request.seed, request.width, request.height)
       ctx.drawImage(texture, 0, 0, canvas.width, canvas.height)
       const bitmap = canvas.transferToImageBitmap()
-      previewMs = performance.now() - start
       const preview: MapPreview = {
         id: request.id,
         preview: true,
         scale,
         bitmap,
-        milliseconds: previewMs,
       }
       self.postMessage(preview, { transfer: [bitmap] })
     }
@@ -74,7 +67,6 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
     ])
     const cached = previous?.key === geometryKey ? previous : undefined
     const lakeKey = `${request.showNavigationLake},${request.navigationLakeSize}`
-    const generationStart = performance.now()
     const map =
       cached?.map ??
       generateMap(
@@ -83,7 +75,6 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
           ? previous.map
           : undefined,
       )
-    const generationMs = cached ? 0 : performance.now() - generationStart
     const canvas = new OffscreenCanvas(
       Math.ceil(request.width * request.scale),
       Math.ceil(request.height * request.scale),
@@ -124,22 +115,6 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
         rails,
         waves,
         ships,
-      },
-      milliseconds: performance.now() - start,
-      counts: {
-        generationMs: Math.round(generationMs),
-        geometryReused: cached ? 1 : 0,
-        previewMs: Math.round(previewMs),
-        paintMs: Math.round(performance.now() - generationStart - generationMs),
-        places: places.length,
-        ports: places.filter((p) => p.kind === 'port').length,
-        castles: places.filter((p) => p.kind === 'castle').length,
-        rivers: map.rivers.length,
-        rails: rails.length,
-        bridges: map.bridges.length,
-        labels: map.labels.length,
-        symbols: map.symbols.length,
-        ships: ships.length,
       },
     }
     self.postMessage(frame, {

@@ -40,11 +40,10 @@ export async function cacheOnlineWallpaper(url: string, cacheData: CachedImage):
 /**
  * 清除所有在线壁纸缓存
  */
-export async function clearAllOnlineWallpaperCache(url?: string): Promise<void> {
+export async function clearAllOnlineWallpaperCache(): Promise<void> {
   try {
-    if (url) URL.revokeObjectURL(url)
     await idbClear('onlineWallpaperCache')
   } catch (error) {
-    logOnlineWallpaperCacheFailure('clear', error, url)
+    logOnlineWallpaperCacheFailure('clear', error)
   }
 }

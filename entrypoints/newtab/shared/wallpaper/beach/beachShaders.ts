@@ -70,7 +70,7 @@ export const beachFragmentShader = `#version 300 es
 precision highp float;
 uniform sampler2D uNoise;
 uniform vec2 uRes;
-uniform float uScale, uSeed, uTime, uSpeed, uRunup, uShallow, uShoal, uGrain, uDebug, uWave, uSigma, uSpacing, uWaves, uNight;
+uniform float uScale, uSeed, uTime, uSpeed, uRunup, uShallow, uShoal, uGrain, uWave, uSigma, uSpacing, uWaves, uNight;
 uniform float uKayN;
 uniform vec4 uKay[4];          // x, y, 朝向, 划桨相位
 uniform vec4 uRip[6];
@@ -472,7 +472,6 @@ void main() {
     }
   }
 
-  if (uDebug > 0.5) col = mix(col, vec3(0.9, 0.15, 0.15), 1.0 - ss(0.0, 1.5, abs(s0)));
   // 印刷感：整体再叠一层极轻的颗粒
   col *= 1.0 + (g2 - 0.5) * 0.035 * gAmt;
   o = vec4(col, 1.0);

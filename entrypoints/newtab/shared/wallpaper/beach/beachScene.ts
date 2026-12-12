@@ -601,7 +601,6 @@ function initializeBeachScene(
     gl.uniform1f(u.uSpacing!, P.spacing)
     gl.uniform1f(u.uWaves!, P.waves)
     gl.uniform1f(u.uNight!, options.night ? 1 : 0)
-    gl.uniform1f(u.uDebug!, 0)
     gl.uniform1f(u.uKayN!, 0)
     gl.uniform1i(u.uBirdN!, 0)
     gl.uniform4fv(u.uKay!, kay)

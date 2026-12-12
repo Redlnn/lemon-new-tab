@@ -134,14 +134,6 @@ const dynamicSettingsChanged = computed(() => {
     random: settings.background.dynamic.random,
   })
 })
-const vignetteEnabled = computed({
-  get: () => settings.background.vignette,
-  set: (value: boolean) => (settings.background.vignette = value),
-})
-const maskEnabled = computed({
-  get: () => settings.background.mask.enabled,
-  set: (value: boolean) => (settings.background.mask.enabled = value),
-})
 const maskColors = computed(() => ({
   light: settings.background.mask.light,
   dark: settings.background.mask.night,
@@ -150,10 +142,6 @@ function setMaskColor(group: 'light' | 'dark', value: string | null) {
   if (group === 'light') settings.background.mask.light = value ?? '#f2f3f5'
   else settings.background.mask.night = value ?? '#000'
 }
-const wallpaperBlur = computed({
-  get: () => settings.background.blur,
-  set: (value: number) => (settings.background.blur = value),
-})
 const blurDisabled = computed(
   () => isDynamicBgType(settings.background.bgType) || settings.background.bgType === BgType.None,
 )
@@ -695,7 +683,9 @@ function open(url: string) {
                     "
                     color-format="hex"
                     :aria-label="label(group)"
-                    @change="(value) => (settings.background.solid[group] = value || '')"
+                    @change="
+                      (value: string | null) => (settings.background.solid[group] = value || '')
+                    "
                   />
                 </span>
                 <span>
@@ -1010,18 +1000,24 @@ function open(url: string) {
           <label>
             <span>{{ t('background.blur') }}</span>
             <el-slider
-              v-model="wallpaperBlur"
+              v-model="settings.background.blur"
               :aria-label="t('background.blur')"
               :disabled="blurDisabled"
             />
           </label>
           <label>
             <span>{{ t('background.vignette') }}</span>
-            <el-switch v-model="vignetteEnabled" :aria-label="t('background.vignette')" />
+            <el-switch
+              v-model="settings.background.vignette"
+              :aria-label="t('background.vignette')"
+            />
           </label>
           <label>
             <span>{{ t('background.mask.enable') }}</span>
-            <el-switch v-model="maskEnabled" :aria-label="t('background.mask.enable')" />
+            <el-switch
+              v-model="settings.background.mask.enabled"
+              :aria-label="t('background.mask.enable')"
+            />
           </label>
           <label class="bg-switcher-mask-colors">
             <span>{{ t('background.mask.color') }}</span>
@@ -1033,7 +1029,7 @@ function open(url: string) {
                   :predefine="['#f2f3f5', '#000']"
                   :aria-label="`${t('background.mask.color')} · ${label(group)}`"
                   show-alpha
-                  @change="(value) => setMaskColor(group, value)"
+                  @change="(value: string | null) => setMaskColor(group, value)"
                 />
               </label>
             </div>

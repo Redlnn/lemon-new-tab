@@ -91,7 +91,6 @@ export function createMeadowCharacters({
     options: { sigma: number; avoidCenter: boolean }
   }
 }) {
-  const TASKBAR = 0
   let W = 0,
     H = 0,
     seed = 0,
@@ -245,14 +244,8 @@ export function createMeadowCharacters({
     }
   }
 
-  const meadowBoyRunDestination = (
-    from: Point,
-    s: number,
-    _width: number,
-    height: number,
-    taskbar: number,
-  ) => {
-    const distance = Math.min(Math.max(165, (height - taskbar) * 0.27), 315)
+  const meadowBoyRunDestination = (from: Point, s: number, _width: number, height: number) => {
+    const distance = Math.min(Math.max(165, height * 0.27), 315)
     // 接近上沿就继续跑出整个人物、风筝与投影，不在边缘停成半截。
     const exit = from.y - distance < 116 * s + 24
     const y = exit ? -610 * s - 24 : from.y - distance
@@ -296,15 +289,12 @@ export function createMeadowCharacters({
   }
 
   const meadowBoyPose = (time: number, tug: Tug = { active: false, reach: 0, pull: 0 }) => {
-    const pull = Math.pow(0.5 + 0.5 * Math.sin(time * 1.35), 3)
     const shift = Math.sin(time * 1.05)
     const body: Vec2 = [
       Math.sin(time * 0.85) * 1.7 - tug.pull * 1.8,
       Math.sin(time * 1.7) * 0.65 - tug.pull * 0.8,
     ]
     const tugOffset: Vec2 = [tug.reach * 4 - tug.pull * 12, tug.reach * 3 - tug.pull * 8]
-    // 保持头部朝向，不再左右镜像转头。
-    const look = 1
     // 平时保持抬手姿势，每隔九秒快速挥动一次，约 0.6 秒内挥出再收回。
     const reel = -0.18 + (tug.active ? -tug.pull * 0.22 : meadowBoyWavePull(time, tug) * 1.14)
     // 素材中右手在线轮下方握柄；端点和抬手部件共用肩关节、角度及拉线位移。
@@ -319,18 +309,12 @@ export function createMeadowCharacters({
       const py = (q[1] + (body[1] * 78) / 170) / (1 + body[1] / 170)
       return [q[0] + (body[0] * (78 - py)) / 170, py]
     }
-    const reelHand = armPoint(-49, -45.5)
     return {
-      head: 0,
-      look,
-      nod: Math.sin(time * 0.9 + 0.4) * 1.5,
       reel,
-      pull,
       tugOffset,
       body,
       legs: [Math.max(0, shift) * 3.8, Math.max(0, -shift) * 3.2] as Vec2,
-      hand: [...reelHand] as Vec2,
-      reelHand,
+      hand: armPoint(-49, -45.5),
     }
   }
 
@@ -343,12 +327,12 @@ export function createMeadowCharacters({
     const shader = program(`#version 300 es
 precision highp float;
 uniform sampler2D uCharacter, uRunSprite, uFrontRunSprite, uBackRunSprite;
-uniform vec2 uRes, uOffset, uKite, uBody, uLegs, uHand, uReelHand, uTug;
-uniform vec4 uPose, uMotion, uRunCrop, uFrameCrop;
+uniform vec2 uRes, uOffset, uKite, uBody, uLegs, uHand, uTug;
+uniform vec4 uMotion, uRunCrop, uFrameCrop;
 uniform vec2 uGround, uRunCellSize, uFrameCellSize;
 uniform vec3 uContactL, uContactR;
 uniform vec3 uPlace;
-uniform float uScale, uTime, uLook, uShadow, uRunWind, uTension, uKiteRock, uFacing;
+uniform float uScale, uTime, uReel, uShadow, uRunWind, uTension, uKiteRock, uFacing;
 uniform float uRunFrame;
 out vec4 o;
 vec4 over(vec4 base, vec4 top) {
@@ -442,7 +426,7 @@ vec4 characterColor(vec2 p) {
   vec2 boy=personSource(p),space=bodySpace(p);
   // 直接使用新男孩全身素材；右手本来就在画面左侧，不再镜像人物或拼旧身体。
   vec2 pivot=vec2(-21.,-9.);
-  vec2 armSource=pivot+turn(space+uTug*.35-pivot,-(uPose.z+.18));
+  vec2 armSource=pivot+turn(space+uTug*.35-pivot,-(uReel+.18));
   float lod=uShadow*2.8;
   vec4 person=spriteColor(textureLod(uCharacter,spriteUV(boy),lod),boy);
   vec4 arm=spriteColor(textureLod(uCharacter,spriteUV(armSource),lod),armSource);
@@ -622,14 +606,14 @@ void main() {
           ? [0.14, 0.86, 0.22, 0.78, 0.3, 0.7, 0.5]
           : [0.86, 0.14, 0.78, 0.22, 0.7, 0.3, 0.5]
       for (const fy of [0.48, 0.38, 0.58, 0.28])
-        for (const fx of xs) candidates.push({ x: W * fx, y: (H - TASKBAR) * fy })
-      const preferred = preferredPosition || { x: W * side, y: (H - TASKBAR) * 0.48 }
+        for (const fx of xs) candidates.push({ x: W * fx, y: H * fy })
+      const preferred = preferredPosition || { x: W * side, y: H * 0.48 }
       for (const candidate of candidates) {
         if (
           candidate.x - 96 * s < 12 ||
           candidate.x + 612 * s > W - 12 ||
           candidate.y - 116 * s < 12 ||
-          candidate.y + 610 * s > H - TASKBAR - 12
+          candidate.y + 610 * s > H - 12
         )
           continue
         let score = Math.hypot(candidate.x - preferred.x, candidate.y - preferred.y) * 0.01
@@ -645,7 +629,7 @@ void main() {
           bestScore = score
         }
       }
-      return best || { x: W * 0.48, y: (H - TASKBAR) * 0.4 }
+      return best || { x: W * 0.48, y: H * 0.4 }
     }
     return {
       moveTo(x: number, y: number) {
@@ -657,9 +641,9 @@ void main() {
           previousTime === null ? 0 : Math.min(0.05, Math.max(0, (now - previousTime) / 1000))
         previousTime = now
         time += dt
-        const s = Math.max(0.24, Math.min(1.25, W / 1379, (H - TASKBAR) / 1141)) * 0.28
+        const s = Math.max(0.24, Math.min(1.25, W / 1379, H / 1141)) * 0.28
         // 只在画面尺寸变化时重新定位，不跟踪图标。
-        const next = [W, H, TASKBAR].join(',')
+        const next = `${W},${H}`
         if (signature !== next) {
           const hadLayout = !!signature
           signature = next
@@ -672,7 +656,7 @@ void main() {
             returnAt === null &&
             Math.hypot(position.x - target.x, position.y - target.y) > 2
           ) {
-            position = meadowResizeEntry(position, target, W, H - TASKBAR, s)
+            position = meadowResizeEntry(position, target, W, H, s)
             trip = startTrip(position, target, s, { enter: true, click: true })
             kitePosition = null
           }
@@ -701,7 +685,7 @@ void main() {
         if (!position) position = { ...target }
         // 进场期间保留最后一次点击；其他跑动可随时转向新的目标。
         if (pendingMove && !trip?.enter) {
-          const destination = meadowClickTarget(pendingMove, W, H - TASKBAR, s)
+          const destination = meadowClickTarget(pendingMove, W, H, s)
           pendingMove = null
           if (Math.hypot(destination.x - position.x, destination.y - position.y) > 2) {
             target = destination
@@ -714,7 +698,7 @@ void main() {
           position.x += (target.x - position.x) * move
           position.y += (target.y - position.y) * move
           if (time >= nextRunAt && Math.hypot(position.x - target.x, position.y - target.y) < 2) {
-            const destination = meadowBoyRunDestination(position, s, W, H, TASKBAR)
+            const destination = meadowBoyRunDestination(position, s, W, H)
             trip = startTrip(position, destination, s, { exit: destination.exit })
             pullStarted = -Infinity
           }
@@ -815,7 +799,6 @@ void main() {
           pose.hand = activity.back
             ? [46 * activity.squeeze, -52 + activity.bob]
             : [-36 * activity.squeeze, -49 + activity.bob]
-          pose.reelHand = [...pose.hand]
         } else if (activity.back) {
           // 斜背面各帧的握线手位置，连线随转身和跑步动作一起移动。
           const grip: Vec2 = (
@@ -827,10 +810,8 @@ void main() {
             ] as Vec2[]
           )[activity.frame]!
           pose.hand = [grip[0] * activity.squeeze, grip[1] - 10 + activity.bob]
-          pose.reelHand = [...pose.hand]
         } else {
           pose.hand[0] *= activity.squeeze
-          pose.reelHand[0] *= activity.squeeze
         }
         if (mirror) {
           pose.hand[0] *= -1
@@ -916,7 +897,7 @@ void main() {
         gl.uniform2f(shader.uniforms.uOffset!, left / k, top / k)
         gl.uniform3f(shader.uniforms.uPlace!, position.x, position.y, s)
         gl.uniform2f(shader.uniforms.uKite!, kx, ky)
-        gl.uniform4f(shader.uniforms.uPose!, pose.head, pose.nod, pose.reel, pose.pull)
+        gl.uniform1f(shader.uniforms.uReel!, pose.reel)
         gl.uniform4f(
           shader.uniforms.uMotion!,
           activity.frame,
@@ -934,8 +915,6 @@ void main() {
         gl.uniform1f(shader.uniforms.uTension!, linePull)
         gl.uniform1f(shader.uniforms.uKiteRock!, kiteRock)
         gl.uniform1f(shader.uniforms.uFacing!, mirror ? -1 : 1)
-        gl.uniform2f(shader.uniforms.uReelHand!, ...pose.reelHand)
-        gl.uniform1f(shader.uniforms.uLook!, pose.look)
         gl.uniform1f(shader.uniforms.uScale!, k)
         gl.uniform1f(shader.uniforms.uTime!, time)
         gl.uniform1f(shader.uniforms.uRunWind!, runWind)
@@ -1002,8 +981,8 @@ void main() {
     return Math.hypot(p.x - a.x - dx * t, p.y - a.y - dy * t)
   }
 
-  const meadowCatRunLanes = (state: BoyState, width: number, height: number, taskbar: number) => {
-    const scale = Math.max(0.24, Math.min(1.25, width / 1379, (height - taskbar) / 1141)) * 0.28
+  const meadowCatRunLanes = (state: BoyState, width: number, height: number) => {
+    const scale = Math.max(0.24, Math.min(1.25, width / 1379, height / 1141)) * 0.28
     const lanes: [Point, Point][] = []
     const add = (a: Point, b: Point) => {
       lanes.push([{ ...a }, { ...b }])
@@ -1011,7 +990,7 @@ void main() {
     }
     const finish = (from: Point) => {
       for (let i = 0; i < 64; i++) {
-        const to = meadowBoyRunDestination(from, scale, width, height, taskbar)
+        const to = meadowBoyRunDestination(from, scale, width, height)
         add(from, to)
         from = to
         if (to.exit) break
@@ -1034,19 +1013,17 @@ void main() {
     state: BoyState,
     width: number,
     height: number,
-    taskbar: number,
     sceneSeed: number,
     regions: MeadowRegion[],
     cloudSize: number,
     others: ({ x: number; y: number; size: number } | null)[],
   ) => {
-    const { lanes, scale } = meadowCatRunLanes(state, width, height, taskbar)
-    const size =
-      Math.max(28, Math.min(90, Math.min(width / 1379, (height - taskbar) / 1141) * 78)) * 0.578
+    const { lanes, scale } = meadowCatRunLanes(state, width, height)
+    const size = Math.max(28, Math.min(90, Math.min(width / 1379, height / 1141) * 78)) * 0.578
     const radius = size * 0.58,
       pad = radius + 12,
       clearance = radius + 96 * scale + 14
-    if (width <= pad * 2 || height - taskbar <= pad * 2) return null
+    if (width <= pad * 2 || height <= pad * 2) return null
     let randomState = (sceneSeed | 0) ^ 0x71a43d25
     const random = () => {
       randomState = (randomState + 0x6d2b79f5) | 0
@@ -1059,7 +1036,7 @@ void main() {
     for (let i = 0; i < 337; i++) {
       const x = i < 256 ? random() : (((i - 256) % 9) + 0.5) / 9
       const y = i < 256 ? random() : (Math.floor((i - 256) / 9) + 0.5) / 9
-      const p = { x: pad + x * (width - pad * 2), y: pad + y * (height - taskbar - pad * 2) }
+      const p = { x: pad + x * (width - pad * 2), y: pad + y * (height - pad * 2) }
       if (
         others.some((other) => {
           if (!other) return false
@@ -1141,7 +1118,7 @@ void main() {
       prepare(boy: Boy | null, now: number) {
         if (previousTime !== null) time += Math.max(0, Math.min(0.05, (now - previousTime) / 1000))
         previousTime = now
-        const nextLayout = [W, H, TASKBAR].join(',')
+        const nextLayout = `${W},${H}`
         if (layout !== nextLayout) {
           layout = nextLayout
           routeState = null
@@ -1161,7 +1138,6 @@ void main() {
               routeState,
               W,
               H,
-              TASKBAR,
               seed + places.length * 7919,
               regions,
               P.sigma,

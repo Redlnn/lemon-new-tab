@@ -102,8 +102,6 @@ function shortenBgFadeDuration() {
   bgOpacityDuration.value = '0.3s'
 }
 
-const bgURLreg = new RegExp('url\\((["\']?)(.*?)\\1\\)', 'i')
-
 // 视频壁纸相关逻辑
 
 const wallpaperActive = useWallpaperActivity()
@@ -701,7 +699,7 @@ onUnmounted(() => {
           v-else-if="bgURL"
           class="background"
           ref="imageRef"
-          :src="bgURL.startsWith('url') ? bgURL.replace(bgURLreg, '$2') : bgURL"
+          :src="bgURL"
           alt=""
           @load="onImgLoaded"
         />

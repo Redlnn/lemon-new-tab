@@ -240,8 +240,6 @@ export function createMapScene(
         clearPreview()
         preview = frame
         paintBackground()
-        background.dataset.preview = String(frame.id)
-        background.dataset.previewMs = frame.milliseconds.toFixed(1)
       }
       return
     }
@@ -295,17 +293,11 @@ export function createMapScene(
         paintBackground()
         paintReveal(lastTime)
       }
-      background.dataset.coastMoving = String(moving)
       motion = createMapMotion(frame.motion, getCounts)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
       motion(ctx, lastTime, visibility(), revealVisibility)
-      background.dataset.ready = String(frame.id)
-      background.dataset.generationMs = frame.milliseconds.toFixed(1)
-      background.dataset.counts = JSON.stringify(frame.counts)
-      background.dataset.navigation = JSON.stringify(frame.motion.navigation)
-      background.dataset.compass = JSON.stringify(frame.motion.compass)
       if (firstFrame) onFirstFrame()
     }
     sendPending()
@@ -407,7 +399,6 @@ export function createMapScene(
           ? compassCandidates
           : [corners[(seed + 1) % 4]!],
       }
-      background.dataset.requested = String(generation)
       sendPending()
     }
     if (immediate) send()
@@ -417,7 +408,9 @@ export function createMapScene(
   const resizeViewport = (trim = false) => {
     if (resizing && window.innerWidth <= width && window.innerHeight <= height) return false
     const bufferedWidth = trim ? window.innerWidth : Math.ceil(window.innerWidth / 256) * 256 + 128
-    const bufferedHeight = trim ? window.innerHeight : Math.ceil(window.innerHeight / 256) * 256 + 128
+    const bufferedHeight = trim
+      ? window.innerHeight
+      : Math.ceil(window.innerHeight / 256) * 256 + 128
     const desiredScale = resizing
       ? scale
       : Math.round(Math.min(devicePixelRatio || 1, 1.5) * 100) / 100
@@ -495,8 +488,6 @@ export function createMapScene(
       finishTransition()
       sendPending()
     }
-    if (background.dataset.coastMoving !== String(moving))
-      background.dataset.coastMoving = String(moving)
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     const currentBitmap = bitmap
     const clipMotion =

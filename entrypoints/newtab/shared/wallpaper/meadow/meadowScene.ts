@@ -67,8 +67,7 @@ export function createDynamicScene(
   let initialized = false
   const pendingImages = new Set<HTMLImageElement>()
   const resolution = { scale: 1 }
-  const TASKBAR = 0,
-    STEP = 5,
+  const STEP = 5,
     MORPH_MS = 1800
   const P = {
     sigma: 72,
@@ -440,7 +439,7 @@ void main() {
     const skyClouds: (ReturnType<typeof makeSkyCloud> & { dying?: boolean })[] = []
     let flowT = 0
 
-    const makeSkyCloud = (x: number, y = 80 + Math.random() * (H - TASKBAR - 120)) => {
+    const makeSkyCloud = (x: number, y = 80 + Math.random() * (H - 120)) => {
       const rnd = Math.random,
         R = 95 * 1.2 // 轮廓大一些（云厚一些，才放得下大圆）；圆的大小还是按 95 算
       // 1) 大致的轮廓：底下一排大圆（中间大、两边小），上面再堆几个 → 底宽上窄的一团
@@ -541,7 +540,7 @@ void main() {
         let best = null,
           bestD = -1
         for (let k = 0; k < 20; k++) {
-          const c = { x: Math.random() * W, y: 80 + Math.random() * (H - TASKBAR - 120) }
+          const c = { x: Math.random() * W, y: 80 + Math.random() * (H - 120) }
           const dmin = Math.min(
             1e9,
             ...skyClouds.map((o) => Math.hypot((o.x - c.x) / 1.6, o.y - c.y)),
