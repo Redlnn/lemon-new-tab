@@ -99,80 +99,64 @@ export async function prepareWallpaperImport(
   blob: Blob,
   describe: () => Promise<{ metadata: Partial<WallpaperItem>; thumbnail?: Blob }>,
 ) {
-  const readItems = async () => (item.sha256 ? (await readWallpaperLibrary())[variant].items : [])
-  const findDuplicate = (items: readonly WallpaperItem[]) =>
-    item.sha256 ? items.find((existing) => existing.sha256 === item.sha256) : undefined
-  const collectMissingHashes = async (items: readonly WallpaperItem[]) => {
-    // 旧单图尚未补齐哈希时，在导入路径补齐；若补齐后已命中重复项，则跳过缩略图解析。
-    const hashes = new Map<string, string>()
-    let matchedDuplicate = false
-    for (const existing of items) {
-      if (existing.sha256) continue
-      const original = await idbGet(wallpaperStore(variant), existing.id)
-      if (!original) continue
-      const hash = await sha256Hex(await original.arrayBuffer())
-      hashes.set(existing.id, hash)
-      if (item.sha256 && hash === item.sha256) matchedDuplicate = true
-    }
-    return { hashes, matchedDuplicate }
-  }
-
-  const initialItems = await readItems()
   const hashes = new Map<string, string>()
   let described: { metadata: Partial<WallpaperItem>; thumbnail?: Blob } | undefined
-  if (!findDuplicate(initialItems)) {
-    const missing = await collectMissingHashes(initialItems)
-    for (const [existingId, hash] of missing.hashes) hashes.set(existingId, hash)
-    if (!missing.matchedDuplicate) described = await describe()
+  let matchedDuplicate = false
+
+  if (item.sha256) {
+    const items = (await readWallpaperLibrary())[variant].items
+    matchedDuplicate = items.some((existing) => existing.sha256 === item.sha256)
+    if (!matchedDuplicate) {
+      // 旧单图尚未补齐哈希时，在导入路径补齐；若补齐后已命中重复项，则跳过缩略图解析。
+      for (const existing of items) {
+        if (existing.sha256) continue
+        const original = await idbGet(wallpaperStore(variant), existing.id)
+        if (!original) continue
+        const hash = await sha256Hex(await original.arrayBuffer())
+        hashes.set(existing.id, hash)
+        if (hash === item.sha256) matchedDuplicate = true
+      }
+    }
+  }
+  if (!matchedDuplicate) described = await describe()
+
+  const tryCommit = async (): Promise<string | null> => {
+    let result: string | null = null
+    await updateWallpaperLibrary(async (library, tx) => {
+      for (const existing of library[variant].items) existing.sha256 ??= hashes.get(existing.id)
+
+      const duplicate =
+        item.sha256 && library[variant].items.find((existing) => existing.sha256 === item.sha256)
+      if (duplicate) {
+        result = duplicate.id
+        return
+      }
+      if (!described) return
+      if (library[variant].items.some((existing) => existing.id === item.id))
+        throw new Error('Wallpaper ID already exists')
+      await tx.objectStore(wallpaperStore(variant)).put(blob, item.id)
+      if (described.thumbnail)
+        await tx
+          .objectStore('wallpaperLibrary')
+          .put(described.thumbnail, `thumbnail:${variant}:${item.id}`)
+      library[variant].items.push({
+        ...described.metadata,
+        ...item,
+        size: blob.size,
+        mimeType: blob.type,
+      })
+      library[variant].fixedId ||= item.id
+      result = item.id
+    })
+    return result
   }
 
   return async () => {
-    let { id } = item
-    let committed = false
-    while (!committed) {
-      if (!described) {
-        // 其他标签页可能在同批文件解码或提交期间移除了重复项。
-        const currentItems = await readItems()
-        const duplicate = findDuplicate(currentItems)
-        if (duplicate) return duplicate.id
-        const missing = await collectMissingHashes(currentItems)
-        for (const [existingId, hash] of missing.hashes) hashes.set(existingId, hash)
-        if (!missing.matchedDuplicate) described = await describe()
-      }
-      let needsDescribe = false
-      await updateWallpaperLibrary(async (library, tx) => {
-        for (const existing of library[variant].items) existing.sha256 ??= hashes.get(existing.id)
-
-        const duplicate =
-          item.sha256 && library[variant].items.find((existing) => existing.sha256 === item.sha256)
-        if (duplicate) {
-          id = duplicate.id
-          committed = true
-          return
-        }
-        if (!described) {
-          needsDescribe = true
-          return
-        }
-        if (library[variant].items.some((existing) => existing.id === item.id))
-          throw new Error('Wallpaper ID already exists')
-        await tx.objectStore(wallpaperStore(variant)).put(blob, item.id)
-        if (described.thumbnail)
-          await tx
-            .objectStore('wallpaperLibrary')
-            .put(described.thumbnail, `thumbnail:${variant}:${item.id}`)
-        library[variant].items.push({
-          ...described.metadata,
-          ...item,
-          size: blob.size,
-          mimeType: blob.type,
-        })
-        library[variant].fixedId ||= item.id
-        committed = true
-      })
-      if (needsDescribe) described = await describe()
-    }
-    return id
+    const first = await tryCommit()
+    if (first !== null) return first
+    // 仅在跳过解码的重复项被其他标签页并发删除时，事务外补解码并再提交一次。
+    described = await describe()
+    return (await tryCommit())!
   }
 }
 
