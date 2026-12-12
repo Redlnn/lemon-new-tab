@@ -4,10 +4,10 @@ import { OnLongPress } from '@vueuse/components'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isTouchEvent } from '@newtab/shared/touch'
-import { isValidUrl } from '@newtab/shared/utils'
 
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'

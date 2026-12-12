@@ -1,5 +1,7 @@
 import { storage } from '#imports'
 
+import { getOrCreateStyleElement } from './utils'
+
 export interface MonetColors {
   cssLight: Record<string, string>
   cssDark: Record<string, string>
@@ -41,22 +43,15 @@ export async function getMonetColors(): Promise<MonetColors | null> {
  */
 export function applyStoredMonetColors(colors: MonetColors | null) {
   const STYLE_ID = 'monet'
-  let styleTag = document.getElementById(STYLE_ID) as HTMLStyleElement | null
 
   if (!colors) {
     // 如果没有颜色数据，移除 monet 样式
-    if (styleTag) {
-      styleTag.textContent = ''
-    }
+    const styleTag = document.getElementById(STYLE_ID)
+    if (styleTag) styleTag.textContent = ''
     return
   }
 
-  if (!styleTag) {
-    styleTag = document.createElement('style')
-    styleTag.id = STYLE_ID
-    styleTag.type = 'text/css'
-    document.head.appendChild(styleTag)
-  }
+  const styleTag = getOrCreateStyleElement(STYLE_ID)
 
   const toCssText = (vars: Record<string, string>) => {
     let result = ''

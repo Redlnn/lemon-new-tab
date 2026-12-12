@@ -6,6 +6,7 @@ import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
+import { formatPercent } from '@newtab/shared/utils'
 
 const { t } = useTranslation('settings')
 
@@ -25,10 +26,6 @@ const effectTitleGetters: Record<EffectSettingKey, () => string> = {
   bookmark: () => t('bookmark.title'),
   dialog: () => t('perf.dialog.title'),
   actionBtns: () => t('perf.actionBtns.transparent').replace(/透明$/, ''),
-}
-
-function formatTransparency(value: number) {
-  return `${value}%`
 }
 
 function formatBackdropBlur(value: number) {
@@ -158,9 +155,9 @@ const animationGroups = computed(() => [
               :disabled="!item.model.transparent"
               :max="MAX_TRANSPARENCY"
               :step="1"
-              :format-tooltip="formatTransparency"
+              :format-tooltip="formatPercent"
             />
-            <span>{{ formatTransparency(item.model.transparency) }}</span>
+            <span>{{ formatPercent(item.model.transparency) }}</span>
           </div>
 
           <div class="perf-effect-row">
@@ -201,9 +198,9 @@ const animationGroups = computed(() => [
               v-model="settings.clock.style.transparency"
               :max="MAX_TRANSPARENCY"
               :step="1"
-              :format-tooltip="formatTransparency"
+              :format-tooltip="formatPercent"
             />
-            <span>{{ formatTransparency(settings.clock.style.transparency) }}</span>
+            <span>{{ formatPercent(settings.clock.style.transparency) }}</span>
           </div>
 
           <div class="perf-slider-row">

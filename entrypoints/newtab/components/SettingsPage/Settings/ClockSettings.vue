@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { ClockWeight } from '@/shared/enums'
+import { CLOCK_WEIGHT_VALUES, ClockWeight } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
+
+import { formatPercent } from '@newtab/shared/utils'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
@@ -13,38 +15,16 @@ const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
 
-const weightOptions = [
-  {
-    value: ClockWeight.Normal,
-    label: 'clock.weight.normal',
-    weight: 400,
-  },
-  {
-    value: ClockWeight.Medium,
-    label: 'clock.weight.medium',
-    weight: 500,
-  },
-  {
-    value: ClockWeight.Bold,
-    label: 'clock.weight.bold',
-    weight: 600,
-  },
-  {
-    value: ClockWeight.ExtraBold,
-    label: 'clock.weight.extraBold',
-    weight: 700,
-  },
-  {
-    value: ClockWeight.Heavy,
-    label: 'clock.weight.heavy',
-    weight: 800,
-  },
-  {
-    value: ClockWeight.Black,
-    label: 'clock.weight.black',
-    weight: 900,
-  },
-]
+const weightOptions = (
+  [
+    [ClockWeight.Normal, 'clock.weight.normal'],
+    [ClockWeight.Medium, 'clock.weight.medium'],
+    [ClockWeight.Bold, 'clock.weight.bold'],
+    [ClockWeight.ExtraBold, 'clock.weight.extraBold'],
+    [ClockWeight.Heavy, 'clock.weight.heavy'],
+    [ClockWeight.Black, 'clock.weight.black'],
+  ] as const
+).map(([value, label]) => ({ value, label, weight: CLOCK_WEIGHT_VALUES[value] }))
 
 function handleNewStyleChange(val: string | number | boolean) {
   if (val as boolean) {
@@ -53,10 +33,6 @@ function handleNewStyleChange(val: string | number | boolean) {
     settings.clock.showSeconds = true
     settings.clock.hour12 = true
   }
-}
-
-function formatTransparency(value: number) {
-  return `${value}%`
 }
 </script>
 <template>
@@ -173,7 +149,7 @@ function formatTransparency(value: number) {
           v-model="settings.clock.style.transparency"
           :max="95"
           :step="1"
-          :format-tooltip="formatTransparency"
+          :format-tooltip="formatPercent"
         />
       </div>
       <SettingsSwitch

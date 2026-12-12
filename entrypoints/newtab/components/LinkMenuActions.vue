@@ -6,8 +6,9 @@ import OpenInNewRound from '~icons/ic/round-open-in-new'
 
 import { browser } from 'wxt/browser'
 
+import { isSafeUrl } from '@/shared/url'
+
 import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
-import { isSafeUrl } from '@newtab/shared/utils'
 
 const props = defineProps<{ url?: string; divideCopy?: boolean }>()
 const emit = defineEmits<{ openTab: [url: string] }>()

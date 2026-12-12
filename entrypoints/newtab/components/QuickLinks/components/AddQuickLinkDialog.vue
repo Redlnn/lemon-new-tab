@@ -13,13 +13,13 @@ import {
 } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 import { isValidHexColor, normalizeTo6Hex } from '@/shared/theme/utils'
+import { formatUrl, isValidUrl } from '@/shared/url'
 
 import FaviconUploader from '@newtab/components/FaviconUploader.vue'
 import type { QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
 import '@newtab/components/linkEditorDialog.scss'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
-import { formatUrl, isValidUrl } from '@newtab/shared/utils'
 
 import { makeTextIcon, readTextIcon } from '../utils/textIcon'
 

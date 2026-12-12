@@ -11,9 +11,7 @@ import {
   downloadLegacySettingsBackup,
   reloadNewtabTabs,
 } from '@/shared/settings/legacySettingsRecovery'
-import { normalizeUrlForDedup } from '@/shared/url'
-
-import { isValidUrl } from '@newtab/shared/utils'
+import { isValidUrl, normalizeUrlForDedup } from '@/shared/url'
 
 const props = defineProps<{
   hasInvalidSettings: boolean

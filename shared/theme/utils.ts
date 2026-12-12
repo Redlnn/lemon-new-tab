@@ -39,3 +39,13 @@ export function rgba2Hex({ r, g, b, a }: Rgba): string {
   // 如果 alpha 不是 255,添加 alpha 通道
   return a !== 255 ? `${hex}${toHex(a)}` : hex
 }
+
+export function getOrCreateStyleElement(id: string): HTMLStyleElement {
+  let style = document.getElementById(id) as HTMLStyleElement | null
+  if (!style) {
+    style = document.createElement('style')
+    style.id = id
+    document.head.appendChild(style)
+  }
+  return style
+}

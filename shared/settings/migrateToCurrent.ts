@@ -38,22 +38,31 @@ export function migrateSettingsOneVersion(settings: MigratableSettings): Migrata
   }
 }
 
+function stepSettingsMigration(current: MigratableSettings, label: string): MigratableSettings {
+  const previousVersion = current.version
+  const next = migrateSettingsOneVersion(current)
+  if (next.version <= previousVersion || next.version > CURRENT_CONFIG_VERSION) {
+    throw new Error(`Invalid ${label} result: ${previousVersion} -> ${next.version}`)
+  }
+  return next
+}
+
+function finalizeMigratedSettings(
+  current: MigratableSettings,
+  label: string,
+): CURRENT_CONFIG_SCHEMA {
+  if (current.version !== CURRENT_CONFIG_VERSION) {
+    throw new Error(`Unexpected config version after ${label}: ${current.version}`)
+  }
+  return normalizeCurrentSettings(current as CURRENT_CONFIG_SCHEMA)
+}
+
 export function migrateSettingsToCurrent(settings: MigratableSettings): CURRENT_CONFIG_SCHEMA {
   let current = settings
-
   while (current.version < CURRENT_CONFIG_VERSION) {
-    const previousVersion = current.version
-    current = migrateSettingsOneVersion(current)
-    if (current.version <= previousVersion || current.version > CURRENT_CONFIG_VERSION) {
-      throw new Error(`Invalid migration result: ${previousVersion} -> ${current.version}`)
-    }
+    current = stepSettingsMigration(current, 'migration')
   }
-
-  if (current.version !== CURRENT_CONFIG_VERSION) {
-    throw new Error(`Unexpected config version after migration: ${current.version}`)
-  }
-
-  return normalizeCurrentSettings(current as CURRENT_CONFIG_SCHEMA)
+  return finalizeMigratedSettings(current, 'migration')
 }
 
 /** 修复 WXT 元数据已前进、但配置值仍停留在旧版本的异常状态。 */
@@ -61,21 +70,11 @@ export async function migrateSettingsToCurrentWithWallpaper(
   settings: MigratableSettings,
 ): Promise<CURRENT_CONFIG_SCHEMA> {
   let current = settings
-
   while (current.version < CURRENT_CONFIG_VERSION) {
-    const previousVersion = current.version
     if (current.version === 11) {
       await migrateWallpaperLibrary(current.background)
     }
-    current = migrateSettingsOneVersion(current)
-    if (current.version <= previousVersion || current.version > CURRENT_CONFIG_VERSION) {
-      throw new Error(`Invalid repair migration result: ${previousVersion} -> ${current.version}`)
-    }
+    current = stepSettingsMigration(current, 'repair migration')
   }
-
-  if (current.version !== CURRENT_CONFIG_VERSION) {
-    throw new Error(`Unexpected config version after repair: ${current.version}`)
-  }
-
-  return normalizeCurrentSettings(current as CURRENT_CONFIG_SCHEMA)
+  return finalizeMigratedSettings(current, 'repair')
 }

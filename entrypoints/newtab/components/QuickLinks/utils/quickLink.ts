@@ -2,8 +2,7 @@ import i18next from 'i18next'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
-
-import { isValidUrl } from '@newtab/shared/utils'
+import { isValidUrl } from '@/shared/url'
 
 export function openQuickLinkUrl(url: string, target: '_blank' | '_self') {
   if (!isValidUrl(url)) return

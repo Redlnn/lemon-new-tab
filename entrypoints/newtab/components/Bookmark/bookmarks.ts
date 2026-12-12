@@ -4,7 +4,7 @@ import i18next from 'i18next'
 
 import { browser, type Browser } from 'wxt/browser'
 
-import { getCachedBookmarkTree } from '@/shared/bookmarks/cacheBridge'
+import { getCachedBookmarkTree, hasBookmarkContent } from '@/shared/bookmarks/cacheBridge'
 import { SortMode } from '@/shared/enums'
 import { createExtensionWorker } from '@/shared/worker'
 
@@ -29,10 +29,6 @@ function listenToBookmarks<T extends (...args: never[]) => unknown>(
   if (bookmarkListenerCleanups.has(event)) return
   event.addListener(listener)
   bookmarkListenerCleanups.set(event, () => event.removeListener(listener))
-}
-
-function hasBookmarkContent(nodes: BookmarkTreeNode[]) {
-  return nodes.some((node) => Boolean(node.url) || Boolean(node.children?.length))
 }
 
 function buildBookmarkNodeIndex(nodes: BookmarkTreeNode[]) {

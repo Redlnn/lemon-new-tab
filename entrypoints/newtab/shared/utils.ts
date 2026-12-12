@@ -22,44 +22,13 @@ export function shouldShowChangelog(
   return !hideOnUpgrade && previousMajorMinor[1] < nextMajorMinor[1]
 }
 
-/**
- * 校验 URL 是否合法
- */
-export function isValidUrl(url: string) {
-  try {
-    const urlToCheck = url.includes('://') ? url : `http://${url}`
-    new URL(urlToCheck)
-    return true
-  } catch {
-    return false
-  }
+export function formatBytes(bytes: number, decimals = 2): string {
+  if (bytes <= 0) return '0 B'
+  const units = ['B', 'KB', 'MB', 'GB']
+  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1)
+  return `${Number.parseFloat((bytes / 1024 ** index).toFixed(decimals))} ${units[index]}`
 }
 
-/**
- * 校验是否为安全 URL（http/https/ftp/ftps），用于书签、窗口创建等浏览器敏感 API。
- */
-export function isSafeUrl(url: string) {
-  try {
-    const urlToCheck = url.includes('://') ? url : `http://${url}`
-    const parsed = new URL(urlToCheck)
-    return (
-      parsed.protocol === 'http:' ||
-      parsed.protocol === 'https:' ||
-      parsed.protocol === 'ftp:' ||
-      parsed.protocol === 'ftps:'
-    )
-  } catch {
-    return false
-  }
-}
-
-/**
- * 格式化 URL，如果没有协议则自动补全 https://
- */
-export function formatUrl(url: string) {
-  let finalUrl = url.trim()
-  if (!finalUrl.includes('://')) {
-    finalUrl = `https://${finalUrl}`
-  }
-  return finalUrl
+export function formatPercent(value: number): string {
+  return `${value}%`
 }

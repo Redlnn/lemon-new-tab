@@ -4,8 +4,9 @@ import { useTranslation } from 'i18next-vue'
 
 import { browser, type Browser } from 'wxt/browser'
 
+import { formatUrl, isValidUrl } from '@/shared/url'
+
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
-import { formatUrl, isValidUrl } from '@newtab/shared/utils'
 
 type BookmarkTreeNode = Browser.bookmarks.BookmarkTreeNode
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
-import { isValidUrl } from '@newtab/shared/utils'
 
 import type { QuickLinkDisplayItem } from '../composables/quickLinkDisplayItems'
 

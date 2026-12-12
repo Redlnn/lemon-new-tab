@@ -4,9 +4,9 @@ import { browser } from '#imports'
 
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { useQuickLinksStore } from '@/shared/quickLinks'
+import { isSafeUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
-import { isSafeUrl } from '@newtab/shared/utils'
 
 import { removeQuickLink } from '../utils/quickLink'
 import { blockSite } from '../utils/topSites'

@@ -8,21 +8,13 @@ import {
   THEME_STYLE_ELEMENT_ID,
   WHITE_COLOR,
 } from './token'
-import { hex2rgba, isValidHexColor, normalizeTo6Hex, rgba2Hex } from './utils'
-
-function getThemeStyleElement(): HTMLStyleElement {
-  let style = document.getElementById(THEME_STYLE_ELEMENT_ID) as HTMLStyleElement | null
-
-  if (!style) {
-    style = document.createElement('style')
-    style.id = THEME_STYLE_ELEMENT_ID
-    style.type = 'text/css'
-    // 使用专用 style 标签存放主题变量，避免污染其他内联样式
-    document.head.appendChild(style)
-  }
-
-  return style
-}
+import {
+  getOrCreateStyleElement,
+  hex2rgba,
+  isValidHexColor,
+  normalizeTo6Hex,
+  rgba2Hex,
+} from './utils'
 
 /**
  * 更换主题色
@@ -46,7 +38,7 @@ export function changeTheme(color: string) {
     }
     return css + `  ${prefix}-dark-2: ${rgba2Hex(mixLegacy(base, dark, 80))};\n}`
   }
-  getThemeStyleElement().textContent =
+  getOrCreateStyleElement(THEME_STYLE_ELEMENT_ID).textContent =
     rule(LIGHT_SELECTOR, WHITE_COLOR, BLACK_COLOR) +
     '\n' +
     rule(DARK_SELECTOR, EL_BG_COLOR_RGBA, WHITE_COLOR)

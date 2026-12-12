@@ -19,6 +19,8 @@ import { WebDavError, webDavErrorKey } from '@/shared/webdavSync/errors'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 import { isSyncScope } from '@/shared/webdavSync/validation'
 
+import { formatBytes } from '@newtab/shared/utils'
+
 const emit = defineEmits<{ connected: [] }>()
 const model = defineModel<boolean>({ required: true })
 const { t } = useTranslation('settings')
@@ -88,7 +90,7 @@ const canContinue = computed(() => {
   return true
 })
 
-const formattedWallpaperSize = computed(() => formatBytes(wallpaperInfo.value.totalSize))
+const formattedWallpaperSize = computed(() => formatBytes(wallpaperInfo.value.totalSize, 1))
 const hasPreviewConflicts = computed(() => Boolean(preview.value?.conflicts.length))
 const comparisonTitle = computed(() =>
   preview.value?.state === 'empty'
@@ -97,11 +99,6 @@ const comparisonTitle = computed(() =>
       ? t('webdavSync.setup.compare.firstConnectionTitle')
       : t('webdavSync.setup.compare.existingTitle'),
 )
-
-function formatBytes(value: number) {
-  if (value < 1024 * 1024) return `${Math.max(1, Math.round(value / 1024))} KB`
-  return `${(value / 1024 / 1024).toFixed(1)} MB`
-}
 
 function createInput(): BrowserWebDavSetupInput {
   const transport = addressAssessment.value?.transport

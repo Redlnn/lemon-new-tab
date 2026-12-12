@@ -38,6 +38,15 @@ export const ClockWeight = {
 } as const
 export type ClockWeight = (typeof ClockWeight)[keyof typeof ClockWeight]
 
+export const CLOCK_WEIGHT_VALUES: Record<ClockWeight, number> = {
+  [ClockWeight.Normal]: 400,
+  [ClockWeight.Medium]: 500,
+  [ClockWeight.Bold]: 600,
+  [ClockWeight.ExtraBold]: 700,
+  [ClockWeight.Heavy]: 800,
+  [ClockWeight.Black]: 900,
+}
+
 export const DrawerDirection = {
   ltr: 'ltr',
   rtl: 'rtl',

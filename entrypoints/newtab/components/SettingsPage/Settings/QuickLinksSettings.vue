@@ -3,6 +3,7 @@ import { useMediaQuery } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
 
+import { IS_CHROMIUM } from '@/shared/env'
 import { useSettingsStore } from '@/shared/settings'
 
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
@@ -18,7 +19,6 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 const isNarrowScreen = useMediaQuery('(width < 599px)')
 
-const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA
 const settings = useSettingsStore()
 
 function handleUseScrollChange(enabled: boolean | string | number) {
@@ -127,7 +127,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
         />
       </div>
       <el-alert
-        v-if="isChromium"
+        v-if="IS_CHROMIUM"
         :title="t('quickLinks.maxItemsTipForChrome')"
         :type="alertType"
         show-icon

@@ -5,7 +5,7 @@ import { useDocumentVisibility } from '@vueuse/core'
 import dayjs from 'dayjs/esm'
 import { useTranslation } from 'i18next-vue'
 
-import { ClockWeight } from '@/shared/enums'
+import { CLOCK_WEIGHT_VALUES } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
@@ -93,29 +93,20 @@ const formattedDate = computed(() => {
   }
 })
 
-const weightMap = {
-  [ClockWeight.Normal]: 400,
-  [ClockWeight.Medium]: 500,
-  [ClockWeight.Bold]: 600,
-  [ClockWeight.ExtraBold]: 700,
-  [ClockWeight.Heavy]: 800,
-  [ClockWeight.Black]: 900,
-}
-
 const clockClass = computed(() => [settings.clock.newStyle ? 'clock__new' : undefined])
 const clockRootStyle = computed(() => ({
   opacity: (100 - settings.clock.style.transparency) / 100,
 }))
 const clockStyle = computed(() => {
   return {
-    fontWeight: weightMap[settings.clock.weight.time],
+    fontWeight: CLOCK_WEIGHT_VALUES[settings.clock.weight.time],
     fontSize: settings.clock.size + 'px',
   }
 })
 const dateStyle = computed(() => {
   return {
     fontSize: settings.clock.dateSize + 'px',
-    fontWeight: weightMap[settings.clock.weight.date],
+    fontWeight: CLOCK_WEIGHT_VALUES[settings.clock.weight.date],
   }
 })
 </script>
