@@ -1,10 +1,11 @@
+import { utf8Decoder, utf8Encoder } from '../json.ts'
+
 import type { VaultEncryptionMetadataV1 } from './types.ts'
 
 const MAGIC = new Uint8Array([0x4c, 0x4e, 0x45, 0x01])
 const IV_BYTES = 12
 export const MIN_PBKDF2_ITERATIONS = 600_000
 export const MAX_PBKDF2_ITERATIONS = 2_000_000
-const encoder = new TextEncoder()
 
 export function bytesToBase64(bytes: Uint8Array): string {
   const chunks: string[] = []
@@ -32,7 +33,7 @@ export function createEncryptionAad(input: {
   objectType: 'asset' | 'device' | 'key-check' | 'revision'
   objectId: string
 }): Uint8Array<ArrayBuffer> {
-  return encoder.encode(
+  return utf8Encoder.encode(
     `lemon-new-tab\0v1\0${input.vaultId}\0${input.generationId}\0${input.objectType}\0${input.objectId}`,
   )
 }
@@ -50,9 +51,13 @@ export async function deriveEncryptionKey(
   ) {
     throw new Error('PBKDF2 iteration count is unsafe')
   }
-  const material = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, [
-    'deriveKey',
-  ])
+  const material = await crypto.subtle.importKey(
+    'raw',
+    utf8Encoder.encode(password),
+    'PBKDF2',
+    false,
+    ['deriveKey'],
+  )
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', hash: 'SHA-256', salt, iterations },
     material,
@@ -121,7 +126,7 @@ export async function createVaultEncryption(
   const key = await deriveEncryptionKey(password, salt, iterations)
   const keyCheck = await encryptSyncBytes(
     key,
-    encoder.encode('lemon-new-tab-key-check-v1'),
+    utf8Encoder.encode('lemon-new-tab-key-check-v1'),
     createEncryptionAad({ vaultId, generationId, objectType: 'key-check', objectId: 'v1' }),
   )
   return {
@@ -156,7 +161,7 @@ export async function unlockVaultEncryption(
     base64ToBytes(metadata.keyCheck),
     createEncryptionAad({ vaultId, generationId, objectType: 'key-check', objectId: 'v1' }),
   )
-  if (new TextDecoder().decode(plaintext) !== 'lemon-new-tab-key-check-v1') {
+  if (utf8Decoder.decode(plaintext) !== 'lemon-new-tab-key-check-v1') {
     throw new Error('Encryption password is incorrect or data was modified')
   }
   return key

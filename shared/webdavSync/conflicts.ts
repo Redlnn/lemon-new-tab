@@ -1,3 +1,5 @@
+import { isJsonObject } from '../json.ts'
+
 import { pruneInlineImages } from './apply.ts'
 import { mergeSyncSnapshots } from './merge.ts'
 import type {
@@ -102,8 +104,7 @@ export function readConflictValue(
     if (!path.startsWith(prefix)) continue
     const fragment = path.slice(prefix.length)
     const wholeEntity = [conflict.base, conflict.local, conflict.remote].some(
-      (value) =>
-        value && typeof value === 'object' && !Array.isArray(value) && fragment === value.id,
+      (value) => isJsonObject(value) && fragment === value.id,
     )
     const separator = wholeEntity ? -1 : fragment.lastIndexOf('.')
     const id = separator < 0 ? fragment : fragment.slice(0, separator)

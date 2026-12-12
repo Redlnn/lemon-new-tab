@@ -1,3 +1,5 @@
+import { isPlainRecord } from '../json.ts'
+
 import type {
   BrowserWebDavSetupInput,
   BrowserWebDavSetupPreview,
@@ -71,21 +73,19 @@ export type WebDavSyncMessage =
     }
 
 type MessageRecord = Record<string, unknown>
-const record = (value: unknown): value is MessageRecord =>
-  value !== null && typeof value === 'object' && !Array.isArray(value)
 const string = (value: unknown): value is string => typeof value === 'string'
 const optionalString = (value: unknown) => value === undefined || string(value)
 const optionalBoolean = (value: unknown) => value === undefined || typeof value === 'boolean'
 const scope = (value: unknown) =>
   value === undefined ||
-  (record(value) &&
+  (isPlainRecord(value) &&
     Object.entries(value).every(
       ([key, item]) =>
         (SYNC_SCOPE_KEYS as readonly string[]).includes(key) && typeof item === 'boolean',
     ))
 const setup = (value: unknown) =>
-  record(value) &&
-  record(value.connection) &&
+  isPlainRecord(value) &&
+  isPlainRecord(value.connection) &&
   ['baseUrl', 'username', 'password'].every((key) =>
     string(value.connection && (value.connection as MessageRecord)[key]),
   ) &&
@@ -97,7 +97,7 @@ const setup = (value: unknown) =>
   optionalString(value.encryptionPassword) &&
   scope(value.scope)
 const preview = (value: unknown) =>
-  record(value) &&
+  isPlainRecord(value) &&
   ['empty', 'existing', 'remote-conflict'].includes(String(value.state)) &&
   optionalString(value.vaultId) &&
   optionalString(value.generationId) &&
@@ -105,7 +105,7 @@ const preview = (value: unknown) =>
   Array.isArray(value.headRevisionIds) &&
   value.headRevisionIds.every(string)
 const resolution = (value: unknown) =>
-  record(value) &&
+  isPlainRecord(value) &&
   string(value.conflictId) &&
   (value.choice === 'local' ||
     value.choice === 'remote' ||
@@ -135,7 +135,7 @@ const validators: Record<WebDavSyncMessage['type'], (value: MessageRecord) => bo
   'webdav-sync:preview-history': (m) => string(m.revisionId),
   'webdav-sync:restore-history': (m) =>
     string(m.revisionId) &&
-    record(m.expected) &&
+    isPlainRecord(m.expected) &&
     string(m.expected.currentSnapshotHash) &&
     string(m.expected.headRevisionId),
   'webdav-sync:update-preferences': (m) => optionalBoolean(m.enabled) && scope(m.scope),
@@ -154,7 +154,7 @@ const validators: Record<WebDavSyncMessage['type'], (value: MessageRecord) => bo
 
 export function isWebDavSyncMessage(value: unknown): value is WebDavSyncMessage {
   return (
-    record(value) &&
+    isPlainRecord(value) &&
     string(value.type) &&
     Object.hasOwn(validators, value.type) &&
     validators[value.type as WebDavSyncMessage['type']](value)

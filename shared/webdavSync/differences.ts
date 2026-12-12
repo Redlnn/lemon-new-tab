@@ -1,9 +1,6 @@
-import { jsonEquals } from '../json.ts'
+import { isJsonObject, jsonEquals } from '../json.ts'
 
 import type { JsonObject, JsonValue, SyncConflict, SyncSnapshotV1 } from './types.ts'
-
-const MISSING = Symbol('missing')
-type MaybeJson = JsonValue | typeof MISSING
 
 export interface SyncDifference {
   category: SyncConflict['category']
@@ -63,14 +60,7 @@ export function compareSyncSnapshots(
   ]
 
   for (const [category, path, left, right] of sections) {
-    compareValue(
-      category,
-      path,
-      left === undefined ? MISSING : left,
-      right === undefined ? MISSING : right,
-      result,
-      limit,
-    )
+    compareValue(category, path, left, right, result, limit)
   }
   return result
 }
@@ -78,24 +68,24 @@ export function compareSyncSnapshots(
 function compareValue(
   category: SyncConflict['category'],
   path: string,
-  current: MaybeJson,
-  target: MaybeJson,
+  current: JsonValue | undefined,
+  target: JsonValue | undefined,
   result: SyncDifferenceResult,
   limit: number,
 ): void {
-  if (maybeEquals(current, target)) return
+  if (jsonEquals(current, target)) return
   if (result.differences.length >= limit) {
     result.truncated = true
     return
   }
-  if (isObject(current) && isObject(target)) {
+  if (isJsonObject(current) && isJsonObject(target)) {
     const keys = new Set([...Object.keys(current), ...Object.keys(target)])
     for (const key of [...keys].sort()) {
       compareValue(
         category,
         `${path}.${key}`,
-        Object.hasOwn(current, key) ? current[key]! : MISSING,
-        Object.hasOwn(target, key) ? target[key]! : MISSING,
+        Object.hasOwn(current, key) ? current[key] : undefined,
+        Object.hasOwn(target, key) ? target[key] : undefined,
         result,
         limit,
       )
@@ -109,8 +99,8 @@ function compareValue(
   result.differences.push({
     category,
     path,
-    ...(current === MISSING ? {} : { current }),
-    ...(target === MISSING ? {} : { target }),
+    ...(current === undefined ? {} : { current }),
+    ...(target === undefined ? {} : { target }),
   })
 }
 
@@ -125,14 +115,7 @@ function compareEntityArray(
   const currentMap = new Map(current.map((item) => [item.id, item]))
   const targetMap = new Map(target.map((item) => [item.id, item]))
   for (const id of [...new Set([...currentMap.keys(), ...targetMap.keys()])].sort()) {
-    compareValue(
-      category,
-      `${path}.${id}`,
-      currentMap.get(id) ?? MISSING,
-      targetMap.get(id) ?? MISSING,
-      result,
-      limit,
-    )
+    compareValue(category, `${path}.${id}`, currentMap.get(id), targetMap.get(id), result, limit)
   }
   compareValue(
     category,
@@ -144,17 +127,8 @@ function compareEntityArray(
   )
 }
 
-function maybeEquals(left: MaybeJson, right: MaybeJson): boolean {
-  if (left === MISSING || right === MISSING) return left === right
-  return jsonEquals(left, right)
-}
-
-function isObject(value: MaybeJson): value is JsonObject {
-  return value !== MISSING && value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function isEntityArray(value: MaybeJson): value is Array<JsonObject & { id: string }> {
+function isEntityArray(value: JsonValue | undefined): value is Array<JsonObject & { id: string }> {
   return (
-    Array.isArray(value) && value.every((item) => isObject(item) && typeof item.id === 'string')
+    Array.isArray(value) && value.every((item) => isJsonObject(item) && typeof item.id === 'string')
   )
 }

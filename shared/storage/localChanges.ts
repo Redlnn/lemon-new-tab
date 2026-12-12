@@ -1,4 +1,4 @@
-import { jsonEquals } from '../json.ts'
+import { isPlainRecord, jsonEquals } from '../json.ts'
 
 /** 只重放本机实际编辑，保留读取之后其他页面或同步写入的字段。 */
 export function rebaseLocalChanges<T>(before: T, edited: T, current: T): T {
@@ -20,7 +20,7 @@ export function rebaseLocalChanges<T>(before: T, edited: T, current: T): T {
       for (const id of next) if (!base.has(id)) values.add(id)
       return [...new Set([...edited, ...current])].filter((id) => values.has(id)) as T
     }
-    if (entities.every((item) => isRecord(item) && typeof item.id === 'string')) {
+    if (entities.every((item) => isPlainRecord(item) && typeof item.id === 'string')) {
       const base = new Map(before.map((item) => [item.id, item]))
       const next = new Map(edited.map((item) => [item.id, item]))
       const live = new Map(current.map((item) => [item.id, item]))
@@ -29,15 +29,14 @@ export function rebaseLocalChanges<T>(before: T, edited: T, current: T): T {
         if (!base.has(id) || !jsonEquals(base.get(id), item))
           live.set(id, rebaseLocalChanges(base.get(id), item, live.get(id)))
       }
-      const reordered = !jsonEquals(
-        before.map((item) => item.id),
-        edited.map((item) => item.id),
-      )
+      const reordered =
+        before.length !== edited.length ||
+        before.some((item, index) => item.id !== edited[index]!.id)
       const order = new Set([...(reordered ? next : live).keys(), ...live.keys()])
       return [...order].filter((id) => live.has(id)).map((id) => live.get(id)) as T
     }
   }
-  if (isRecord(before) && isRecord(edited) && isRecord(current)) {
+  if (isPlainRecord(before) && isPlainRecord(edited) && isPlainRecord(current)) {
     const result: Record<string, unknown> = { ...current }
     for (const key of new Set([...Object.keys(before), ...Object.keys(edited)])) {
       if (!(key in edited)) delete result[key]
@@ -47,8 +46,4 @@ export function rebaseLocalChanges<T>(before: T, edited: T, current: T): T {
     return result as T
   }
   return structuredClone(edited)
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
 }

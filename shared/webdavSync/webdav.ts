@@ -1,6 +1,14 @@
 import { DOMParser, type Element } from '@xmldom/xmldom'
 
-import { canonicalJson, hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
+import {
+  canonicalJson,
+  fatalUtf8Decoder,
+  hashCanonicalJson,
+  isPlainRecord,
+  jsonEquals,
+  sha256Hex,
+  utf8Encoder,
+} from '../json.ts'
 
 import { classifyWebDavAddress } from './address.ts'
 import { MAX_PBKDF2_ITERATIONS, MIN_PBKDF2_ITERATIONS } from './crypto.ts'
@@ -27,8 +35,6 @@ const ASSET_TIMEOUT_MS = 120_000
 const MAX_REDIRECTS = 3
 const PRODUCT_ID = 'lemon-new-tab'
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
-const textEncoder = new TextEncoder()
-const textDecoder = new TextDecoder('utf-8', { fatal: true })
 
 export interface WebDavConnection {
   baseUrl: string
@@ -132,7 +138,7 @@ export function resolveWebDavRedirect(source: URL, value: string): URL {
 }
 
 function encodeBasicCredentials(username: string, password: string): string {
-  const bytes = textEncoder.encode(`${username}:${password}`)
+  const bytes = utf8Encoder.encode(`${username}:${password}`)
   let binary = ''
   for (const byte of bytes) binary += String.fromCharCode(byte)
   return `Basic ${btoa(binary)}`
@@ -329,7 +335,7 @@ export class WebDavClient {
         let xml: string
         const bytes = await readBoundedBytes(response, MAX_PROPFIND_BYTES)
         try {
-          xml = textDecoder.decode(bytes)
+          xml = fatalUtf8Decoder.decode(bytes)
         } catch {
           throw new WebDavError('invalid-response', 'WebDAV returned malformed XML')
         }
@@ -388,7 +394,7 @@ export class WebDavClient {
       },
       async (response) => {
         if (response.status !== 207) throw statusError(response.status)
-        return textDecoder.decode(await readBoundedBytes(response, MAX_PROPFIND_BYTES))
+        return fatalUtf8Decoder.decode(await readBoundedBytes(response, MAX_PROPFIND_BYTES))
       },
     )
     const entries = this.parseMultiStatus(xml, this.resolve(collectionPath))
@@ -538,7 +544,7 @@ function normalizeVaultDirectory(directory: string): string {
 
 function parseJson(bytes: Uint8Array, kind: string): unknown {
   try {
-    return JSON.parse(textDecoder.decode(bytes))
+    return JSON.parse(fatalUtf8Decoder.decode(bytes))
   } catch {
     throw new WebDavError('corrupted', `${kind} is not valid JSON`)
   }
@@ -680,7 +686,7 @@ export class WebDavVaultRepository {
   async publishRevision(
     metadata: VaultMetadataV1,
     revision: SyncRevisionV1,
-    storedPayload = textEncoder.encode(canonicalJson(revision)),
+    storedPayload = utf8Encoder.encode(canonicalJson(revision)),
   ): Promise<CommitRecordV1> {
     const validation = validateSyncRevision(revision)
     if (!validation.ok) throw new WebDavError('corrupted', validation.error)
@@ -702,14 +708,14 @@ export class WebDavVaultRepository {
       commit.payloadHash,
     )
     const commitText = canonicalJson(commit)
-    await this.putImmutable(commitPath, textEncoder.encode(commitText), await sha256Hex(commitText))
+    await this.putImmutable(commitPath, utf8Encoder.encode(commitText), await sha256Hex(commitText))
     return commit
   }
 
   async hasPublishedRevision(
     metadata: VaultMetadataV1,
     revision: SyncRevisionV1,
-    storedPayload = textEncoder.encode(canonicalJson(revision)),
+    storedPayload = utf8Encoder.encode(canonicalJson(revision)),
   ): Promise<boolean> {
     const commit = (await this.listCommits(metadata)).find(
       (item) => item.revisionId === revision.revisionId,
@@ -866,13 +872,7 @@ export class WebDavVaultRepository {
     for (const entry of files) {
       const { bytes } = await this.client.get(`${path}/${entry.name}`)
       const raw = parseJson(bytes, 'Commit record')
-      if (
-        raw &&
-        typeof raw === 'object' &&
-        'formatVersion' in raw &&
-        typeof raw.formatVersion === 'number' &&
-        raw.formatVersion > 1
-      ) {
+      if (isPlainRecord(raw) && typeof raw.formatVersion === 'number' && raw.formatVersion > 1) {
         throw new WebDavError('format-too-new', 'Commit format is newer than this extension')
       }
       const validation = validateCommitRecord(raw)

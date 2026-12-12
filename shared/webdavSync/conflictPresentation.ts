@@ -1,10 +1,11 @@
+import { isJsonObject } from '../json.ts'
 import {
   normalizeSuggestionProviders,
   suggestionProviderNameKey,
 } from '../searchSuggestionProviders.ts'
 import type { SettingPath } from '../settings/paths.ts'
 
-import type { JsonObject, JsonValue, SyncConflict, SyncSnapshotV1 } from './types.ts'
+import type { JsonValue, SyncConflict, SyncSnapshotV1 } from './types.ts'
 
 export type ConflictTranslator = {
   (key: string): string
@@ -361,14 +362,14 @@ function displayValue(
 }
 
 function displayQuickLinks(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
+  if (!isJsonObject(value)) return t('webdavSync.conflicts.values.changed')
   const items = Array.isArray(value.items) ? value.items.length : 0
   const groups = Array.isArray(value.groups) ? value.groups.length : 0
   return t('webdavSync.conflicts.values.quickLinksSummary', { groups, items })
 }
 
 function displayQuickLink(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return displayPrimitive(value, t)
+  if (!isJsonObject(value)) return displayPrimitive(value, t)
   const title =
     typeof value.title === 'string' ? value.title : t('webdavSync.conflicts.values.untitled')
   const url = typeof value.url === 'string' ? ` · ${displayUrl(value.url)}` : ''
@@ -376,7 +377,7 @@ function displayQuickLink(value: JsonValue, t: ConflictTranslator): string {
 }
 
 function displayQuickLinkGroup(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return displayPrimitive(value, t)
+  if (!isJsonObject(value)) return displayPrimitive(value, t)
   const name =
     typeof value.name === 'string' ? shorten(value.name) : t('webdavSync.conflicts.values.untitled')
   const count = Array.isArray(value.itemIds) ? value.itemIds.length : 0
@@ -384,13 +385,13 @@ function displayQuickLinkGroup(value: JsonValue, t: ConflictTranslator): string 
 }
 
 function displaySearchEngines(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
+  if (!isJsonObject(value)) return t('webdavSync.conflicts.values.changed')
   const count = Array.isArray(value.items) ? value.items.length : 0
   return t('webdavSync.conflicts.values.searchEnginesSummary', { count })
 }
 
 function displaySearchEngine(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return displayPrimitive(value, t)
+  if (!isJsonObject(value)) return displayPrimitive(value, t)
   const name =
     typeof value.name === 'string' ? value.name : t('webdavSync.conflicts.values.untitled')
   const url = typeof value.url === 'string' ? ` · ${displayUrl(value.url)}` : ''
@@ -414,7 +415,7 @@ function displayQuickLinkLocation(
 }
 
 function displayBlockedSites(value: JsonValue, t: ConflictTranslator): string {
-  const urls = isObject(value) && Array.isArray(value.urls) ? value.urls : []
+  const urls = isJsonObject(value) && Array.isArray(value.urls) ? value.urls : []
   return t('webdavSync.conflicts.values.itemCount', { count: urls.length })
 }
 
@@ -425,21 +426,21 @@ function displayWallpapers(value: JsonValue, t: ConflictTranslator): string {
   if (typeof value === 'string') return value.slice(0, 8)
   if (Array.isArray(value))
     return value.map((item) => (typeof item === 'string' ? item.slice(0, 8) : '')).join(' → ')
-  if (isObject(value) && typeof value.assetId === 'string')
+  if (isJsonObject(value) && typeof value.assetId === 'string')
     return `${value.mimeType} · ${(Number(value.size) / 1024 / 1024).toFixed(2)} MB · ${String(value.sha256).slice(0, 8)}`
-  if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
+  if (!isJsonObject(value)) return t('webdavSync.conflicts.values.changed')
   const count = Array.isArray(value.items)
     ? value.items.length
     : [value.light, value.dark].reduce<number>(
         (sum, group) =>
-          sum + (isObject(group) && Array.isArray(group.items) ? group.items.length : 0),
+          sum + (isJsonObject(group) && Array.isArray(group.items) ? group.items.length : 0),
         0,
       )
   return t('webdavSync.conflicts.values.wallpaperCount', { count })
 }
 
 function displayUi(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
+  if (!isJsonObject(value)) return t('webdavSync.conflicts.values.changed')
   const values = [
     value.language === undefined ? undefined : displayLanguage(value.language),
     value.colorMode === undefined ? undefined : displayColorMode(value.colorMode, t),
@@ -448,7 +449,7 @@ function displayUi(value: JsonValue, t: ConflictTranslator): string {
 }
 
 function displayScope(value: JsonValue, t: ConflictTranslator): string {
-  if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
+  if (!isJsonObject(value)) return t('webdavSync.conflicts.values.changed')
   const enabled = Object.values(value).filter((item) => item === true).length
   return t('webdavSync.conflicts.values.enabledScopeCount', { count: enabled })
 }
@@ -489,7 +490,7 @@ function stringField(
   field: string,
 ): string | undefined {
   for (const value of [conflict.local, conflict.remote, conflict.base]) {
-    if (isObject(value) && typeof value[field] === 'string') return value[field]
+    if (isJsonObject(value) && typeof value[field] === 'string') return value[field]
   }
   return undefined
 }
@@ -512,12 +513,8 @@ function isIconPath(path: string): boolean {
 
 function leafCount(value: JsonValue): number {
   if (Array.isArray(value)) return value.length
-  if (!isObject(value)) return 1
+  if (!isJsonObject(value)) return 1
   return Object.values(value).reduce<number>((count, item) => count + leafCount(item), 0)
-}
-
-function isObject(value: JsonValue | undefined): value is JsonObject {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function withName(label: string, name: string | undefined): string {

@@ -1,4 +1,4 @@
-import { canonicalJson } from '../json.ts'
+import { canonicalJson, isPlainRecord } from '../json.ts'
 import { CURRENT_CONFIG_VERSION } from '../settings/current.ts'
 
 import { decodeSyncSnapshot } from './snapshotCodec.ts'
@@ -45,18 +45,17 @@ export function serializeJsonBackup(snapshot: SyncSnapshotV1, pluginVersion: str
 }
 
 export function parseJsonBackup(value: unknown, pluginVersion: string): ParsedLocalBackup {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+  if (!isPlainRecord(value)) {
     throw new TypeError('Backup must be an object')
   }
-  const record = value as Record<string, unknown>
-  requireSupportedSource(record as unknown as SyncSource, pluginVersion)
-  if (record.product !== 'lemon-new-tab' || record.formatVersion !== FORMAT_VERSION) {
+  requireSupportedSource(value as unknown as SyncSource, pluginVersion)
+  if (value.product !== 'lemon-new-tab' || value.formatVersion !== FORMAT_VERSION) {
     throw new TypeError('Backup format is unsupported')
   }
   return {
     snapshot: decodeSyncSnapshot(
-      validateSnapshot(record.snapshot),
-      record as unknown as SyncSource,
+      validateSnapshot(value.snapshot),
+      value as unknown as SyncSource,
       pluginVersion,
     ),
   }

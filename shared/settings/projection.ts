@@ -1,4 +1,5 @@
 import { BgType, ClockWeight, DrawerDirection, SortMode } from '../enums.ts'
+import { isPlainRecord } from '../json.ts'
 import { BUILT_IN_SEARCH_ENGINE_KEYS, normalizeBuiltInSearchEngineOrder } from '../searchEngines.ts'
 import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
 
@@ -12,10 +13,6 @@ import {
 import { defaultSettings } from './default.ts'
 
 type RecordValue = Record<string, unknown>
-
-export function isSettingsObject(value: unknown): value is RecordValue {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 // 安全的用户设置分组允许新增字段；新的顶层分组必须明确归类。
 const SYNC_GROUPS = new Set([
@@ -154,9 +151,9 @@ export function projectSettings(
     for (const [key, fallback] of Object.entries(template)) {
       const path = prefix ? `${prefix}.${key}` : key
       const present = Object.hasOwn(source, key) && source[key] !== undefined
-      if (isSettingsObject(fallback)) {
+      if (isPlainRecord(fallback)) {
         const branch = source[key]
-        const valid = isSettingsObject(branch)
+        const valid = isPlainRecord(branch)
         if (present && !valid && strict) throw new TypeError(`Invalid setting: ${path}`)
         if (!valid && !defaults) continue
         const next = visit(fallback, valid ? branch : {}, path)
@@ -171,7 +168,7 @@ export function projectSettings(
     }
     return result
   }
-  if (!isSettingsObject(input)) throw new TypeError('Settings must be an object')
+  if (!isPlainRecord(input)) throw new TypeError('Settings must be an object')
   const result = visit(defaultSettings, input, '')
   const bookmark = result.bookmark as RecordValue | undefined
   const launchpad = (result.dock as RecordValue | undefined)?.launchpad as RecordValue | undefined

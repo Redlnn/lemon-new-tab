@@ -1,3 +1,5 @@
+import { utf8Decoder, utf8Encoder } from '@/shared/json'
+
 const prefix = 'data:image/svg+xml;base64,'
 const marker = '<!--lemon-text-icon-->'
 const encodedMarker = prefix + btoa(marker.slice(0, 18))
@@ -21,7 +23,7 @@ export function makeTextIcon(text: string, color: string) {
   label.setAttribute('fill', color)
   label.textContent = text
   svg.append(label)
-  const bytes = new TextEncoder().encode(marker + new XMLSerializer().serializeToString(svg))
+  const bytes = utf8Encoder.encode(marker + new XMLSerializer().serializeToString(svg))
   return prefix + btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''))
 }
 
@@ -29,7 +31,7 @@ export function readTextIcon(icon?: string): [string, string | undefined] | unde
   if (!icon || !isTextIcon(icon)) return
   try {
     const bytes = Uint8Array.from(atob(icon.slice(prefix.length)), (c) => c.charCodeAt(0))
-    const source = new TextDecoder().decode(bytes)
+    const source = utf8Decoder.decode(bytes)
     if (!source.startsWith(marker)) return
     const label = new DOMParser().parseFromString(source, 'image/svg+xml').querySelector('text')
     const color = label?.getAttribute('fill')

@@ -1,4 +1,4 @@
-import { jsonByteLength } from '../json.ts'
+import { isPlainRecord, jsonByteLength, utf8Encoder } from '../json.ts'
 import { assertNoteSnapshotSize } from '../notes/model.ts'
 
 import {
@@ -35,10 +35,6 @@ const REVISION_REASONS = new Set<SyncRevisionReason>([
   'repair',
   'import',
 ])
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
-}
 
 function isUuid(value: unknown): value is string {
   return typeof value === 'string' && UUID_PATTERN.test(value)
@@ -95,12 +91,13 @@ function hasUniqueIds(items: readonly { id: string }[]): boolean {
 }
 
 function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>): boolean {
-  if (!isRecord(value) || !Array.isArray(value.items) || !Array.isArray(value.groups)) return false
+  if (!isPlainRecord(value) || !Array.isArray(value.items) || !Array.isArray(value.groups))
+    return false
   const { items } = value
   if (
     !items.every(
       (item) =>
-        isRecord(item) &&
+        isPlainRecord(item) &&
         isEntityId(item.id) &&
         typeof item.url === 'string' &&
         typeof item.title === 'string' &&
@@ -120,7 +117,7 @@ function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>):
   if (
     !groups.every(
       (group) =>
-        isRecord(group) &&
+        isPlainRecord(group) &&
         isEntityId(group.id) &&
         typeof group.name === 'string' &&
         Array.isArray(group.itemIds) &&
@@ -150,11 +147,11 @@ function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>):
 
 function isNotes(value: unknown): boolean {
   return (
-    isRecord(value) &&
+    isPlainRecord(value) &&
     Array.isArray(value.items) &&
     value.items.every(
       (item) =>
-        isRecord(item) &&
+        isPlainRecord(item) &&
         isUuid(item.id) &&
         (item.title === undefined || typeof item.title === 'string') &&
         typeof item.markdown === 'string' &&
@@ -167,12 +164,12 @@ function isNotes(value: unknown): boolean {
 }
 
 function isCustomSearchEngines(value: unknown, images: Readonly<Record<string, string>>): boolean {
-  if (!isRecord(value) || !Array.isArray(value.items)) return false
+  if (!isPlainRecord(value) || !Array.isArray(value.items)) return false
   const { items } = value
   if (
     !items.every(
       (item) =>
-        isRecord(item) &&
+        isPlainRecord(item) &&
         isEntityId(item.id) &&
         typeof item.name === 'string' &&
         typeof item.url === 'string' &&
@@ -191,7 +188,7 @@ function isCustomSearchEngines(value: unknown, images: Readonly<Record<string, s
 
 function isBlockedTopSites(value: unknown): boolean {
   if (
-    !isRecord(value) ||
+    !isPlainRecord(value) ||
     !Array.isArray(value.urls) ||
     !value.urls.every((url) => typeof url === 'string')
   ) {
@@ -210,7 +207,7 @@ function isBlockedTopSites(value: unknown): boolean {
 
 function isWallpaper(value: unknown): boolean {
   return (
-    isRecord(value) &&
+    isPlainRecord(value) &&
     isEntityId(value.id) &&
     /^[a-zA-Z0-9_-]+$/.test(value.id) &&
     typeof value.assetId === 'string' &&
@@ -228,7 +225,7 @@ function isWallpaper(value: unknown): boolean {
 
 function isWallpaperGroup(value: unknown): boolean {
   if (
-    !isRecord(value) ||
+    !isPlainRecord(value) ||
     !Array.isArray(value.items) ||
     !value.items.every(isWallpaper) ||
     !Array.isArray(value.order)
@@ -246,18 +243,18 @@ function isWallpaperGroup(value: unknown): boolean {
 }
 function isWallpapers(value: unknown): boolean {
   return (
-    isRecord(value) &&
+    isPlainRecord(value) &&
     (value.light === undefined || isWallpaperGroup(value.light)) &&
     (value.dark === undefined || isWallpaperGroup(value.dark)) &&
     (value.rotation === undefined ||
-      (isRecord(value.rotation) &&
+      (isPlainRecord(value.rotation) &&
         typeof value.rotation.enabled === 'boolean' &&
         ['random', 'ordered'].includes(String(value.rotation.order))))
   )
 }
 
 export function isSyncScope(value: unknown): value is SyncScopePreferences {
-  if (!isRecord(value)) return false
+  if (!isPlainRecord(value)) return false
   const keys: Array<Exclude<keyof SyncScopePreferences, 'notes'>> = [
     'settings',
     'quickLinks',
@@ -276,11 +273,11 @@ export function isSyncScope(value: unknown): value is SyncScopePreferences {
 
 function isInlineImages(value: unknown): value is Record<string, string> {
   if (value === undefined) return true
-  if (!isRecord(value)) return false
+  if (!isPlainRecord(value)) return false
   let total = 0
   for (const [hash, image] of Object.entries(value)) {
     if (!HASH_PATTERN.test(hash) || typeof image !== 'string') return false
-    const size = new TextEncoder().encode(image).byteLength
+    const size = utf8Encoder.encode(image).byteLength
     if (size > MAX_SYNC_INLINE_IMAGE_BYTES) return false
     total += size
   }
@@ -288,13 +285,13 @@ function isInlineImages(value: unknown): value is Record<string, string> {
 }
 
 function isSyncSnapshot(value: unknown): boolean {
-  if (!isRecord(value) || !isSyncScope(value.scope) || !isInlineImages(value.inlineImages))
+  if (!isPlainRecord(value) || !isSyncScope(value.scope) || !isInlineImages(value.inlineImages))
     return false
   const images = (value.inlineImages ?? {}) as Record<string, string>
-  if (value.settings !== undefined && !isRecord(value.settings)) return false
+  if (value.settings !== undefined && !isPlainRecord(value.settings)) return false
   if (
     value.ui !== undefined &&
-    (!isRecord(value.ui) ||
+    (!isPlainRecord(value.ui) ||
       typeof value.ui.language !== 'string' ||
       value.ui.language.length === 0 ||
       !['auto', 'dark', 'light'].includes(String(value.ui.colorMode)))
@@ -308,7 +305,7 @@ function isSyncSnapshot(value: unknown): boolean {
   )
     return false
   if (value.optional === undefined) return true
-  if (!isRecord(value.optional)) return false
+  if (!isPlainRecord(value.optional)) return false
   return (
     (value.optional.blockedTopSites === undefined ||
       isBlockedTopSites(value.optional.blockedTopSites)) &&
@@ -344,7 +341,7 @@ export function validateSyncSnapshot(value: unknown): ValidationResult<SyncSnaps
 
 function isTombstone(value: unknown): value is TombstoneV1 {
   if (
-    !isRecord(value) ||
+    !isPlainRecord(value) ||
     !isEntityId(value.entityType) ||
     !isEntityId(value.entityId) ||
     !isUuid(value.deletedByRevisionId) ||
@@ -358,7 +355,7 @@ function isTombstone(value: unknown): value is TombstoneV1 {
 
 function isAsset(value: unknown): value is AssetReferenceV1 {
   return (
-    isRecord(value) &&
+    isPlainRecord(value) &&
     isEntityId(value.id) &&
     isSafeRelativePath(value.path) &&
     (value.role === 'wallpaper-dark' || value.role === 'wallpaper-light') &&
@@ -377,7 +374,7 @@ function invalid<T>(error: string): ValidationResult<T> {
 }
 
 export function validateCommitRecord(value: unknown): ValidationResult<CommitRecordV1> {
-  if (!isRecord(value)) return invalid('Commit record must be an object')
+  if (!isPlainRecord(value)) return invalid('Commit record must be an object')
   if (value.formatVersion !== 1) return invalid('Unsupported commit format')
   if (!hasJsonSizeAtMost(value, MAX_METADATA_BYTES))
     return invalid('Commit record is too large or invalid')
@@ -399,7 +396,7 @@ export function validateCommitRecord(value: unknown): ValidationResult<CommitRec
 }
 
 export function validateSyncRevision(value: unknown): ValidationResult<SyncRevisionV1> {
-  if (!isRecord(value)) return invalid('Revision must be an object')
+  if (!isPlainRecord(value)) return invalid('Revision must be an object')
   if (value.formatVersion !== 1) return invalid('Unsupported revision format')
   try {
     compareReleaseVersions(value.pluginVersion as string, '0')
@@ -433,7 +430,7 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
     return invalid('Revision parents are invalid')
   }
   if (
-    !isRecord(value.device) ||
+    !isPlainRecord(value.device) ||
     !isUuid(value.device.id) ||
     typeof value.device.name !== 'string'
   ) {

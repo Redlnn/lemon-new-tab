@@ -1,4 +1,4 @@
-import { hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
+import { fatalUtf8Decoder, hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
 
 import { preserveExcludedScope } from './apply.ts'
 import { captureBrowserSyncSnapshot } from './browserData.ts'
@@ -29,8 +29,6 @@ import type {
   SyncSnapshotV1,
   VaultMetadataV1,
 } from './types.ts'
-
-const textDecoder = new TextDecoder('utf-8', { fatal: true })
 
 export async function listBrowserSyncHistory(): Promise<BrowserSyncHistoryEntry[]> {
   const opened = await openConfiguredVault()
@@ -308,7 +306,7 @@ export async function listBrowserSyncDevices(): Promise<BrowserSyncDeviceEntry[]
     }
     let value: unknown
     try {
-      value = JSON.parse(textDecoder.decode(bytes)) as unknown
+      value = JSON.parse(fatalUtf8Decoder.decode(bytes)) as unknown
     } catch {
       throw new WebDavError('corrupted', 'Device record is invalid')
     }

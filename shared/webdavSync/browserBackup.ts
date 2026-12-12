@@ -11,6 +11,8 @@ import { migrateSettingsToCurrent, type MigratableSettings } from '@/shared/sett
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { getUiPreferences } from '@/shared/uiPreferences'
 
+import { fatalUtf8Decoder, isPlainRecord } from '../json.ts'
+
 import { mergeImportedSnapshot } from './apply.ts'
 import { parseJsonBackup, serializeJsonBackup, type ParsedLocalBackup } from './backupFormat.ts'
 import {
@@ -24,7 +26,6 @@ import { DEFAULT_SYNC_SCOPE } from './domains.ts'
 import type { SyncScopePreferences, SyncSnapshotV1 } from './types.ts'
 
 const MAX_JSON_BACKUP_BYTES = 25 * 1024 * 1024
-const textDecoder = new TextDecoder('utf-8', { fatal: true })
 
 interface PreparedBrowserImport extends ParsedLocalBackup {
   scope: SyncScopePreferences
@@ -48,11 +49,11 @@ export async function prepareBrowserImport(file: Blob): Promise<PreparedBrowserI
   if (file.size > MAX_JSON_BACKUP_BYTES) throw new TypeError('JSON backup is too large')
   let value: unknown
   try {
-    value = JSON.parse(textDecoder.decode(await file.arrayBuffer())) as unknown
+    value = JSON.parse(fatalUtf8Decoder.decode(await file.arrayBuffer())) as unknown
   } catch {
     throw new TypeError('JSON backup is invalid')
   }
-  if (isRecord(value) && value.product === 'lemon-new-tab') {
+  if (isPlainRecord(value) && value.product === 'lemon-new-tab') {
     const parsed = parseJsonBackup(value, browser.runtime.getManifest().version)
     return {
       ...parsed,
@@ -118,7 +119,7 @@ async function prepareLegacyImport(value: unknown): Promise<PreparedBrowserImpor
 
   let importedSettings: unknown
   if (record.settings !== undefined) {
-    if (!isRecord(record.settings) || !Number.isSafeInteger(record.settings.version))
+    if (!isPlainRecord(record.settings) || !Number.isSafeInteger(record.settings.version))
       throw new TypeError('Legacy settings version is invalid')
     importedSettings = migrateSettingsToCurrent(record.settings as unknown as MigratableSettings)
   }
@@ -256,27 +257,23 @@ function materializeLegacyQuickLinks(
       }
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return Boolean(value && typeof value === 'object' && !Array.isArray(value))
-}
-
 function isQuickLinksData(value: unknown): value is QuickLinksData {
-  if (!isRecord(value) || !Array.isArray(value.items)) return false
+  if (!isPlainRecord(value) || !Array.isArray(value.items)) return false
   const itemsValid = value.items.every(
-    (item) => isRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
+    (item) => isPlainRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
   )
   const groupsValid =
     value.groups === undefined ||
     (Array.isArray(value.groups) &&
       value.groups.every(
         (group) =>
-          isRecord(group) &&
+          isPlainRecord(group) &&
           typeof group.id === 'string' &&
           typeof group.name === 'string' &&
           Array.isArray(group.items) &&
           group.items.every(
             (item) =>
-              isRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
+              isPlainRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
           ),
       ))
   return itemsValid && groupsValid
@@ -286,11 +283,11 @@ function isCustomSearchEngines(
   value: unknown,
 ): value is { items: Array<{ id: string; name: string; url: string; icon?: string }> } {
   return (
-    isRecord(value) &&
+    isPlainRecord(value) &&
     Array.isArray(value.items) &&
     value.items.every(
       (item) =>
-        isRecord(item) &&
+        isPlainRecord(item) &&
         typeof item.id === 'string' &&
         typeof item.name === 'string' &&
         typeof item.url === 'string' &&

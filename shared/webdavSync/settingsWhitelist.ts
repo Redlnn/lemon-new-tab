@@ -1,4 +1,4 @@
-import { jsonEquals } from '../json.ts'
+import { isJsonObject, jsonEquals } from '../json.ts'
 import { projectSettings } from '../settings/projection.ts'
 
 import type { JsonObject } from './types.ts'
@@ -29,15 +29,7 @@ function mergeProjectedSettings(target: JsonObject, incoming: JsonObject): JsonO
   for (const [key, value] of Object.entries(incoming)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
     const current = target[key]
-    if (
-      current &&
-      value &&
-      typeof current === 'object' &&
-      typeof value === 'object' &&
-      !Array.isArray(current) &&
-      !Array.isArray(value)
-    )
-      mergeProjectedSettings(current, value)
+    if (isJsonObject(current) && isJsonObject(value)) mergeProjectedSettings(current, value)
     else target[key] = value
   }
   return target

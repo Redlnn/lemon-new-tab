@@ -1,3 +1,5 @@
+import { utf8Encoder } from '../json.ts'
+
 export interface NoteRecord {
   id: string
   title?: string
@@ -41,10 +43,9 @@ export function projectNotes(snapshot: NoteSnapshot): NoteSnapshot {
 }
 
 export function assertNoteSnapshotSize(snapshot: NoteSnapshot): void {
-  const encoder = new TextEncoder()
   let total = '{"notes":[]}'.length
   for (const [index, note] of snapshot.notes.entries()) {
-    const size = encoder.encode(JSON.stringify(note)).byteLength
+    const size = utf8Encoder.encode(JSON.stringify(note)).byteLength
     total += size + (index ? 1 : 0)
     if (size > MAX_NOTE_BYTES || total > MAX_NOTES_BYTES) throw new NoteSaveError('tooLarge')
   }

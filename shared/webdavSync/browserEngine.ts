@@ -9,7 +9,15 @@ import {
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { readWallpaperLibrary, wallpaperLibrarySignature } from '@/shared/wallpaperLibrary'
 
-import { canonicalJson, hashCanonicalJson, jsonEquals, sha256Hex } from '../json.ts'
+import {
+  canonicalJson,
+  fatalUtf8Decoder,
+  hashCanonicalJson,
+  jsonEquals,
+  sha256Hex,
+  stringArraysEqual,
+  utf8Encoder,
+} from '../json.ts'
 
 import {
   expectedAppliedSnapshot,
@@ -106,8 +114,6 @@ import {
 } from './webdav.ts'
 
 const MAX_CONCURRENCY_RESCANS = 3
-const textDecoder = new TextDecoder('utf-8', { fatal: true })
-const textEncoder = new TextEncoder()
 
 export function createClient(
   config: NonNullable<Awaited<ReturnType<typeof webDavSyncConfigStorage.getValue>>>,
@@ -207,7 +213,7 @@ async function readRevisionPayloads(
     }
     let value: unknown
     try {
-      value = JSON.parse(textDecoder.decode(plaintext))
+      value = JSON.parse(fatalUtf8Decoder.decode(plaintext))
     } catch {
       throw new WebDavError('corrupted', 'Revision payload is invalid JSON')
     }
@@ -644,7 +650,7 @@ async function encryptRevision(
   if (!key) throw new WebDavError('encryption-locked', 'Encrypted WebDAV vault is locked')
   return encryptSyncBytes(
     key,
-    textEncoder.encode(canonicalJson(revision)),
+    utf8Encoder.encode(canonicalJson(revision)),
     createEncryptionAad({
       vaultId: metadata.vaultId,
       generationId: metadata.generationId,
@@ -1601,7 +1607,7 @@ async function writeDevicePresence(
     name: state.deviceName,
     vaultId: metadata.vaultId,
   }
-  let bytes = textEncoder.encode(canonicalJson(record))
+  let bytes = utf8Encoder.encode(canonicalJson(record))
   if (metadata.encrypted) {
     if (!encryptionKey)
       throw new WebDavError('encryption-locked', 'Encrypted WebDAV vault is locked')
@@ -1668,7 +1674,7 @@ export async function resolveBrowserSyncConflict(
   const revisions = await readRevisions(repository, metadata, encryptionKey)
   const heads = findRevisionHeads(revisions)
   const headIds = heads.map((revision) => revision.revisionId)
-  if (!jsonEquals(headIds, [...stored.remoteRevisionIds].sort())) {
+  if (!stringArraysEqual(headIds, [...stored.remoteRevisionIds].sort())) {
     throw new WebDavError('precondition', 'Remote data changed while resolving the conflict')
   }
   let snapshot =

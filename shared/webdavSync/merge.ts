@@ -1,4 +1,4 @@
-import { canonicalize, canonicalJson, jsonEquals } from '../json.ts'
+import { canonicalize, isJsonObject, jsonEquals, stringArraysEqual } from '../json.ts'
 import { folderKey, linkKey, topSitesFolderKey } from '../quickLinks/folderViewOrder.ts'
 
 import { SYNC_ENTITIES } from './domains.ts'
@@ -19,21 +19,14 @@ import type {
   TombstoneV1,
 } from './types.ts'
 
-const MISSING = Symbol('missing')
-type MaybeJson = JsonValue | typeof MISSING
-
-function conflictValue(value: MaybeJson): JsonValue | undefined {
-  return value === MISSING ? undefined : value
-}
-
 function addConflict(
   conflicts: SyncConflict[],
   category: SyncConflict['category'],
   kind: SyncConflictKind,
   path: string,
-  base: MaybeJson,
-  local: MaybeJson,
-  remote: MaybeJson,
+  base: JsonValue | undefined,
+  local: JsonValue | undefined,
+  remote: JsonValue | undefined,
   canKeepBoth = false,
 ) {
   conflicts.push({
@@ -41,38 +34,29 @@ function addConflict(
     category,
     kind,
     path,
-    base: conflictValue(base),
-    local: conflictValue(local),
-    remote: conflictValue(remote),
+    base,
+    local,
+    remote,
     canKeepBoth,
   })
-}
-
-function isObject(value: MaybeJson): value is JsonObject {
-  return value !== MISSING && value !== null && typeof value === 'object' && !Array.isArray(value)
-}
-
-function maybeEquals(left: MaybeJson, right: MaybeJson): boolean {
-  if (left === MISSING || right === MISSING) return left === right
-  return jsonEquals(left, right)
 }
 
 function mergeJson(
   category: SyncConflict['category'],
   path: string,
-  base: MaybeJson,
-  local: MaybeJson,
-  remote: MaybeJson,
+  base: JsonValue | undefined,
+  local: JsonValue | undefined,
+  remote: JsonValue | undefined,
   conflicts: SyncConflict[],
-): MaybeJson {
-  if (maybeEquals(local, remote)) return local
-  if (maybeEquals(local, base)) return remote
-  if (maybeEquals(remote, base)) return local
+): JsonValue | undefined {
+  if (jsonEquals(local, remote)) return local
+  if (jsonEquals(local, base)) return remote
+  if (jsonEquals(remote, base)) return local
 
-  if ((isObject(base) || base === MISSING) && isObject(local) && isObject(remote)) {
+  if ((isJsonObject(base) || base === undefined) && isJsonObject(local) && isJsonObject(remote)) {
     const result: JsonObject = {}
     const keys = new Set([
-      ...(isObject(base) ? Object.keys(base) : []),
+      ...(isJsonObject(base) ? Object.keys(base) : []),
       ...Object.keys(local),
       ...Object.keys(remote),
     ])
@@ -80,12 +64,12 @@ function mergeJson(
       const merged = mergeJson(
         category,
         path ? `${path}.${key}` : key,
-        isObject(base) && key in base ? base[key]! : MISSING,
-        key in local ? local[key]! : MISSING,
-        key in remote ? remote[key]! : MISSING,
+        isJsonObject(base) && Object.hasOwn(base, key) ? base[key] : undefined,
+        Object.hasOwn(local, key) ? local[key] : undefined,
+        Object.hasOwn(remote, key) ? remote[key] : undefined,
         conflicts,
       )
-      if (merged !== MISSING) result[key] = merged
+      if (merged !== undefined) result[key] = merged
     }
     return result
   }
@@ -129,7 +113,7 @@ function mergeEntities<T extends Entity>(
             category,
             'simultaneous-create',
             itemPath,
-            MISSING,
+            undefined,
             localItem as unknown as JsonValue,
             remoteItem as unknown as JsonValue,
             canKeepBoth,
@@ -150,8 +134,8 @@ function mergeEntities<T extends Entity>(
           'delete-vs-modify',
           itemPath,
           baseItem as unknown as JsonValue,
-          (localItem ?? MISSING) as MaybeJson,
-          (remoteItem ?? MISSING) as MaybeJson,
+          localItem as unknown as JsonValue | undefined,
+          remoteItem as unknown as JsonValue | undefined,
           canKeepBoth,
         )
         result.push(survivor)
@@ -167,7 +151,7 @@ function mergeEntities<T extends Entity>(
       canonicalize(remoteItem),
       conflicts,
     )
-    if (merged !== MISSING) result.push(merged as T)
+    if (merged !== undefined) result.push(merged as T)
   }
 
   return result
@@ -199,9 +183,9 @@ function mergeOrder(
   const baseOrder = normalizeOrder(base, validIds)
   const localOrder = normalizeOrder(local, validIds)
   const remoteOrder = normalizeOrder(remote, validIds)
-  if (jsonEquals(localOrder, remoteOrder)) return localOrder
-  if (jsonEquals(localOrder, baseOrder)) return remoteOrder
-  if (jsonEquals(remoteOrder, baseOrder)) return localOrder
+  if (stringArraysEqual(localOrder, remoteOrder)) return localOrder
+  if (stringArraysEqual(localOrder, baseOrder)) return remoteOrder
+  if (stringArraysEqual(remoteOrder, baseOrder)) return localOrder
 
   addConflict(conflicts, category, 'order', path, baseOrder, localOrder, remoteOrder)
   return localOrder
@@ -250,9 +234,9 @@ function mergeQuickLinks(
     const mergedLocation = mergeJson(
       'quick-links',
       `quickLinks.location.${id}`,
-      baseIndex.locations.get(id) ?? MISSING,
-      localIndex.locations.get(id) ?? MISSING,
-      remoteIndex.locations.get(id) ?? MISSING,
+      baseIndex.locations.get(id),
+      localIndex.locations.get(id),
+      remoteIndex.locations.get(id),
       conflicts,
     )
     const location =
@@ -387,9 +371,9 @@ function mergeNotes(
       'notes',
       conflict.kind,
       `notes.items.${id}`,
-      (baseById.get(id) ?? MISSING) as MaybeJson,
-      (localById.get(id) ?? MISSING) as MaybeJson,
-      (remoteById.get(id) ?? MISSING) as MaybeJson,
+      baseById.get(id) as unknown as JsonValue | undefined,
+      localById.get(id) as unknown as JsonValue | undefined,
+      remoteById.get(id) as unknown as JsonValue | undefined,
       true,
     )
   }
@@ -500,12 +484,12 @@ function mergeOptional(
   const onlineWallpaperUrl = mergeJson(
     'settings',
     'optional.onlineWallpaperUrl',
-    base?.onlineWallpaperUrl ?? MISSING,
-    local?.onlineWallpaperUrl ?? MISSING,
-    remote?.onlineWallpaperUrl ?? MISSING,
+    base?.onlineWallpaperUrl,
+    local?.onlineWallpaperUrl,
+    remote?.onlineWallpaperUrl,
     conflicts,
   )
-  if (onlineWallpaperUrl !== MISSING && typeof onlineWallpaperUrl === 'string') {
+  if (typeof onlineWallpaperUrl === 'string') {
     result.onlineWallpaperUrl = onlineWallpaperUrl
   }
 
@@ -514,8 +498,8 @@ function mergeOptional(
     : undefined
 }
 
-function canonicalOrMissing(value: object | undefined): MaybeJson {
-  return value ? canonicalize(value) : MISSING
+function canonicalOrUndefined(value: object | undefined): JsonValue | undefined {
+  return value ? canonicalize(value) : undefined
 }
 
 function mergedStatus(
@@ -523,9 +507,8 @@ function mergedStatus(
   local: SyncSnapshotV1,
   remote: SyncSnapshotV1,
 ): ThreeWayMergeResult['status'] {
-  const merged = canonicalJson(snapshot)
-  const matchesLocal = merged === canonicalJson(local)
-  const matchesRemote = merged === canonicalJson(remote)
+  const matchesLocal = jsonEquals(snapshot, local)
+  const matchesRemote = jsonEquals(snapshot, remote)
   if (matchesLocal) return matchesRemote ? 'unchanged' : 'use-local'
   return matchesRemote ? 'use-remote' : 'merged'
 }
@@ -552,15 +535,8 @@ export function mergeSyncSnapshots(
           conflicts,
         ) as JsonObject,
       )
-    : MISSING
-  const ui = mergeJson(
-    'ui',
-    'ui',
-    base.ui ?? MISSING,
-    local.ui ?? MISSING,
-    remote.ui ?? MISSING,
-    conflicts,
-  )
+    : undefined
+  const ui = mergeJson('ui', 'ui', base.ui, local.ui, remote.ui, conflicts)
   const scope = { ...local.scope }
   const quickLinks =
     local.quickLinks && remote.quickLinks
@@ -573,9 +549,9 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'quick-links',
           'quickLinks',
-          canonicalOrMissing(base.quickLinks),
-          canonicalOrMissing(local.quickLinks),
-          canonicalOrMissing(remote.quickLinks),
+          canonicalOrUndefined(base.quickLinks),
+          canonicalOrUndefined(local.quickLinks),
+          canonicalOrUndefined(remote.quickLinks),
           conflicts,
         )
   const searchEngines =
@@ -589,9 +565,9 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'search-engines',
           'customSearchEngines',
-          canonicalOrMissing(base.customSearchEngines),
-          canonicalOrMissing(local.customSearchEngines),
-          canonicalOrMissing(remote.customSearchEngines),
+          canonicalOrUndefined(base.customSearchEngines),
+          canonicalOrUndefined(local.customSearchEngines),
+          canonicalOrUndefined(remote.customSearchEngines),
           conflicts,
         )
   const notes =
@@ -600,22 +576,22 @@ export function mergeSyncSnapshots(
       : mergeJson(
           'notes',
           'notes',
-          canonicalOrMissing(base.notes),
-          canonicalOrMissing(local.notes),
-          canonicalOrMissing(remote.notes),
+          canonicalOrUndefined(base.notes),
+          canonicalOrUndefined(local.notes),
+          canonicalOrUndefined(remote.notes),
           conflicts,
         )
   let snapshot: SyncSnapshotV1 = {
     scope,
     optional: mergeOptional(base.optional, local.optional, remote.optional, conflicts),
   }
-  if (settings !== MISSING) snapshot.settings = settings as JsonObject
-  if (quickLinks !== MISSING) snapshot.quickLinks = quickLinks as SyncSnapshotV1['quickLinks']
-  if (searchEngines !== MISSING) {
+  if (settings !== undefined) snapshot.settings = settings as JsonObject
+  if (quickLinks !== undefined) snapshot.quickLinks = quickLinks as SyncSnapshotV1['quickLinks']
+  if (searchEngines !== undefined) {
     snapshot.customSearchEngines = searchEngines as SyncSnapshotV1['customSearchEngines']
   }
-  if (notes !== MISSING) snapshot.notes = notes as SyncSnapshotV1['notes']
-  if (ui !== MISSING) snapshot.ui = ui as SyncSnapshotV1['ui']
+  if (notes !== undefined) snapshot.notes = notes as SyncSnapshotV1['notes']
+  if (ui !== undefined) snapshot.ui = ui as SyncSnapshotV1['ui']
   // 没有实体基线时，无法判断本机副本是否在删除前修改过，必须显式选择。
   const deleted = new Set(
     pruneExpiredTombstones(tombstones).map((item) => `${item.entityType}\0${item.entityId}`),
@@ -634,9 +610,9 @@ export function mergeSyncSnapshots(
             entity.category,
             'delete-vs-modify',
             `${entity.path}.${item.id}`,
-            MISSING,
+            undefined,
             canonicalize(item),
-            MISSING,
+            undefined,
             entity.canKeepBoth,
           )
       }

@@ -3,7 +3,7 @@ import { browser } from 'wxt/browser'
 
 import { getDB, idbClear, idbDelete, idbGet, idbSet } from '@/shared/storage/idb'
 
-import { jsonEquals } from '../json.ts'
+import { isPlainRecord, jsonEquals } from '../json.ts'
 import { CURRENT_CONFIG_VERSION } from '../settings/current.ts'
 
 import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS } from './domains.ts'
@@ -28,10 +28,7 @@ function normalizeScope(value: Partial<SyncScopePreferences> | undefined): SyncS
 }
 
 export function normalizeLocalSyncState(value: unknown): LocalSyncStateV1 {
-  const current =
-    value && typeof value === 'object' && !Array.isArray(value)
-      ? (value as Partial<LocalSyncStateV1>)
-      : {}
+  const current = isPlainRecord(value) ? (value as Partial<LocalSyncStateV1>) : {}
   return {
     ...Object.fromEntries(
       [

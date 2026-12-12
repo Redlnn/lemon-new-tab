@@ -1,4 +1,4 @@
-import { sha256Hex } from '../json.ts'
+import { isPlainRecord, sha256Hex, utf8Encoder } from '../json.ts'
 import { projectNote } from '../notes/model.ts'
 
 import {
@@ -19,13 +19,12 @@ import type {
 } from './types.ts'
 
 function onlineWallpaperUrl(settings: unknown): string | undefined {
-  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) return undefined
-  const { background } = settings as Record<string, unknown>
-  if (!background || typeof background !== 'object' || Array.isArray(background)) return undefined
-  const { online } = background as Record<string, unknown>
-  if (!online || typeof online !== 'object' || Array.isArray(online)) return undefined
-  const { url } = online as Record<string, unknown>
-  return typeof url === 'string' ? url : undefined
+  if (!isPlainRecord(settings)) return undefined
+  const { background } = settings
+  if (!isPlainRecord(background)) return undefined
+  const { online } = background
+  if (!isPlainRecord(online)) return undefined
+  return typeof online.url === 'string' ? online.url : undefined
 }
 
 export function captureSyncSnapshot(context: CaptureContext): SyncSnapshotV1 {
@@ -90,7 +89,6 @@ export async function deduplicateInlineImages(
   snapshot: SyncSnapshotV1,
   baseline?: SyncSnapshotV1,
 ): Promise<LocalResourceOmission[]> {
-  const encoder = new TextEncoder()
   const candidates: ImageCandidate[] = []
   const baselineHashes = new Map([
     ...(baseline?.quickLinks?.items ?? []).map(
@@ -104,7 +102,7 @@ export async function deduplicateInlineImages(
   const imageInfo = (value: string) => {
     let info = images.get(value)
     if (!info) {
-      const bytes = encoder.encode(value)
+      const bytes = utf8Encoder.encode(value)
       info = sha256Hex(bytes).then((hash) => ({ bytes: bytes.byteLength, hash }))
       images.set(value, info)
     }
@@ -161,7 +159,7 @@ export async function deduplicateInlineImages(
     const count = counts.get(hash) ?? 0
     if (!count) {
       if (!sizes.has(hash))
-        sizes.set(hash, encoder.encode(snapshot.inlineImages![hash]!).byteLength)
+        sizes.set(hash, utf8Encoder.encode(snapshot.inlineImages![hash]!).byteLength)
       total += sizes.get(hash)!
     }
     counts.set(hash, count + 1)
