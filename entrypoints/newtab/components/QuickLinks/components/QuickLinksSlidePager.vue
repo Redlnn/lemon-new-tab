@@ -21,8 +21,7 @@ const props = withDefaults(
     canSwipe: boolean
     canWheel: boolean
     gridStyle?: StyleValue
-    prevAriaHidden?: boolean
-    nextAriaHidden?: boolean
+    adjacentAriaHidden?: boolean
     hasPrev?: boolean
     hasNext?: boolean
     inactiveClass?: string
@@ -74,8 +73,11 @@ const nextDisabled = computed(
       props.pagination.currentPage.value === props.pagination.totalPages.value - 1),
 )
 
+const activeViewportRef = computed(() => (props.active ? viewportRef.value : null))
+const activeCurrentRef = computed(() => (props.active ? currentRef.value : null))
+
 props.pagination.setupSwipe(
-  viewportRef,
+  activeViewportRef,
   prevRef,
   currentRef,
   nextRef,
@@ -84,7 +86,7 @@ props.pagination.setupSwipe(
 )
 
 useEventListener(
-  currentRef,
+  activeCurrentRef,
   'wheel',
   (event: WheelEvent) => {
     if (!props.canWheel || props.isDragging) return
@@ -114,23 +116,16 @@ defineExpose({ viewportElement: viewportRef })
     <div :style="active ? { overflow: 'hidden' } : undefined">
       <div ref="viewportRef" :class="{ 'quick-links__slide-viewport': active }">
         <div :class="{ 'quick-links__slide-track': active }">
-          <template v-if="active">
-            <div
-              v-if="hasPrev"
-              ref="prevRef"
-              class="quick-links__container quick-links__container--page quick-links__container--prev"
-              :class="animationClasses"
-              :style="gridStyle"
-              :aria-hidden="prevAriaHidden ? 'true' : undefined"
-            >
-              <slot name="prev" />
-            </div>
-            <div
-              v-else
-              class="quick-links__container quick-links__container--page quick-links__container--prev quick-links__container--placeholder"
-              :aria-hidden="prevAriaHidden ? 'true' : undefined"
-            />
-          </template>
+          <div
+            v-if="active"
+            ref="prevRef"
+            class="quick-links__container quick-links__container--page quick-links__container--prev"
+            :class="hasPrev ? animationClasses : 'quick-links__container--placeholder'"
+            :style="hasPrev ? gridStyle : undefined"
+            :aria-hidden="adjacentAriaHidden ? 'true' : undefined"
+          >
+            <slot v-if="hasPrev" name="prev" />
+          </div>
 
           <slot
             name="current"
@@ -147,23 +142,16 @@ defineExpose({ viewportElement: viewportRef })
             </div>
           </slot>
 
-          <template v-if="active">
-            <div
-              v-if="hasNext"
-              ref="nextRef"
-              class="quick-links__container quick-links__container--page quick-links__container--next"
-              :class="animationClasses"
-              :style="gridStyle"
-              :aria-hidden="nextAriaHidden ? 'true' : undefined"
-            >
-              <slot name="next" />
-            </div>
-            <div
-              v-else
-              class="quick-links__container quick-links__container--page quick-links__container--next quick-links__container--placeholder"
-              :aria-hidden="nextAriaHidden ? 'true' : undefined"
-            />
-          </template>
+          <div
+            v-if="active"
+            ref="nextRef"
+            class="quick-links__container quick-links__container--page quick-links__container--next"
+            :class="hasNext ? animationClasses : 'quick-links__container--placeholder'"
+            :style="hasNext ? gridStyle : undefined"
+            :aria-hidden="adjacentAriaHidden ? 'true' : undefined"
+          >
+            <slot v-if="hasNext" name="next" />
+          </div>
         </div>
       </div>
     </div>

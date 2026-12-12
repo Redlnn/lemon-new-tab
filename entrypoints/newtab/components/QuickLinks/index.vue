@@ -103,15 +103,11 @@ function closeOpenedMenu() {
   openedMenuCloseFn.value = null
 }
 
-async function refresh() {
-  closeOpenedMenu()
-}
-
 const {
   active: batchEditing,
   edit: editBatchLink,
   remove: removeBatchLink,
-} = useQuickLinkBatchEdit(refresh)
+} = useQuickLinkBatchEdit(closeOpenedMenu)
 const quickLinks = computed(() => quickLinksStore.items)
 const topSites = useQuickLinkTopSites(() => settings.quickLinks.topSites)
 
@@ -228,7 +224,7 @@ const {
   confirmDeleteGroup,
 } = useQuickLinkGroupActions({
   groupSelectDialogRef,
-  refresh,
+  refresh: closeOpenedMenu,
   afterDelete: () => selectGroup(quickLinksStore.groups[0]?.id ?? DEFAULT_QUICK_LINK_GROUP_ID),
 })
 
@@ -417,12 +413,13 @@ const {
   onPersisted(source, changed) {
     if (source.origin === 'top-sites' || changed) closeOpenedMenu()
   },
-  onPersistError: refresh,
-  onDragFinally() {
+  onPersistError: closeOpenedMenu,
+  onDragFinally({ requestRemount }) {
     resetPagingTransition()
-    const remount = edgeSwitchOccurred
-    edgeSwitchOccurred = false
-    return remount
+    if (edgeSwitchOccurred) {
+      edgeSwitchOccurred = false
+      requestRemount()
+    }
   },
   onTouchMenu: openCtxMenu,
 })
@@ -714,7 +711,7 @@ useEventListener(window, 'keydown', (e) => {
     isQuickLinkEscapeBlocked(e, {
       isComposing: isImeComposing.value,
       isDragging: isDragging.value,
-      dialogs,
+      dialogStates: dialogs.states,
     }) ||
     dialogs.launchpadVisible.value ||
     document.querySelector('.el-dropdown__popper:not([aria-hidden="true"])')?.checkVisibility()
@@ -725,7 +722,7 @@ useEventListener(window, 'keydown', (e) => {
   else return
   e.preventDefault()
 })
-defineExpose({ refresh, getActiveGroupId })
+defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
 </script>
 
 <template>
@@ -763,8 +760,7 @@ defineExpose({ refresh, getActiveGroupId })
           :can-swipe="folderPaging && !folder"
           :can-wheel="folderPaging && !folder"
           :grid-style="containerGridStyle"
-          prev-aria-hidden
-          next-aria-hidden
+          adjacent-aria-hidden
           :has-prev="folderPage > 0 || folderPagination.preloadTargetPage.value !== null"
           :has-next="
             folderPage < folderPageCount - 1 || folderPagination.preloadTargetPage.value !== null
@@ -1199,7 +1195,7 @@ defineExpose({ refresh, getActiveGroupId })
       :on-create-group="createGroupInline"
       :on-batch-edit="() => (batchEditing = true)"
       ref="ctxMenuRef"
-      :refresh-fn="refresh"
+      :refresh-fn="closeOpenedMenu"
       :on-pin="pinToGroup"
       :on-move="moveToGroup"
       :popper-class="popperClass"

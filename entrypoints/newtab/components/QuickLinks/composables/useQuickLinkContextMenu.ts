@@ -22,7 +22,7 @@ export type CtxQuickLinkItem = {
 }
 
 export function useQuickLinkContextMenu(options: {
-  refreshFn: () => Promise<void>
+  refreshFn: () => Promise<void> | void
   onPin?: (item: CtxQuickLinkItem) => Promise<void> | void
   onMove?: (item: CtxQuickLinkItem) => Promise<void> | void
 }) {

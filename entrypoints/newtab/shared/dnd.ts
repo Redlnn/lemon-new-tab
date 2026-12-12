@@ -1,6 +1,6 @@
 import { KeyboardSensor, PointerSensor } from '@dnd-kit/vue'
 
-export const TOUCH_CONTEXT_MENU_EVENT = 'quick-link-touch-context-menu'
+export const TOUCH_CONTEXT_MENU_EVENT = 'touch-context-menu'
 export const DND_ACTIVATION_DELAY = 500
 export const TOUCH_DRAG_STATIONARY_DELAY = 100
 export const TOUCH_DRAG_MOVE_THRESHOLD = 8
@@ -69,7 +69,7 @@ class LongPressActivationConstraint {
     }
   }
 
-  abort() {
+  private clearTimers() {
     if (this.timer) {
       clearTimeout(this.timer)
       this.timer = undefined
@@ -78,6 +78,10 @@ class LongPressActivationConstraint {
       clearTimeout(this.stationaryTimer)
       this.stationaryTimer = undefined
     }
+  }
+
+  abort() {
+    this.clearTimers()
     this.initialEvent = undefined
     this.latestEvent = undefined
     this.touchDragReady = false
@@ -88,14 +92,7 @@ class LongPressActivationConstraint {
   private activateOrOpenMenu() {
     if (this.activated) return
     const event = this.latestEvent ?? this.initialEvent
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-    if (this.stationaryTimer) {
-      clearTimeout(this.stationaryTimer)
-      this.stationaryTimer = undefined
-    }
+    this.clearTimers()
     if (!event) return
 
     if (!this.options.touchMenu && !this.moved) {

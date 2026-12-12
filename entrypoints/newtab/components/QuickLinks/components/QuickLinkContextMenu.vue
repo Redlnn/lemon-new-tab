@@ -21,7 +21,7 @@ import { openQuickLinkUrl } from '../utils/quickLink'
 
 const props = withDefaults(
   defineProps<{
-    refreshFn: () => Promise<void>
+    refreshFn: () => Promise<void> | void
     onPin?: (item: CtxQuickLinkItem) => Promise<void> | void
     onMove?: (item: CtxQuickLinkItem) => Promise<void> | void
     onMoveLeft?: (item: CtxQuickLinkItem) => Promise<void> | void

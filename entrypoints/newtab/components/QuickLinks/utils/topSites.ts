@@ -64,7 +64,7 @@ blockedTopSitesStorage.watch(() => {
   void getTopSites()
 })
 
-function showBlockedMessage(url: string, reloadFunc: () => Promise<void>) {
+function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void) {
   ElMessage.success({
     message: h('p', null, [
       h(
@@ -102,7 +102,7 @@ function showBlockedMessage(url: string, reloadFunc: () => Promise<void>) {
   })
 }
 
-async function blockSite(url: string, reloadFunc: () => Promise<void>) {
+async function blockSite(url: string, reloadFunc: () => Promise<void> | void) {
   await blockedTopSitesStorage.updateValue((list) => (list.includes(url) ? list : [...list, url]))
   invalidateTopSitesCache()
   showBlockedMessage(url, reloadFunc)

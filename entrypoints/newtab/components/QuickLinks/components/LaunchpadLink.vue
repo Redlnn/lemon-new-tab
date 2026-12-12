@@ -4,7 +4,7 @@ import Pin12Regular from '~icons/fluent/pin-12-regular'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
-import { tryOpenBuiltInApp } from '../utils/quickLink'
+import { handleBatchEditableLinkClick, isQuickLinkBatchEditable } from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 import FaviconImage from './FaviconImage.vue'
@@ -23,17 +23,13 @@ const emit = defineEmits<{
 }>()
 
 const dialogs = useAppDialogs()
-const editable = computed(
-  () => Boolean(props.editing) && props.item.isPinned && Boolean(props.item.id) && !props.item.appId,
-)
+const editable = computed(() => isQuickLinkBatchEditable(props.item, props.editing))
 
 function open(event: MouseEvent) {
-  if (editable.value && props.item.id) {
-    event.preventDefault()
-    emit('edit', event, props.item.id)
-    return
-  }
-  tryOpenBuiltInApp(event, props.item, dialogs.open)
+  handleBatchEditableLinkClick(event, props.item, editable.value, {
+    onEdit: (e, id) => emit('edit', e, id),
+    openDialog: dialogs.open,
+  })
 }
 </script>
 

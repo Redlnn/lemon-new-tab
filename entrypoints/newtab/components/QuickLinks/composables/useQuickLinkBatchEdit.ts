@@ -4,7 +4,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 
 import { removeQuickLink } from '../utils/quickLink'
 
-export function useQuickLinkBatchEdit(refresh: () => Promise<void>) {
+export function useQuickLinkBatchEdit(refresh: () => Promise<void> | void) {
   const active = ref(false)
   const store = useQuickLinksStore()
   const dialogs = useAppDialogs()

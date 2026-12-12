@@ -286,7 +286,7 @@ onKeyStroke('Escape', (e) => {
     isQuickLinkEscapeBlocked(e, {
       isComposing: isImeComposing.value,
       isDragging: Boolean(activeDndData.value),
-      dialogs,
+      dialogStates: dialogs.states,
     })
   )
     return

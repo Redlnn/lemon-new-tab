@@ -18,12 +18,43 @@ export function tryOpenBuiltInApp(
   return true
 }
 
+export function isQuickLinkBatchEditable(
+  item: { id?: string; appId?: BuiltInAppId; isPinned?: boolean },
+  editing?: boolean,
+): boolean {
+  return (
+    Boolean(editing) &&
+    (!('isPinned' in item) || Boolean(item.isPinned)) &&
+    Boolean(item.id) &&
+    !item.appId
+  )
+}
+
+export function handleBatchEditableLinkClick(
+  event: MouseEvent,
+  item: { id?: string; url: string; appId?: BuiltInAppId },
+  editable: boolean,
+  callbacks: {
+    onEdit: (event: MouseEvent, id: string) => void
+    onOpen?: (event: MouseEvent) => void
+    openDialog: (appId: BuiltInAppId) => void
+  },
+): void {
+  if (editable && item.id) {
+    event.preventDefault()
+    callbacks.onEdit(event, item.id)
+    return
+  }
+  callbacks.onOpen?.(event)
+  tryOpenBuiltInApp(event, item, callbacks.openDialog)
+}
+
 export function isQuickLinkEscapeBlocked(
   event: KeyboardEvent,
   options: {
     isComposing: boolean
     isDragging: boolean
-    dialogs: ReturnType<typeof useAppDialogs>
+    dialogStates: ReturnType<typeof useAppDialogs>['states']
   },
 ): boolean {
   return (
@@ -34,7 +65,7 @@ export function isQuickLinkEscapeBlocked(
     options.isDragging ||
     Boolean(document.querySelector('.quick-folder-layer')?.checkVisibility()) ||
     Boolean(document.querySelector('.quick-link-group-select-dialog')?.checkVisibility()) ||
-    Object.values(options.dialogs.states).some((dialog) => dialog.visible)
+    Object.values(options.dialogStates).some((dialog) => Boolean(dialog?.visible))
   )
 }
 
@@ -46,7 +77,7 @@ export function openQuickLinkUrl(url: string, target: '_blank' | '_self') {
 export async function removeQuickLink(
   target: QuickLinkTarget,
   store: ReturnType<typeof useQuickLinksStore>,
-  refresh: () => Promise<void>,
+  refresh: () => Promise<void> | void,
 ) {
   const quickLink = store.getQuickLink(target)
   if (!quickLink) return
@@ -97,7 +128,7 @@ export async function removeQuickLink(
 
 export async function pinQuickLink(
   store: ReturnType<typeof useQuickLinksStore>,
-  refresh: () => Promise<void>,
+  refresh: () => Promise<void> | void,
   url: string,
   title: string,
   favicon?: string,

@@ -25,7 +25,7 @@ export type QuickLinkGroupActionItem = {
 
 export function useQuickLinkGroupActions(options: {
   groupSelectDialogRef: Ref<GroupSelectDialog | undefined | null>
-  refresh: () => Promise<void>
+  refresh: () => Promise<void> | void
   afterDelete?: () => void
 }) {
   const { t } = useTranslation()

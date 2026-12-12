@@ -334,7 +334,7 @@ export function useQuickLinkDndSession(options: {
   ) => QuickLinkDndMoveTarget | null
   onPersisted: (source: Extract<QuickLinkDndData, { kind: 'quick-link' }>, changed: boolean) => Promise<void> | void
   onPersistError: () => Promise<void> | void
-  onDragFinally?: () => boolean | void
+  onDragFinally?: (context: { requestRemount: () => void }) => void
   onTouchMenu: (event: PointerEvent, item: QuickLinkDisplayItem) => void
 }) {
   const { t } = useTranslation()
@@ -424,7 +424,12 @@ export function useQuickLinkDndSession(options: {
       edgePageSwitch.clear()
       isDragging.value = false
       activeDndData.value = null
-      const extraRemount = options.onDragFinally?.() === true
+      let extraRemount = false
+      options.onDragFinally?.({
+        requestRemount: () => {
+          extraRemount = true
+        },
+      })
       if (shouldRemountDnd || extraRemount) {
         dndRenderKey.value++
       }

@@ -7,7 +7,7 @@ import { isValidUrl } from '@/shared/url'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isTouchEvent } from '@newtab/shared/touch'
 
-import { tryOpenBuiltInApp } from '../utils/quickLink'
+import { handleBatchEditableLinkClick, isQuickLinkBatchEditable } from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 import FaviconImage from './FaviconImage.vue'
@@ -25,13 +25,7 @@ const emit = defineEmits<{
   open: [event: MouseEvent, item: T]
 }>()
 const dialogs = useAppDialogs()
-const editable = computed(
-  () =>
-    Boolean(props.editing) &&
-    (!('isPinned' in props.item) || Boolean(props.item.isPinned)) &&
-    Boolean(props.item.id) &&
-    !props.item.appId,
-)
+const editable = computed(() => isQuickLinkBatchEditable(props.item, props.editing))
 const longPressProps = {
   as: 'a',
   onTrigger(event: PointerEvent) {
@@ -39,13 +33,11 @@ const longPressProps = {
   },
 }
 function open(event: MouseEvent) {
-  if (editable.value && props.item.id) {
-    event.preventDefault()
-    emit('edit', event, props.item.id)
-    return
-  }
-  emit('open', event, props.item)
-  tryOpenBuiltInApp(event, props.item, dialogs.open)
+  handleBatchEditableLinkClick(event, props.item, editable.value, {
+    onEdit: (e, id) => emit('edit', e, id),
+    onOpen: (e) => emit('open', e, props.item),
+    openDialog: dialogs.open,
+  })
 }
 </script>
 <template>
