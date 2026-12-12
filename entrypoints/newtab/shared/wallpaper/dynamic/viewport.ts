@@ -22,8 +22,8 @@ export function canvasViewportSize(
   const box = canvas.parentElement?.getBoundingClientRect()
   const width = box?.width || window.innerWidth
   const height = box?.height || window.innerHeight
-  const bufferedWidth = Math.max(1, Math.ceil(width / VIEWPORT_BUFFER) * VIEWPORT_BUFFER)
-  const bufferedHeight = Math.max(1, Math.ceil(height / VIEWPORT_BUFFER) * VIEWPORT_BUFFER)
+  const bufferedWidth = trim ? width : Math.max(1, Math.ceil(width / VIEWPORT_BUFFER) * VIEWPORT_BUFFER)
+  const bufferedHeight = trim ? height : Math.max(1, Math.ceil(height / VIEWPORT_BUFFER) * VIEWPORT_BUFFER)
   scale = limitCanvasScale(bufferedWidth, bufferedHeight, scale, maxSize)
   const requiredWidth = Math.max(1, Math.ceil(width * scale))
   const requiredHeight = Math.max(1, Math.ceil(height * scale))

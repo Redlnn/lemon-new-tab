@@ -346,8 +346,6 @@ export function createMapScene(
       const viewWidth = window.innerWidth,
         viewHeight = window.innerHeight
       const counts = getCounts()
-      const nextKey = `${width},${height},${scale},${viewWidth},${viewHeight},${key},${counts.islands},${counts.showNavigationLake},${counts.navigationLakeSize}`
-      if (nextKey === requestedKey) return
       const quiet = [
         ...document.querySelectorAll(
           '.clock, .search-box, .quick-links__category-groups, .action-btn-container, .dock',
@@ -358,6 +356,19 @@ export function createMapScene(
           return { x: r.left - 15, y: r.top - 12, width: r.width + 30, height: r.height + 24 }
         })
         .filter((r) => r.width > 30 && r.height > 24)
+      const lakeSize = counts.showNavigationLake ? counts.navigationLakeSize : 0
+      const nextKey = JSON.stringify([
+        width,
+        height,
+        scale,
+        viewWidth,
+        viewHeight,
+        key,
+        counts.islands,
+        lakeSize,
+        quiet,
+      ])
+      if (nextKey === requestedKey) return
       const corners = [
         { x: 72, y: 80 },
         { x: viewWidth - 72, y: 80 },
@@ -405,8 +416,8 @@ export function createMapScene(
   const viewportKey = () => `${window.innerWidth},${window.innerHeight},${devicePixelRatio}`
   const resizeViewport = (trim = false) => {
     if (resizing && window.innerWidth <= width && window.innerHeight <= height) return false
-    const bufferedWidth = Math.ceil(window.innerWidth / 256) * 256 + 128
-    const bufferedHeight = Math.ceil(window.innerHeight / 256) * 256 + 128
+    const bufferedWidth = trim ? window.innerWidth : Math.ceil(window.innerWidth / 256) * 256 + 128
+    const bufferedHeight = trim ? window.innerHeight : Math.ceil(window.innerHeight / 256) * 256 + 128
     const desiredScale = resizing
       ? scale
       : Math.round(Math.min(devicePixelRatio || 1, 1.5) * 100) / 100
@@ -512,7 +523,6 @@ export function createMapScene(
       finishTransition()
     },
     invalidateLayout(rebuild = true) {
-      requestedKey = ''
       if (rebuild) requestMap()
     },
     dispose() {

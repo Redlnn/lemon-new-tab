@@ -8,6 +8,7 @@ import {
   createSceneContext,
   createSceneProgram,
   fullscreenVertexShader,
+  setSceneScissor,
 } from '../dynamic/webgl'
 
 export type MeadowAssets = {
@@ -187,6 +188,10 @@ float cloudDist(vec2 q, bool front, inout vec4 fc) {
     if (d < 80.0 && dot(delta, delta) > bound * bound) continue;
     float di = length(delta) - c.z;
     d = smin(d, di, 6.0);
+#ifndef OCEAN
+    // Both masks saturate here. The front pass still needs the foremost circle.
+    if (!front && d <= -3.) return d;
+#endif
     if (front && di < 0.0 && c.y > fc.y) fc = c;
   }
   return d;
@@ -284,11 +289,12 @@ void main() {
   // 人物、风筝和完整投影都先落在草地上，随后由同一层云影和白云覆盖。
   vec2 actorUV=(p-uActorRect.xy)/uActorRect.zw;
   actorUV.y=1.0-actorUV.y;
-  float inActor=step(0.0,actorUV.x)*step(0.0,actorUV.y)*step(actorUV.x,1.0)*step(actorUV.y,1.0);
-  vec4 actor=texture(uActor,actorUV);
-  float actorShadow=texture(uActorShadow,actorUV).r*inActor;
-  col=mix(col,col*mix(SHADOW,NIGHT_SHADOW,uNight),actorShadow*0.85);
-  col=mix(col,actor.rgb,actor.a*inActor);
+  if (all(greaterThanEqual(actorUV, vec2(0.))) && all(lessThanEqual(actorUV, vec2(1.)))) {
+    vec4 actor = textureLod(uActor, actorUV, 0.);
+    float actorShadow = textureLod(uActorShadow, actorUV, 0.).r;
+    col = mix(col, col * mix(SHADOW, NIGHT_SHADOW, uNight), actorShadow * .85);
+    col = mix(col, actor.rgb, actor.a);
+  }
 #endif
 
 #ifdef MEADOW_CAT
@@ -331,15 +337,21 @@ void main() {
     const groundPR = program(
       source.replace('#version 300 es', '#version 300 es\n#define MEADOW_GROUND'),
     )
-    const oceanPR = ocean
-      ? program(source.replace('#version 300 es', '#version 300 es\n#define OCEAN_DETAIL'))
-      : null
+    let oceanPR: MeadowProgram | null = null
     const groundTexture = gl.createTexture()
     const groundFramebuffer = gl.createFramebuffer()
     if (!groundTexture || !groundFramebuffer) throw new Error('Could not create meadow cache')
-    let actorPR: MeadowProgram | null = null,
-      catPR: MeadowProgram | null = null,
-      catActorPR: MeadowProgram | null = null
+    const meadowPasses = new Map<number, MeadowProgram>([[0, PR]])
+    const meadowPass = (boy: boolean, cat: boolean) => {
+      const key = Number(boy) + 2 * Number(cat)
+      let pass = meadowPasses.get(key)
+      if (!pass) {
+        const defines = (boy ? '\n#define MEADOW_ACTOR' : '') + (cat ? '\n#define MEADOW_CAT' : '')
+        pass = program(source.replace('#version 300 es', '#version 300 es' + defines))
+        meadowPasses.set(key, pass)
+      }
+      return pass
+    }
     gl.bindVertexArray(gl.createVertexArray())
     const oceanWake = scene.ocean?.createWake(gl) ?? null
     const whaleTexture = scene.ocean
@@ -835,8 +847,6 @@ void main() {
       const boy = P.showBoy || P.showCat ? characters?.prepareBoy(now, P.showBoy === 1) : null
       const actor = P.showBoy === 1 && boy?.rect ? boy : null
       const cats = P.showCat === 1 ? (characters?.prepareCat(boy ?? null, now) ?? []) : []
-      if (actor && !actorPR)
-        actorPR = program(FS.replace('#version 300 es', '#version 300 es\n#define MEADOW_ACTOR'))
       // 小猫的局部绘制共享本帧云数据，不额外重算、上传云团。
       uploadCircles()
       const t = now / 1000
@@ -937,40 +947,40 @@ void main() {
           gl.uniform4f(U.uActorRect!, ...actor.rect)
         }
       }
-      configurePass(actor ? actorPR! : PR)
+      configurePass(actor ? meadowPass(true, false) : PR)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
-      if (oceanPR && actorCount) {
+      if (ocean && actorCount) {
+        oceanPR ??= program(
+          source.replace('#version 300 es', '#version 300 es\n#define OCEAN_DETAIL'),
+        )
         configurePass(oceanPR)
         gl.enable(gl.SCISSOR_TEST)
         try {
-          const paint = (x: number, y: number, size: number) => {
-            const k = resolution.scale
-            const left = Math.max(0, Math.floor((x - size) * k))
-            const top = Math.max(0, Math.floor((y - size) * k))
-            const right = Math.min(cv.width, Math.ceil((x + size) * k))
-            const bottom = Math.min(cv.height, Math.ceil((y + size) * k))
-            if (right <= left || bottom <= top) return
-            gl.scissor(left, cv.height - bottom, right - left, bottom - top)
-            gl.drawArrays(gl.TRIANGLES, 0, 3)
+          const paint = (x: number, y: number, radius: number, dx = 0, dy = 0) => {
+            if (
+              setSceneScissor(
+                gl,
+                resolution.scale,
+                x - radius,
+                y - radius,
+                x + radius + dx,
+                y + radius + dy,
+              )
+            )
+              gl.drawArrays(gl.TRIANGLES, 0, 3)
           }
-          for (const subject of subjects)
-            paint(subject.x, subject.y, subject.kind === 2 ? 220 : 110)
+          for (const subject of subjects) {
+            // Include the displaced gull shadow and the rotated boat hull, rig and shadow.
+            if (subject.kind === 3) paint(subject.x, subject.y, 22, 34, 55)
+            else paint(subject.x, subject.y, subject.kind === 2 ? 220 : 46)
+          }
           for (const ripple of ripples) paint(ripple.x, ripple.y, (t - ripple.start) * 40 + 4)
         } finally {
           gl.disable(gl.SCISSOR_TEST)
         }
       }
       if (cats.length) {
-        if (actor && !catActorPR)
-          catActorPR = program(
-            FS.replace(
-              '#version 300 es',
-              '#version 300 es\n#define MEADOW_ACTOR\n#define MEADOW_CAT',
-            ),
-          )
-        if (!actor && !catPR)
-          catPR = program(FS.replace('#version 300 es', '#version 300 es\n#define MEADOW_CAT'))
-        const catPass = (actor ? catActorPR : catPR)!
+        const catPass = meadowPass(Boolean(actor), true)
         configurePass(catPass)
         const { uniforms: U } = catPass
         gl.activeTexture(gl.TEXTURE8)
@@ -978,18 +988,8 @@ void main() {
         gl.enable(gl.SCISSOR_TEST)
         try {
           for (const cat of cats) {
-            const k = resolution.scale,
-              [x, y, w, h] = cat.bounds
-            const left = Math.max(0, Math.floor(x * k)),
-              top = Math.max(0, Math.floor(y * k))
-            const right = Math.min(cv.width, Math.ceil((x + w) * k)),
-              bottom = Math.min(cv.height, Math.ceil((y + h) * k))
-            gl.scissor(
-              left,
-              cv.height - bottom,
-              Math.max(0, right - left),
-              Math.max(0, bottom - top),
-            )
+            const [x, y, w, h] = cat.bounds
+            if (!setSceneScissor(gl, resolution.scale, x, y, x + w, y + h)) continue
             gl.bindTexture(gl.TEXTURE_2D, cat.texture)
             gl.uniform4f(U.uCatRect!, ...cat.rect)
             gl.uniform2f(U.uCatShadow!, ...cat.shadow)
