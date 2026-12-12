@@ -18,18 +18,15 @@ const props = withDefaults(
     showNav: boolean
     navBtnPerfClass: string
     isDragging: boolean
-    canSwipe: boolean
-    canWheel: boolean
+    canNavigate: boolean
     gridStyle?: StyleValue
     adjacentAriaHidden?: boolean
     hasPrev?: boolean
     hasNext?: boolean
-    inactiveClass?: string
   }>(),
   {
     hasPrev: true,
     hasNext: true,
-    inactiveClass: 'quick-links__scroll',
   },
 )
 
@@ -58,7 +55,7 @@ const currentPageClasses = computed(() =>
         'quick-links__container--current',
         animationClasses.value,
       ]
-    : props.inactiveClass,
+    : 'quick-links__scroll',
 )
 
 const prevDisabled = computed(
@@ -82,14 +79,14 @@ props.pagination.setupSwipe(
   currentRef,
   nextRef,
   computed(() => props.isDragging),
-  computed(() => props.canSwipe),
+  computed(() => props.canNavigate),
 )
 
 useEventListener(
   activeCurrentRef,
   'wheel',
   (event: WheelEvent) => {
-    if (!props.canWheel || props.isDragging) return
+    if (!props.canNavigate || props.isDragging) return
     if (event.deltaY < 0 || event.deltaX < 0) props.pagination.prevPage()
     else if (event.deltaY > 0 || event.deltaX > 0) props.pagination.nextPage()
   },

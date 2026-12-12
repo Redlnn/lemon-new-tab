@@ -58,12 +58,9 @@ function selectCustomEngine(engineId: string) {
 }
 
 function editCustomEngine(engineId: string) {
-  const engine = customSearchEngineStore.items.find((item) => item.id === engineId)
-  if (!engine) {
+  if (!addCustomSearchEngineRef.value?.openEditDialog(engineId)) {
     closeOpenedMenu()
-    return
   }
-  addCustomSearchEngineRef.value?.openEditDialog(engine.id)
 }
 
 async function deleteCustomEngine(engineId: string) {

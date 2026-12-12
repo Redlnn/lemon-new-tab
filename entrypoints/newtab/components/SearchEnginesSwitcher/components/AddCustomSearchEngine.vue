@@ -45,9 +45,9 @@ function openAddDialog() {
   showDialog.value = true
 }
 
-function openEditDialog(engineId: string) {
+function openEditDialog(engineId: string): boolean {
   const target = customSearchEngineStore.items.find((item) => item.id === engineId)
-  if (!target) return
+  if (!target) return false
   modelForm.value?.resetFields()
   editingId.value = target.id
   Object.assign(data.value, {
@@ -56,6 +56,7 @@ function openEditDialog(engineId: string) {
     icon: target.icon ?? '',
   })
   showDialog.value = true
+  return true
 }
 
 function validateUrl(url: string): boolean {

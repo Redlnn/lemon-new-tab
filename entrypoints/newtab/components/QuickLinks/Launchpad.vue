@@ -780,7 +780,7 @@ onBeforeUnmount(() => {
                             !settings.quickLinks.topSitesFolder &&
                             view.group.id === DEFAULT_QUICK_LINK_GROUP_ID
                               ? filteredTopSitesItems
-                              : []
+                              : undefined
                           "
                           :columns="folder === view.group.id ? 4 : COLS"
                           :group-id="view.group.id"

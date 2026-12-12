@@ -757,8 +757,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
           :show-nav="folderPageCount > 1"
           :nav-btn-perf-class="navBtnPerfClass"
           :is-dragging="isDragging"
-          :can-swipe="folderPaging && !folder"
-          :can-wheel="folderPaging && !folder"
+          :can-navigate="folderPaging && !folder"
           :grid-style="containerGridStyle"
           adjacent-aria-hidden
           :has-prev="folderPage > 0 || folderPagination.preloadTargetPage.value !== null"
@@ -847,7 +846,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                     !settings.quickLinks.topSitesFolder &&
                     section.groupId === DEFAULT_QUICK_LINK_GROUP_ID
                       ? topSiteDisplayItems
-                      : []
+                      : undefined
                   "
                   :columns="folder && section.groupId === folder ? 4 : displayColumns"
                   :group-id="getDisplayGroupId(section.groupId)"
@@ -1019,8 +1018,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
           :show-nav="showPagination"
           :nav-btn-perf-class="navBtnPerfClass"
           :is-dragging="isDragging"
-          :can-swipe="settings.quickLinks.paging"
-          :can-wheel="settings.quickLinks.paging"
+          :can-navigate="settings.quickLinks.paging"
           :grid-style="containerGridStyle"
           :has-prev="currentPage > 0 || preloadTargetPage !== null"
           :has-next="currentPage < totalPages - 1 || preloadTargetPage !== null"
