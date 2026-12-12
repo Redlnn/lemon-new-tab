@@ -26,7 +26,7 @@ import type { LocalSyncStateV1, SyncScopePreferences } from '@/shared/webdavSync
 
 import RetiredCloudSyncPanel from '../components/RetiredCloudSyncPanel.vue'
 import type { DialogMode } from '../components/WebDavSyncManagementDialogs.vue'
-import { useWebDavSyncState } from '../composables/useWebDavSyncState'
+import { setWebDavSyncState, useWebDavSyncState } from '../composables/useWebDavSyncState'
 
 import SettingsSection from './SettingsSection.vue'
 
@@ -36,8 +36,7 @@ const ManagementDialogs = defineAsyncComponent(
 )
 
 const { t } = useTranslation('settings')
-const sharedState = useWebDavSyncState()
-const state = ref<LocalSyncStateV1>({ ...sharedState.value })
+const state = useWebDavSyncState()
 const loading = ref(true)
 const syncing = ref(false)
 const setupVisible = ref(false)
@@ -48,10 +47,7 @@ const credentialsVisible = ref(false)
 const credentials = reactive({ username: '', password: '', rememberPassword: true })
 const savingCredentials = ref(false)
 const connectionAddress = ref('')
-
-watch(sharedState, (value) => {
-  state.value = value
-})
+const hasEnabledScope = computed(() => Object.values(state.value.scope).some(Boolean))
 
 const pauseLabels: Record<NonNullable<LocalSyncStateV1['pauseReason']>, string> = {
   'data-too-large': 'webdavSync.status.dataTooLarge',
@@ -69,8 +65,7 @@ const status = computed(() => {
   if (!state.value.configured)
     return { key: 'webdavSync.status.unconfigured', type: 'info' as const }
   if (!state.value.enabled) return { key: 'webdavSync.status.paused', type: 'info' as const }
-  if (!Object.values(state.value.scope).some(Boolean))
-    return { key: 'webdavSync.status.noSelection', type: 'info' as const }
+  if (!hasEnabledScope.value) return { key: 'webdavSync.status.noSelection', type: 'info' as const }
   if (state.value.paused) {
     return {
       key: state.value.pauseReason
@@ -120,11 +115,12 @@ async function refresh(checkStorage = false) {
   loading.value = true
   try {
     connectionAddress.value = (await webDavSyncConfigStorage.getValue())?.connection.baseUrl ?? ''
-    state.value =
+    setWebDavSyncState(
       state.value.pauseReason === 'remote-deleted' ||
-      (checkStorage && state.value.pauseReason === 'storage-full')
+        (checkStorage && state.value.pauseReason === 'storage-full')
         ? await syncNow()
-        : await getSyncState()
+        : await getSyncState(),
+    )
   } catch (error) {
     showSyncError(error)
     throw error
@@ -136,7 +132,7 @@ async function refresh(checkStorage = false) {
 async function runSync() {
   syncing.value = true
   try {
-    state.value = await syncNow()
+    setWebDavSyncState(await syncNow())
     if (state.value.lastError) ElMessage.error(lastError.value)
     else if (!state.value.paused) ElMessage.success(t('webdavSync.messages.syncComplete'))
   } catch (error) {
@@ -152,7 +148,7 @@ async function changeScope(key: keyof SyncScopePreferences, value: boolean | str
   const enabled = Boolean(value)
   updatingScope.value = key
   try {
-    state.value = await updateSyncPreferences({ scope: { [key]: enabled } })
+    setWebDavSyncState(await updateSyncPreferences({ scope: { [key]: enabled } }))
   } catch (error) {
     showSyncError(error)
     throw error
@@ -164,7 +160,7 @@ async function changeScope(key: keyof SyncScopePreferences, value: boolean | str
 async function changeEnabled(value: boolean | string | number) {
   updatingEnabled.value = true
   try {
-    state.value = await updateSyncPreferences({ enabled: Boolean(value) })
+    setWebDavSyncState(await updateSyncPreferences({ enabled: Boolean(value) }))
   } catch (error) {
     showSyncError(error)
     throw error
@@ -206,7 +202,7 @@ async function restorePermission() {
 async function saveCredentials() {
   savingCredentials.value = true
   try {
-    state.value = await updateSyncCredentials(credentials)
+    setWebDavSyncState(await updateSyncCredentials(credentials))
     credentials.password = ''
     credentialsVisible.value = false
     await runSync()
@@ -279,7 +275,7 @@ onMounted(() => void refresh())
             type="primary"
             :icon="SyncRound"
             :loading="syncing"
-            :disabled="!state.enabled || !Object.values(state.scope).some(Boolean)"
+            :disabled="!state.enabled || !hasEnabledScope"
             @click="runSync"
           >
             {{ t('webdavSync.syncNow') }}
@@ -453,10 +449,6 @@ onMounted(() => void refresh())
 .sync-status-card__icon {
   width: 34px;
   height: 34px;
-}
-
-.sync-status-card__heading h3 {
-  font-size: var(--el-font-size-medium);
 }
 
 .sync-status-card__actions,

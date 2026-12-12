@@ -37,8 +37,7 @@ import {
   unlockVaultEncryption,
 } from './crypto.ts'
 import type { SyncDifference } from './differences.ts'
-import { snapshotCoverage } from './domains.ts'
-import { DEFAULT_SYNC_SCOPE } from './domains.ts'
+import { DEFAULT_SYNC_SCOPE, snapshotCoverage } from './domains.ts'
 import { WebDavError } from './errors.ts'
 import {
   deriveSnapshotTombstones,
@@ -120,9 +119,7 @@ export function createClient(
       username: config.username,
       password,
     },
-    undefined,
-    undefined,
-    createBrowserWebDavRequestObserver(config.connection.baseUrl),
+    { observeRequest: createBrowserWebDavRequestObserver(config.connection.baseUrl) },
   )
 }
 
@@ -639,7 +636,7 @@ export async function publishAndFinalize(input: {
   }
 }
 
-export async function encryptRevision(
+async function encryptRevision(
   metadata: VaultMetadataV1,
   revision: SyncRevisionV1,
   key?: CryptoKey,
@@ -674,7 +671,7 @@ function wallpaperRole(variant: 'dark' | 'light'): AssetReferenceV1['role'] {
   return variant === 'light' ? 'wallpaper-light' : 'wallpaper-dark'
 }
 
-export async function resolveRevisionAssets(
+async function resolveRevisionAssets(
   repository: WebDavVaultRepository,
   metadata: VaultMetadataV1,
   snapshot: SyncSnapshotV1,
@@ -802,7 +799,7 @@ function encryptedAssetStorageId(metadata: VaultMetadataV1, asset: AssetReferenc
   return match[1]
 }
 
-export async function readWallpaperAsset(
+async function readWallpaperAsset(
   repository: WebDavVaultRepository,
   metadata: VaultMetadataV1,
   asset: AssetReferenceV1,
@@ -1244,12 +1241,9 @@ function setupScope(input: BrowserWebDavSetupInput): LocalSyncStateV1['scope'] {
 }
 
 async function inspectBrowserWebDavSetup(input: BrowserWebDavSetupInput): Promise<SetupInspection> {
-  const client = new WebDavClient(
-    input.connection,
-    undefined,
-    undefined,
-    createBrowserWebDavRequestObserver(input.connection.baseUrl),
-  )
+  const client = new WebDavClient(input.connection, {
+    observeRequest: createBrowserWebDavRequestObserver(input.connection.baseUrl),
+  })
   const repository = new WebDavVaultRepository(client, input.directory)
   return navigator.locks.request('lemon-webdav-setup', () =>
     inspectBrowserWebDavSetupLocked(input, client, repository),
@@ -1581,7 +1575,7 @@ async function createPrivateDeviceName(): Promise<string> {
   return `${browserName} · ${osName} · ${suffix}`
 }
 
-export async function writeDevicePresence(
+async function writeDevicePresence(
   repository: WebDavVaultRepository,
   metadata: VaultMetadataV1,
   state: LocalSyncStateV1,
@@ -1773,7 +1767,7 @@ export interface BrowserSyncHistoryPreview {
   wallpaperUnavailable: Array<'dark' | 'light'>
 }
 
-export function describeConflictRevisions(
+function describeConflictRevisions(
   revisions: readonly SyncRevisionV1[],
   revisionIds: readonly string[],
 ) {

@@ -2,10 +2,9 @@ import type { QuickLink, QuickLinksData } from '@/shared/quickLinks'
 
 import { jsonEquals } from '../json.ts'
 
-import { applySyncSettings, pickSyncSettings, mergeSyncSettingValues } from './settingsWhitelist.ts'
+import { pickSyncSettings, mergeSyncSettingValues } from './settingsWhitelist.ts'
 import { normalizeSnapshotOrder, normalizeSyncQuickLinks } from './snapshotOrder.ts'
 import type {
-  JsonObject,
   SyncCustomSearchEngineDataV1,
   SyncCustomSearchEngineV1,
   SyncQuickLinkV1,
@@ -14,10 +13,6 @@ import type {
   SyncScopePreferences,
   SyncSnapshotV1,
 } from './types.ts'
-
-export function mergeSyncSettings<T>(current: T, incoming: JsonObject): T {
-  return applySyncSettings(current, incoming)
-}
 
 function appendMissing(
   order: readonly string[],

@@ -56,7 +56,6 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'background.mask.light': 'background.mask.color',
   'background.mask.night': 'background.mask.color',
   'background.pauseOnBlur': 'background.pauseWhenBlur',
-  'background.pauseWhenHidden': 'background.pauseWhenHidden',
   'background.fastAnimation': 'background.fasterBgAnim',
   'background.bing.resolution': 'background.resolution',
   'background.online.cache.enabled': 'background.cache.label',
@@ -431,13 +430,11 @@ function displayWallpapers(value: JsonValue, t: ConflictTranslator): string {
   if (!isObject(value)) return t('webdavSync.conflicts.values.changed')
   const count = Array.isArray(value.items)
     ? value.items.length
-    : typeof value.assetId === 'string'
-      ? 1
-      : [value.light, value.dark].reduce<number>(
-          (sum, group) =>
-            sum + (isObject(group) && Array.isArray(group.items) ? group.items.length : 0),
-          0,
-        )
+    : [value.light, value.dark].reduce<number>(
+        (sum, group) =>
+          sum + (isObject(group) && Array.isArray(group.items) ? group.items.length : 0),
+        0,
+      )
   return t('webdavSync.conflicts.values.wallpaperCount', { count })
 }
 

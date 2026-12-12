@@ -8,7 +8,6 @@ export type WebDavErrorCategory =
   | 'forbidden'
   | 'foreign-vault'
   | 'format-too-new'
-  | 'generation-reset'
   | 'insecure-http'
   | 'encryption-locked'
   | 'invalid-response'
@@ -56,16 +55,17 @@ export function deserializeWebDavError(error: SerializedWebDavError): WebDavErro
   return new WebDavError(error.category, 'WebDAV operation failed', error.status)
 }
 
+const SETUP_ERROR_KEYS: Partial<Record<WebDavErrorCategory, string>> = {
+  forbidden: 'permission',
+  'encryption-locked': 'encryption',
+  'foreign-vault': 'foreign',
+  'format-too-new': 'format',
+  unsupported: 'unsupported',
+}
+
 export function webDavErrorKey(error: unknown): string {
   const category = error instanceof WebDavError ? error.category : 'unknown'
-  const setup: Partial<Record<WebDavErrorCategory, string>> = {
-    forbidden: 'permission',
-    'encryption-locked': 'encryption',
-    'foreign-vault': 'foreign',
-    'format-too-new': 'format',
-    unsupported: 'unsupported',
-  }
-  return setup[category]
-    ? `webdavSync.setup.errors.${setup[category]}`
+  return SETUP_ERROR_KEYS[category]
+    ? `webdavSync.setup.errors.${SETUP_ERROR_KEYS[category]}`
     : `webdavSync.errors.${category}`
 }

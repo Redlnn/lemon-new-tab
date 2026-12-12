@@ -1,5 +1,5 @@
 import type { JsonObject, JsonValue } from '../json.ts'
-export type { JsonObject, JsonValue, JsonPrimitive } from '../json.ts'
+export type { JsonObject, JsonValue } from '../json.ts'
 
 export type ColorModePreference = 'auto' | 'dark' | 'light'
 
@@ -232,9 +232,8 @@ export interface SanitizedSyncError {
   category: string
   operationId: string
   occurredAt: string
-  phase: PendingSyncPhase | 'scan' | 'unknown'
+  phase: PendingSyncPhase | 'unknown'
   status?: number
-  pathKind?: 'asset' | 'commit' | 'control' | 'revision' | 'vault'
 }
 
 export interface LocalSyncStateV1 {

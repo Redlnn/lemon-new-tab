@@ -396,10 +396,6 @@ function disconnect(deleteRemote: boolean) {
   )
 }
 
-function clearDeletedConnection() {
-  return disconnect(false)
-}
-
 function loadDisconnectImpact() {
   deleteConfirmation.value = ''
   deleteDirectory.value = false
@@ -700,7 +696,7 @@ watch(
       :sub-title="t('webdavSync.remoteDeleted.description')"
     >
       <template #extra>
-        <el-button type="primary" :loading="loading" @click="clearDeletedConnection">
+        <el-button type="primary" :loading="loading" @click="disconnect(false)">
           {{ t('webdavSync.remoteDeleted.action') }}
         </el-button>
       </template>

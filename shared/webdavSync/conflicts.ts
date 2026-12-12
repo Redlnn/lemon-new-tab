@@ -57,8 +57,6 @@ export function resolveSyncConflicts(input: {
   for (const conflict of merged.conflicts) {
     const resolution = choices.get(conflict.id)
     if (!resolution) throw new TypeError(`Conflict resolution is missing: ${conflict.id}`)
-    if (resolution.choice === 'candidate')
-      throw new TypeError(`Conflict requires a multi-device resolver: ${conflict.id}`)
     if (resolution.choice === 'both') {
       if (!conflict.canKeepBoth) {
         throw new TypeError(`Conflict cannot keep both values: ${conflict.id}`)

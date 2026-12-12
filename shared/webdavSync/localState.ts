@@ -3,6 +3,7 @@ import { browser } from 'wxt/browser'
 
 import { getDB, idbClear, idbDelete, idbGet, idbSet } from '@/shared/storage/idb'
 
+import { jsonEquals } from '../json.ts'
 import { CURRENT_CONFIG_VERSION } from '../settings/current.ts'
 
 import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS } from './domains.ts'
@@ -162,10 +163,8 @@ async function readSyncState(): Promise<LocalSyncStateV1> {
   const state: LocalSyncStateV1 = {
     ...current,
     deviceId: current.deviceId || crypto.randomUUID(),
-    resourceOmissions: current.resourceOmissions ?? [],
-    scope: normalizeScope(current.scope),
   }
-  if (canonicalState(stored) !== canonicalState(state)) await webDavSyncStateStorage.setValue(state)
+  if (!jsonEquals(stored, state)) await webDavSyncStateStorage.setValue(state)
   return state
 }
 
@@ -391,8 +390,4 @@ export function setStoredConflict(value: StoredSyncConflictV1): Promise<void> {
 
 export function clearStoredConflict(): Promise<void> {
   return idbDelete('webdavSync', CONFLICT_KEY)
-}
-
-function canonicalState(value: unknown): string | undefined {
-  return JSON.stringify(value)
 }

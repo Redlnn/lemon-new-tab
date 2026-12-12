@@ -28,13 +28,9 @@ function onlineWallpaperUrl(settings: unknown): string | undefined {
   return typeof url === 'string' ? url : undefined
 }
 
-export function sanitizeSettings(settings: unknown) {
-  return pickSyncSettings(settings)
-}
-
 export function captureSyncSnapshot(context: CaptureContext): SyncSnapshotV1 {
   const snapshot: SyncSnapshotV1 = { scope: { ...context.scope } }
-  if (context.scope.settings) snapshot.settings = sanitizeSettings(context.settings)
+  if (context.scope.settings) snapshot.settings = pickSyncSettings(context.settings)
   if (context.scope.quickLinks) {
     snapshot.quickLinks = toSyncQuickLinks(context.quickLinks, context.scope.userIcons)
   }

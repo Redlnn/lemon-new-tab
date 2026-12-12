@@ -15,11 +15,9 @@ import { base64ToBytes } from './crypto.ts'
 import { deserializeWebDavError, WebDavError, type SerializedWebDavError } from './errors.ts'
 import type { WebDavSyncMessage } from './messages.ts'
 import type { LocalSyncStateV1, SyncConflict, SyncConflictResolution } from './types.ts'
-import { parseLocalSyncState } from './validation.ts'
 
 export interface BrowserSyncConflictDetails {
   conflicts: SyncConflict[]
-  hasEmptyBase: boolean
   remoteRevisionIds: string[]
   remoteVersions: Array<{
     revisionId: string
@@ -39,8 +37,8 @@ async function sendMessage<T>(message: WebDavSyncMessage): Promise<T> {
   return result.value
 }
 
-async function sendStateMessage(message: WebDavSyncMessage): Promise<LocalSyncStateV1> {
-  return parseLocalSyncState(await sendMessage(message))
+function sendStateMessage(message: WebDavSyncMessage): Promise<LocalSyncStateV1> {
+  return sendMessage<LocalSyncStateV1>(message)
 }
 
 export function syncNow(): Promise<LocalSyncStateV1> {

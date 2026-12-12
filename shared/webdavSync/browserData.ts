@@ -25,7 +25,7 @@ import {
 
 import { jsonEquals, sha256Hex } from '../json.ts'
 
-import { materializeQuickLinks, mergeSyncSettings } from './apply.ts'
+import { materializeQuickLinks } from './apply.ts'
 import { captureSyncSnapshot, deduplicateInlineImages } from './capture.ts'
 import { JSON_BACKUP_SCOPE, MAX_SYNC_WALLPAPER_BYTES } from './catalog.ts'
 import {
@@ -38,6 +38,7 @@ import {
   type PendingApplyV1,
   type PendingWallpaperApplyV1,
 } from './localState.ts'
+import { applySyncSettings } from './settingsWhitelist.ts'
 import { decodeSyncSnapshot } from './snapshotCodec.ts'
 import type {
   LocalResourceOmission,
@@ -197,7 +198,7 @@ async function materializeSettings(snapshot: SyncSnapshotV1, scope: SyncScopePre
   const current = await settingsStorage.getValue()
   const merged =
     scope.settings && snapshot.settings
-      ? mergeSyncSettings<CURRENT_CONFIG_SCHEMA>(current, snapshot.settings)
+      ? applySyncSettings<CURRENT_CONFIG_SCHEMA>(current, snapshot.settings)
       : structuredClone(current)
   if (scope.onlineWallpaperUrl && snapshot.optional?.onlineWallpaperUrl !== undefined) {
     merged.background.online.url = snapshot.optional.onlineWallpaperUrl

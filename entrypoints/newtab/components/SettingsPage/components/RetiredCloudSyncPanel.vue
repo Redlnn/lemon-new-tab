@@ -66,7 +66,7 @@ onMounted(() => void refresh())
         </span>
       </template>
       <p>{{ t('webdavSync.legacy.description') }}</p>
-      <div class="sync-compact-actions">
+      <div>
         <el-button :icon="DownloadRound" :loading="loading" :disabled="!hasData" @click="download">
           {{ t('other.syncRetirement.downloadCloudData') }}
         </el-button>

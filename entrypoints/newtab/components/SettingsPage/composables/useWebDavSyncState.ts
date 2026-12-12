@@ -15,15 +15,15 @@ const state = shallowRef<LocalSyncStateV1>({
 
 let initialized = false
 
+export function setWebDavSyncState(value: LocalSyncStateV1) {
+  state.value = normalizeLocalSyncState(value)
+}
+
 export function useWebDavSyncState() {
   if (!initialized) {
     initialized = true
-    void webDavSyncStateStorage.getValue().then((value) => {
-      state.value = normalizeLocalSyncState(value)
-    })
-    webDavSyncStateStorage.watch((value) => {
-      state.value = normalizeLocalSyncState(value)
-    })
+    void webDavSyncStateStorage.getValue().then(setWebDavSyncState)
+    webDavSyncStateStorage.watch(setWebDavSyncState)
   }
   return readonly(state)
 }

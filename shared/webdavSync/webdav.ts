@@ -266,6 +266,12 @@ export function parseWebDavMultiStatus(xml: string, requestUrl: URL): WebDavEntr
   })
 }
 
+export interface WebDavClientOptions {
+  fetchImpl?: typeof fetch
+  parseMultiStatus?: WebDavMultiStatusParser
+  observeRequest?: WebDavRequestObserver
+}
+
 export class WebDavClient {
   private readonly baseUrl: URL
   private readonly authorization: string
@@ -273,19 +279,16 @@ export class WebDavClient {
   private readonly parseMultiStatus: WebDavMultiStatusParser
   private readonly observeRequest: WebDavRequestObserver
 
-  constructor(
-    connection: WebDavConnection,
-    fetchImpl: typeof fetch = fetch,
-    parseMultiStatus: WebDavMultiStatusParser = parseWebDavMultiStatus,
-    observeRequest: WebDavRequestObserver = async (_url, _method, request) => ({
-      response: await request(),
-    }),
-  ) {
+  constructor(connection: WebDavConnection, options: WebDavClientOptions = {}) {
     this.baseUrl = normalizeBaseUrl(connection)
     this.authorization = encodeBasicCredentials(connection.username, connection.password)
-    this.fetchImpl = fetchImpl.bind(globalThis)
-    this.parseMultiStatus = parseMultiStatus
-    this.observeRequest = observeRequest
+    this.fetchImpl = (options.fetchImpl ?? fetch).bind(globalThis)
+    this.parseMultiStatus = options.parseMultiStatus ?? parseWebDavMultiStatus
+    this.observeRequest =
+      options.observeRequest ??
+      (async (_url, _method, request) => ({
+        response: await request(),
+      }))
   }
 
   resolve(path: string): URL {
@@ -849,26 +852,6 @@ export class WebDavVaultRepository {
       result.push({ bytes, deviceId })
     }
     return result
-  }
-
-  async readRevision(commit: CommitRecordV1): Promise<SyncRevisionV1> {
-    if (commit.encrypted) {
-      throw new WebDavError('unsupported', 'Encrypted revision must be unlocked before parsing')
-    }
-    const payload = await this.readCommittedPayload(commit)
-    const validation = validateSyncRevision(parseJson(payload, 'Revision payload'))
-    if (!validation.ok) throw new WebDavError('corrupted', validation.error)
-    if (
-      validation.value.revisionId !== commit.revisionId ||
-      validation.value.vaultId !== commit.vaultId ||
-      validation.value.generationId !== commit.generationId
-    ) {
-      throw new WebDavError('corrupted', 'Committed revision identity does not match its payload')
-    }
-    if ((await hashCanonicalJson(validation.value.snapshot)) !== validation.value.snapshotHash) {
-      throw new WebDavError('corrupted', 'Revision snapshot hash is invalid')
-    }
-    return validation.value
   }
 
   async listCommits(metadata: VaultMetadataV1): Promise<CommitRecordV1[]> {

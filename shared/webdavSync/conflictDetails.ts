@@ -22,21 +22,8 @@ export function createSyncConflictDetails(stored: StoredSyncConflictDetailsSourc
     conflicts:
       stored.remoteBranchConflicts ??
       mergeSyncSnapshots(stored.base, stored.local, stored.remote, stored.tombstones).conflicts,
-    hasEmptyBase: hasEmptyBase(stored.base),
     remoteRevisionIds: stored.remoteRevisionIds,
     remoteVersions: stored.remoteVersions ?? [],
     context: createSyncConflictDisplayContext([stored.base, stored.local, stored.remote]),
   }
-}
-
-function hasEmptyBase(snapshot: SyncSnapshotV1): boolean {
-  return !(
-    snapshot.settings ||
-    snapshot.quickLinks ||
-    snapshot.notes ||
-    snapshot.customSearchEngines ||
-    snapshot.ui ||
-    snapshot.optional ||
-    snapshot.inlineImages
-  )
 }
