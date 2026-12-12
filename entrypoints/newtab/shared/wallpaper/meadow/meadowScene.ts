@@ -1,6 +1,8 @@
 import { createActorTexture } from '../dynamic/actorTexture'
 import { createFieldTextures } from '../dynamic/fieldTextures'
-import { snapshotField } from '../dynamic/fieldTransition'
+import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
+import { easeInOutQuad, sampleBlendedField, smoothstep } from '../dynamic/math'
+import { glslCommonHelpers, glslFieldSampling } from '../dynamic/shaderChunks'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import {
@@ -152,22 +154,8 @@ const vec2 LIGHT = vec2(-0.6, -0.8);                                          //
 const vec2 SHADOW_OFF = vec2(115.0, 156.0);                                    // 云影落在右下方，离云远 → 云飘得高
 const int CIRC_K = 36;
 
-float hash2(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
-vec4 N(vec2 p, float scale) { return texture(uNoise, p / scale + uSeed * 0.013); }
-float fieldS(sampler2D t, vec2 p) {
-  vec2 edge = clamp(p, vec2(0.0), (uGrid - 1.0) * uStep);
-  return texture(t, (edge / uStep + 0.5) / uGrid).r + length(p - edge);
-}
-float visibleFieldS(vec2 p) {
-  if (uMix == 0.0) return fieldS(uFA, p);
-  if (uMix == 1.0) return fieldS(uFB, p);
-  return mix(fieldS(uFA, p), fieldS(uFB, p), uMix);
-}
+${glslCommonHelpers}
+${glslFieldSampling}
 float smin(float a, float b, float k) { float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0); return mix(b, a, h) - k * h * (1.0 - h); }
 
 // 到云的距离（<0 在云里）：图标周围云团的主体 + 自己格子里的圆（和天空主题同一套）
@@ -197,8 +185,6 @@ float cloudDist(vec2 q, bool front, inout vec4 fc) {
 }
 float cloudDist(vec2 q) { vec4 fc = vec4(0.0, -1e9, 0.0, 0.0); return cloudDist(q, false, fc); }
 
-// 到一段线的距离
-float segD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)); }
 ${scene.ocean?.shader ?? ''}
 
 // 画草的短线：每个 12×6 的格子里最多一笔，方向跟着大片区域走（一片片平行的排线），疏密也跟着区域变（有的地方密、有的地方空）
@@ -404,9 +390,7 @@ void main() {
     let curMix = 1
     const curS = (x: number, y: number) => {
       if (!FA || !FB) return 999
-      if (curMix === 0) return sampleArr(FA.s, x, y)
-      if (curMix === 1) return sampleArr(FB.s, x, y)
-      return sampleArr(FA.s, x, y) * (1 - curMix) + sampleArr(FB.s, x, y) * curMix
+      return sampleBlendedField(FA.s, FB.s, curMix, sampleArr, x, y)
     }
 
     /* ======================================================================
@@ -494,18 +478,21 @@ void main() {
             if (attach) {
               let att = 0
               for (const [cx, cy, cr] of circles)
-                att = Math.max(att, sstep(0.2 * r, 0.6 * r, cr + r - Math.hypot(cx - px, cy - py)))
+                att = Math.max(
+                  att,
+                  smoothstep(0.2 * r, 0.6 * r, cr + r - Math.hypot(cx - px, cy - py)),
+                )
               r *= att
             }
-            r *= sstep(5, 11, r)
+            r *= smoothstep(5, 11, r)
             if (r > 0.5) circles.push([px, py, r, rnd()])
           }
       }
       const Rm = R * S
       // 大圆：只长在云厚的地方（圆心在轮廓里够深），云里就有几个大圆弧
       const Gb = 90
-      layer(Gb, [0.55, 0.85], -1e9, (ci) => sstep(-0.2 * Gb, -0.65 * Gb, ci), false)
-      layer(Rm, [0.6, 0.95], -1e9, (ci) => sstep(-0.1 * Rm, -0.7 * Rm, ci), false)
+      layer(Gb, [0.55, 0.85], -1e9, (ci) => smoothstep(-0.2 * Gb, -0.65 * Gb, ci), false)
+      layer(Rm, [0.6, 0.95], -1e9, (ci) => smoothstep(-0.1 * Rm, -0.7 * Rm, ci), false)
       // 云的深处圆之间不能有缝：轮廓的大圆缩一点垫在底下
       for (const [cx, cy, r] of body)
         if (r > 0.75 * Rm) circles.push([cx, cy, r - 0.75 * Rm, rnd()])
@@ -513,14 +500,14 @@ void main() {
         34 * 0.85,
         [0.5, 0.9],
         -1.0 * Rm,
-        (ci) => sstep(-0.05 * Rm, -0.35 * Rm, ci) * (1 - sstep(-0.7 * Rm, -1.0 * Rm, ci)),
+        (ci) => smoothstep(-0.05 * Rm, -0.35 * Rm, ci) * (1 - smoothstep(-0.7 * Rm, -1.0 * Rm, ci)),
         true,
       )
       layer(
         24 * 0.85,
         [0.45, 0.8],
         -0.6 * Rm,
-        (ci) => sstep(0, -0.2 * Rm, ci) * (1 - sstep(-0.4 * Rm, -0.6 * Rm, ci)),
+        (ci) => smoothstep(0, -0.2 * Rm, ci) * (1 - smoothstep(-0.4 * Rm, -0.6 * Rm, ci)),
         true,
       )
       return { x, y, circles, v: 0.7 + rnd() * 0.6, grow: 0, hw: Math.max(-x0, x1) + 20 }
@@ -574,11 +561,6 @@ void main() {
       }
     }
 
-    const sstep = (a: number, b: number, x: number) => {
-      const t = Math.min(Math.max((x - a) / (b - a), 0), 1)
-      return t * t * (3 - 2 * t)
-    }
-
     let massList: { circles: number[]; W: number; H: number } | null = null
 
     const buildMassCircles = () => {
@@ -611,7 +593,7 @@ void main() {
             let r = G * (size[0] + (size[1] - size[0]) * rr) * band[2](ci)
             // 要和云团连在一起：碰得到主体（主体边在 ci = -0.6R 处），或（小圆）和某个大圆叠住一截
             const gap = ci + 0.6 * R
-            let att = sstep(gap - 4, gap + 12, r)
+            let att = smoothstep(gap - 4, gap + 12, r)
             if (!isBig) {
               const bx = Math.floor(x / R),
                 by = Math.floor(y / R)
@@ -620,11 +602,11 @@ void main() {
                   const o = big.get(i + ',' + j)
                   if (!o) continue
                   const ov = o[2] + r - Math.hypot(o[0] - x, o[1] - y) // 叠住了多少
-                  att = Math.max(att, sstep(0.2 * r, 0.6 * r, ov))
+                  att = Math.max(att, smoothstep(0.2 * r, 0.6 * r, ov))
                 }
             }
             r *= att
-            r *= sstep(5, 11, r) // 太小的圆慢慢缩没，不留小点
+            r *= smoothstep(5, 11, r) // 太小的圆慢慢缩没，不留小点
             if (r < 0.5) continue
             if (isBig) big.set(cx + ',' + cy, [x, y, r])
             // The slow breathing is applied per frame in uploadCircles, so the
@@ -633,13 +615,17 @@ void main() {
           }
       }
       // 大圆：圆心在云团里，越靠云边越小
-      layer(R, 1, [0.55, 0.9], [0, -1e9, (ci) => sstep(-0.15 * R, -0.8 * R, ci)], true)
+      layer(R, 1, [0.55, 0.9], [0, -1e9, (ci) => smoothstep(-0.15 * R, -0.8 * R, ci)], true)
       // 小圆：靠云边的一圈（再往里会被大圆盖住，看不见）
       layer(
         34,
         11,
         [0.5, 0.9],
-        [0, -1.0 * R, (ci) => sstep(-0.05 * R, -0.3 * R, ci) * (1 - sstep(-0.7 * R, -1.0 * R, ci))],
+        [
+          0,
+          -1.0 * R,
+          (ci) => smoothstep(-0.05 * R, -0.3 * R, ci) * (1 - smoothstep(-0.7 * R, -1.0 * R, ci)),
+        ],
         false,
       )
       // 很小的圆：贴着云边一圈，让轮廓上的小鼓包更多
@@ -647,7 +633,11 @@ void main() {
         24,
         21,
         [0.45, 0.8],
-        [0, -0.6 * R, (ci) => sstep(0, -0.15 * R, ci) * (1 - sstep(-0.4 * R, -0.6 * R, ci))],
+        [
+          0,
+          -0.6 * R,
+          (ci) => smoothstep(0, -0.15 * R, ci) * (1 - smoothstep(-0.4 * R, -0.6 * R, ci)),
+        ],
         false,
       )
       return list
@@ -1073,13 +1063,13 @@ void main() {
       H = height
       lastBounds = bounds
       regions = bounds ? [{ x: bounds.left, y: bounds.top, w: bounds.width, h: bounds.height }] : []
-      Gw = Math.ceil(W / STEP) + 2
-      Gh = Math.ceil(H / STEP) + 2
+      ;({ cols: Gw, rows: Gh } = fieldGridSize(W, H, STEP))
       terrain.resize(Gw, Gh)
       fieldTextures.resize(Gw, Gh)
       if (oldFrom && oldTo) {
-        const empty = P.sigma * (Math.sqrt(30) - Math.sqrt(-Math.log(0.35)))
-        FA = { s: snapshotField(oldFrom.s, oldTo.s, oldMix, oldGw, oldGh, Gw, Gh, empty, STEP) }
+        FA = {
+          s: snapshotResizedField(oldFrom.s, oldTo.s, oldMix, oldGw, oldGh, Gw, Gh, P.sigma, STEP),
+        }
         FB = computeField(regionRects())
         fromI = 0
         toI = 1
@@ -1140,8 +1130,7 @@ void main() {
       const dt =
         lastSceneNow === null ? 0.03 : Math.min(Math.max((sceneNow - lastSceneNow) / 1000, 0), 0.1)
       lastSceneNow = sceneNow
-      const e = Math.min(Math.max((sceneNow - morphT0) / morphDur, 0), 1)
-      curMix = e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2
+      curMix = easeInOutQuad((sceneNow - morphT0) / morphDur)
       stepSkyClouds(dt)
       drawScene(sceneNow, dt)
     }

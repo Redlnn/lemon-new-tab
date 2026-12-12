@@ -1,19 +1,16 @@
 import { beachGullShader } from '../dynamic/gullShader'
+import {
+  glslCommonHelpers,
+  glslDoubleRingRipple,
+  glslFieldSampling,
+} from '../dynamic/shaderChunks'
 import { waterCausticsShader } from '../dynamic/waterCaustics'
 
 const beachField = `
 uniform sampler2D uFA, uFB;
 uniform vec2 uGrid;
 uniform float uStep, uMix;
-float fieldS(sampler2D t, vec2 p) {
-  vec2 edge = clamp(p, vec2(0.0), (uGrid - 1.0) * uStep);
-  return texture(t, (edge / uStep + 0.5) / uGrid).r + length(p - edge);
-}
-float visibleFieldS(vec2 p) {
-  if (uMix == 0.0) return fieldS(uFA, p);
-  if (uMix == 1.0) return fieldS(uFB, p);
-  return mix(fieldS(uFA, p), fieldS(uFB, p), uMix);
-}`
+${glslFieldSampling}`
 
 const fishShadowOffset = 'vec2(6., 10.)'
 
@@ -95,14 +92,8 @@ const vec3 FOAM = vec3(0.98, 0.99, 0.98), NIGHT_FOAM = vec3(0.29, 0.59, 0.99);
 const vec3 WETSAND = vec3(0.93, 0.86, 0.72), NIGHT_WETSAND = vec3(0.10, 0.14, 0.22);
 
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-// 颗粒和反光点用的随机数（Dave Hoskins 的 hash12）：对整数格子坐标也足够"乱"，不会排成行列
-float hash2(vec2 p) {
-  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
-  p3 += dot(p3, p3.yzx + 33.33);
-  return fract((p3.x + p3.y) * p3.z);
-}
-float ss(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0.0, 1.0); return t * t * (3.0 - 2.0 * t); }
-vec4 N(vec2 p, float scale) { return texture(uNoise, p / scale + uSeed * 0.013); }
+${glslCommonHelpers}
+${glslDoubleRingRipple}
 
 // Diffuse cobalt around the disturbed water, with brighter colonies inside the foam.
 vec3 plankton(vec2 p, float mist, float foam, float crest) {
@@ -139,7 +130,6 @@ vec3 sandRamp(float v) {
 }
 vec3 foamColor() { return mix(FOAM, NIGHT_FOAM, uNight); }
 vec3 wetSandColor() { return mix(WETSAND, NIGHT_WETSAND, uNight); }
-mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 // Worley（细胞）噪声：x = F1，y = F2。F2 - F1 很小的地方是细胞边界 → 用来画光网、碎沫网
 vec2 worley(vec2 p) {
   vec2 i = floor(p), f = fract(p);
@@ -159,12 +149,11 @@ float hullSD(vec2 q) {
   float w = Wd * (1.0 - t * t);
   return max(abs(q.y) - w, abs(q.x) - L);
 }
-float segSD(vec2 p, vec2 a, vec2 b) { vec2 pa = p - a, ba = b - a; float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0); return length(pa - ba * h); }
 // 桨：一根细杆 + 两头红色桨叶
 vec2 paddleSD(vec2 q, float ph) {
   float a = 1.5708 + sin(ph) * 0.55;
   vec2 dir = vec2(cos(a), sin(a)) , c = vec2(0.5, 0.0);
-  float shaft = segSD(q, c - dir * 13.0, c + dir * 13.0) - 0.7;
+  float shaft = segD(q, c - dir * 13.0, c + dir * 13.0) - 0.7;
   vec2 b1 = q - (c + dir * 13.5), b2 = q - (c - dir * 13.5);
   mat2 r = rot(-a);
   vec2 l1 = r * b1, l2 = r * b2;
@@ -302,9 +291,7 @@ void main() {
       vec2 delta = p - r.xy;
       float rad = r.z * 40.0, outer = rad + 3.0;
       if (dot(delta, delta) > outer * outer) continue;
-      float dist = length(delta);
-      rip = max(rip, (1.0 - ss(0.8, 2.0, abs(dist - rad))) * exp(-r.z * 1.4) * r.w);
-      rip = max(rip, (1.0 - ss(0.6, 1.6, abs(dist - rad * 0.6))) * exp(-r.z * 1.8) * r.w * 0.6);
+      rip = max(rip, doubleRingRipple(length(delta), r.z) * r.w);
     }
     col = mix(col, foamColor(), step(g2, rip * 0.95));
 
@@ -460,15 +447,12 @@ void main() {
     vec4 b = texelFetch(uBird, ivec2(i, 0), 0);
     vec2 d0 = p - b.xy, d1 = d0 - vec2(34.0, 55.0);
     if (dot(d1, d1) < 400.0) {
-      vec3 g = gullSD(rot(-b.z) * d1, b.w);
-      col = mix(col, col * mix(vec3(0.70, 0.74, 0.84),vec3(.38,.48,.65),uNight), ss(1.8, -1.8, min(g.x, g.y)) * 0.28);
+      col = applyGullShadow(col, gullSD(rot(-b.z) * d1, b.w));
     }
     if (dot(d0, d0) < 400.0) {
-      vec3 g = gullSD(rot(-b.z) * d0, b.w);
-      vec3 wingC = mix(mix(vec3(0.80, 0.84, 0.88), vec3(0.20, 0.22, 0.26), ss(0.72, 0.8, g.z)), mix(vec3(.35,.43,.56),vec3(.12,.17,.27),ss(0.72,0.8,g.z)),uNight);
-      col = mix(col, wingC, ss(0.6, -0.6, g.y));
-      col = mix(col, mix(vec3(0.99, 0.99, 0.98),vec3(.58,.67,.80),uNight), ss(0.6, -0.6, g.x));
-      col = mix(col, mix(vec3(0.98, 0.78, 0.22),vec3(.54,.50,.38),uNight), ss(0.5, -0.5, length(rot(-b.z) * d0 - vec2(7.2, 0.0)) - 0.9));   // 黄嘴
+      vec2 q = rot(-b.z) * d0;
+      col = applyGullBody(col, gullSD(q, b.w));
+      col = mix(col, mix(vec3(0.98, 0.78, 0.22),vec3(.54,.50,.38),uNight), ss(0.5, -0.5, length(q - vec2(7.2, 0.0)) - 0.9));   // 黄嘴
     }
   }
 

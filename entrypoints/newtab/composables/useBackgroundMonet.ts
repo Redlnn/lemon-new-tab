@@ -15,11 +15,67 @@ import mapPalette from '@newtab/shared/wallpaper/map/mapPalette.json'
 import meadowPalette from '@newtab/shared/wallpaper/meadow/meadowPalette.json'
 import oceanPalette from '@newtab/shared/wallpaper/ocean/oceanPalette.json'
 
+const sharedDynamicPalette: Pick<MonetColors, 'cssLight' | 'cssDark'> = {
+  cssLight: {
+    '--el-color-danger': '#ba1a1a',
+    '--el-color-danger-light-3': '#cf5f5f',
+    '--el-color-danger-light-5': '#dd8d8d',
+    '--el-color-danger-light-7': '#eababa',
+    '--el-color-danger-light-8': '#f1d1d1',
+    '--el-color-danger-light-9': '#f8e8e8',
+    '--el-color-danger-dark-2': '#821212',
+    '--el-color-error': '#ba1a1a',
+    '--el-color-error-light-3': '#cf5f5f',
+    '--el-color-error-light-5': '#dd8d8d',
+    '--el-color-error-light-7': '#eababa',
+    '--el-color-error-light-8': '#f1d1d1',
+    '--el-color-error-light-9': '#f8e8e8',
+    '--el-color-error-dark-2': '#821212',
+    '--el-color-warning': '#835500',
+    '--el-color-warning-light-3': '#a8884d',
+    '--el-color-warning-light-5': '#c1aa80',
+    '--el-color-warning-light-7': '#daccb3',
+    '--el-color-warning-light-8': '#e6ddcc',
+    '--el-color-warning-light-9': '#f3eee6',
+    '--el-color-warning-dark-2': '#5c3b00',
+  },
+  cssDark: {
+    '--el-color-danger': '#ffb4ab',
+    '--el-color-danger-light-3': '#bc8781',
+    '--el-color-danger-light-5': '#8f6a65',
+    '--el-color-danger-light-7': '#624c49',
+    '--el-color-danger-light-8': '#4c3d3b',
+    '--el-color-danger-light-9': '#352e2d',
+    '--el-color-danger-dark-2': '#ffcbc4',
+    '--el-color-error': '#ffb4ab',
+    '--el-color-error-light-3': '#bc8781',
+    '--el-color-error-light-5': '#8f6a65',
+    '--el-color-error-light-7': '#624c49',
+    '--el-color-error-light-8': '#4c3d3b',
+    '--el-color-error-light-9': '#352e2d',
+    '--el-color-error-dark-2': '#ffcbc4',
+    '--el-color-warning': '#ffb955',
+    '--el-color-warning-light-3': '#bc8b45',
+    '--el-color-warning-light-5': '#8f6c3a',
+    '--el-color-warning-light-7': '#624d2f',
+    '--el-color-warning-light-8': '#4c3e2a',
+    '--el-color-warning-light-9': '#352e24',
+    '--el-color-warning-dark-2': '#ffce88',
+  },
+}
+
+const withSharedPalette = (
+  palette: Pick<MonetColors, 'cssLight' | 'cssDark'>,
+): Pick<MonetColors, 'cssLight' | 'cssDark'> => ({
+  cssLight: { ...sharedDynamicPalette.cssLight, ...palette.cssLight },
+  cssDark: { ...sharedDynamicPalette.cssDark, ...palette.cssDark },
+})
+
 const dynamicPalettes: Record<DynamicBgType, Pick<MonetColors, 'cssLight' | 'cssDark'>> = {
-  [BgType.Meadow]: meadowPalette,
-  [BgType.Beach]: beachPalette,
-  [BgType.Ocean]: oceanPalette,
-  [BgType.Map]: mapPalette,
+  [BgType.Meadow]: withSharedPalette(meadowPalette),
+  [BgType.Beach]: withSharedPalette(beachPalette),
+  [BgType.Ocean]: withSharedPalette(oceanPalette),
+  [BgType.Map]: withSharedPalette(mapPalette),
 }
 
 export function useBackgroundMonet(options: {

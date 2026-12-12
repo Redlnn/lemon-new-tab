@@ -2,7 +2,8 @@ import type { CURRENT_CONFIG_SCHEMA } from '@/shared/settings/current'
 
 import { createActorTexture } from '../dynamic/actorTexture'
 import { createFieldTextures } from '../dynamic/fieldTextures'
-import { snapshotField } from '../dynamic/fieldTransition'
+import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
+import { easeInOutQuad, sampleBlendedField } from '../dynamic/math'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import { createWaterCaustics } from '../dynamic/waterCaustics'
@@ -349,13 +350,23 @@ function initializeBeachScene(
       oldMix = currentMix
     W = widthCss
     H = heightCss
-    Gw = Math.ceil(W / STEP) + 2
-    Gh = Math.ceil(H / STEP) + 2
+    ;({ cols: Gw, rows: Gh } = fieldGridSize(W, H, STEP))
     terrain.resize(Gw, Gh)
-    const empty = P.sigma * (Math.sqrt(30) - Math.sqrt(-Math.log(0.35)))
     const oldField =
       oldFrom && oldTo
-        ? { s: snapshotField(oldFrom.s, oldTo.s, oldMix, oldWidth, oldHeight, Gw, Gh, empty, STEP) }
+        ? {
+            s: snapshotResizedField(
+              oldFrom.s,
+              oldTo.s,
+              oldMix,
+              oldWidth,
+              oldHeight,
+              Gw,
+              Gh,
+              P.sigma,
+              STEP,
+            ),
+          }
         : undefined
     setLayout(bounds, true, oldField, showMainIsland)
     lastBounds = ''
@@ -461,17 +472,14 @@ function initializeBeachScene(
       setLayout(bounds, false, undefined, options.showMainIsland)
     }
     if (!current || !previous) return
-    const progress = Math.min(Math.max((sceneTime - transitionStart) / transitionDuration, 0), 1)
-    currentMix = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2
+    currentMix = easeInOutQuad((sceneTime - transitionStart) / transitionDuration)
     const dt = lastTime ? Math.min(time - lastTime, 0.1) : 0
     lastTime = time
     const fromField = previous.s
     const toField = current.s
-    const fishCount = fish.update(options.fishSchools, W, H, dt, (x, y) => {
-      if (currentMix === 0) return sampleArr(fromField, x, y)
-      if (currentMix === 1) return sampleArr(toField, x, y)
-      return sampleArr(fromField, x, y) * (1 - currentMix) + sampleArr(toField, x, y) * currentMix
-    })
+    const fishCount = fish.update(options.fishSchools, W, H, dt, (x, y) =>
+      sampleBlendedField(fromField, toField, currentMix, sampleArr, x, y),
+    )
     kay.fill(0)
     while (agents.length < kayakCapacity + P.birds) agents.push(createAgent(true))
     agents.length = kayakCapacity + P.birds
@@ -635,9 +643,14 @@ function initializeBeachScene(
       const old = i < previousTrees.length
       const tree = old ? previousTrees[i]! : trees[i - previousTrees.length]!
       const opacity = old ? 1 - currentMix : currentMix
-      const fieldAtFoot =
-        sampleArr(previous.s, tree.x, tree.y) * (1 - currentMix) +
-        sampleArr(current.s, tree.x, tree.y) * currentMix
+      const fieldAtFoot = sampleBlendedField(
+        previous.s,
+        current.s,
+        currentMix,
+        sampleArr,
+        tree.x,
+        tree.y,
+      )
       const visibleOpacity = opacity * Math.max(0, Math.min(1, -fieldAtFoot / 8))
       if (visibleOpacity <= 0) continue
       const sprite = sprites[tree.variant]
@@ -682,13 +695,13 @@ function initializeBeachScene(
     if (currentMix >= 1) previousTrees = []
   }
   return {
+    isContextLost: () => gl.isContextLost(),
     resize,
     resizeViewport,
     draw,
     ripple(x: number, y: number) {
       if (!previous || !current || x < 0 || y < 0 || x >= W || y >= H) return
-      const distance =
-        sampleArr(previous.s, x, y) * (1 - currentMix) + sampleArr(current.s, x, y) * currentMix
+      const distance = sampleBlendedField(previous.s, current.s, currentMix, sampleArr, x, y)
       if (distance <= 2) return
       if (activeRipples.length === 6) activeRipples.shift()
       activeRipples.push({ x, y, start: sceneTime / 1000 })

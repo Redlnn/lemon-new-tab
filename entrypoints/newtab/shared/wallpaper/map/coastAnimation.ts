@@ -1,7 +1,8 @@
 import { createFieldTextures } from '../dynamic/fieldTextures'
 import { snapshotField } from '../dynamic/fieldTransition'
+import { sampleBlendedField, sampleGrid, smoothstep01 } from '../dynamic/math'
 import { limitCanvasScale } from '../dynamic/viewport'
-import { fullscreenVertexShader, linkSceneProgram } from '../dynamic/webgl'
+import { createSceneProgram, fullscreenVertexShader } from '../dynamic/webgl'
 
 import type { MapField, Point } from './model'
 
@@ -67,29 +68,10 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
   let firstTransition = false
   let paper: WebGLTexture | null = null
   const fields = createFieldTextures(gl)
-  const uniforms: Record<string, WebGLUniformLocation | null> = {}
   canvas.hidden = true
-  const program = linkSceneProgram(gl, fullscreenVertexShader, fragment)
+  const { program, uniforms } = createSceneProgram(gl, fullscreenVertexShader, fragment)
   const vao = gl.createVertexArray()
   if (!vao) throw new Error('Could not create map transition vertex array')
-  for (const name of [
-    'uFrom',
-    'uTo',
-    'uPaper',
-    'uGrid',
-    'uWorld',
-    'uCanvas',
-    'uStep',
-    'uMix',
-    'uScale',
-    'uFirst',
-    'uFinal',
-  ])
-    uniforms[name] = gl.getUniformLocation(program, name)
-  const ease = (t: number) => {
-    t = Math.max(0, Math.min(1, t))
-    return t * t * (3 - 2 * t)
-  }
   const releaseImages = () => {
     gl.deleteTexture(paper)
     paper = null
@@ -156,7 +138,7 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
     animate: boolean,
   ) => {
     const first = !to.length
-    const mix = active ? ease((time - started) / duration) : 1
+    const mix = active ? smoothstep01((time - started) / duration) : 1
     const before = first
       ? new Float32Array(field.values.length).fill(34)
       : snapshotField(from, to, mix, cols, rows, field.cols, field.rows, 34, field.step)
@@ -191,7 +173,7 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
   const draw = (time: number) => {
     if (!active) return false
     const elapsed = time - started
-    currentMix = ease(elapsed / duration)
+    currentMix = smoothstep01(elapsed / duration)
     if (currentMix >= 1) {
       active = false
       return false
@@ -222,22 +204,11 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
     gl.uniform1f(uniforms.uFinal!, final ? 1 : 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
-  const sample = (values: Float32Array, i: number, tx: number, ty: number) => {
-    return (
-      (values[i]! * (1 - tx) + values[i + 1]! * tx) * (1 - ty) +
-      (values[i + cols]! * (1 - tx) + values[i + cols + 1]! * tx) * ty
-    )
-  }
+  const sampleField = (values: Float32Array, x: number, y: number) =>
+    sampleGrid(values, cols, rows, step, x, y)
   const value = (p: Point) => {
     if (!to.length) return 34
-    const x = Math.max(0, Math.min(cols - 1.001, p.x / step)),
-      y = Math.max(0, Math.min(rows - 1.001, p.y / step)),
-      ix = Math.floor(x),
-      iy = Math.floor(y),
-      tx = x - ix,
-      ty = y - iy,
-      i = iy * cols + ix
-    return sample(from, i, tx, ty) * (1 - currentMix) + sample(to, i, tx, ty) * currentMix
+    return sampleBlendedField(from, to, currentMix, sampleField, p.x, p.y)
   }
   return {
     available: () => !disabled,

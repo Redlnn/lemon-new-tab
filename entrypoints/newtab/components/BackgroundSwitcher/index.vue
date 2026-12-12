@@ -41,6 +41,15 @@ import { readWallpaperMetadata } from '@newtab/shared/wallpaper/thumbnail'
 import useBackgroundSwitcher from './useBackgroundSwitcher'
 import WallpaperSortableItem from './WallpaperSortableItem.vue'
 
+const dynamicWallpaperItems = [
+  { type: BgType.Meadow, name: 'meadow' },
+  { type: BgType.Beach, name: 'beach' },
+  { type: BgType.Ocean, name: 'ocean' },
+  { type: BgType.Map, name: 'map' },
+] as const
+const dynamicFpsOptions = [25, 30, 45, 60, 120] as const
+const maskPredefineColors = ['#f2f3f5', '#000']
+
 const opened = defineModel<boolean>({ required: true })
 const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const { isComposing } = useImeAwareDialog()
@@ -282,12 +291,15 @@ async function loadThumbnail(group: WallpaperVariant, item: WallpaperItem) {
     let thumbnail = await idbGet('wallpaperLibrary', `thumbnail:${key}`)
     if (!(thumbnail instanceof Blob) && !item.metadataFailed) {
       const blob = await idbGet(wallpaperStore(group), item.id)
-      if (!blob) {
+      const markMetadataFailed = async () => {
         await updateWallpaperLibrary((library) => {
           const current = library[group].items.find((value) => value.id === item.id)
           if (current) current.metadataFailed = true
         })
         metadataRefreshNeeded = true
+      }
+      if (!blob) {
+        await markMetadataFailed()
         return
       }
       try {
@@ -302,11 +314,7 @@ async function loadThumbnail(group: WallpaperVariant, item: WallpaperItem) {
         })
         metadataRefreshNeeded = true
       } catch {
-        await updateWallpaperLibrary((library) => {
-          const current = library[group].items.find((value) => value.id === item.id)
-          if (current) current.metadataFailed = true
-        })
-        metadataRefreshNeeded = true
+        await markMetadataFailed()
       }
     }
     if (thumbnail instanceof Blob && version === thumbnailVersion && opened.value) {
@@ -703,12 +711,7 @@ function open(url: string) {
         <template v-if="source === 'dynamic'">
           <div class="bg-switcher-dynamic">
             <button
-              v-for="item in [
-                { type: BgType.Meadow, name: 'meadow' },
-                { type: BgType.Beach, name: 'beach' },
-                { type: BgType.Ocean, name: 'ocean' },
-                { type: BgType.Map, name: 'map' },
-              ]"
+              v-for="item in dynamicWallpaperItems"
               :key="item.name"
               type="button"
               class="bg-switcher-dynamic-card"
@@ -744,7 +747,7 @@ function open(url: string) {
                   :aria-label="t('background.meadow.fps')"
                 >
                   <el-option
-                    v-for="fps in [25, 30, 45, 60, 120]"
+                    v-for="fps in dynamicFpsOptions"
                     :key="fps"
                     :label="`${fps} FPS`"
                     :value="fps"
@@ -1026,7 +1029,7 @@ function open(url: string) {
                 <span>{{ label(group) }}</span>
                 <el-color-picker
                   :model-value="maskColors[group]"
-                  :predefine="['#f2f3f5', '#000']"
+                  :predefine="maskPredefineColors"
                   :aria-label="`${t('background.mask.color')} · ${label(group)}`"
                   show-alpha
                   @change="(value: string | null) => setMaskColor(group, value)"

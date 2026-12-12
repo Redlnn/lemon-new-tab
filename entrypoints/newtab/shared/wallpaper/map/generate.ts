@@ -12,7 +12,7 @@ import {
 import { placePier } from './ports'
 import { riverMouth, riverWidths, shapeRivers } from './rivers'
 import { LineIndex } from './spatial'
-import { createTerrain, MinHeap } from './terrain'
+import { createTerrain, MinHeap, type MapTerrain } from './terrain'
 
 const directions = [
   [1, 0],
@@ -77,10 +77,13 @@ const endings = [
   'moor',
 ]
 
-export function generateMap(request: MapRequest, previous?: MapData): MapData {
+export function generateMap(
+  request: MapRequest,
+  previous?: MapData,
+  terrain: MapTerrain = createTerrain(request),
+): MapData {
   const { seed, width, height, navigation } = request
   if (previous?.seed !== seed) previous = undefined
-  const terrain = createTerrain(request)
   const { water, ridge, elevation } = terrain
   const candidates = request.compassCandidates || [{ x: 72, y: request.viewHeight - 90 }]
   const compass = candidates.find((p) => Math.abs(water(p.x, p.y)) > 85) || candidates[0]!

@@ -101,50 +101,77 @@ export async function prepareWallpaperImport(
 ) {
   const readItems = async () => (item.sha256 ? (await readWallpaperLibrary())[variant].items : [])
   const findDuplicate = (items: readonly WallpaperItem[]) =>
-    item.sha256 && items.every((existing) => existing.sha256)
-      ? items.find((existing) => existing.sha256 === item.sha256)
-      : undefined
-  const prepareMedia = async (items: readonly WallpaperItem[]) => {
-    // 旧单图尚未补齐哈希时，在导入路径补齐。
+    item.sha256 ? items.find((existing) => existing.sha256 === item.sha256) : undefined
+  const collectMissingHashes = async (items: readonly WallpaperItem[]) => {
+    // 旧单图尚未补齐哈希时，在导入路径补齐；若补齐后已命中重复项，则跳过缩略图解析。
     const hashes = new Map<string, string>()
+    let matchedDuplicate = false
     for (const existing of items) {
       if (existing.sha256) continue
       const original = await idbGet(wallpaperStore(variant), existing.id)
-      if (original) hashes.set(existing.id, await sha256Hex(await original.arrayBuffer()))
+      if (!original) continue
+      const hash = await sha256Hex(await original.arrayBuffer())
+      hashes.set(existing.id, hash)
+      if (item.sha256 && hash === item.sha256) matchedDuplicate = true
     }
-    return { hashes, ...(await describe()) }
+    return { hashes, matchedDuplicate }
   }
+
   const initialItems = await readItems()
-  const prepared = findDuplicate(initialItems) ? undefined : await prepareMedia(initialItems)
+  const hashes = new Map<string, string>()
+  let described: { metadata: Partial<WallpaperItem>; thumbnail?: Blob } | undefined
+  if (!findDuplicate(initialItems)) {
+    const missing = await collectMissingHashes(initialItems)
+    for (const [existingId, hash] of missing.hashes) hashes.set(existingId, hash)
+    if (!missing.matchedDuplicate) described = await describe()
+  }
 
   return async () => {
-    let media = prepared
-    if (!media) {
-      // 其他标签页可能在同批文件解码期间移除了重复项。
-      const currentItems = await readItems()
-      const duplicate = findDuplicate(currentItems)
-      if (duplicate) return duplicate.id
-      media = await prepareMedia(currentItems)
-    }
-    const { hashes, metadata, thumbnail } = media
     let { id } = item
-    await updateWallpaperLibrary(async (library, tx) => {
-      for (const existing of library[variant].items) existing.sha256 ??= hashes.get(existing.id)
-
-      const duplicate =
-        item.sha256 && library[variant].items.find((existing) => existing.sha256 === item.sha256)
-      if (duplicate) {
-        id = duplicate.id
-        return
+    let committed = false
+    while (!committed) {
+      if (!described) {
+        // 其他标签页可能在同批文件解码或提交期间移除了重复项。
+        const currentItems = await readItems()
+        const duplicate = findDuplicate(currentItems)
+        if (duplicate) return duplicate.id
+        const missing = await collectMissingHashes(currentItems)
+        for (const [existingId, hash] of missing.hashes) hashes.set(existingId, hash)
+        if (!missing.matchedDuplicate) described = await describe()
       }
-      if (library[variant].items.some((existing) => existing.id === item.id))
-        throw new Error('Wallpaper ID already exists')
-      await tx.objectStore(wallpaperStore(variant)).put(blob, item.id)
-      if (thumbnail)
-        await tx.objectStore('wallpaperLibrary').put(thumbnail, `thumbnail:${variant}:${item.id}`)
-      library[variant].items.push({ ...metadata, ...item, size: blob.size, mimeType: blob.type })
-      library[variant].fixedId ||= item.id
-    })
+      let needsDescribe = false
+      await updateWallpaperLibrary(async (library, tx) => {
+        for (const existing of library[variant].items) existing.sha256 ??= hashes.get(existing.id)
+
+        const duplicate =
+          item.sha256 && library[variant].items.find((existing) => existing.sha256 === item.sha256)
+        if (duplicate) {
+          id = duplicate.id
+          committed = true
+          return
+        }
+        if (!described) {
+          needsDescribe = true
+          return
+        }
+        if (library[variant].items.some((existing) => existing.id === item.id))
+          throw new Error('Wallpaper ID already exists')
+        await tx.objectStore(wallpaperStore(variant)).put(blob, item.id)
+        if (described.thumbnail)
+          await tx
+            .objectStore('wallpaperLibrary')
+            .put(described.thumbnail, `thumbnail:${variant}:${item.id}`)
+        library[variant].items.push({
+          ...described.metadata,
+          ...item,
+          size: blob.size,
+          mimeType: blob.type,
+        })
+        library[variant].fixedId ||= item.id
+        committed = true
+      })
+      if (needsDescribe) described = await describe()
+    }
     return id
   }
 }

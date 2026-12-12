@@ -2,7 +2,7 @@ import { generateMap } from './generate'
 import type { MapData, MapRequest, MapField } from './model'
 import { paintMapDetails, paintTerrain, type MotionData } from './paint'
 import { paperTexture } from './paper'
-import { sampleMapField } from './terrain'
+import { createTerrain, sampleMapField } from './terrain'
 
 export type MapFrame = {
   id: number
@@ -67,6 +67,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
     ])
     const cached = previous?.key === geometryKey ? previous : undefined
     const lakeKey = `${request.showNavigationLake},${request.navigationLakeSize}`
+    const terrain = cached ? undefined : createTerrain(request)
     const map =
       cached?.map ??
       generateMap(
@@ -74,6 +75,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
         previous?.islandLimit === request.islandLimit && previous?.lakeKey === lakeKey
           ? previous.map
           : undefined,
+        terrain,
       )
     const canvas = new OffscreenCanvas(
       Math.ceil(request.width * request.scale),
@@ -97,7 +99,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
     }
     const bitmap = canvas.transferToImageBitmap()
     const { seed, navigation, compass, places, rails, waves, ships } = map
-    const field = cached?.field ?? sampleMapField(request)
+    const field = cached?.field ?? sampleMapField(request, terrain)
     const fieldValues = field.values.slice()
     const frame: MapFrame = {
       id: request.id,

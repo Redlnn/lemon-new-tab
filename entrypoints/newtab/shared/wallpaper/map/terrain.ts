@@ -178,13 +178,18 @@ export function createTerrain(request: MapRequest) {
   return { water, sea, navigationWater, elevation, ridge, lakes, islands, isIsland, edges }
 }
 
+export type MapTerrain = ReturnType<typeof createTerrain>
+
 // Shared binary heap for drainage and route searches; no linear open-set scan.
-export function sampleMapField(request: MapRequest): MapField {
+export function sampleMapField(
+  request: MapRequest,
+  terrain: MapTerrain = createTerrain(request),
+): MapField {
   const step = 12,
     cols = Math.ceil(request.width / step) + 1,
     rows = Math.ceil(request.height / step) + 1,
     values = new Float32Array(cols * rows)
-  const { water } = createTerrain(request)
+  const { water } = terrain
   for (let y = 0; y < rows; y++)
     for (let x = 0; x < cols; x++) values[y * cols + x] = water(x * step, y * step)
   // The analytic terrain field is only distance-like near the shore. Its lake

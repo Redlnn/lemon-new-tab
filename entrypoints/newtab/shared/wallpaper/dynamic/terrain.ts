@@ -1,6 +1,8 @@
 type FieldRect = { cx: number; cy: number; hw: number; hh: number }
 
 /** Shared seeded noise and distance field for dynamic wallpapers. */
+import { sampleGrid } from './math'
+
 export function createTerrain(seed: number, step: number, sigma: () => number, warp: () => number) {
   const hash2 = (x: number, y: number, k = 0) => {
     let h =
@@ -242,19 +244,7 @@ export function createTerrain(seed: number, step: number, sigma: () => number, w
     return { s }
   }
 
-  const sampleArr = (a: Float32Array, x: number, y: number) => {
-    const fx = Math.min(Math.max(x / step, 0), Gw - 1.001),
-      fy = Math.min(Math.max(y / step, 0), Gh - 1.001)
-    const ix = Math.floor(fx),
-      iy = Math.floor(fy),
-      tx = fx - ix,
-      ty = fy - iy,
-      i = iy * Gw + ix
-    return (
-      (a[i]! * (1 - tx) + a[i + 1]! * tx) * (1 - ty) +
-      (a[i + Gw]! * (1 - tx) + a[i + Gw + 1]! * tx) * ty
-    )
-  }
+  const sampleArr = (a: Float32Array, x: number, y: number) => sampleGrid(a, Gw, Gh, step, x, y)
 
   return { hash2, makeNoiseImage, resize, computeField, sampleArr }
 }

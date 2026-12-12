@@ -1,3 +1,6 @@
+import { smoothstep01 } from '../dynamic/math'
+import { loadWebGLImageTexture } from '../dynamic/webgl'
+
 import { chooseMeadowCats } from './meadowCats'
 import { BACK_RUN_ATLAS, FRONT_RUN_ATLAS, RUN_ATLAS } from './meadowFrameAtlas'
 import {
@@ -33,6 +36,17 @@ const FRONT_RUN_FEET: Vec2[] = [
   [15.3, 77.2],
   [15.9, 75.5],
   [17.7, 77.2],
+]
+const BOY_DRAW_REGIONS: [Vec4[], Vec4[]] = [
+  [
+    [-70, 25, 185, 230],
+    [105, 140, 612, 610],
+  ],
+  [
+    [-90, -110, 116, 90],
+    [12, -35, 205, 260],
+    [12, 65, 514, 476],
+  ],
 ]
 type Activity = {
   frame: number
@@ -117,10 +131,6 @@ export function createMeadowCharacters({
     duration = meadowBoyRunDuration,
     trip: { enter?: boolean; exit?: boolean; front?: boolean } = {},
   ): Activity => {
-    const ease = (t: number) => {
-      t = Math.max(0, Math.min(1, t))
-      return t * t * (3 - 2 * t)
-    }
     const turn = trip.enter || trip.front ? 0 : meadowBoyTurnDuration
     const runEnd = turn + duration,
       turnBackAt = runEnd + 0.18
@@ -161,8 +171,8 @@ export function createMeadowCharacters({
         ),
       )
       const lead = trip.enter ? 0 : 0.18
-      const phase = (lead * ease(stepTime / 0.1) + (cycles - lead) * progress) * Math.PI * 2
-      const gait = ease(stepTime / 0.07) * ease((duration - runTime) / 0.12)
+      const phase = (lead * smoothstep01(stepTime / 0.1) + (cycles - lead) * progress) * Math.PI * 2
+      const gait = smoothstep01(stepTime / 0.07) * smoothstep01((duration - runTime) / 0.12)
       const squeeze = elapsed < turn ? 1 - 0.2 * Math.sin((elapsed / turn) * Math.PI) : 1
       return {
         frame: 3,
@@ -255,13 +265,9 @@ export function createMeadowCharacters({
   }
 
   const meadowBoyTugPose = (age: number) => {
-    const ease = (t: number) => {
-      t = Math.max(0, Math.min(1, t))
-      return t * t * (3 - 2 * t)
-    }
     if (age < 0 || age >= 1.12) return { active: false, reach: 0, pull: 0 }
-    const reach = ease(age / 0.16) * (1 - ease((age - 0.16) / 0.2))
-    const pull = ease((age - 0.16) / 0.2) * (1 - ease((age - 0.5) / 0.62))
+    const reach = smoothstep01(age / 0.16) * (1 - smoothstep01((age - 0.16) / 0.2))
+    const pull = smoothstep01((age - 0.16) / 0.2) * (1 - smoothstep01((age - 0.5) / 0.62))
     return { active: true, reach, pull }
   }
 
@@ -533,36 +539,17 @@ void main() {
       },
       heightRatio = 1,
     ) => {
-      const image = new Image()
-      // WXT serves these assets from the dev server rather than the extension origin.
-      image.crossOrigin = 'anonymous'
-      pendingImages.add(image)
-      image.onload = () => {
-        pendingImages.delete(image)
-        if (isDisposed()) return
-        let sprite: TexImageSource = image
-        if (image.naturalWidth !== size || image.naturalHeight !== size * heightRatio) {
-          const canvas = document.createElement('canvas')
-          canvas.width = size
-          canvas.height = size * heightRatio
-          canvas.getContext('2d')!.drawImage(image, 0, 0, canvas.width, canvas.height)
-          sprite = canvas
-        }
-        gl.activeTexture(unit)
-        gl.bindTexture(gl.TEXTURE_2D, targetTexture)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sprite)
-        gl.generateMipmap(gl.TEXTURE_2D)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-        onLoad()
-      }
-      image.onerror = () => {
-        pendingImages.delete(image)
-        if (!isDisposed()) console.warn('草地人物素材加载失败：' + path)
-      }
-      image.src = path
+      loadWebGLImageTexture(gl, {
+        url: path,
+        texture: targetTexture,
+        pendingImages,
+        isDisposed,
+        unit,
+        size: { width: size, height: size * heightRatio },
+        minFilter: gl.LINEAR,
+        onLoad,
+        onError: () => console.warn('草地人物素材加载失败：' + path),
+      })
     }
     loadSprite(assets.boy, gl.TEXTURE4, texture)
     loadSprite(
@@ -818,19 +805,11 @@ void main() {
           ground.line[0] *= -1
           for (const contact of ground.contacts) contact[0] *= -1
         }
-        const state = {
-          time,
+        const state: BoyState = {
           position: { ...position },
           home: { ...(home || target) },
           layout: signature,
           routeTarget: trip ? trip.to : target,
-          kite: { x: position.x + kx * s, y: position.y + ky * s },
-          ...activity,
-          wind: runWind,
-          ground,
-          tug,
-          linePull,
-          kiteReaction: { ...kiteReaction },
         }
         if (!visible) return { state }
         const k = resolution.scale,
@@ -918,17 +897,6 @@ void main() {
         gl.uniform1f(shader.uniforms.uScale!, k)
         gl.uniform1f(shader.uniforms.uTime!, time)
         gl.uniform1f(shader.uniforms.uRunWind!, runWind)
-        const regions: [Vec4[], Vec4[]] = [
-          [
-            [-70, 25, 185, 230],
-            [105, 140, 612, 610],
-          ],
-          [
-            [-90, -110, 116, 90],
-            [12, -35, 205, 260],
-            [12, 65, 514, 476],
-          ],
-        ]
         try {
           for (let i = 0; i < 2; i++) {
             gl.framebufferTexture2D(
@@ -944,7 +912,7 @@ void main() {
             gl.uniform1f(shader.uniforms.uShadow!, i === 0 ? 1 : 0)
             gl.enable(gl.SCISSOR_TEST)
             // 空白处不执行人物着色器；重叠小块直接覆盖同一结果，不会叠深。
-            for (const [x0, y0, x1, y1] of regions[i]!) {
+            for (const [x0, y0, x1, y1] of BOY_DRAW_REGIONS[i]!) {
               const l = Math.max(0, Math.floor((position.x + x0 * s) * k) - left - 2)
               const r = Math.min(width, Math.ceil((position.x + x1 * s) * k) - left + 2)
               const t = Math.max(0, Math.floor((position.y + y0 * s) * k) - top - 2)
@@ -1088,30 +1056,19 @@ void main() {
       previousTime: number | null = null
     const loadCat = (source: string) => {
       const cat = { texture: gl.createTexture(), ready: false }
-      const image = new Image()
-      image.crossOrigin = 'anonymous'
-      pendingImages.add(image)
-      image.onload = () => {
-        pendingImages.delete(image)
-        if (isDisposed()) return
-        const sprite = document.createElement('canvas')
-        sprite.width = sprite.height = 384
-        sprite.getContext('2d')!.drawImage(image, 0, 0, 384, 384)
-        gl.activeTexture(gl.TEXTURE8)
-        gl.bindTexture(gl.TEXTURE_2D, cat.texture)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sprite)
-        gl.generateMipmap(gl.TEXTURE_2D)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-        cat.ready = true
-      }
-      image.onerror = () => {
-        pendingImages.delete(image)
-        if (!isDisposed()) console.warn('草地小猫素材加载失败')
-      }
-      image.src = source
+      loadWebGLImageTexture(gl, {
+        url: source,
+        texture: cat.texture,
+        pendingImages,
+        isDisposed,
+        unit: gl.TEXTURE8,
+        size: { width: 384, height: 384 },
+        minFilter: gl.LINEAR_MIPMAP_LINEAR,
+        onLoad: () => {
+          cat.ready = true
+        },
+        onError: () => console.warn('草地小猫素材加载失败'),
+      })
       return cat
     }
     return {

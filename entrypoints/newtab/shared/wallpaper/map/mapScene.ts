@@ -1,5 +1,6 @@
 import { createExtensionWorker } from '@/shared/worker'
 
+import { sampleGrid } from '../dynamic/math'
 import { limitCanvasScale } from '../dynamic/viewport'
 
 import { createCoastAnimation } from './coastAnimation'
@@ -13,21 +14,10 @@ import { createMapMotion } from './paint'
 // the WebGL transition layer is not created.
 const createFieldVisibility = (field: MapField) => {
   const { values, cols, rows, step } = field
-  const sample = (x: number, y: number) => {
-    const fx = Math.max(0, Math.min(cols - 1.001, x / step))
-    const fy = Math.max(0, Math.min(rows - 1.001, y / step))
-    const ix = Math.floor(fx),
-      iy = Math.floor(fy),
-      tx = fx - ix,
-      ty = fy - iy,
-      i = iy * cols + ix
-    return (
-      (values[i]! * (1 - tx) + values[i + 1]! * tx) * (1 - ty) +
-      (values[i + cols]! * (1 - tx) + values[i + cols + 1]! * tx) * ty
-    )
+  return (p: { x: number; y: number }, water: boolean) => {
+    const distance = sampleGrid(values, cols, rows, step, p.x, p.y)
+    return Math.max(0, Math.min(1, (water ? -distance : distance) / 8))
   }
-  return (p: { x: number; y: number }, water: boolean) =>
-    Math.max(0, Math.min(1, (water ? -sample(p.x, p.y) : sample(p.x, p.y)) / 8))
 }
 
 // Static geography is uploaded only when it changes. The transparent animation

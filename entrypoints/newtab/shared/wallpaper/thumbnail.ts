@@ -8,8 +8,6 @@ export async function readWallpaperMetadata(
   const element = video ? document.createElement('video') : new Image()
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
-    // 媒体元素只加载本次创建的 Blob URL。
-    if (!url.startsWith('blob:')) throw new Error('Invalid media URL')
     await new Promise<void>((resolve, reject) => {
       timer = setTimeout(() => reject(new Error('Media metadata timed out')), 15000)
       const loaded = () => {

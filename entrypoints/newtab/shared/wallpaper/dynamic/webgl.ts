@@ -104,3 +104,88 @@ export function createNoiseTexture(
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT)
   return noise
 }
+
+export function loadWebGLImageTexture(
+  gl: WebGL2RenderingContext,
+  options: {
+    url: string
+    texture: WebGLTexture | null
+    pendingImages: Set<HTMLImageElement>
+    isDisposed: () => boolean
+    unit?: number
+    size?: { width: number; height: number }
+    clampToMaxTextureSize?: boolean
+    minFilter?: number
+    restoreBinding?: boolean
+    onLoad?: () => void
+    onError?: () => void
+  },
+) {
+  const image = new Image()
+  // WXT serves these assets from the dev server rather than the extension origin.
+  image.crossOrigin = 'anonymous'
+  options.pendingImages.add(image)
+  image.onload = () => {
+    options.pendingImages.delete(image)
+    image.onload = null
+    image.onerror = null
+    if (options.isDisposed()) return
+
+    let targetWidth = image.naturalWidth
+    let targetHeight = image.naturalHeight
+    if (options.size) {
+      targetWidth = options.size.width
+      targetHeight = options.size.height
+    } else if (options.clampToMaxTextureSize) {
+      const limit = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
+      if (targetWidth > limit || targetHeight > limit) {
+        const scale = Math.min(limit / targetWidth, limit / targetHeight)
+        targetWidth = Math.max(1, Math.floor(targetWidth * scale))
+        targetHeight = Math.max(1, Math.floor(targetHeight * scale))
+      }
+    }
+
+    let source: TexImageSource = image
+    if (targetWidth !== image.naturalWidth || targetHeight !== image.naturalHeight) {
+      const canvas = document.createElement('canvas')
+      canvas.width = targetWidth
+      canvas.height = targetHeight
+      const ctx = canvas.getContext('2d')
+      if (!ctx) throw new Error('Could not resize texture image')
+      ctx.drawImage(image, 0, 0, targetWidth, targetHeight)
+      source = canvas
+    }
+
+    const previousUnit =
+      options.restoreBinding && options.unit !== undefined
+        ? (gl.getParameter(gl.ACTIVE_TEXTURE) as number)
+        : undefined
+    if (options.unit !== undefined) gl.activeTexture(options.unit)
+    const previousTexture = options.restoreBinding
+      ? (gl.getParameter(gl.TEXTURE_BINDING_2D) as WebGLTexture | null)
+      : null
+    gl.bindTexture(gl.TEXTURE_2D, options.texture)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source)
+    gl.generateMipmap(gl.TEXTURE_2D)
+    gl.texParameteri(
+      gl.TEXTURE_2D,
+      gl.TEXTURE_MIN_FILTER,
+      options.minFilter ?? gl.LINEAR_MIPMAP_LINEAR,
+    )
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+    if (options.restoreBinding) {
+      gl.bindTexture(gl.TEXTURE_2D, previousTexture)
+      if (previousUnit !== undefined) gl.activeTexture(previousUnit)
+    }
+    options.onLoad?.()
+  }
+  image.onerror = () => {
+    options.pendingImages.delete(image)
+    image.onload = null
+    image.onerror = null
+    if (!options.isDisposed()) options.onError?.()
+  }
+  image.src = options.url
+}

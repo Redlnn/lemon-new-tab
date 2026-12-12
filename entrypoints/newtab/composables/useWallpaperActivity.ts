@@ -55,10 +55,7 @@ export function useWallpaperActivity() {
 
   return computed(
     () =>
-      (visibility.value === 'visible' || !settings.background.pauseWhenHidden) &&
-      (!settings.background.pauseWhenHidden ||
-        visibility.value !== 'visible' ||
-        !settings.background.pauseOnBlur ||
-        windowFocused.value),
+      !settings.background.pauseWhenHidden ||
+      (visibility.value === 'visible' && (!settings.background.pauseOnBlur || windowFocused.value)),
   )
 }
