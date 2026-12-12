@@ -411,6 +411,9 @@ export function useQuickLinkDndSession(options: {
           source,
           moveTarget,
         })
+        if (source.origin === 'top-sites' && changed) {
+          ElMessage.success(t('quickLinks.pinnedByDrag'))
+        }
         await options.onPersisted(source, changed)
       } catch (error) {
         console.error(`[${options.source}] Failed to persist drag order:`, error)

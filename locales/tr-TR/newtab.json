@@ -284,6 +284,7 @@
     "moveLeft": "Sola taşı",
     "moveRight": "Sağa taşı",
     "pin": "Sabitle",
+    "pinnedByDrag": "Hızlı Bağlantılara sabitlendi.",
     "remove": "Kaldır",
     "removeMessage": "Bağlantı kaldırıldı.",
     "fetchingFavicon": "Arka planda simge alınıyor..."

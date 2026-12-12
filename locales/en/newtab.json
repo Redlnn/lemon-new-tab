@@ -284,6 +284,7 @@
     "moveLeft": "Move left",
     "moveRight": "Move right",
     "pin": "Pin",
+    "pinnedByDrag": "Pinned to Quick Links.",
     "remove": "Remove",
     "removeMessage": "Link removed.",
     "fetchingFavicon": "Fetching icon in background..."

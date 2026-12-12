@@ -284,6 +284,7 @@
     "moveLeft": "左移",
     "moveRight": "右移",
     "pin": "釘選",
+    "pinnedByDrag": "已釘選至快速連結",
     "remove": "移除",
     "removeMessage": "已移除此連結",
     "fetchingFavicon": "正在後台獲取圖示..."
