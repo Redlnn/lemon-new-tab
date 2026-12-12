@@ -12,7 +12,6 @@
 html {
   text-autospace: normal;
   background-color: var(--el-bg-color-page);
-  text-rendering: geometricPrecision;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -21,17 +20,8 @@ html {
 :root {
   color-scheme: light dark;
 
-  /* 旧浏览器 fallback */
-  --app-vh: 100vh;
-  --app-vw: 100vw;
-}
-
-/* 支持新视口单位的浏览器覆盖 */
-@supports (height: 100dvh) {
-  :root {
-    --app-vh: 100dvh;
-    --app-vw: 100dvw;
-  }
+  --app-vh: 100dvh;
+  --app-vw: 100dvw;
 }
 
 html,
@@ -133,10 +123,6 @@ html.launchpad-no-blur {
 }
 
 .noselect {
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  -ms-user-select: none;
-  -khtml-user-select: none;
   user-select: none;
 }
 

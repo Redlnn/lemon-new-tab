@@ -174,7 +174,6 @@ async function copyToClipboard() {
   color: var(--yiyan-color);
   text-align: center;
   border-radius: var(--yiyan-border-radius, 20px);
-  transition: bottom var(--el-transition-duration-fast) ease;
   transition:
     background-color var(--el-transition-duration-fast) ease,
     backdrop-filter var(--el-transition-duration-fast) ease,

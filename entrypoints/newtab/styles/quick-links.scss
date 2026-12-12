@@ -165,10 +165,6 @@
       }
     }
 
-    &:not(&--disabled):hover &--opacity {
-      background-color: var(--le-bg-color-overlay-quick-links-hover);
-    }
-
     &--disabled {
       color: color-mix(in oklch, var(--el-text-color-primary), transparent 60%);
       cursor: not-allowed;
@@ -360,7 +356,7 @@
           width: var(--icon_size);
           height: var(--icon_size);
           color: var(--el-text-color-regular);
-          background: var(--el-fill-color-darker);
+          background: var(--quick-links-icon-background);
           border: solid 1px rgb(255 255 255 / 10%);
           border-radius: var(--icon_border_radius, 50%);
           transition:
@@ -385,14 +381,6 @@
 
           .quick-links__item:hover &--opacity {
             background: var(--le-bg-color-overlay-quick-links-hover);
-          }
-
-          &:not(.quick-links__icon--opacity) {
-            background: var(--quick-links-icon-background);
-          }
-
-          .quick-links__item:hover &:not(.quick-links__icon--opacity) {
-            background: var(--quick-links-icon-hover-background);
           }
 
           /* stylelint-disable-next-line no-descending-specificity */
@@ -593,10 +581,6 @@ html.light .quick-links {
   min-width: 100%;
   touch-action: manipulation;
 
-  &--dragging {
-    opacity: 0.35;
-  }
-
   &--drop-target > .quick-links__item,
   &--drop-target > .launchpad-item {
     background-color: color-mix(in srgb, var(--el-color-primary), transparent 82%);
@@ -610,12 +594,6 @@ html.light .quick-links {
 
 .quick-link-dnd-drop-target {
   min-width: 0;
-
-  &--active {
-    outline: 1px solid color-mix(in srgb, var(--el-color-primary), transparent 45%);
-    outline-offset: 4px;
-    border-radius: var(--le-radius-medium);
-  }
 }
 
 .quick-links__category-groups .quick-link-dnd-sortable {
@@ -678,22 +656,5 @@ html.light .quick-links {
     font-size: var(--el-font-size-extra-small);
     color: var(--el-text-color-primary);
     white-space: nowrap;
-  }
-
-  &--dock {
-    min-width: 44px;
-    max-width: 64px;
-    padding: 4px;
-    border-radius: var(--le-radius-inner);
-
-    .quick-link-dnd-overlay__icon {
-      width: 34px;
-      height: 34px;
-      margin-bottom: 0;
-    }
-
-    .quick-link-dnd-overlay__title {
-      display: none;
-    }
   }
 }
