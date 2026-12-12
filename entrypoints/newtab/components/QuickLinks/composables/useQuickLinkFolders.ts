@@ -42,6 +42,12 @@ export function useQuickLinkFolders(sites: () => QuickLink[]) {
       : store.currentFolderOrder.filter((k) => k !== topSitesFolderKey),
   )
   const positions = computed(() => new Map(visibleOrder.value.map((key, i) => [key, i])))
+  const rootItemCount = computed(
+    () =>
+      (store.getGroup(DEFAULT_QUICK_LINK_GROUP_ID)?.items.length ?? 0) +
+      folders.value.length +
+      (settings.quickLinks.topSitesFolder ? 0 : sites().length),
+  )
   async function move(key: string, slot: number) {
     const keys = visibleOrder.value
     const from = positions.value.get(key)
@@ -59,5 +65,5 @@ export function useQuickLinkFolders(sites: () => QuickLink[]) {
       ElMessage.error(t('quickLinks.reorderFailed'))
     }
   }
-  return { folder, folders, visibleOrder, positions, move }
+  return { folder, folders, visibleOrder, positions, rootItemCount, move }
 }

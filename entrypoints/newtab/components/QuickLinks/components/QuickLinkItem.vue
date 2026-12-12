@@ -3,17 +3,17 @@ import { OnLongPress } from '@vueuse/components'
 
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 
-import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { isTouchEvent } from '@newtab/shared/touch'
 
+import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayItems'
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
+import { tryOpenBuiltInApp } from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
-import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
 
 const props = defineProps<{
   item: QuickLinkViewItem
@@ -32,7 +32,6 @@ const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLink
   () => props.item,
 )
 const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
-const appId = computed(() => resolveBuiltInAppId(props.item))
 
 const longPressProps = {
   as: 'a',
@@ -47,9 +46,7 @@ function openLink(event: MouseEvent) {
     emit('edit', event, props.item.id)
     return
   }
-  if (!appId.value) return
-  event.preventDefault()
-  dialogs.open(appId.value)
+  tryOpenBuiltInApp(event, props.item, dialogs.open)
 }
 
 function openFocusedLink(event: KeyboardEvent) {

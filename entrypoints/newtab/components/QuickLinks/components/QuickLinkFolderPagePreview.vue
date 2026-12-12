@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { QuickLinkGroup } from '@/shared/quickLinks'
 
-import type { QuickLinkDisplayItem } from '../composables/quickLinkDisplayItems'
+import type {
+  QuickLinkDisplayItem,
+  QuickLinkItemPresentation,
+} from '../composables/quickLinkDisplayItems'
 
 import AddQuickLink from './AddQuickLink.vue'
-import FolderPreview from './FolderPreview.vue'
+import FolderIconTile from './FolderIconTile.vue'
 import QuickLinkItem from './QuickLinkItem.vue'
-import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
 
 defineProps<{
   entries: (
@@ -21,25 +23,7 @@ defineProps<{
   <template v-for="(entry, index) in entries" :key="index">
     <quick-link-item v-if="entry.kind === 'link'" :item="entry.item" :presentation="presentation" />
     <div v-else-if="entry.kind === 'folder'" class="quick-folders__item quick-links__item">
-      <span class="quick-links__item-link">
-        <span
-          class="quick-links__icon-container"
-          :style="{ marginBottom: presentation.iconTitleGap }"
-        >
-          <span
-            class="quick-links__icon"
-            :class="[presentation.iconClass, { border: presentation.iconBorder }]"
-            ><folder-preview class="quick-folders__preview" :items="entry.folder.items"
-          /></span>
-        </span>
-        <el-text
-          v-if="presentation.showTitle"
-          truncated
-          class="quick-links__title"
-          :style="{ width: presentation.titleWidth }"
-          >{{ entry.folder.name }}</el-text
-        >
-      </span>
+      <folder-icon-tile :folder="entry.folder" :presentation="presentation" />
     </div>
     <add-quick-link v-else :presentation="presentation" :tabindex="false" />
   </template>

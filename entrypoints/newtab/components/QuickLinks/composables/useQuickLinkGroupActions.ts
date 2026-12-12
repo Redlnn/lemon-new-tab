@@ -1,3 +1,5 @@
+import { useTranslation } from 'i18next-vue'
+
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -5,15 +7,11 @@ import {
 } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
+import type QuickLinkGroupName from '../components/QuickLinkGroupName.vue'
 import { pinQuickLink } from '../utils/quickLink'
 
 type GroupSelectDialog = {
   open: (options?: { title?: string; currentGroupId?: string }) => Promise<string | null>
-}
-
-type Translate = {
-  (key: string): string
-  (key: string, options: Record<string, unknown>): string
 }
 
 export type QuickLinkGroupActionItem = {
@@ -28,11 +26,17 @@ export type QuickLinkGroupActionItem = {
 export function useQuickLinkGroupActions(options: {
   groupSelectDialogRef: Ref<GroupSelectDialog | undefined | null>
   refresh: () => Promise<void>
-  t: Translate
   afterDelete?: () => void
 }) {
+  const { t } = useTranslation()
   const quickLinksStore = useQuickLinksStore()
   const settings = useSettingsStore()
+
+  const groupNameRefs = new Map<string, InstanceType<typeof QuickLinkGroupName>>()
+  const setGroupNameRef = (groupId: string, el: unknown) => {
+    if (el) groupNameRefs.set(groupId, el as InstanceType<typeof QuickLinkGroupName>)
+    else groupNameRefs.delete(groupId)
+  }
 
   const openGroupSelectDialog = async (dialogOptions?: {
     title?: string
@@ -48,7 +52,7 @@ export function useQuickLinkGroupActions(options: {
     }
 
     const groupId = await openGroupSelectDialog({
-      title: options.t(
+      title: t(
         settings.quickLinks.folderView
           ? 'quickLinks.folders.selectPinTarget'
           : 'quickLinks.groups.selectPinTarget',
@@ -72,7 +76,7 @@ export function useQuickLinkGroupActions(options: {
       quickLinksStore.getQuickLink({ groupId: item.groupId, index: item.originalIndex })?.id
     if (!id) return
     const groupId = await openGroupSelectDialog({
-      title: options.t(
+      title: t(
         settings.quickLinks.folderView
           ? 'quickLinks.folders.selectMoveTarget'
           : 'quickLinks.groups.selectMoveTarget',
@@ -91,23 +95,66 @@ export function useQuickLinkGroupActions(options: {
     await options.refresh()
   }
 
+  const moveGroupToIndex = async (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex) return
+    const ids = quickLinksStore.groups.map((group) => group.id)
+    const [id] = ids.splice(fromIndex, 1)
+    if (!id) return
+    ids.splice(Math.max(0, Math.min(toIndex, ids.length)), 0, id)
+    if (await quickLinksStore.reorderGroups(ids)) {
+      await options.refresh()
+    }
+  }
+
+  const moveGroupByOffset = async (
+    groupId: string,
+    direction: number,
+    visibleGroups: readonly QuickLinkGroup[] = quickLinksStore.groups,
+  ) => {
+    const index = visibleGroups.findIndex((group) => group.id === groupId)
+    const neighbour = index >= 0 ? visibleGroups[index + direction] : undefined
+    if (!neighbour) return
+    const changed = await quickLinksStore.reorderGroups(
+      quickLinksStore.groups.map((group) =>
+        group.id === groupId ? neighbour.id : group.id === neighbour.id ? groupId : group.id,
+      ),
+    )
+    if (changed) await options.refresh()
+  }
+
+  const createGroupInline = async (callbacks?: {
+    onFolderCreated?: (groupId: string) => Promise<void> | void
+    onGroupCreated?: (groupId: string) => void
+  }) => {
+    const group = await quickLinksStore.createGroup('')
+    if (callbacks?.onFolderCreated) {
+      await callbacks.onFolderCreated(group.id)
+      await options.refresh()
+      return group
+    }
+    await options.refresh()
+    callbacks?.onGroupCreated?.(group.id)
+    nextTick(() => groupNameRefs.get(group.id)?.beginEdit())
+    return group
+  }
+
   const confirmDeleteGroup = async (group: QuickLinkGroup) => {
     if (group.id === DEFAULT_QUICK_LINK_GROUP_ID) {
-      ElMessage.warning(options.t('quickLinks.groups.defaultDeleteBlocked'))
+      ElMessage.warning(t('quickLinks.groups.defaultDeleteBlocked'))
       return
     }
     try {
       await ElMessageBox.confirm(
-        options.t(
+        t(
           settings.quickLinks.folderView
             ? 'quickLinks.folders.deleteConfirm'
             : 'quickLinks.groups.deleteConfirm',
           { name: group.name },
         ),
-        options.t('common.warning'),
+        t('common.warning'),
         {
-          confirmButtonText: options.t('common.delete'),
-          cancelButtonText: options.t('common.cancel'),
+          confirmButtonText: t('common.delete'),
+          cancelButtonText: t('common.cancel'),
           type: 'warning',
         },
       )
@@ -120,9 +167,14 @@ export function useQuickLinkGroupActions(options: {
   }
 
   return {
+    groupNameRefs,
+    setGroupNameRef,
     pinToGroup,
     moveToGroup,
     renameGroup,
+    moveGroupToIndex,
+    moveGroupByOffset,
+    createGroupInline,
     confirmDeleteGroup,
   }
 }

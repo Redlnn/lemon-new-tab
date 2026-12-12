@@ -3,8 +3,7 @@ import { useRafFn, useSwipe, useTimeoutFn } from '@vueuse/core'
 const ANIMATION_DURATION = 300 // ms
 
 export function useQuickLinksPagination(
-  totalItems: Ref<number>,
-  itemsPerPage: Ref<number>,
+  pageCount: Ref<number>,
   allowLoop: Ref<boolean> | ComputedRef<boolean> = ref(false),
 ) {
   const currentPage = ref(0)
@@ -19,13 +18,7 @@ export function useQuickLinksPagination(
     transitionVersion++
   })
 
-  const totalPages = computed(() => {
-    // 防止除以 0 导致 Infinity
-    if (itemsPerPage.value <= 0) {
-      return 1
-    }
-    return Math.max(1, Math.ceil(totalItems.value / itemsPerPage.value))
-  })
+  const totalPages = computed(() => Math.max(1, pageCount.value))
 
   // 是否显示分页组件
   const showPagination = computed(() => totalPages.value > 1)
@@ -188,8 +181,6 @@ export function useQuickLinksPagination(
     }
 
     watch(transX, () => {
-      if (transX.value === undefined) return
-
       updateTransform(
         prevPageRef,
         transX.value ? `translateX(calc(-100% + ${transX.value}px))` : '',

@@ -16,7 +16,7 @@ import { useTranslation } from 'i18next-vue'
 import Apps24Regular from '~icons/fluent/apps-24-regular'
 import AddRound from '~icons/ic/round-add'
 
-import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
+import type { BuiltInAppId } from '@/shared/builtinApps'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
@@ -34,6 +34,7 @@ import type { CtxQuickLinkItem } from './composables/useQuickLinkContextMenu'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
 import { useDockLayout } from './composables/useQuickLinksLayout'
 import { mergeTopSites } from './composables/useTopSitesMerge'
+import { tryOpenBuiltInApp } from './utils/quickLink'
 import { rawTopSites } from './utils/topSites'
 
 const Launchpad = defineAsyncComponent(() => import('./Launchpad.vue'))
@@ -49,10 +50,7 @@ const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
 
 function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
-  const appId = resolveBuiltInAppId(item)
-  if (!appId) return
-  event.preventDefault()
-  dialogs.open(appId)
+  tryOpenBuiltInApp(event, item, dialogs.open)
 }
 
 const perf = usePerfClasses(() => settings.perf.quickLinks)
@@ -62,6 +60,16 @@ const popperClass = perf('quick-links__menu-popper')
 const dockClass = perf('dock')
 const tooltipClass = perf('dock-tooltip')
 const dockTooltipClass = computed(() => `noselect ${tooltipClass.value}`)
+const dockTooltipProps = computed(() => ({
+  placement: 'top' as const,
+  effect: 'light' as const,
+  hideAfter: 0,
+  showArrow: false,
+  enterable: false,
+  disabled: isUsingTouch.value,
+  transition: 'none',
+  popperClass: dockTooltipClass.value,
+}))
 
 const { maxFitCols } = useDockLayout()
 
@@ -204,7 +212,6 @@ function cacheNaturalCenters(): void {
     dockRef.value?.querySelectorAll<HTMLElement>(':scope > .dock-item, :scope > .dock-gap') ?? [],
   )
   naturalCenters = scalableEls.map((el) => {
-    if (!el) return 0
     const { left, width } = el.getBoundingClientRect()
     return left + width / 2
   })
@@ -223,11 +230,13 @@ function scaleCurve(curveCentreX: number, itemCentreX: number): number {
 function updateScales(clientX: number | null): void {
   const els = scalableEls
   for (let i = 0; i < els.length; i++) {
-    const el = els[i]
-    if (!el) continue
+    const el = els[i]!
     // 优先使用缓存的自然中心点，保证波形形状不随元素大小变化
-    const center =
-      naturalCenters[i] ?? el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2
+    let center = naturalCenters[i]
+    if (center === undefined) {
+      const { left, width } = el.getBoundingClientRect()
+      center = left + width / 2
+    }
     const scale = clientX === null ? MIN_SCALE : scaleCurve(clientX, center)
     el.style.setProperty('--scale', String(scale))
   }
@@ -257,7 +266,6 @@ const { start: measureDockAfterTransition } = useTimeoutFn(measureDockScaleLayou
 async function refreshDockScaleLayout() {
   await nextTick()
   if (!dockRef.value) return
-  measureDockScaleLayout()
   measureDockNextFrame()
   measureDockAfterTransition()
 }
@@ -358,11 +366,11 @@ function onItemLongPress(
   }
 }
 
-const { pinToGroup, moveToGroup, confirmDeleteGroup } = useQuickLinkGroupActions({
-  groupSelectDialogRef,
-  refresh: refreshDebounced,
-  t,
-})
+const { pinToGroup, moveToGroup, moveGroupByOffset, confirmDeleteGroup } =
+  useQuickLinkGroupActions({
+    groupSelectDialogRef,
+    refresh: refreshDebounced,
+  })
 
 function getDockQuickLinkCount(groupId = dockGroupId.value) {
   if (!settings.quickLinks.grouping) return quickLinksStore.items.length
@@ -422,14 +430,7 @@ function toggleLaunchpad() {
 }
 
 function moveFolder(group: (typeof folderGroups.value)[number], direction: number) {
-  const neighbour =
-    folderGroups.value[folderGroups.value.findIndex((g) => g.id === group.id) + direction]
-  if (!neighbour) return
-  return quickLinksStore.reorderGroups(
-    quickLinksStore.groups.map((g) =>
-      g.id === group.id ? neighbour.id : g.id === neighbour.id ? group.id : g.id,
-    ),
-  )
+  return moveGroupByOffset(group.id, direction, folderGroups.value)
 }
 defineExpose({ refresh, toggleLaunchpad })
 </script>
@@ -465,17 +466,7 @@ defineExpose({ refresh, toggleLaunchpad })
     >
       <!-- 启动台固定入口 -->
       <template v-if="settings.dock.launchpad.enabled">
-        <el-tooltip
-          :content="t('dock.launchpad.title')"
-          placement="top"
-          effect="light"
-          :hide-after="0"
-          :show-arrow="false"
-          :enterable="false"
-          :disabled="isUsingTouch"
-          transition="none"
-          :popper-class="dockTooltipClass"
-        >
+        <el-tooltip v-bind="dockTooltipProps" :content="t('dock.launchpad.title')">
           <div
             role="button"
             tabindex="0"
@@ -494,17 +485,7 @@ defineExpose({ refresh, toggleLaunchpad })
         ></div>
       </template>
       <template v-for="(item, idx) in visibleQuickLinksData" :key="item.id ?? item.url">
-        <el-tooltip
-          :content="item.title"
-          placement="top"
-          effect="light"
-          :hide-after="0"
-          :show-arrow="false"
-          :enterable="false"
-          :disabled="isUsingTouch"
-          transition="none"
-          :popper-class="dockTooltipClass"
-        >
+        <el-tooltip v-bind="dockTooltipProps" :content="item.title">
           <a
             class="dock-item"
             draggable="false"
@@ -537,7 +518,6 @@ defineExpose({ refresh, toggleLaunchpad })
           :group="group"
           @folder-menu="folderMenu?.open($event, group)"
           :popper-class="dockTooltipClass"
-          @open-item="openBuiltInItem"
           @item-menu="(event, item, index) => openDockItemMenu(event, item, true, index, group.id)"
           @add="openAddQuickLink(group.id, true)"
           @show="onFolderShow(group.id)"
@@ -558,17 +538,7 @@ defineExpose({ refresh, toggleLaunchpad })
         <div class="dock-gap"></div>
       </template>
       <template v-for="(item, j) in visibleTopSites" :key="`top-${j}`">
-        <el-tooltip
-          :content="item.title"
-          placement="top"
-          effect="light"
-          :hide-after="0"
-          :show-arrow="false"
-          :enterable="false"
-          :disabled="isUsingTouch"
-          transition="none"
-          :popper-class="dockTooltipClass"
-        >
+        <el-tooltip v-bind="dockTooltipProps" :content="item.title">
           <OnLongPress
             as="a"
             class="dock-item"

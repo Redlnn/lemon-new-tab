@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { OnLongPress } from '@vueuse/components'
-
 import { useTranslation } from 'i18next-vue'
 
 import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
-import { isTouchEvent } from '@newtab/shared/touch'
-
-import FolderLinkContent from './FolderLinkContent.vue'
+import FolderLink from './FolderLink.vue'
 import FolderPanelHeader from './FolderPanelHeader.vue'
 import FolderPreview from './FolderPreview.vue'
 
@@ -18,7 +14,6 @@ defineProps<{
 }>()
 const emit = defineEmits<{
   folderMenu: [event: MouseEvent]
-  openItem: [event: MouseEvent, item: QuickLink]
   itemMenu: [event: MouseEvent | PointerEvent, item: QuickLink, index: number]
   add: []
   show: []
@@ -44,15 +39,6 @@ function close() {
 function addLink() {
   visible.value = false
   emit('add')
-}
-
-function openItem(event: MouseEvent, item: QuickLink) {
-  visible.value = false
-  emit('openItem', event, item)
-}
-
-function onLongPress(event: PointerEvent, item: QuickLink, index: number) {
-  if (isTouchEvent(event)) emit('itemMenu', event, item, index)
 }
 </script>
 
@@ -108,22 +94,15 @@ function onLongPress(event: PointerEvent, item: QuickLink, index: number) {
         wrap-class="dock-folder-panel__scroll"
         view-class="dock-folder-panel__grid"
       >
-        <OnLongPress
+        <folder-link
           v-for="(item, index) in group.items"
           :key="item.id ?? item.url"
-          as="a"
-          class="dock-folder-panel__link"
-          draggable="false"
-          :href="item.url"
-          :target="settings.dock.openInNewTab ? '_blank' : '_self'"
-          :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
-          :title="item.title"
-          @click="openItem($event, item)"
-          @contextmenu.stop.prevent="emit('itemMenu', $event, item, index)"
-          @trigger="onLongPress($event, item, index)"
-        >
-          <folder-link-content :item="item" />
-        </OnLongPress>
+          :item="item"
+          :open-in-new-tab="settings.dock.openInNewTab"
+          touch-menu
+          @open="visible = false"
+          @menu="(event, target) => emit('itemMenu', event, target, index)"
+        />
       </el-scrollbar>
       <p v-else class="dock-folder-panel__empty">{{ t('quickLinks.folders.empty') }}</p>
     </div>

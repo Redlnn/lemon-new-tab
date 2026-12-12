@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { onKeyStroke, useDebounceFn, useElementSize, useSwipe, useWindowSize } from '@vueuse/core'
-
 import {
-  DragDropProvider,
-  DragOverlay,
-  type DragEndEvent,
-  type DragMoveEvent,
-  type DragOverEvent,
-  type DragStartEvent,
-} from '@dnd-kit/vue'
+  createReusableTemplate,
+  onKeyStroke,
+  useDebounceFn,
+  useElementSize,
+  useSwipe,
+  useWindowSize,
+} from '@vueuse/core'
+
+import { DragDropProvider } from '@dnd-kit/vue'
 import ElFocusTrap from 'element-plus/es/components/focus-trap/src/focus-trap.mjs'
 import { useTranslation } from 'i18next-vue'
 import SearchOutlined from '~icons/ant-design/search-outlined'
@@ -21,7 +21,6 @@ import AddRound from '~icons/ic/round-add'
 import DeleteRound from '~icons/ic/round-delete'
 import SettingsRound from '~icons/ic/round-settings'
 
-import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -36,7 +35,6 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
 
-import BatchRemoveButton from './components/BatchRemoveButton.vue'
 import FolderLink from './components/FolderLink.vue'
 import LaunchpadLink from './components/LaunchpadLink.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
@@ -55,29 +53,32 @@ import {
   buildTopSiteDisplayItems,
 } from './composables/quickLinkDisplayItems'
 import type { QuickLinkViewItem } from './composables/quickLinksViewModel'
-import { useGroupNameRefs } from './composables/useGroupNameRefs'
 import { useQuickLinkBatchEdit } from './composables/useQuickLinkBatchEdit'
 import {
   FLAT_QUICK_LINK_DND_GROUP_ID,
   TOP_SITES_DND_GROUP_ID,
-  createDelayedTargetSwitch,
-  getDndData,
-  getPointerClientPoint,
-  getSortableMoveState,
+  buildQuickLinkDndData,
   virtualQuickLinkDndSensors,
-  persistQuickLinkDndMove,
   quickLinkContainerDndId,
   quickLinkDndId,
   resolveQuickLinkMoveTarget,
   resolveStoreIndexFromSortableIndex,
-  toQuickLinkDisplayItem,
+  scheduleEdgeHoverPageSwitch,
+  useQuickLinkDndSession,
   type QuickLinkDndData,
+  type SortableMoveState,
 } from './composables/useQuickLinkDnd'
 import { useQuickLinkFolders } from './composables/useQuickLinkFolders'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
 import { useQuickLinkTopSites } from './composables/useTopSitesMerge'
 import { useVirtualQuickLinkDnd, virtualItemKey } from './composables/useVirtualQuickLinkDnd'
+import { isQuickLinkEscapeBlocked } from './utils/quickLink'
 import { getTopSites } from './utils/topSites'
+
+const [DefineAddTile, ReuseAddTile] = createReusableTemplate<{
+  groupId?: string
+  showTitle?: boolean
+}>()
 
 const refreshDebounced = useDebounceFn(refresh, 100)
 const {
@@ -98,13 +99,6 @@ const { t } = useTranslation()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
 
-function openLaunchpadItem(event: MouseEvent, item: QuickLinkViewItem) {
-  if (!item.appId && editBatchLink(event, item.id)) return
-  const appId = resolveBuiltInAppId(item)
-  if (!appId) return
-  event.preventDefault()
-  dialogs.open(appId)
-}
 const quickLinksBlurEnabled = computed(
   () =>
     settings.perf.quickLinks.transparent &&
@@ -167,18 +161,8 @@ const pageSize = computed(() => COLS.value * ROWS.value)
 const allItems = computed(() => buildQuickLinkDisplayItems(quickLinks.value, topSites.value))
 const userGroups = computed(() => (settings.quickLinks.grouping ? quickLinksStore.groups : []))
 const topSitesItems = computed(() => buildTopSiteDisplayItems(topSites.value))
-const searchTextIndex = computed(() => {
-  const index = new Map<string, string>()
-  for (const item of [...quickLinks.value, ...topSites.value]) {
-    const title = item.title || ''
-    if (!index.has(title)) index.set(title, title.toLowerCase())
-    if (!index.has(item.url)) index.set(item.url, item.url.toLowerCase())
-  }
-  return index
-})
 const matchesQuery = (item: { title: string; url: string }, q: string) =>
-  searchTextIndex.value.get(item.title)!.includes(q) ||
-  searchTextIndex.value.get(item.url)!.includes(q)
+  item.title.toLowerCase().includes(q) || item.url.toLowerCase().includes(q)
 
 const filteredTopSitesItems = computed(() => {
   const q = query.value.trim().toLowerCase()
@@ -191,6 +175,7 @@ const {
   folders,
   visibleOrder,
   positions,
+  rootItemCount,
   move: moveFolderItem,
 } = useQuickLinkFolders(() => filteredTopSitesItems.value)
 
@@ -210,12 +195,8 @@ const filteredItems = computed(() => {
 
 // 添加按钮占1个槽，纳入分页计算
 const pageCount = computed(() => {
-  const root = quickLinksStore.getGroup(DEFAULT_QUICK_LINK_GROUP_ID)
   const total = folderView.value
-    ? (root?.items.length ?? 0) +
-      folders.value.length +
-      (settings.quickLinks.topSitesFolder ? 0 : filteredTopSitesItems.value.length) +
-      1
+    ? rootItemCount.value + 1
     : quickLinks.value.length + topSites.value.length + (isSearching.value ? 0 : 1)
   return Math.max(1, Math.ceil(total / pageSize.value))
 })
@@ -300,27 +281,23 @@ useSwipe(containerRef, {
 
 // ---- 键盘 ----
 onKeyStroke('Escape', (e) => {
-  if (model.value) {
-    if (
-      isImeComposing.value ||
-      e.isComposing ||
-      e.keyCode === 229 ||
-      e.defaultPrevented ||
-      activeDndData.value ||
-      document.querySelector('.quick-folder-layer')?.checkVisibility() ||
-      document.querySelector('.quick-link-group-select-dialog')?.checkVisibility() ||
-      Object.values(dialogs.states).some((d) => d.visible)
-    )
-      return
-    if (!ctxMenuOpen.value && (folder.value || batchEditing.value)) {
-      e.preventDefault()
-      if (folder.value) folder.value = undefined
-      else batchEditing.value = false
-      return
-    }
+  if (!model.value) return
+  if (
+    isQuickLinkEscapeBlocked(e, {
+      isComposing: isImeComposing.value,
+      isDragging: Boolean(activeDndData.value),
+      dialogs,
+    })
+  )
+    return
+  if (!ctxMenuOpen.value && (folder.value || batchEditing.value)) {
     e.preventDefault()
-    close()
+    if (folder.value) folder.value = undefined
+    else batchEditing.value = false
+    return
   }
+  e.preventDefault()
+  close()
 })
 
 function canChangePage(event: KeyboardEvent) {
@@ -396,7 +373,6 @@ const folderPopperClass = perf('dock-tooltip')
 const folderMenu = useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('folderMenu')
 const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ctxMenuRef')
 const ctxMenuOpen = ref(false)
-const dndRenderKey = ref(0)
 
 function openCtxMenu(
   event: MouseEvent | PointerEvent,
@@ -408,7 +384,20 @@ function openCtxMenu(
 
 const groupSelectDialogRef =
   useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
-const { groupNameRefs, setGroupNameRef } = useGroupNameRefs()
+
+const {
+  groupNameRefs,
+  setGroupNameRef,
+  pinToGroup,
+  moveToGroup,
+  renameGroup,
+  moveGroupByOffset,
+  createGroupInline: createGroupAction,
+  confirmDeleteGroup,
+} = useQuickLinkGroupActions({
+  groupSelectDialogRef,
+  refresh: refreshDebounced,
+})
 
 const groupViews = computed<GroupView[]>(() => {
   const q = query.value.trim().toLowerCase()
@@ -443,100 +432,30 @@ function getFlatSortableIndex(storeIndex: number) {
 
 const newFolderId = ref<string>()
 async function createGroupInline() {
-  const group = await quickLinksStore.createGroup('')
-  if (folderView.value) {
-    newFolderId.value = group.id
-    suppressFolderTransition.value = true
-    page.value = Math.floor((positions.value.get(folderKey(group.id)) ?? 0) / pageSize.value)
-    await nextTick()
-    folder.value = group.id
-    await nextTick()
-    suppressFolderTransition.value = false
-  }
-  await refreshDebounced()
-  nextTick(() => groupNameRefs.get(group.id)?.beginEdit())
-}
-
-async function moveGroup(groupId: string, direction: -1 | 1) {
-  const visibleGroups = userGroups.value
-  const index = visibleGroups.findIndex((group) => group.id === groupId)
-  const targetIndex = index + direction
-  if (index < 0 || targetIndex < 0 || targetIndex >= visibleGroups.length) return
-  const nextGroups = visibleGroups.slice()
-  const [group] = nextGroups.splice(index, 1)
-  if (!group) return
-  nextGroups.splice(targetIndex, 0, group)
-  const changed = await quickLinksStore.reorderGroups(nextGroups.map((group) => group.id))
-  if (!changed) return
-  await refreshDebounced()
+  await createGroupAction({
+    onFolderCreated: folderView.value
+      ? async (groupId) => {
+          newFolderId.value = groupId
+          suppressFolderTransition.value = true
+          page.value = Math.floor((positions.value.get(folderKey(groupId)) ?? 0) / pageSize.value)
+          await nextTick()
+          folder.value = groupId
+          await nextTick()
+          suppressFolderTransition.value = false
+        }
+      : undefined,
+  })
 }
 
 function openAddQuickLink(groupId?: string, fromFolder = false) {
   dialogs.open('quickLink', {
     mode: 'add',
-    groupId: groupId ?? DEFAULT_QUICK_LINK_GROUP_ID,
+    groupId: settings.quickLinks.grouping ? (groupId ?? DEFAULT_QUICK_LINK_GROUP_ID) : undefined,
     fromFolder,
   })
 }
 
-const { pinToGroup, moveToGroup, renameGroup, confirmDeleteGroup } = useQuickLinkGroupActions({
-  groupSelectDialogRef,
-  refresh: refreshDebounced,
-  t,
-})
-
-const activeDndData = shallowRef<QuickLinkDndData | null>(null)
-watch(
-  page,
-  (nextPage) => {
-    if (!activeDndData.value) folderPageKey.value = nextPage
-  },
-  { flush: 'sync' },
-)
-const pageSwitch = createDelayedTargetSwitch()
-
-const clearPageSwitchTimer = pageSwitch.clear
-
-function scheduleLaunchpadPageSwitch(point: { x: number; y: number } | null) {
-  if (
-    !point ||
-    (settings.quickLinks.grouping && !folderView.value) ||
-    folder.value ||
-    isSearching.value ||
-    pageCount.value <= 1
-  ) {
-    clearPageSwitchTimer()
-    return
-  }
-
-  const rect = containerRef.value?.getBoundingClientRect()
-  if (!rect) {
-    clearPageSwitchTimer()
-    return
-  }
-
-  const threshold = 72
-  let target: number | null = null
-  if (point.x - rect.left < threshold && page.value > 0) {
-    target = page.value - 1
-  } else if (rect.right - point.x < threshold && page.value < pageCount.value - 1) {
-    target = page.value + 1
-  }
-
-  if (target === null || target === page.value) {
-    clearPageSwitchTimer()
-    return
-  }
-  pageSwitch.schedule(target, () => {
-    if (target! > page.value) nextPage()
-    else prevPage()
-  })
-}
-
-function getLaunchpadMoveTarget(
-  target: QuickLinkDndData | null,
-  sortableMove: ReturnType<typeof getSortableMoveState>,
-) {
+function getLaunchpadMoveTarget(target: QuickLinkDndData | null, sortableMove: SortableMoveState) {
   const fallbackTarget = {
     groupId: legacyDndGroupId,
     sortableIndex: currentSortableStoreIndexes.value.length,
@@ -564,98 +483,95 @@ function getLaunchpadMoveTarget(
   }
 }
 
-function handleLaunchpadDragStart(event: DragStartEvent) {
-  if (settings.quickLinks.grouping && !isSearching.value) virtualDnd.start(event)
-  const data = getDndData(event.operation.source)
-  activeDndData.value = data
-  if (ctxMenuOpen.value) {
-    ctxMenuRef.value?.close()
-    folderMenu.value?.close()
-    ctxMenuOpen.value = false
-  }
-}
-
-function handleLaunchpadDragMove(event: DragMoveEvent) {
-  if (settings.quickLinks.grouping) {
-    if (folderView.value) scheduleLaunchpadPageSwitch(getPointerClientPoint(event))
-    virtualDnd.move(event)
-    return
-  }
-  const point = getPointerClientPoint(event)
-  scheduleLaunchpadPageSwitch(point)
-}
-
-function handleLaunchpadDragOver(event: DragOverEvent) {
-  const source = getDndData(event.operation.source)
-  if (!source || source.source !== 'launchpad' || isSearching.value) {
-    event.preventDefault()
-  }
-}
-
-async function handleLaunchpadDragEnd(event: DragEndEvent) {
-  const virtualDrop = settings.quickLinks.grouping ? event.suspend() : null
-  try {
-    clearPageSwitchTimer()
-    const source = activeDndData.value ?? getDndData(event.operation.source)
-    const target = getDndData(event.operation.target)
-    const sortableMove = getSortableMoveState(event.operation.source)
-    activeDndData.value = null
-
-    const mixed = folderView.value && virtualDnd.mixedDestination(event)
-    if (mixed) return await moveFolderItem(mixed.key, mixed.slot)
-
-    if (
-      !source ||
-      event.canceled ||
-      source.source !== 'launchpad' ||
-      source.kind !== 'quick-link'
-    ) {
+const {
+  activeDndData,
+  dndRenderKey,
+  edgePageSwitch,
+  handleDragStart: handleLaunchpadDragStart,
+  handleDragMove: handleLaunchpadDragMove,
+  handleDragOver: handleLaunchpadDragOver,
+  handleDragEnd: handleLaunchpadDragEnd,
+  handleTouchMenu: handleLaunchpadTouchMenu,
+} = useQuickLinkDndSession({
+  source: 'launchpad',
+  store: quickLinksStore,
+  virtualDnd,
+  isVirtual: () => settings.quickLinks.grouping,
+  isGrouping: () => settings.quickLinks.grouping,
+  isFolderView: () => folderView.value,
+  canStartVirtual: () => !isSearching.value,
+  onDragStart() {
+    if (ctxMenuOpen.value) {
+      ctxMenuRef.value?.close()
+      folderMenu.value?.close()
+      ctxMenuOpen.value = false
+    }
+  },
+  onDragMove(point) {
+    if ((settings.quickLinks.grouping && !folderView.value) || folder.value || isSearching.value) {
+      edgePageSwitch.clear()
       return
     }
+    scheduleEdgeHoverPageSwitch({
+      switcher: edgePageSwitch,
+      point,
+      element: containerRef.value,
+      currentPage: page.value,
+      totalPages: pageCount.value,
+      threshold: 72,
+      onSwitch(target) {
+        if (target > page.value) nextPage()
+        else prevPage()
+        if (folderView.value) void nextTick(() => virtualDnd.invalidate())
+      },
+    })
+  },
+  onDragOver(event) {
+    if (isSearching.value) event.preventDefault()
+  },
+  onFolderMixedDrop: moveFolderItem,
+  resolveStandardMoveTarget: (_source, target, sortableMove) =>
+    getLaunchpadMoveTarget(target, sortableMove),
+  async onPersisted(source, changed) {
+    if (source.origin === 'top-sites' || changed) await refreshDebounced()
+  },
+  onPersistError: refreshDebounced,
+  onTouchMenu: openCtxMenu,
+})
 
-    const moveTarget = settings.quickLinks.grouping
-      ? virtualDnd.destination(event)
-      : getLaunchpadMoveTarget(target, sortableMove)
-    if (!moveTarget) return
-
-    try {
-      const changed = await persistQuickLinkDndMove({
-        store: quickLinksStore,
-        grouping: settings.quickLinks.grouping,
-        source,
-        moveTarget,
-      })
-      if (source.origin === 'top-sites' || changed) await refreshDebounced()
-      if (source.origin === 'top-sites') dndRenderKey.value++
-    } catch (error) {
-      console.error('[launchpad] Failed to persist drag order:', error)
-      ElMessage.error(t('quickLinks.reorderFailed'))
-      await refreshDebounced()
-      if (source.origin === 'top-sites') {
-        dndRenderKey.value++
-      }
-    }
-  } finally {
-    if (virtualDrop) {
-      await nextTick()
-      virtualDrop.abort()
-      await virtualDnd.finish()
-    }
-  }
-}
-
-function handleLaunchpadTouchMenu(event: PointerEvent, data: QuickLinkDndData) {
-  if (data.kind !== 'quick-link') return
-  openCtxMenu(event, toQuickLinkDisplayItem(data, settings.quickLinks.grouping))
-}
+watch(
+  page,
+  (nextPage) => {
+    if (!activeDndData.value) folderPageKey.value = nextPage
+  },
+  { flush: 'sync' },
+)
 
 onBeforeUnmount(() => {
-  clearPageSwitchTimer()
   toggleDocumentClass('launchpad-no-blur', false)
 })
 </script>
 
 <template>
+  <DefineAddTile v-slot="{ groupId, showTitle }">
+    <div
+      role="button"
+      tabindex="0"
+      class="launchpad-item"
+      :title="showTitle ? t('dock.launchpad.add') : undefined"
+      :aria-label="t('quickLinks.addLink')"
+      @click="openAddQuickLink(groupId)"
+      @keydown.enter.prevent="openAddQuickLink(groupId)"
+      @keydown.space.prevent="openAddQuickLink(groupId)"
+    >
+      <el-icon class="launchpad-item__icon launchpad-item__icon--add">
+        <add-round />
+      </el-icon>
+      <el-text :line-clamp="1" truncated class="launchpad-item__label">
+        {{ t('dock.launchpad.add') }}
+      </el-text>
+    </div>
+  </DefineAddTile>
   <Teleport to="body">
     <Transition name="launchpad-fade" appear>
       <el-overlay v-show="model" :overlay-class="launchpadOverlayClass" :z-index="1">
@@ -820,7 +736,7 @@ onBeforeUnmount(() => {
                               class="launchpad-group__sort-btn"
                               :aria-label="t('newtab:a11y.moveGroupUp', { name: view.group.name })"
                               :disabled="userGroups[0]?.id === view.group.id"
-                              @click="moveGroup(view.group.id, -1)"
+                              @click="moveGroupByOffset(view.group.id, -1)"
                             >
                               <el-icon><chevron-up20-filled /></el-icon>
                             </button>
@@ -831,7 +747,7 @@ onBeforeUnmount(() => {
                                 t('newtab:a11y.moveGroupDown', { name: view.group.name })
                               "
                               :disabled="userGroups[userGroups.length - 1]?.id === view.group.id"
-                              @click="moveGroup(view.group.id, 1)"
+                              @click="moveGroupByOffset(view.group.id, 1)"
                             >
                               <el-icon><chevron-down20-filled /></el-icon>
                             </button>
@@ -876,17 +792,9 @@ onBeforeUnmount(() => {
                               : undefined
                           "
                           :add="!isSearching && folder !== view.group.id"
-                          :id="quickLinkContainerDndId('launchpad', view.group.id)"
                           class="launchpad-grid"
                           :style="{ '--lp-cols': folder === view.group.id ? 4 : COLS }"
                           :disabled="isSearching"
-                          :data="{
-                            kind: 'quick-link-container',
-                            source: 'launchpad',
-                            groupId: view.group.id,
-                            sortableIndex: view.items.length,
-                            storeIndex: view.group.items.length,
-                          }"
                         >
                           <template #default="{ item }">
                             <quick-link-sortable-item
@@ -901,21 +809,14 @@ onBeforeUnmount(() => {
                                     ? false
                                     : { draggable: false, droppable: true }
                               "
-                              :data="{
-                                kind: 'quick-link',
-                                source: 'launchpad',
-                                groupId: item.isPinned ? view.group.id : topSitesGroupId,
-                                id: item.id,
-                                sortableIndex: item.sortableIndex ?? 0,
-                                storeIndex: item.originalIndex,
-                                url: item.url,
-                                title: item.title,
-                                favicon: item.favicon,
-                                icon: item.icon,
-                                appId: item.appId,
-                                isPinned: item.isPinned,
-                                origin: item.isPinned ? 'pinned' : 'top-sites',
-                              }"
+                              :data="
+                                buildQuickLinkDndData({
+                                  source: 'launchpad',
+                                  item,
+                                  groupId: item.isPinned ? view.group.id : topSitesGroupId,
+                                  sortableIndex: item.sortableIndex ?? 0,
+                                })
+                              "
                               @touch-menu="handleLaunchpadTouchMenu"
                             >
                               <folder-link
@@ -927,26 +828,15 @@ onBeforeUnmount(() => {
                                 @remove="removeBatchLink"
                                 @menu="openCtxMenu"
                               />
-                              <div
+                              <launchpad-link
                                 v-else
-                                class="launchpad-item-cell"
-                                :class="{
-                                  'quick-batch-item':
-                                    batchEditing && item.isPinned && item.id && !item.appId,
-                                }"
-                              >
-                                <batch-remove-button
-                                  v-if="batchEditing && item.isPinned && item.id && !item.appId"
-                                  :title="item.title"
-                                  @remove="removeBatchLink(item.id)"
-                                />
-                                <launchpad-link
-                                  :item="item"
-                                  :open-in-new-tab="settings.quickLinks.openInNewTab"
-                                  @contextmenu.prevent="openCtxMenu($event, item)"
-                                  @click="openLaunchpadItem($event, item)"
-                                />
-                              </div>
+                                :item="item"
+                                :open-in-new-tab="settings.quickLinks.openInNewTab"
+                                :editing="batchEditing"
+                                @edit="editBatchLink"
+                                @remove="removeBatchLink"
+                                @menu="openCtxMenu"
+                              />
                             </quick-link-sortable-item>
                           </template>
                           <template #extra="{ position, pageStart, pageEnd }"
@@ -970,23 +860,7 @@ onBeforeUnmount(() => {
                               :active="folder"
                           /></template>
                           <template #add>
-                            <div
-                              v-if="!isSearching"
-                              role="button"
-                              tabindex="0"
-                              class="launchpad-item"
-                              :aria-label="t('quickLinks.addLink')"
-                              @click="openAddQuickLink(view.group.id)"
-                              @keydown.enter.prevent="openAddQuickLink(view.group.id)"
-                              @keydown.space.prevent="openAddQuickLink(view.group.id)"
-                            >
-                              <el-icon class="launchpad-item__icon launchpad-item__icon--add">
-                                <add-round />
-                              </el-icon>
-                              <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                                {{ t('dock.launchpad.add') }}
-                              </el-text>
-                            </div>
+                            <ReuseAddTile v-if="!isSearching" :group-id="view.group.id" />
                           </template>
                         </quick-link-virtual-grid>
                       </section>
@@ -1020,19 +894,11 @@ onBeforeUnmount(() => {
                         {{ t('quickLinks.groups.topSites') }}
                       </h2>
                       <quick-link-virtual-grid
-                        :id="quickLinkContainerDndId('launchpad', topSitesGroupId)"
                         :items="filteredTopSitesItems"
                         :columns="folder === topSitesGroupId ? 4 : COLS"
                         :group-id="topSitesGroupId"
                         :controller="virtualDnd"
                         disabled
-                        :data="{
-                          kind: 'quick-link-container',
-                          source: 'launchpad',
-                          groupId: topSitesGroupId,
-                          sortableIndex: 0,
-                          storeIndex: 0,
-                        }"
                         class="launchpad-grid"
                         :style="{
                           '--lp-cols': folder === topSitesGroupId ? 4 : COLS,
@@ -1053,20 +919,14 @@ onBeforeUnmount(() => {
                             :index="item.originalIndex"
                             :group="topSitesGroupId"
                             :disabled="isSearching ? true : { draggable: false, droppable: true }"
-                            :data="{
-                              kind: 'quick-link',
-                              source: 'launchpad',
-                              groupId: topSitesGroupId,
-                              sortableIndex: item.originalIndex,
-                              storeIndex: item.originalIndex,
-                              url: item.url,
-                              title: item.title,
-                              favicon: item.favicon,
-                              icon: item.icon,
-                              appId: item.appId,
-                              isPinned: false,
-                              origin: 'top-sites',
-                            }"
+                            :data="
+                              buildQuickLinkDndData({
+                                source: 'launchpad',
+                                item,
+                                groupId: topSitesGroupId,
+                                sortableIndex: item.originalIndex,
+                              })
+                            "
                             @touch-menu="handleLaunchpadTouchMenu"
                           >
                             <folder-link
@@ -1082,7 +942,7 @@ onBeforeUnmount(() => {
                               v-else
                               :item="item"
                               :open-in-new-tab="settings.quickLinks.openInNewTab"
-                              @contextmenu.prevent="openCtxMenu($event, item)"
+                              @menu="openCtxMenu"
                             />
                           </quick-link-sortable-item>
                         </template>
@@ -1099,40 +959,24 @@ onBeforeUnmount(() => {
               >
                 <quick-link-virtual-grid
                   v-if="currentItems.length"
-                  :id="quickLinkContainerDndId('launchpad', legacyDndGroupId)"
                   :items="currentItems"
                   :columns="COLS"
                   :group-id="legacyDndGroupId"
                   :controller="virtualDnd"
                   disabled
-                  :data="{
-                    kind: 'quick-link-container',
-                    source: 'launchpad',
-                    groupId: legacyDndGroupId,
-                    sortableIndex: 0,
-                    storeIndex: 0,
-                  }"
                   class="launchpad-grid"
                   :style="{ '--lp-cols': COLS }"
                 >
                   <template #default="{ item }">
-                    <div
-                      class="launchpad-item-cell"
-                      :class="{ 'quick-batch-item': batchEditing && item.id && !item.appId }"
-                    >
-                      <batch-remove-button
-                        v-if="batchEditing && item.id && !item.appId"
-                        :title="item.title"
-                        @remove="removeBatchLink(item.id)"
-                      />
-                      <launchpad-link
-                        :item="item"
-                        :open-in-new-tab="settings.quickLinks.openInNewTab"
-                        :show-pin="settings.dock.launchpad.topSites"
-                        @contextmenu.prevent="openCtxMenu($event, item)"
-                        @click="openLaunchpadItem($event, item)"
-                      />
-                    </div>
+                    <launchpad-link
+                      :item="item"
+                      :open-in-new-tab="settings.quickLinks.openInNewTab"
+                      :show-pin="settings.dock.launchpad.topSites"
+                      :editing="batchEditing"
+                      @edit="editBatchLink"
+                      @remove="removeBatchLink"
+                      @menu="openCtxMenu"
+                    />
                   </template>
                 </quick-link-virtual-grid>
                 <div v-else class="launchpad-empty" style="pointer-events: none">
@@ -1160,100 +1004,47 @@ onBeforeUnmount(() => {
                   }"
                   @click.self="close"
                 >
-                  <template v-for="item in currentItems" :key="item.url">
-                    <quick-link-sortable-item
-                      v-if="item.isPinned"
-                      :id="
-                        quickLinkDndId('launchpad', legacyDndGroupId, item.originalIndex, item.url)
-                      "
-                      :index="getFlatSortableIndex(item.originalIndex)"
-                      :group="legacyDndGroupId"
-                      :data="{
-                        kind: 'quick-link',
+                  <quick-link-sortable-item
+                    v-for="item in currentItems"
+                    :key="item.url"
+                    :id="
+                      quickLinkDndId(
+                        'launchpad',
+                        item.isPinned ? legacyDndGroupId : topSitesGroupId,
+                        item.originalIndex,
+                        item.url,
+                      )
+                    "
+                    :index="
+                      item.isPinned ? getFlatSortableIndex(item.originalIndex) : item.originalIndex
+                    "
+                    :group="item.isPinned ? legacyDndGroupId : topSitesGroupId"
+                    :disabled="item.isPinned ? false : { draggable: false, droppable: true }"
+                    :data="
+                      buildQuickLinkDndData({
                         source: 'launchpad',
-                        groupId: legacyDndGroupId,
-                        sortableIndex: getFlatSortableIndex(item.originalIndex),
-                        storeIndex: item.originalIndex,
-                        url: item.url,
-                        title: item.title,
-                        favicon: item.favicon,
-                        icon: item.icon,
-                        appId: item.appId,
-                        isPinned: true,
-                        origin: 'pinned',
+                        item,
+                        groupId: item.isPinned ? legacyDndGroupId : topSitesGroupId,
+                        sortableIndex: item.isPinned
+                          ? getFlatSortableIndex(item.originalIndex)
+                          : item.originalIndex,
                         pageIndex: page,
-                      }"
-                      @touch-menu="handleLaunchpadTouchMenu"
-                    >
-                      <div
-                        class="launchpad-item-cell"
-                        :class="{ 'quick-batch-item': batchEditing && item.id && !item.appId }"
-                      >
-                        <batch-remove-button
-                          v-if="batchEditing && item.id && !item.appId"
-                          :title="item.title"
-                          @remove="removeBatchLink(item.id)"
-                        />
-                        <launchpad-link
-                          :item="item"
-                          :open-in-new-tab="settings.quickLinks.openInNewTab"
-                          :show-pin="settings.dock.launchpad.topSites"
-                          @contextmenu.prevent="openCtxMenu($event, item)"
-                          @click="openLaunchpadItem($event, item)"
-                        />
-                      </div>
-                    </quick-link-sortable-item>
-                    <quick-link-sortable-item
-                      v-else
-                      :id="
-                        quickLinkDndId('launchpad', topSitesGroupId, item.originalIndex, item.url)
-                      "
-                      :index="item.originalIndex"
-                      :group="topSitesGroupId"
-                      :disabled="{ draggable: false, droppable: true }"
-                      :data="{
-                        kind: 'quick-link',
-                        source: 'launchpad',
-                        groupId: topSitesGroupId,
-                        sortableIndex: item.originalIndex,
-                        storeIndex: item.originalIndex,
-                        url: item.url,
-                        title: item.title,
-                        favicon: item.favicon,
-                        icon: item.icon,
-                        appId: item.appId,
-                        isPinned: false,
-                        origin: 'top-sites',
-                        pageIndex: page,
-                      }"
-                      @touch-menu="handleLaunchpadTouchMenu"
-                    >
-                      <launchpad-link
-                        :item="item"
-                        :open-in-new-tab="settings.quickLinks.openInNewTab"
-                        @contextmenu.prevent="openCtxMenu($event, item)"
-                      />
-                    </quick-link-sortable-item>
-                  </template>
-                  <!-- 添加按钮（仅最后一页显示）-->
-                  <div
-                    v-if="page === pageCount - 1"
-                    role="button"
-                    tabindex="0"
-                    class="launchpad-item"
-                    :title="t('dock.launchpad.add')"
-                    :aria-label="t('quickLinks.addLink')"
-                    @click="dialogs.open('quickLink', { mode: 'add' })"
-                    @keydown.enter.prevent="dialogs.open('quickLink', { mode: 'add' })"
-                    @keydown.space.prevent="dialogs.open('quickLink', { mode: 'add' })"
+                      })
+                    "
+                    @touch-menu="handleLaunchpadTouchMenu"
                   >
-                    <el-icon class="launchpad-item__icon launchpad-item__icon--add">
-                      <add-round />
-                    </el-icon>
-                    <el-text :line-clamp="1" truncated class="launchpad-item__label">
-                      {{ t('dock.launchpad.add') }}
-                    </el-text>
-                  </div>
+                    <launchpad-link
+                      :item="item"
+                      :open-in-new-tab="settings.quickLinks.openInNewTab"
+                      :show-pin="item.isPinned && settings.dock.launchpad.topSites"
+                      :editing="batchEditing"
+                      @edit="editBatchLink"
+                      @remove="removeBatchLink"
+                      @menu="openCtxMenu"
+                    />
+                  </quick-link-sortable-item>
+                  <!-- 添加按钮（仅最后一页显示）-->
+                  <ReuseAddTile v-if="page === pageCount - 1" show-title />
                 </quick-link-drop-target>
               </Transition>
 
@@ -1292,16 +1083,10 @@ onBeforeUnmount(() => {
                   <ChevronRight20Filled />
                 </button>
               </div>
-              <DragOverlay :drop-animation="null">
-                <quick-link-drag-overlay
-                  :data="activeDndData"
-                  :folder="
-                    folderView && activeDndData?.kind === 'quick-link-group'
-                      ? folders.find((g) => g.id === activeDndData?.groupId)
-                      : undefined
-                  "
-                />
-              </DragOverlay>
+              <quick-link-drag-overlay
+                :data="activeDndData"
+                :folders="folderView ? folders : undefined"
+              />
             </DragDropProvider>
           </div>
         </el-focus-trap>
@@ -1516,7 +1301,7 @@ onBeforeUnmount(() => {
   max-width: 1000px;
 }
 
-.launchpad-grouped .launchpad-grid.quick-link-dnd-drop-target {
+.launchpad-grouped .launchpad-grid {
   min-height: 96px;
 }
 

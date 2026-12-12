@@ -1,8 +1,42 @@
 import i18next from 'i18next'
 
-import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
 import { isValidUrl } from '@/shared/url'
+
+import type { useAppDialogs } from '@newtab/composables/appDialogs'
+
+export function tryOpenBuiltInApp(
+  event: MouseEvent,
+  item: { url: string; appId?: BuiltInAppId },
+  openDialog: (appId: BuiltInAppId) => void,
+): boolean {
+  const appId = resolveBuiltInAppId(item)
+  if (!appId) return false
+  event.preventDefault()
+  openDialog(appId)
+  return true
+}
+
+export function isQuickLinkEscapeBlocked(
+  event: KeyboardEvent,
+  options: {
+    isComposing: boolean
+    isDragging: boolean
+    dialogs: ReturnType<typeof useAppDialogs>
+  },
+): boolean {
+  return (
+    options.isComposing ||
+    event.isComposing ||
+    event.keyCode === 229 ||
+    event.defaultPrevented ||
+    options.isDragging ||
+    Boolean(document.querySelector('.quick-folder-layer')?.checkVisibility()) ||
+    Boolean(document.querySelector('.quick-link-group-select-dialog')?.checkVisibility()) ||
+    Object.values(options.dialogs.states).some((dialog) => dialog.visible)
+  )
+}
 
 export function openQuickLinkUrl(url: string, target: '_blank' | '_self') {
   if (!isValidUrl(url)) return

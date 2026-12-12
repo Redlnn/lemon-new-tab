@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import AddRound from '~icons/ic/round-add'
 
-import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
+import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayItems'
 
 const { t } = useTranslation()
 

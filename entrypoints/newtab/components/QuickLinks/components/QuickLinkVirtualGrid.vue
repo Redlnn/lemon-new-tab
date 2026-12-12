@@ -4,18 +4,16 @@ import { useIntersectionObserver, useResizeObserver } from '@vueuse/core'
 import { linkKey } from '@/shared/quickLinks/folderViewOrder'
 
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
-import type { QuickLinkDndData } from '../composables/useQuickLinkDnd'
-import { useVirtualGridViewport } from '../composables/useVirtualGridViewport'
+import {
+  useVirtualGridViewport,
+  type ViewportClipCache,
+} from '../composables/useVirtualGridViewport'
 import { virtualItemKey, type VirtualQuickLinkDnd } from '../composables/useVirtualQuickLinkDnd'
-
-import QuickLinkDropTarget from './QuickLinkDropTarget.vue'
 
 const props = defineProps<{
   items: QuickLinkViewItem[]
   columns: number
   groupId: string
-  data: QuickLinkDndData
-  id: string
   disabled?: boolean
   pageStart?: number
   pageSize?: number
@@ -27,16 +25,19 @@ const props = defineProps<{
   controller: VirtualQuickLinkDnd
 }>()
 const emit = defineEmits<{ revealPage: [index: number] }>()
-const target = ref<InstanceType<typeof QuickLinkDropTarget>>()
-const element = computed(() => target.value?.$el as HTMLElement | undefined)
+const rootRef = useTemplateRef<HTMLElement>('rootRef')
+const sampleEl = shallowRef<HTMLElement | null>(null)
 const rowHeight = ref(96)
 const gap = ref(0)
+let cachedPaddingLeft = 0
+let cachedPaddingRight = 0
+let cachedColumnGap = 0
 const bounds = ref({ top: 0, bottom: 600 })
 const focusedKey = ref<string | null>(null)
 const nearViewport = ref(false)
 const { scrollVersion, viewport } = useVirtualGridViewport()
 const scrollRoot = computed(() => {
-  for (let parent = element.value?.parentElement; parent; parent = parent.parentElement) {
+  for (let parent = rootRef.value?.parentElement; parent; parent = parent.parentElement) {
     if (/(auto|scroll)/.test(getComputedStyle(parent).overflowY)) return parent
   }
   return null
@@ -53,11 +54,13 @@ const pageEnd = computed(() =>
 const rows = computed(() =>
   Math.max(props.minimumRows ?? 0, Math.ceil((pageEnd.value - pageStart.value) / props.columns)),
 )
-const linksByKey = computed(() => new Map(props.items.map((item) => [linkKey(item.id!), item])))
+const linksByKey = computed(() =>
+  props.order ? new Map(props.items.map((item) => [linkKey(item.id!), item])) : null,
+)
 const itemAt = (index: number) =>
   index < trailingStart.value
     ? props.order
-      ? linksByKey.value.get(props.order[index]!)
+      ? linksByKey.value?.get(props.order[index]!)
       : props.items[index]
     : props.trailingItems?.[index - trailingStart.value]
 const keyIndices = computed(() => {
@@ -68,7 +71,7 @@ const keyIndices = computed(() => {
   }
   return indices
 })
-const indices = computed(() => {
+const renderedCells = computed(() => {
   const first =
     Math.max(0, Math.floor(bounds.value.top / stride.value) - 3) * props.columns + pageStart.value
   const last = Math.min(
@@ -89,23 +92,38 @@ const indices = computed(() => {
     const index = key ? keyIndices.value.get(key) : undefined
     if (index !== undefined) set.add(index)
   }
-  return [...set].sort((a, b) => a - b)
+  return [...set]
+    .sort((a, b) => a - b)
+    .map((index) => {
+      const item = itemAt(index)!
+      return { index, item, key: virtualItemKey(item) }
+    })
 })
 const position = (index: number) => ({
   gridRow: Math.floor((index - pageStart.value) / props.columns) + 1,
   gridColumn: ((index - pageStart.value) % props.columns) + 1,
 })
 
+function syncSampleElement() {
+  sampleEl.value =
+    rootRef.value?.querySelector<HTMLElement>('.quick-links__item, .launchpad-item') ?? null
+}
+
 function measure(cached = false) {
-  const root = element.value
+  const root = rootRef.value
   if (!root) return
   if (!cached) {
+    syncSampleElement()
     const sample = root.querySelector<HTMLElement>(
       '[data-virtual-index="0"]:is(button), [data-virtual-index="0"] > *, [data-virtual-add] > *',
     )
     const height = sample?.offsetHeight
     if (height && height !== rowHeight.value) rowHeight.value = height
-    gap.value = parseFloat(getComputedStyle(root).rowGap) || 0
+    const style = getComputedStyle(root)
+    gap.value = parseFloat(style.rowGap) || 0
+    cachedPaddingLeft = parseFloat(style.paddingLeft) || 0
+    cachedPaddingRight = parseFloat(style.paddingRight) || 0
+    cachedColumnGap = parseFloat(style.columnGap) || 0
   }
   const rect = root.getBoundingClientRect()
   const view = viewport(root, cached)
@@ -121,20 +139,17 @@ watch(scrollVersion, () => {
   if (nearViewport.value) measure(true)
 })
 useIntersectionObserver(
-  element,
+  rootRef,
   ([entry]) => {
     nearViewport.value = entry?.isIntersecting ?? false
     if (nearViewport.value) schedule()
   },
   { root: scrollRoot, rootMargin: '300px 0px' },
 )
-useResizeObserver(element, schedule)
-useResizeObserver(
-  computed(() => element.value?.querySelector<HTMLElement>('.quick-links__item, .launchpad-item')),
-  schedule,
-)
+useResizeObserver(rootRef, schedule)
+useResizeObserver(sampleEl, schedule)
 watch(
-  () => [props.items, props.columns],
+  () => [props.items, props.columns, renderedCells.value.length],
   () => nextTick(schedule),
 )
 
@@ -144,11 +159,11 @@ const registration = {
   order: () => props.order,
   columns: () => props.columns,
   enabled: () => !props.disabled,
-  hit(point: { x: number; y: number }) {
-    const root = element.value
+  hit(point: { x: number; y: number }, clipCache?: ViewportClipCache) {
+    const root = rootRef.value
     if (!root) return null
     const rect = root.getBoundingClientRect()
-    const view = viewport(root)
+    const view = viewport(root, clipCache)
     const header = props.endTarget?.()?.getBoundingClientRect()
     if (
       header &&
@@ -165,29 +180,26 @@ const registration = {
       point.y > Math.min(view.bottom, rect.bottom)
     )
       return null
-    const style = getComputedStyle(root)
-    const padding = parseFloat(style.paddingLeft) || 0
-    const columnGap = parseFloat(style.columnGap) || 0
     const unit =
-      (root.clientWidth - padding - (parseFloat(style.paddingRight) || 0) + columnGap) /
-      props.columns
-    const x = Math.max(0, point.x - rect.left - padding)
+      (root.clientWidth - cachedPaddingLeft - cachedPaddingRight + cachedColumnGap) / props.columns
+    const x = Math.max(0, point.x - rect.left - cachedPaddingLeft)
     const column = Math.min(props.columns - 1, Math.floor(x / unit))
     const row = Math.max(0, Math.floor((point.y - rect.top) / stride.value))
     const index = pageStart.value + row * props.columns + column
     if (index >= trailingStart.value && index < addIndex.value) return null
     const cell = itemAt(index)
     if (cell && !cell.isPinned) return null
-    return Math.min(trailingStart.value, index + Number(x % unit > (unit - columnGap) / 2))
+    return Math.min(trailingStart.value, index + Number(x % unit > (unit - cachedColumnGap) / 2))
   },
   async reveal(index: number, focus = false) {
     if (props.pageSize && (index < pageStart.value || index >= pageEnd.value)) {
       emit('revealPage', index)
       await nextTick()
     }
-    const root = element.value
+    const root = rootRef.value
     if (!root) return
-    if (focus && itemAt(index)) focusedKey.value = virtualItemKey(itemAt(index)!)
+    const targetItem = itemAt(index)
+    if (focus && targetItem) focusedKey.value = virtualItemKey(targetItem)
     const rect = root.getBoundingClientRect()
     const view = viewport(root)
     const top = rect.top + Math.floor((index - pageStart.value) / props.columns) * stride.value
@@ -197,10 +209,7 @@ const registration = {
         : top + rowHeight.value > view.bottom
           ? top + rowHeight.value - view.bottom
           : 0
-    let scroller = root.parentElement
-    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY))
-      scroller = scroller.parentElement
-    if (delta) (scroller ?? window).scrollBy({ top: delta })
+    if (delta) (scrollRoot.value ?? window).scrollBy({ top: delta })
     nearViewport.value = true
     measure()
     await nextTick()
@@ -237,14 +246,14 @@ function handleTab(event: KeyboardEvent) {
   event.preventDefault()
   void registration.reveal(index, true)
 }
+
+defineExpose({ element: rootRef })
 </script>
 
 <template>
-  <quick-link-drop-target
-    ref="target"
-    :id="id"
-    :data="data"
-    :disabled="disabled"
+  <div
+    ref="rootRef"
+    v-bind="$attrs"
     class="quick-link-virtual-grid"
     :data-virtual-group="groupId"
     @keydown.capture="handleTab"
@@ -253,18 +262,18 @@ function handleTab(event: KeyboardEvent) {
     }"
   >
     <div
-      v-for="index in indices"
-      :key="virtualItemKey(itemAt(index)!)"
+      v-for="{ index, item, key } in renderedCells"
+      :key="key"
       class="quick-link-virtual-cell"
       :data-virtual-index="index"
       :style="[
         position(index),
         { display: index < pageStart || index >= pageEnd ? 'none' : undefined },
       ]"
-      @focusin="focusedKey = virtualItemKey(itemAt(index)!)"
+      @focusin="focusedKey = key"
       @focusout="focusedKey = null"
     >
-      <slot :item="itemAt(index)!" />
+      <slot :item="item" />
     </div>
     <slot name="extra" :position="position" :page-start="pageStart" :page-end="pageEnd" />
     <div
@@ -287,12 +296,13 @@ function handleTab(event: KeyboardEvent) {
         marker === pageEnd ? { ...position(marker - 1), justifySelf: 'end' } : position(marker)
       "
     />
-  </quick-link-drop-target>
+  </div>
 </template>
 
 <style>
 .quick-link-virtual-grid {
   position: relative;
+  min-width: 0;
 }
 
 .quick-link-virtual-cell {

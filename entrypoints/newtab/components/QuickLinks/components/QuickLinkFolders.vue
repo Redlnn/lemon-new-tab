@@ -2,12 +2,14 @@
 import type { QuickLinkGroup } from '@/shared/quickLinks'
 import { folderKey } from '@/shared/quickLinks/folderViewOrder'
 
-import { buildQuickLinkGroupItems } from '../composables/quickLinkDisplayItems'
+import {
+  buildQuickLinkGroupItems,
+  type QuickLinkItemPresentation,
+} from '../composables/quickLinkDisplayItems'
 import { TOP_SITES_DND_GROUP_ID } from '../composables/useQuickLinkDnd'
 import type { VirtualQuickLinkDnd } from '../composables/useVirtualQuickLinkDnd'
 
-import FolderPreview from './FolderPreview.vue'
-import type { QuickLinkItemPresentation } from './quickLinkItemPresentation'
+import FolderIconTile from './FolderIconTile.vue'
 import QuickLinkSortableItem from './QuickLinkSortableItem.vue'
 const props = defineProps<{
   active?: string
@@ -25,7 +27,13 @@ const emit = defineEmits<{
 
   menu: [event: MouseEvent, id: string]
 }>()
-const indexOf = (id: string) => props.positions.get(folderKey(id))!
+const folderEntries = computed(() =>
+  props.folders.map((folder, index) => {
+    const key = folderKey(folder.id)
+    const positionIndex = props.positions.get(key) ?? -1
+    return { folder, index, key, positionIndex }
+  }),
+)
 const buttons = useTemplateRef<HTMLButtonElement[]>('buttons')
 watchEffect(
   (cleanup) => {
@@ -69,11 +77,11 @@ watchEffect(
 </script>
 <template>
   <quick-link-sortable-item
-    v-for="(folder, index) in folders"
+    v-for="{ folder, index, key, positionIndex } in folderEntries"
     :key="folder.id"
-    v-show="indexOf(folder.id) >= (pageStart ?? 0) && indexOf(folder.id) < (pageEnd ?? Infinity)"
-    :style="position(indexOf(folder.id))"
-    :id="folderKey(folder.id)"
+    v-show="positionIndex >= (pageStart ?? 0) && positionIndex < (pageEnd ?? Infinity)"
+    :style="position(positionIndex)"
+    :id="key"
     :index="index"
     manual
     type="quick-link-group"
@@ -89,7 +97,7 @@ watchEffect(
   >
     <button
       ref="buttons"
-      :data-virtual-index="indexOf(folder.id)"
+      :data-virtual-index="positionIndex"
       :data-group-id="folder.id"
       :id="(presentation ? 'quick-links' : 'launchpad') + '-folder-' + folder.id"
       aria-haspopup="dialog"
@@ -101,36 +109,12 @@ watchEffect(
       type="button"
       class="quick-folders__item"
       :title="folder.name"
-      @keydown.alt.left.prevent="
-        indexOf(folder.id) > 0 && emit('move', folderKey(folder.id), indexOf(folder.id) - 1)
-      "
-      @keydown.alt.right.prevent="emit('move', folderKey(folder.id), indexOf(folder.id) + 2)"
+      @keydown.alt.left.prevent="positionIndex > 0 && emit('move', key, positionIndex - 1)"
+      @keydown.alt.right.prevent="emit('move', key, positionIndex + 2)"
       @contextmenu.prevent="folder.id !== TOP_SITES_DND_GROUP_ID && emit('menu', $event, folder.id)"
       @click="emit('open', active === folder.id ? undefined : folder.id)"
     >
-      <span :class="presentation ? 'quick-links__item-link' : 'quick-folders__link'">
-        <span
-          :class="{ 'quick-links__icon-container': presentation }"
-          :style="{ marginBottom: presentation?.iconTitleGap }"
-        >
-          <span
-            :class="
-              presentation
-                ? ['quick-links__icon', presentation.iconClass, { border: presentation.iconBorder }]
-                : 'launchpad-item__icon quick-folders__launch-icon'
-            "
-          >
-            <folder-preview class="quick-folders__preview" :items="folder.items" />
-          </span>
-        </span>
-        <el-text
-          v-if="!presentation || presentation.showTitle"
-          truncated
-          :class="presentation ? 'quick-links__title' : 'launchpad-item__label'"
-          :style="{ width: presentation?.titleWidth }"
-          >{{ folder.name }}</el-text
-        >
-      </span>
+      <folder-icon-tile :folder="folder" :presentation="presentation" />
     </button>
   </quick-link-sortable-item>
 </template>

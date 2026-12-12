@@ -2,6 +2,18 @@ import type { TopSites } from 'webextension-polyfill'
 
 import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 
+export interface QuickLinkItemPresentation {
+  linkTarget: '_blank' | '_self'
+  linkRel?: 'noopener noreferrer'
+  iconTitleGap: string
+  showPinnedIcon: boolean
+  iconBorder: boolean
+  showTitle: boolean
+  titleWidth: string
+  iconClass: string
+  pinIconClass: string
+}
+
 export interface QuickLinkDisplayItem {
   id?: string
   url: string
