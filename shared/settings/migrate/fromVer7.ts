@@ -1,7 +1,14 @@
+import { BgType, type OldBgType } from '@/shared/enums'
+
 import { defaultSettings } from '../default'
 import type { SettingsSchemaV7, SettingsSchemaV8 } from '../types'
 
-import { toNewBgType } from './map'
+const OLD_TO_NEW_BG_TYPE: Record<OldBgType, BgType> = {
+  0: BgType.None,
+  1: BgType.Local,
+  2: BgType.Bing,
+  3: BgType.Online,
+}
 
 export function migrateFromVer7To8(oldSettings: SettingsSchemaV7): SettingsSchemaV8 {
   return {
@@ -40,7 +47,7 @@ export function migrateFromVer7To8(oldSettings: SettingsSchemaV7): SettingsSchem
       launchAnimation: oldSettings.search.launchAnim,
     },
     background: {
-      bgType: toNewBgType(oldSettings.background.bgType),
+      bgType: OLD_TO_NEW_BG_TYPE[oldSettings.background.bgType],
       vignette: oldSettings.background.enableVignetting,
       blur: oldSettings.background.blurIntensity,
       mask: {

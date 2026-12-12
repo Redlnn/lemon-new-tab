@@ -46,8 +46,8 @@ export function migrateFromVer10To11(
     search: {
       ...rest.search,
       borderRadius: defaultSettings.search.borderRadius,
-      builtInEngineOrder: structuredClone(defaultSettings.search.builtInEngineOrder),
-      hiddenBuiltInEngines: structuredClone(defaultSettings.search.hiddenBuiltInEngines),
+      builtInEngineOrder: [...defaultSettings.search.builtInEngineOrder],
+      hiddenBuiltInEngines: [...defaultSettings.search.hiddenBuiltInEngines],
       leftAlignInput: defaultSettings.search.leftAlignInput,
       suggestionsEnabled: defaultSettings.search.suggestionsEnabled,
     },

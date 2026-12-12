@@ -17,6 +17,16 @@ const CACHE_TREE_KEY = 'tree'
 const MAX_CACHE_BYTES = 16 * 1024 * 1024
 const CACHE_SPACE_RESERVE = 2 * 1024 * 1024
 const NODE_OVERHEAD_BYTES = 192
+const ALLOWED_BOOKMARK_KEYS = new Set([
+  'id',
+  'parentId',
+  'index',
+  'title',
+  'url',
+  'dateAdded',
+  'dateGroupModified',
+  'children',
+])
 
 type BookmarkTreeNode = Browser.bookmarks.BookmarkTreeNode
 
@@ -44,22 +54,12 @@ function estimateStringBytes(value: string | undefined) {
 function normalizeAndEstimateTree(nodes: BookmarkTreeNode[]) {
   const stack = nodes.slice()
   let estimatedBytes = 0
-  const allowedKeys = new Set([
-    'id',
-    'parentId',
-    'index',
-    'title',
-    'url',
-    'dateAdded',
-    'dateGroupModified',
-    'children',
-  ])
 
   while (stack.length) {
     const node = stack.pop()!
     const rawNode = node as unknown as Record<string, unknown>
     for (const key of Object.keys(rawNode)) {
-      if (!allowedKeys.has(key)) delete rawNode[key]
+      if (!ALLOWED_BOOKMARK_KEYS.has(key)) delete rawNode[key]
     }
 
     estimatedBytes +=
@@ -154,10 +154,11 @@ async function cacheTree(tree: BookmarkTreeNode[], generationAtStart: number): P
     return
   }
 
-  if (!(await hasEnoughStorage(estimatedBytes)) || generationAtStart !== generation) {
+  if (!(await hasEnoughStorage(estimatedBytes))) {
     await clearSnapshot()
     return
   }
+  if (generationAtStart !== generation) return
 
   const metadata: BookmarkCacheMetadata = { schemaVersion: CACHE_SCHEMA_VERSION, state: 'ready' }
   try {
@@ -222,13 +223,10 @@ async function loadBookmarkTree(missedGeneration?: number): Promise<BookmarkTree
 
 function getBookmarkTree(missedGeneration?: number) {
   if (!pendingLoad) {
-    const task = loadBookmarkTree(missedGeneration)
+    const task = loadBookmarkTree(missedGeneration).finally(() => {
+      if (pendingLoad === task) pendingLoad = null
+    })
     pendingLoad = task
-    void task
-      .finally(() => {
-        if (pendingLoad === task) pendingLoad = null
-      })
-      .catch(() => {})
   }
   return pendingLoad
 }
@@ -252,32 +250,17 @@ function registerBookmarkCacheListeners() {
   browser.bookmarks.onRemoved.addListener(invalidate)
   browser.bookmarks.onChanged.addListener(invalidate)
   browser.bookmarks.onMoved.addListener(invalidate)
-  try {
-    browser.bookmarks.onChildrenReordered.addListener(invalidate)
-  } catch (error) {
-    console.warn(
-      '[bookmark-cache] onChildrenReordered listener is unavailable in this browser:',
-      error,
-    )
-  }
-
-  try {
-    browser.bookmarks.onImportBegan.addListener(() => {
-      importing = true
-      invalidate()
-    })
-  } catch (error) {
-    console.warn('[bookmark-cache] onImportBegan listener is unavailable in this browser:', error)
-  }
-
-  try {
+  browser.bookmarks.onChildrenReordered?.addListener(invalidate)
+  browser.bookmarks.onImportBegan?.addListener(() => {
+    importing = true
+    invalidate()
+  })
+  if (browser.bookmarks.onImportEnded) {
     browser.bookmarks.onImportEnded.addListener(() => {
       importing = false
       invalidate()
     })
     canObserveImportEnd = true
-  } catch (error) {
-    console.warn('[bookmark-cache] onImportEnded listener is unavailable in this browser:', error)
   }
 }
 

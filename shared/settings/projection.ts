@@ -1,6 +1,6 @@
 import { BgType, ClockWeight, DrawerDirection, SortMode } from '../enums.ts'
 import { isPlainRecord } from '../json.ts'
-import { BUILT_IN_SEARCH_ENGINE_KEYS, normalizeBuiltInSearchEngineOrder } from '../searchEngines.ts'
+import { isBuiltInSearchEngineKey, normalizeBuiltInSearchEngineOrder } from '../searchEngines.ts'
 import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
 
 import {
@@ -54,6 +54,12 @@ const ENUMS: Record<string, readonly unknown[]> = {
   'yiyan.provider': ['jinrishici', 'hitokoto', 'custom'],
   'layout.mainPosition.type': ['center', 'dvh', 'px', 'bottom-dvh', 'bottom-px'],
   'layout.actionBtnPosition': ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
+}
+const FLOAT_RANGES: Record<string, readonly [number, number]> = {
+  'background.meadow.cloudCover': [0, 1],
+  'background.ocean.cloudCover': [0, 1],
+  'background.meadow.flow': [0, 3],
+  'background.ocean.flow': [0, 3],
 }
 const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'clock.dateSize': [10, 50],
@@ -115,29 +121,17 @@ function validLeaf(value: unknown, fallback: unknown, path: string): boolean {
 
 function normalizeLeaf(value: unknown, path: string): unknown {
   if (path === 'search.suggestionProviders') return normalizeSuggestionProviders(value as string[])
-  if (
-    (path === 'background.meadow.cloudCover' || path === 'background.ocean.cloudCover') &&
-    typeof value === 'number'
-  )
-    return Math.min(1, Math.max(0, value))
-  if (
-    (path === 'background.meadow.flow' || path === 'background.ocean.flow') &&
-    typeof value === 'number'
-  )
-    return Math.min(3, Math.max(0, value))
-  const range = INTEGER_RANGES[path]
-  if (range && typeof value === 'number')
-    return Math.min(range[1], Math.max(range[0], Math.round(value)))
+  const floatRange = FLOAT_RANGES[path]
+  if (floatRange) return Math.min(floatRange[1], Math.max(floatRange[0], value as number))
+  const integerRange = INTEGER_RANGES[path]
+  if (integerRange)
+    return Math.min(integerRange[1], Math.max(integerRange[0], Math.round(value as number)))
   if (path === 'background.solid.light' || path === 'background.solid.dark')
-    return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : ''
-  if (path === 'search.builtInEngineOrder' || path === 'search.hiddenBuiltInEngines') {
-    const keys = (value as string[]).filter((key) =>
-      (BUILT_IN_SEARCH_ENGINE_KEYS as readonly string[]).includes(key),
-    ) as (typeof BUILT_IN_SEARCH_ENGINE_KEYS)[number][]
-    return path === 'search.builtInEngineOrder'
-      ? normalizeBuiltInSearchEngineOrder(keys)
-      : [...new Set(keys)]
-  }
+    return /^#[0-9a-f]{6}$/i.test(value as string) ? value : ''
+  if (path === 'search.builtInEngineOrder')
+    return normalizeBuiltInSearchEngineOrder(value as string[])
+  if (path === 'search.hiddenBuiltInEngines')
+    return [...new Set((value as string[]).filter(isBuiltInSearchEngineKey))]
   return Array.isArray(value) ? value.slice() : value
 }
 

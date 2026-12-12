@@ -7,7 +7,7 @@ import {
   reloadNewtabTabs,
 } from './legacySettingsRecovery'
 
-export async function handleInvaildSettings(): Promise<void> {
+export async function handleInvalidSettings(): Promise<void> {
   const { default: DownloadRound } = await import('~icons/ic/round-download')
   const includeSync = ref(false)
 

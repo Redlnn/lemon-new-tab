@@ -14,20 +14,20 @@ export async function inspectSettings() {
   }
 
   if (storedSettings.settings?.version) {
-    let isInvaildSettings: boolean = false
+    let isInvalidSettings = false
 
     if (typeof storedSettings.settings.version === 'string') {
       // 远古配置文件
-      isInvaildSettings = true
+      isInvalidSettings = true
     } else if (storedSettings.settings.version <= 6) {
-      isInvaildSettings = true
+      isInvalidSettings = true
     }
     if (!('pluginVersion' in storedSettings.settings)) {
       // 早期版本没有 pluginVersion 字段，说明配置文件非常古老，直接清除重置
-      isInvaildSettings = true
+      isInvalidSettings = true
     }
 
-    if (isInvaildSettings) {
+    if (isInvalidSettings) {
       return { compatible: false, hasSettings: true }
     }
   }
@@ -39,7 +39,7 @@ export async function shouldStartApp() {
   const result = await inspectSettings()
   if (result.compatible) return { canStart: true, hasSettings: result.hasSettings }
 
-  const { handleInvaildSettings } = await import('./handleInvaild')
-  await handleInvaildSettings()
+  const { handleInvalidSettings } = await import('./handleInvalid')
+  await handleInvalidSettings()
   return { canStart: false, hasSettings: result.hasSettings }
 }

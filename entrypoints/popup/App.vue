@@ -67,24 +67,21 @@ async function getFaviconFromTabDOM(tabId: number): Promise<string | null> {
   }
 }
 
-/** 稳定的 favicon 引用，会在 currentTab 变更时异步更新。 */
+/** 稳定的 favicon 引用，会在加载当前标签页后异步更新。 */
 const currentTabFaviconRef = shallowRef('/favicon.png')
-watchEffect(async () => {
-  const tab = currentTab.value
-  if (!tab) {
-    currentTabFaviconRef.value = '/favicon.png'
-    return
-  }
+
+async function loadCurrentTabFavicon(tab: { url: string; favIconUrl?: string; tabId?: number }) {
   const icon =
     getBuiltinFavicon(tab.url) ||
     tab.favIconUrl ||
     (tab.tabId != null && (await getFaviconFromTabDOM(tab.tabId)))
-  if (icon) currentTabFaviconRef.value = icon
-  else {
-    const cached = await fetchFaviconWithCache(tab.url).catch(() => null)
-    if (cached) currentTabFaviconRef.value = cached
+  if (icon) {
+    currentTabFaviconRef.value = icon
+    return
   }
-})
+  const cached = await fetchFaviconWithCache(tab.url).catch(() => null)
+  if (cached) currentTabFaviconRef.value = cached
+}
 
 onMounted(async () => {
   if (props.hasInvalidSettings) return
@@ -96,12 +93,14 @@ onMounted(async () => {
     ])
     const tab = tabs[0]
     if (tab?.url && isValidUrl(tab.url)) {
-      currentTab.value = {
+      const tabInfo = {
         url: tab.url,
         title: tab.title || tab.url,
         favIconUrl: tab.favIconUrl,
         tabId: tab.id,
       }
+      currentTab.value = tabInfo
+      void loadCurrentTabFavicon(tabInfo)
 
       // 检查是否已经存在（规范化 URL 后比较）
       const normalizedTabUrl = normalizeUrlForDedup(tab.url)

@@ -69,9 +69,6 @@ export default defineBackground(() => {
       else await browser.alarms.clear(SYNC_RETRY_ALARM)
     },
   })
-  const scheduleConfiguredDataChange = () => {
-    if (configured) coordinator.dataChanged()
-  }
   void webDavSyncConfigStorage.getValue().then((value) => {
     configured = Boolean(value)
   })
@@ -95,141 +92,152 @@ export default defineBackground(() => {
   })
 
   const handleWebDavMessage = async (message: WebDavSyncMessage) => {
-    if (message.type === 'webdav-sync:data-changed') {
-      scheduleConfiguredDataChange()
-      return undefined
-    }
-    if (message.type === 'webdav-sync:get-state') return getOrCreateSyncState()
-    if (message.type === 'webdav-sync:preview-connection') {
-      if (!(await hasExactWebDavPermission(message.input.connection.baseUrl))) {
-        throw new WebDavError('forbidden', 'WebDAV host permission is not granted')
+    switch (message.type) {
+      case 'webdav-sync:data-changed':
+        if (configured) coordinator.dataChanged()
+        return undefined
+      case 'webdav-sync:get-state':
+        return getOrCreateSyncState()
+      case 'webdav-sync:preview-connection': {
+        if (!(await hasExactWebDavPermission(message.input.connection.baseUrl))) {
+          throw new WebDavError('forbidden', 'WebDAV host permission is not granted')
+        }
+        const { previewBrowserWebDavSetup } = await import('@/shared/webdavSync/browserSetup')
+        return previewBrowserWebDavSetup(message.input)
       }
-      const { previewBrowserWebDavSetup } = await import('@/shared/webdavSync/browserSetup')
-      return previewBrowserWebDavSetup(message.input)
-    }
-    if (message.type === 'webdav-sync:connect') {
-      const { connectBrowserWebDav } = await import('@/shared/webdavSync/browserSetup')
-      return coordinator.runExclusive(() => connectBrowserWebDav(message.input, message.expected))
-    }
-    if (message.type === 'webdav-sync:disconnect') {
-      const { disconnectBrowserWebDav } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() =>
-        disconnectBrowserWebDav({
-          deleteRemote: message.deleteRemote,
-          confirmationText: message.confirmationText,
-          deleteDirectory: message.deleteDirectory,
-        }),
-      )
-    }
-    if (message.type === 'webdav-sync:get-conflict') {
-      const stored = await getStoredConflict()
-      return stored ? createSyncConflictDetails(stored) : null
-    }
-    if (message.type === 'webdav-sync:list-history') {
-      const { listBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(listBrowserSyncHistory, false)
-    }
-    if (message.type === 'webdav-sync:preview-history') {
-      const { previewBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() => previewBrowserSyncHistory(message.revisionId), false)
-    }
-    if (message.type === 'webdav-sync:list-devices') {
-      const { listBrowserSyncDevices } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(listBrowserSyncDevices, false)
-    }
-    if (message.type === 'webdav-sync:remove-remote-wallpapers') {
-      const { removeBrowserRemoteWallpapers } =
-        await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(removeBrowserRemoteWallpapers)
-    }
-    if (message.type === 'webdav-sync:inspect-corruption') {
-      const { inspectBrowserSyncCorruption } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(inspectBrowserSyncCorruption, false)
-    }
-    if (message.type === 'webdav-sync:download-corruption') {
-      const { downloadBrowserCorruptedPayload } =
-        await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(
-        () =>
-          downloadBrowserCorruptedPayload({
+      case 'webdav-sync:connect': {
+        const { connectBrowserWebDav } = await import('@/shared/webdavSync/browserSetup')
+        return coordinator.runExclusive(() => connectBrowserWebDav(message.input, message.expected))
+      }
+      case 'webdav-sync:disconnect': {
+        const { disconnectBrowserWebDav } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() =>
+          disconnectBrowserWebDav({
+            deleteRemote: message.deleteRemote,
+            confirmationText: message.confirmationText,
+            deleteDirectory: message.deleteDirectory,
+          }),
+        )
+      }
+      case 'webdav-sync:get-conflict': {
+        const stored = await getStoredConflict()
+        return stored ? createSyncConflictDetails(stored) : null
+      }
+      case 'webdav-sync:list-history': {
+        const { listBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(listBrowserSyncHistory, false)
+      }
+      case 'webdav-sync:preview-history': {
+        const { previewBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() => previewBrowserSyncHistory(message.revisionId), false)
+      }
+      case 'webdav-sync:list-devices': {
+        const { listBrowserSyncDevices } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(listBrowserSyncDevices, false)
+      }
+      case 'webdav-sync:remove-remote-wallpapers': {
+        const { removeBrowserRemoteWallpapers } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(removeBrowserRemoteWallpapers)
+      }
+      case 'webdav-sync:inspect-corruption': {
+        const { inspectBrowserSyncCorruption } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(inspectBrowserSyncCorruption, false)
+      }
+      case 'webdav-sync:download-corruption': {
+        const { downloadBrowserCorruptedPayload } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(
+          () =>
+            downloadBrowserCorruptedPayload({
+              revisionId: message.revisionId,
+              actualPayloadHash: message.actualPayloadHash,
+            }),
+          false,
+        )
+      }
+      case 'webdav-sync:delete-corruption': {
+        const { deleteBrowserCorruptedRevision } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() =>
+          deleteBrowserCorruptedRevision({
             revisionId: message.revisionId,
             actualPayloadHash: message.actualPayloadHash,
           }),
-        false,
-      )
-    }
-    if (message.type === 'webdav-sync:delete-corruption') {
-      const { deleteBrowserCorruptedRevision } =
-        await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() =>
-        deleteBrowserCorruptedRevision({
-          revisionId: message.revisionId,
-          actualPayloadHash: message.actualPayloadHash,
-        }),
-      )
-    }
-    if (message.type === 'webdav-sync:resume-apply') {
-      // 没有本机应用日志时，打开新标签页不应等待后台的远端网络任务。
-      if (!(await hasPendingApply())) return
-      const { resumePendingBrowserApply } = await import('@/shared/webdavSync/browserData')
-      await coordinator.runExclusive(async () => {
-        try {
-          await resumePendingBrowserApply()
-        } catch (error) {
-          const { recordSyncFailure } = await import('@/shared/webdavSync/browserSync')
-          await recordSyncFailure(error)
+        )
+      }
+      case 'webdav-sync:resume-apply': {
+        // 没有本机应用日志时，打开新标签页不应等待后台的远端网络任务。
+        if (!(await hasPendingApply())) return
+        const { resumePendingBrowserApply } = await import('@/shared/webdavSync/browserData')
+        await coordinator.runExclusive(async () => {
+          try {
+            await resumePendingBrowserApply()
+          } catch (error) {
+            const { recordSyncFailure } = await import('@/shared/webdavSync/browserSync')
+            await recordSyncFailure(error)
+          }
+        })
+        return undefined
+      }
+      case 'webdav-sync:unlock-encryption': {
+        const { unlockBrowserEncryption } = await import('@/shared/webdavSync/browserSetup')
+        const state = await coordinator.runExclusive(() =>
+          unlockBrowserEncryption(message.password),
+        )
+        await coordinator.trigger('manual')
+        return state
+      }
+      case 'webdav-sync:resolve-conflict': {
+        const { resolveBrowserSyncConflict } = await import('@/shared/webdavSync/browserSync')
+        return coordinator.runExclusive(() => resolveBrowserSyncConflict(message.resolutions))
+      }
+      case 'webdav-sync:restore-history': {
+        const { restoreBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() =>
+          restoreBrowserSyncHistory(message.revisionId, message.expected),
+        )
+      }
+      case 'webdav-sync:repair-corruption': {
+        const { repairBrowserSyncCorruption } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() => repairBrowserSyncCorruption(message))
+      }
+      case 'webdav-sync:update-preferences': {
+        const { updateBrowserSyncPreferences } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() =>
+          updateBrowserSyncPreferences({
+            enabled: message.enabled,
+            scope: message.scope,
+          }),
+        )
+      }
+      case 'webdav-sync:update-credentials': {
+        const { updateBrowserWebDavCredentials } =
+          await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() => updateBrowserWebDavCredentials(message))
+      }
+      case 'webdav-sync:immediate': {
+        const state = await getOrCreateSyncState()
+        if (state.pauseReason === 'storage-full') {
+          await patchSyncState({ paused: false, pauseReason: undefined })
         }
-      })
-      return undefined
-    }
-    if (message.type === 'webdav-sync:unlock-encryption') {
-      const { unlockBrowserEncryption } = await import('@/shared/webdavSync/browserSetup')
-      const state = await coordinator.runExclusive(() => unlockBrowserEncryption(message.password))
-      await coordinator.trigger('manual')
-      return state
-    }
-    if (message.type === 'webdav-sync:resolve-conflict') {
-      const { resolveBrowserSyncConflict } = await import('@/shared/webdavSync/browserSync')
-      return coordinator.runExclusive(() => resolveBrowserSyncConflict(message.resolutions))
-    }
-    if (message.type === 'webdav-sync:restore-history') {
-      const { restoreBrowserSyncHistory } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() =>
-        restoreBrowserSyncHistory(message.revisionId, message.expected),
-      )
-    }
-    if (message.type === 'webdav-sync:repair-corruption') {
-      const { repairBrowserSyncCorruption } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() => repairBrowserSyncCorruption(message))
-    }
-    if (message.type === 'webdav-sync:update-preferences') {
-      const { updateBrowserSyncPreferences } = await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() =>
-        updateBrowserSyncPreferences({
-          enabled: message.enabled,
-          scope: message.scope,
-        }),
-      )
-    }
-    if (message.type === 'webdav-sync:update-credentials') {
-      const { updateBrowserWebDavCredentials } =
-        await import('@/shared/webdavSync/browserManagement')
-      return coordinator.runExclusive(() => updateBrowserWebDavCredentials(message))
-    }
-    if (message.type === 'webdav-sync:immediate') {
-      const state = await getOrCreateSyncState()
-      if (state.pauseReason === 'storage-full') {
-        await patchSyncState({ paused: false, pauseReason: undefined })
+        await coordinator.trigger('manual')
+        return getOrCreateSyncState()
+      }
+      case 'webdav-sync:online':
+        await coordinator.trigger('online')
+        return getOrCreateSyncState()
+      case 'webdav-sync:natural':
+        await coordinator.trigger('natural')
+        return getOrCreateSyncState()
+      default: {
+        const _exhaustive: never = message
+        return _exhaustive
       }
     }
-    const trigger =
-      message.type === 'webdav-sync:immediate'
-        ? 'manual'
-        : message.type === 'webdav-sync:online'
-          ? 'online'
-          : 'natural'
-    await coordinator.trigger(trigger)
-    return getOrCreateSyncState()
   }
   onInternalMessage(isWebDavSyncMessage, (message) =>
     handleWebDavMessage(message).then(
