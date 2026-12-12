@@ -6,6 +6,16 @@ import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 
 import { useDynamicWallpaperNightTheme } from './useDynamicWallpaperTheme'
 
+const QUICK_LINKS_BOUNDS_SELECTOR = '.quick-links__slide-track'
+
+const isNonLayoutTransition = (property: string) =>
+  property === 'opacity' ||
+  property === 'transform' ||
+  property === 'box-shadow' ||
+  property === 'text-shadow' ||
+  property.endsWith('color') ||
+  property.endsWith('radius')
+
 type DynamicRenderer = {
   isContextLost?: () => boolean
   startResize?: () => void
@@ -50,9 +60,10 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   }
   const locate = () => {
     if (disposed) return
+    // 测量静止的滑动轨道容器而非参与 translateX 翻页/手势动画的当前页，避免翻页途中位置偏移触发背景重算。
     const target =
       settings.quickLinks.enabled && !settings.quickLinks.useScroll
-        ? document.querySelector('.quick-links__container--current')
+        ? document.querySelector(QUICK_LINKS_BOUNDS_SELECTOR)
         : null
     if (target !== observed) {
       if (observed) resizeObserver?.unobserve(observed)
@@ -133,7 +144,11 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   useEventListener(window, 'resize', scheduleResize)
   useEventListener(window, 'focus', scheduleResize)
   useEventListener(document, 'transitionend', (event: TransitionEvent) => {
-    if (event.target instanceof Element && event.target.closest('.quick-links, .app'))
+    if (
+      !isNonLayoutTransition(event.propertyName) &&
+      event.target instanceof Element &&
+      event.target.closest('.quick-links, .app')
+    )
       scheduleLayout()
   })
   watch(canDraw, updateRunning, { flush: 'post' })
@@ -148,7 +163,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       resizeObserver = new ResizeObserver(scheduleLayout)
       mutationObserver = new MutationObserver(() => {
         if (!settings.quickLinks.enabled || settings.quickLinks.useScroll) return
-        const current = document.querySelector('.quick-links__container--current')
+        const current = document.querySelector(QUICK_LINKS_BOUNDS_SELECTOR)
         if (current !== observed) scheduleLayout()
       })
       mutationObserver.observe(document.body, { childList: true, subtree: true })
