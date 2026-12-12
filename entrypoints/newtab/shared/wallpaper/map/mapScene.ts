@@ -408,14 +408,20 @@ export function createMapScene(
   }
   const viewportKey = () => `${window.innerWidth},${window.innerHeight},${devicePixelRatio}`
   const resizeViewport = (trim = false) => {
-    if (resizing && window.innerWidth <= width && window.innerHeight <= height) return false
+    const desiredScale = resizing
+      ? scale
+      : Math.round(Math.min(devicePixelRatio || 1, 1.5) * 100) / 100
+    if (
+      !trim &&
+      width >= window.innerWidth &&
+      height >= window.innerHeight &&
+      scale === limitCanvasScale(width, height, desiredScale)
+    )
+      return false
     const bufferedWidth = trim ? window.innerWidth : Math.ceil(window.innerWidth / 256) * 256 + 128
     const bufferedHeight = trim
       ? window.innerHeight
       : Math.ceil(window.innerHeight / 256) * 256 + 128
-    const desiredScale = resizing
-      ? scale
-      : Math.round(Math.min(devicePixelRatio || 1, 1.5) * 100) / 100
     const nextScale = limitCanvasScale(bufferedWidth, bufferedHeight, desiredScale)
     const reuse = !trim && nextScale === scale
     const reuseWidth = Math.max(width, bufferedWidth)

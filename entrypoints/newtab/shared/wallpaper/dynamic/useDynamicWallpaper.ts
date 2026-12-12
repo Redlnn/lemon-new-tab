@@ -47,6 +47,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   let elapsed = 0
   let lastTick = 0
   let nextFrame = 0
+  let viewportWidth = window.innerWidth
+  let viewportHeight = window.innerHeight
   let pixelRatio = window.devicePixelRatio
   let viewportDirty = false
   let disposed = false
@@ -110,6 +112,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
     if (!canDraw.value || !renderer || failed) return
     try {
       viewportDirty = false
+      viewportWidth = window.innerWidth
+      viewportHeight = window.innerHeight
       pixelRatio = window.devicePixelRatio
       locate()
       renderer.resize(bounds)
@@ -133,6 +137,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   const scheduleResize = () => {
     clearTimeout(resizeTimer)
     if (canDraw.value && renderer && !failed) {
+      viewportWidth = window.innerWidth
+      viewportHeight = window.innerHeight
       pixelRatio = window.devicePixelRatio
       renderer.startResize?.()
       // Resize the backing canvas before the next paint so the browser never
@@ -141,8 +147,17 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       resizeTimer = setTimeout(resize, 180)
     }
   }
+  const handleWindowFocus = () => {
+    // 新标签页初始焦点在地址栏，用户首次与页面交互会触发 window focus；视口未变化时不应触发缩放。
+    if (
+      viewportWidth !== window.innerWidth ||
+      viewportHeight !== window.innerHeight ||
+      pixelRatio !== window.devicePixelRatio
+    )
+      scheduleResize()
+  }
   useEventListener(window, 'resize', scheduleResize)
-  useEventListener(window, 'focus', scheduleResize)
+  useEventListener(window, 'focus', handleWindowFocus)
   useEventListener(document, 'transitionend', (event: TransitionEvent) => {
     if (
       !isNonLayoutTransition(event.propertyName) &&
