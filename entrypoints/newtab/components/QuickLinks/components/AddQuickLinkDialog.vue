@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useTimeoutFn } from '@vueuse/core'
-
 import { useTranslation } from 'i18next-vue'
 import Globe from '~icons/fluent/globe-20-regular'
 
@@ -210,9 +208,6 @@ async function saveLink() {
   }
 
   showDialog.value = false
-  useTimeoutFn(() => {
-    if (!showDialog.value) resetFields()
-  }, 100)
   emit('saved')
 
   if (!quickLink.favicon) {
@@ -234,16 +229,18 @@ function handleEscape(event: KeyboardEvent) {
 
 function cancel() {
   showDialog.value = false
-  useTimeoutFn(() => {
-    if (!showDialog.value) resetFields()
-  }, 100)
+}
+
+function handleDialogClosed() {
+  if (!showDialog.value) resetFields()
+  void selectDestination()
 }
 </script>
 
 <template>
   <el-dialog
     v-model="showDialog"
-    @closed="selectDestination"
+    @closed="handleDialogClosed"
     :title="dialogTitle"
     class="link-form-dialog link-editor-dialog noselect"
     header-class="link-form-dialog__fixed"

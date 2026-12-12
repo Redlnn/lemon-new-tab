@@ -7,22 +7,28 @@ import {
   type DragMoveEvent,
   type DragStartEvent,
 } from '@dnd-kit/vue'
-import type { ScrollbarInstance } from 'element-plus'
+import type { DropdownInstance, ScrollbarInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
+import Dismiss12Regular from '~icons/fluent/dismiss-12-regular'
+import Pin12Regular from '~icons/fluent/pin-12-regular'
+import EditOutlined from '~icons/ic/outline-edit'
+import ContentCopyRound from '~icons/ic/round-content-copy'
+import DeleteOutlineRound from '~icons/ic/round-delete-outline'
 import SearchRound from '~icons/ic/round-search'
 
-import { SortMode } from '@/shared/enums'
-import { useSettingsStore } from '@/shared/settings'
+import { browser, type Browser } from 'wxt/browser'
 
+import { SortMode } from '@/shared/enums'
+import { useQuickLinksStore } from '@/shared/quickLinks'
+import { useSettingsStore } from '@/shared/settings'
+import { isValidUrl } from '@/shared/url'
+
+import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useCompositionInput } from '@newtab/composables/useCompositionInput'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
-import {
-  BOOKMARK_ACTIVE_MAP,
-  BOOKMARK_OPENED_MENU_CLOSE_FN,
-  OPEN_BOOKMARK_EDIT_DIALOG,
-  OPEN_QUICK_LINK_GROUP_SELECT_DIALOG,
-} from '@newtab/shared/keys'
+import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu'
+import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 
 import QuickLinkGroupSelectDialog from '../QuickLinks/components/QuickLinkGroupSelectDialog.vue'
 
@@ -36,6 +42,7 @@ import {
   resolveBookmarkMoveDestination,
   type BookmarkDropPreview,
 } from './composables/useBookmarkDnd'
+import { BOOKMARK_SORT_MODE_OPTIONS } from './sortOptions'
 import {
   BOOKMARK_ROW_HEIGHT,
   createBookmarkExpandedSets,
@@ -48,6 +55,8 @@ const { isComposing: isImeComposing } = useImeAwareDialog()
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
+const quickLinksStore = useQuickLinksStore()
+const getActiveQuickLinkGroupId = inject(GET_ACTIVE_QUICK_LINK_GROUP_ID)
 
 const perf = usePerfClasses(() => settings.perf.bookmark)
 
@@ -71,14 +80,121 @@ const dropPreview = ref<BookmarkDropPreview | null>(null)
 // 一次移动可能收到多次原生/Worker 刷新；同一浏览上下文中保留用户当前视图。
 let preserveMoveView = false
 
-provide(
-  OPEN_BOOKMARK_EDIT_DIALOG,
-  (node) => editDialogRef.value && editDialogRef.value.openEditDialog(node),
-)
-provide(
-  OPEN_QUICK_LINK_GROUP_SELECT_DIALOG,
-  (options) => groupSelectDialogRef.value?.open(options) ?? Promise.resolve(null),
-)
+interface BookmarkMenuTarget {
+  node: Browser.bookmarks.BookmarkTreeNode
+  depth: number
+  favicon: string
+}
+
+const menuDropdownRef = useTemplateRef<DropdownInstance>('menuDropdownRef')
+const {
+  triggerRef: menuTriggerRef,
+  target: menuTarget,
+  open: openVirtualMenu,
+  close: closeOpenedMenu,
+} = useVirtualContextMenu<BookmarkMenuTarget>(menuDropdownRef)
+const menuIsFolder = computed(() => Boolean(menuTarget.value?.node.children))
+const menuIsTopLevel = computed(() => (menuTarget.value?.depth ?? 1) === 1)
+const menuExpandeds = computed(() => {
+  const depth = menuTarget.value?.depth
+  return depth === undefined ? [] : (activeMap.value[depth] ?? [])
+})
+const menuCanCollapseOther = computed(() => {
+  const target = menuTarget.value
+  if (!target || !menuIsFolder.value) return false
+  const list = menuExpandeds.value
+  if (list.length === 0) return false
+  return !(list.length === 1 && list[0] === String(target.node.id))
+})
+
+function openBookmarkMenu(
+  payload: BookmarkMenuTarget & { event: MouseEvent | TouchEvent | PointerEvent },
+) {
+  openVirtualMenu(
+    { node: payload.node, depth: payload.depth, favicon: payload.favicon },
+    payload.event,
+  )
+}
+
+function openMenuLinkInNewTab(url: string) {
+  open(url, '_blank')
+}
+
+async function addMenuTargetToQuickLinks() {
+  const target = menuTarget.value
+  if (!target?.node.url || !isValidUrl(target.node.url)) return
+  const quickLink = {
+    url: target.node.url,
+    title: target.node.title || '',
+    favicon: target.favicon,
+    faviconSource: 'automatic' as const,
+  }
+  if (settings.quickLinks.grouping) {
+    const groupId =
+      (await groupSelectDialogRef.value?.open({
+        title: t(
+          settings.quickLinks.folderView
+            ? 'quickLinks.folders.selectPinTarget'
+            : 'quickLinks.groups.selectPinTarget',
+        ),
+        currentGroupId: getActiveQuickLinkGroupId?.(),
+      })) ?? null
+    if (!groupId) return
+    await quickLinksStore.addQuickLinkToGroup(groupId, quickLink)
+  } else {
+    await quickLinksStore.addFlatQuickLink(quickLink)
+  }
+  ElMessage.success(t('bookmark.added'))
+}
+
+function editMenuTarget() {
+  if (menuTarget.value) editDialogRef.value?.openEditDialog(menuTarget.value.node)
+}
+
+async function deleteMenuTarget() {
+  const target = menuTarget.value
+  if (!target) return
+  try {
+    await ElMessageBox.confirm(
+      target.node.children
+        ? t('bookmark.delete.confirmFolder', { name: target.node.title })
+        : t('bookmark.delete.confirm', { name: target.node.title }),
+      t('common.warning'),
+      {
+        confirmButtonText: t('common.delete'),
+        cancelButtonText: t('common.no'),
+        type: 'warning',
+      },
+    )
+
+    if (target.node.children) {
+      browser.bookmarks.removeTree(target.node.id)
+    } else {
+      browser.bookmarks.remove(target.node.id)
+    }
+    ElMessage.success(t('bookmark.delete.success', { title: target.node.title }))
+  } catch {
+    return
+  }
+}
+
+function collapseMenuSiblings(all = false) {
+  const target = menuTarget.value
+  if (!target) return
+  const depth = target.depth
+  const self = String(target.node.id)
+  const list = activeMap.value[depth] ?? []
+
+  if (all) {
+    if (list.length !== 0) activeMap.value[depth] = []
+    return
+  }
+
+  const next = list.includes(self) ? [self] : []
+  if (list.length !== next.length || list[0] !== next[0]) {
+    activeMap.value[depth] = next
+  }
+}
 
 function onDrawerResize(_e: MouseEvent, size: number): void {
   drawerWidth.value = size
@@ -101,8 +217,8 @@ function handleDrawerClosed() {
   preserveMoveView = false
   draggedNodeId.value = null
   dropPreview.value = null
-  openedMenuCloseFn.value?.()
-  openedMenuCloseFn.value = null
+  closeOpenedMenu()
+  menuTarget.value = null
   searchQuery.value = ''
   resetVirtualScroll()
   if (store.searchQuery) {
@@ -121,10 +237,7 @@ const { isComposing, handleCompositionStart, handleCompositionEnd } =
 
 const updateStoreDebounced = useDebounceFn(() => {
   // 搜索时关闭已打开的菜单
-  if (openedMenuCloseFn.value) {
-    openedMenuCloseFn.value()
-    openedMenuCloseFn.value = null
-  }
+  closeOpenedMenu()
   store.searchQuery = searchQuery.value
   store.updateFilteredResult()
 }, 200)
@@ -137,51 +250,11 @@ function handleInput() {
   updateStoreDebounced()
 }
 
-function getEnumKeyByValue<T extends Record<string, string>, V extends T[keyof T]>(
-  enumObj: T,
-  value: V,
-): keyof T | undefined {
-  const key = (Object.keys(enumObj) as Array<keyof T>).find((key) => enumObj[key] === value)
-  if (key === 'Original') return ''
-  return key
-}
-
-const sortMode = ref(getEnumKeyByValue(SortMode, store.sortMode))
-const sortOptions = [
-  {
-    value: '',
-    labelKey: 'bookmark.sortMode.origin',
-    click: () => store.setSortMode(SortMode.Original),
-  },
-  {
-    value: 'NameAsc',
-    labelKey: 'bookmark.sortMode.nameAsc',
-    click: () => store.setSortMode(SortMode.NameAsc),
-  },
-  {
-    value: 'NameDesc',
-    labelKey: 'bookmark.sortMode.nameDesc',
-    click: () => store.setSortMode(SortMode.NameDesc),
-  },
-  {
-    value: 'CreatedAsc',
-    labelKey: 'bookmark.sortMode.createdAsc',
-    click: () => store.setSortMode(SortMode.CreatedAsc),
-  },
-  {
-    value: 'CreatedDesc',
-    labelKey: 'bookmark.sortMode.createdDesc',
-    click: () => store.setSortMode(SortMode.CreatedDesc),
-  },
-]
-
 // 控制不同深度层级的激活值（按深度索引），避免父子 collapse 共享同一数组导致冲突
 const activeMap = ref<Record<number, string[]>>({})
 provide(BOOKMARK_ACTIVE_MAP, activeMap)
 const expandedSets = computed(() => createBookmarkExpandedSets(activeMap.value))
 provideBookmarkItemContext({
-  popperClass: bookmarkMenuPopperClass,
-  quickLinksGrouping: computed(() => settings.quickLinks.grouping),
   expandedSets,
 })
 
@@ -250,10 +323,6 @@ function resetVirtualScroll() {
   virtualScrollbarRef.value?.setScrollTop(0)
 }
 
-// 记录当前打开的右键菜单关闭函数，实现全局唯一
-const openedMenuCloseFn = ref<(() => void) | null>(null)
-provide(BOOKMARK_OPENED_MENU_CLOSE_FN, openedMenuCloseFn)
-
 watch(
   [searchQuery, () => store.sortMode],
   () => {
@@ -280,10 +349,7 @@ function handleBookmarkDragStart(event: DragStartEvent) {
   const source = getBookmarkDndData(event.operation.source)
   draggedNodeId.value = source?.kind === 'bookmark-item' ? source.id : null
   dropPreview.value = null
-  if (openedMenuCloseFn.value) {
-    openedMenuCloseFn.value()
-    openedMenuCloseFn.value = null
-  }
+  closeOpenedMenu()
 }
 
 function handleBookmarkDragMove(event: DragMoveEvent) {
@@ -381,13 +447,16 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
             @compositionend="handleCompositionEnd"
             @input="handleInput"
           />
-          <el-select v-model="sortMode" :placeholder="t('bookmark.sortBy')">
+          <el-select
+            :model-value="store.sortMode"
+            :placeholder="t('bookmark.sortBy')"
+            @update:model-value="store.setSortMode($event)"
+          >
             <el-option
-              v-for="(item, index) in sortOptions"
-              :key="index"
+              v-for="item in BOOKMARK_SORT_MODE_OPTIONS"
+              :key="item.value"
               :label="t(item.labelKey)"
               :value="item.value"
-              @click="item.click"
             />
           </el-select>
         </div>
@@ -418,6 +487,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
                       dropPreview?.nodeId === row.node.id ? dropPreview.placement : null
                     "
                     :style="{ top: `${row.index * BOOKMARK_ROW_HEIGHT}px` }"
+                    @open-menu="openBookmarkMenu"
                   />
                 </TransitionGroup>
               </DragDropProvider>
@@ -449,6 +519,67 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
         </div>
       </section>
     </Transition>
+    <el-dropdown
+      ref="menuDropdownRef"
+      :virtual-ref="menuTriggerRef"
+      :show-arrow="false"
+      virtual-triggering
+      trigger="contextmenu"
+      placement="bottom-start"
+      :popper-options="{
+        modifiers: [{ name: 'offset', options: { offset: [0, 0] } }],
+      }"
+      :popper-class="bookmarkMenuPopperClass"
+    >
+      <template #dropdown>
+        <el-dropdown-menu v-if="menuTarget" class="noselect">
+          <template v-if="!menuIsFolder">
+            <link-menu-actions
+              :url="menuTarget.node.url || undefined"
+              divide-copy
+              @open-tab="openMenuLinkInNewTab"
+            />
+            <el-dropdown-item :icon="Pin12Regular" @click="addMenuTargetToQuickLinks">
+              <span>{{ t('bookmark.addToQuickLinks') }}</span>
+            </el-dropdown-item>
+          </template>
+          <template v-if="!menuIsTopLevel">
+            <el-dropdown-item
+              :icon="EditOutlined"
+              :divided="!menuIsFolder"
+              @click="editMenuTarget"
+            >
+              <span>{{ t('common.edit') }}</span>
+            </el-dropdown-item>
+            <el-dropdown-item :icon="DeleteOutlineRound" @click="deleteMenuTarget">
+              <span>{{ t('common.delete') }}</span>
+            </el-dropdown-item>
+          </template>
+          <li
+            v-if="!menuIsTopLevel"
+            role="separator"
+            class="el-dropdown-menu__item--divided"
+          ></li>
+          <el-dropdown-item
+            v-if="menuCanCollapseOther"
+            :icon="ContentCopyRound"
+            @click="collapseMenuSiblings(false)"
+          >
+            <span>{{ t('bookmark.collapse.other') }}</span>
+          </el-dropdown-item>
+          <el-dropdown-item
+            v-if="menuExpandeds.length > 0"
+            :icon="ContentCopyRound"
+            @click="collapseMenuSiblings(true)"
+          >
+            <span>{{ t('bookmark.collapse.all') }}</span>
+          </el-dropdown-item>
+          <el-dropdown-item :icon="Dismiss12Regular">
+            <span>{{ t('common.cancel') }}</span>
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
     <quick-link-group-select-dialog ref="groupSelectDialogRef" />
   </el-drawer>
 </template>

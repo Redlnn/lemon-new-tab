@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/vue'
+import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Plus from '~icons/fa7-solid/plus'
+import Delete16Regular from '~icons/fluent/delete-16-regular'
+import Edit16Regular from '~icons/fluent/edit-16-regular'
+import BlockRound from '~icons/ic/round-block'
 
 import type { BuiltInSearchEngineKey } from '@/shared/searchEngines'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { useCustomEngineFavicon } from '@newtab/shared/customSearchEngine/useCustomEngineFavicon'
 import { dndSensors } from '@newtab/shared/dnd'
-import { SEARCH_ENGINE_OPENED_MENU_CLOSE_FN } from '@newtab/shared/keys'
 import {
   getAvailableSearchEngineIds,
   getVisibleBuiltInSearchEngineKeys,
@@ -94,13 +98,17 @@ async function deleteCustomEngine(index: number) {
   }
 }
 
-const openedMenuCloseFn = ref<(() => void) | null>(null)
-provide(SEARCH_ENGINE_OPENED_MENU_CLOSE_FN, openedMenuCloseFn)
+type SearchEngineMenuTarget =
+  | { group: 'built-in'; id: BuiltInSearchEngineKey }
+  | { group: 'custom'; index: number }
 
-function closeOpenedMenu() {
-  openedMenuCloseFn.value?.()
-  openedMenuCloseFn.value = null
-}
+const menuDropdownRef = useTemplateRef<DropdownInstance>('menuDropdownRef')
+const {
+  triggerRef: menuTriggerRef,
+  target: menuTarget,
+  open: openEngineMenu,
+  close: closeOpenedMenu,
+} = useVirtualContextMenu<SearchEngineMenuTarget>(menuDropdownRef)
 
 function hideBuiltInEngine(key: string) {
   if (!isBuiltInSearchEngineKey(key)) return
@@ -190,10 +198,8 @@ async function handleDragEnd(event: DragEndEvent) {
             :url="searchEngines[key].url"
             :icon-url="searchEngines[key].iconUrl"
             :is-active="settings.search.engine === key"
-            :can-hide="availableEngineIds.length > 1"
-            :popper-class="enginePopperClass"
             @select="settings.search.engine = $event"
-            @hide="hideBuiltInEngine"
+            @open-menu="openEngineMenu({ group: 'built-in', id: key }, $event)"
           />
         </div>
 
@@ -211,10 +217,8 @@ async function handleDragEnd(event: DragEndEvent) {
             :url="engine.url"
             :is-active="settings.search.engine === engine.id"
             :icon-url="getCustomEngineFavicon(engine)"
-            :popper-class="enginePopperClass"
             @select="selectCustomEngine"
-            @edit="() => editCustomEngine(index)"
-            @delete="() => deleteCustomEngine(index)"
+            @open-menu="openEngineMenu({ group: 'custom', index }, $event)"
           />
           <div
             role="button"
@@ -237,6 +241,37 @@ async function handleDragEnd(event: DragEndEvent) {
         </div>
       </DragDropProvider>
     </div>
+    <el-dropdown
+      ref="menuDropdownRef"
+      :virtual-ref="menuTriggerRef"
+      :show-arrow="false"
+      virtual-triggering
+      trigger="contextmenu"
+      placement="bottom-start"
+      :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
+      :popper-class="enginePopperClass"
+    >
+      <template #dropdown>
+        <el-dropdown-menu v-if="menuTarget" class="noselect">
+          <template v-if="menuTarget.group === 'custom'">
+            <el-dropdown-item :icon="Edit16Regular" @click="editCustomEngine(menuTarget.index)">
+              <span>{{ t('common.edit') }}</span>
+            </el-dropdown-item>
+            <el-dropdown-item :icon="Delete16Regular" @click="deleteCustomEngine(menuTarget.index)">
+              <span>{{ t('common.delete') }}</span>
+            </el-dropdown-item>
+          </template>
+          <el-dropdown-item
+            v-else
+            :icon="BlockRound"
+            :disabled="availableEngineIds.length <= 1"
+            @click="availableEngineIds.length > 1 && hideBuiltInEngine(menuTarget.id)"
+          >
+            <span>{{ t('quickLinks.hide') }}</span>
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
   </base-dialog>
 
   <add-custom-search-engine ref="addCustomSearchEngineRef" />

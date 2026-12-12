@@ -44,8 +44,7 @@ async function refreshFaviconPermission() {
     settings.faviconCacheEnabled && !(await browser.permissions.contains({ origins: ['*://*/*'] }))
 }
 
-onMounted(refreshFaviconPermission)
-watch(() => settings.faviconCacheEnabled, refreshFaviconPermission)
+watch(() => settings.faviconCacheEnabled, refreshFaviconPermission, { immediate: true })
 
 const beforeFaviconCacheChange = async (): Promise<boolean> => {
   // 正在关闭 → 直接允许（不撤销 *://*/* 权限）

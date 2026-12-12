@@ -2,32 +2,15 @@
 import { onLongPress } from '@vueuse/core'
 
 import { useDraggable, useDroppable } from '@dnd-kit/vue'
-import type { DropdownInstance } from 'element-plus'
-import { useTranslation } from 'i18next-vue'
-import Dismiss12Regular from '~icons/fluent/dismiss-12-regular'
-import Pin12Regular from '~icons/fluent/pin-12-regular'
-import EditOutlined from '~icons/ic/outline-edit'
-import ContentCopyRound from '~icons/ic/round-content-copy'
-import DeleteOutlineRound from '~icons/ic/round-delete-outline'
 import DragIndicatorRound from '~icons/ic/round-drag-indicator'
 import FolderOpenRound from '~icons/ic/round-folder-open'
 
-import { browser, type Browser } from 'wxt/browser'
+import type { Browser } from 'wxt/browser'
 
 import { getFaviconURL } from '@/shared/media'
-import { useQuickLinksStore } from '@/shared/quickLinks'
-import { useSettingsStore } from '@/shared/settings'
-import { isValidUrl } from '@/shared/url'
 
-import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
-import {
-  BOOKMARK_ACTIVE_MAP,
-  BOOKMARK_OPENED_MENU_CLOSE_FN,
-  GET_ACTIVE_QUICK_LINK_GROUP_ID,
-  OPEN_BOOKMARK_EDIT_DIALOG,
-  OPEN_QUICK_LINK_GROUP_SELECT_DIALOG,
-} from '@newtab/shared/keys'
+import { BOOKMARK_ACTIVE_MAP } from '@newtab/shared/keys'
 import { isHasTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
 import { useBookmarkItemContext } from '../composables/bookmarkItemContext'
@@ -37,14 +20,7 @@ import {
   bookmarkDndId,
 } from '../composables/useBookmarkDnd'
 
-const openBookmarkEditDialog = inject(OPEN_BOOKMARK_EDIT_DIALOG)
-const openQuickLinkGroupSelectDialog = inject(OPEN_QUICK_LINK_GROUP_SELECT_DIALOG)
-const getActiveQuickLinkGroupId = inject(GET_ACTIVE_QUICK_LINK_GROUP_ID)
-
-const { t } = useTranslation()
-const settings = useSettingsStore()
-const quickLinksStore = useQuickLinksStore()
-const { popperClass: popperPerfClass, quickLinksGrouping, expandedSets } = useBookmarkItemContext()
+const { expandedSets } = useBookmarkItemContext()
 
 const props = withDefaults(
   defineProps<{
@@ -61,41 +37,24 @@ const props = withDefaults(
     dropPreviewPlacement: null,
   },
 )
+
+const emit = defineEmits<{
+  openMenu: [
+    payload: {
+      node: Browser.bookmarks.BookmarkTreeNode
+      depth: number
+      favicon: string
+      event: MouseEvent | TouchEvent | PointerEvent
+    },
+  ]
+}>()
+
 const isFolder = computed(() => !!props.node.children)
 const isTopLevel = computed(() => props.depth === 1)
 // 搜索、非原始排序或显式禁用时不允许改写真实书签顺序。
-const isDragDisabled = computed(() => {
-  return props.isSearching || props.isSortedMode
-})
-const expandeds = computed(() => activeMap?.value[props.depth] ?? [])
+const isDragDisabled = computed(() => props.isSearching || props.isSortedMode)
 const id = computed(() => props.node.id)
-const canCollapseOther = computed(() => {
-  if (!isFolder) return false
-
-  const list = expandeds.value
-  const len = list.length
-  if (len === 0) return false
-
-  const idStr = String(id.value)
-
-  // 只有“唯一展开的就是自己”时不能折叠其它
-  return !(len === 1 && list[0] === idStr)
-})
-
 const faviconRef = props.node.url ? getFaviconURL(props.node.url) : ref('')
-
-// 右键菜单相关
-const openedMenuCloseFn = inject(BOOKMARK_OPENED_MENU_CLOSE_FN)
-const dropdownRef = ref<DropdownInstance>()
-const position = ref({
-  top: 0,
-  left: 0,
-  bottom: 0,
-  right: 0,
-} as DOMRect)
-const triggerRef = ref({
-  getBoundingClientRect: () => position.value,
-})
 
 const itemRef = useTemplateRef('itemRef')
 const sortableRef = ref<HTMLElement | null>(null)
@@ -145,32 +104,12 @@ const { isDropTarget: isChildrenDropTarget } = useDroppable({
 })
 
 function handleContextmenu(event: MouseEvent | TouchEvent | PointerEvent): void {
-  // 打开新菜单前关闭旧菜单
-  if (openedMenuCloseFn?.value) {
-    openedMenuCloseFn.value()
-  }
-
-  let clientX = 0
-  let clientY = 0
-
-  if ('clientX' in event) {
-    clientX = event.clientX
-    clientY = event.clientY
-  } else if ('touches' in event && event.touches[0]) {
-    clientX = event.touches[0].clientX
-    clientY = event.touches[0].clientY
-  }
-
-  position.value = DOMRect.fromRect({
-    x: clientX,
-    y: clientY,
+  emit('openMenu', {
+    node: props.node,
+    depth: props.depth,
+    favicon: faviconRef.value,
+    event,
   })
-  dropdownRef.value?.handleOpen()
-
-  // 记录当前菜单的关闭函数
-  if (openedMenuCloseFn) {
-    openedMenuCloseFn.value = () => dropdownRef.value?.handleClose()
-  }
 }
 
 onLongPress(itemRef, (event) => {
@@ -178,35 +117,6 @@ onLongPress(itemRef, (event) => {
     handleContextmenu(event)
   }
 })
-
-function openInNewTab(url: string) {
-  open(url, '_blank')
-}
-
-async function addToQuickLinks() {
-  if (!props.node.url || !isValidUrl(props.node.url)) return
-  const quickLink = {
-    url: props.node.url,
-    title: props.node.title || '',
-    favicon: faviconRef.value,
-    faviconSource: 'automatic' as const,
-  }
-  if (quickLinksGrouping.value) {
-    const groupId = await openQuickLinkGroupSelectDialog?.({
-      title: t(
-        settings.quickLinks.folderView
-          ? 'quickLinks.folders.selectPinTarget'
-          : 'quickLinks.groups.selectPinTarget',
-      ),
-      currentGroupId: getActiveQuickLinkGroupId?.(),
-    })
-    if (!groupId) return
-    await quickLinksStore.addQuickLinkToGroup(groupId, quickLink)
-  } else {
-    await quickLinksStore.addFlatQuickLink(quickLink)
-  }
-  ElMessage.success(t('bookmark.added'))
-}
 
 // 注入共享的 activeMap（按深度索引），用于跨层级控制折叠展开
 const activeMap = inject(BOOKMARK_ACTIVE_MAP)
@@ -228,56 +138,6 @@ function toggleFolder() {
   activeMap.value = {
     ...activeMap.value,
     [depth]: next,
-  }
-}
-
-async function deleteBookmark() {
-  try {
-    await ElMessageBox.confirm(
-      isFolder.value
-        ? t('bookmark.delete.confirmFolder', { name: props.node.title })
-        : t('bookmark.delete.confirm', { name: props.node.title }),
-      t('common.warning'),
-      {
-        confirmButtonText: t('common.delete'),
-        cancelButtonText: t('common.no'),
-        type: 'warning',
-      },
-    )
-
-    if (props.node.children) {
-      browser.bookmarks.removeTree(id.value)
-    } else {
-      browser.bookmarks.remove(id.value)
-    }
-    ElMessage.success(t('bookmark.delete.success', { title: props.node.title }))
-  } catch {
-    return
-  }
-}
-
-function collapseOther(_e: Event | undefined, all: boolean = false) {
-  const map = activeMap?.value
-  if (!map) return
-
-  const depth = props.depth
-  const self = String(id.value)
-  const list = map[depth] ?? []
-
-  if (all) {
-    if (list.length !== 0) map[depth] = []
-    return
-  }
-
-  // 判断当前是否展开
-  const isSelfExpanded = list.includes(self)
-
-  // 目标状态
-  const next = isSelfExpanded ? [self] : []
-
-  // 避免无效写入（Vue diff 依赖引用变化）
-  if (list.length !== next.length || list[0] !== next[0]) {
-    map[depth] = next
   }
 }
 </script>
@@ -312,7 +172,7 @@ function collapseOther(_e: Event | undefined, all: boolean = false) {
         <el-text truncated>{{ node.title || '(未命名)' }}</el-text>
       </span>
       <div
-        v-if="!(depth === 1)"
+        v-if="!isTopLevel"
         ref="dragHandleRef"
         class="bookmark-drag-handle-container"
         @click.stop
@@ -340,54 +200,5 @@ function collapseOther(_e: Event | undefined, all: boolean = false) {
         </el-icon>
       </div>
     </a>
-    <el-dropdown
-      ref="dropdownRef"
-      :virtual-ref="triggerRef"
-      :show-arrow="false"
-      virtual-triggering
-      trigger="contextmenu"
-      placement="bottom-start"
-      :popper-options="{
-        modifiers: [{ name: 'offset', options: { offset: [0, 0] } }],
-      }"
-      :popper-class="popperPerfClass"
-    >
-      <template #dropdown>
-        <el-dropdown-menu class="noselect">
-          <template v-if="!isFolder">
-            <link-menu-actions :url="node.url || undefined" divide-copy @open-tab="openInNewTab" />
-            <el-dropdown-item :icon="Pin12Regular" @click="addToQuickLinks">
-              <span>{{ t('bookmark.addToQuickLinks') }}</span>
-            </el-dropdown-item>
-          </template>
-          <template v-if="!isTopLevel">
-            <el-dropdown-item
-              :icon="EditOutlined"
-              :divided="!isFolder"
-              @click="openBookmarkEditDialog && openBookmarkEditDialog(node)"
-            >
-              <span>{{ t('common.edit') }}</span>
-            </el-dropdown-item>
-            <el-dropdown-item :icon="DeleteOutlineRound" @click="deleteBookmark">
-              <span>{{ t('common.delete') }}</span>
-            </el-dropdown-item>
-          </template>
-          <li v-if="!isTopLevel" role="separator" class="el-dropdown-menu__item--divided"></li>
-          <el-dropdown-item v-if="canCollapseOther" :icon="ContentCopyRound" @click="collapseOther">
-            <span>{{ t('bookmark.collapse.other') }}</span>
-          </el-dropdown-item>
-          <el-dropdown-item
-            v-if="expandeds.length > 0"
-            :icon="ContentCopyRound"
-            @click="collapseOther(undefined, true)"
-          >
-            <span>{{ t('bookmark.collapse.all') }}</span>
-          </el-dropdown-item>
-          <el-dropdown-item :icon="Dismiss12Regular">
-            <span>{{ t('common.cancel') }}</span>
-          </el-dropdown-item>
-        </el-dropdown-menu>
-      </template>
-    </el-dropdown>
   </div>
 </template>

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { DrawerDirection, SortMode } from '@/shared/enums'
+import { DrawerDirection } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
+
+import { BOOKMARK_SORT_MODE_OPTIONS } from '@newtab/components/Bookmark/sortOptions'
 
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
@@ -22,29 +24,6 @@ const directionOptions = [
   {
     label: 'bookmark.direction.ltr',
     value: DrawerDirection.ltr,
-  },
-]
-
-const sortModeOptions = [
-  {
-    label: 'bookmark.sortMode.origin',
-    value: SortMode.Original,
-  },
-  {
-    label: 'bookmark.sortMode.nameAsc',
-    value: SortMode.NameAsc,
-  },
-  {
-    label: 'bookmark.sortMode.nameDesc',
-    value: SortMode.NameDesc,
-  },
-  {
-    label: 'bookmark.sortMode.createdAsc',
-    value: SortMode.CreatedAsc,
-  },
-  {
-    label: 'bookmark.sortMode.createdDesc',
-    value: SortMode.CreatedDesc,
   },
 ]
 </script>
@@ -79,9 +58,9 @@ const sortModeOptions = [
           style="width: 120px"
         >
           <el-option
-            v-for="item in sortModeOptions"
+            v-for="item in BOOKMARK_SORT_MODE_OPTIONS"
             :key="item.value"
-            :label="tt(item.label)"
+            :label="tt(item.labelKey)"
             :value="item.value"
           />
         </el-select>

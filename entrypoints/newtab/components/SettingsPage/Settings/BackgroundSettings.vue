@@ -61,10 +61,10 @@ async function refreshBackgroundAvailability() {
   }
 }
 
-onMounted(refreshBackgroundAvailability)
 watch(
-  () => [settings.background.bgType, library.library, settings.background.online.url],
+  () => [settings.background.bgType, settings.background.online.url],
   refreshBackgroundAvailability,
+  { immediate: true },
 )
 
 const beforeCacheChange = async () => {

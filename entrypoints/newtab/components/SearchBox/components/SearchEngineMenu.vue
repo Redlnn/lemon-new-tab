@@ -33,6 +33,22 @@ const visibleBuiltInKeys = computed(() =>
   ),
 )
 
+const menuSections = computed(() => {
+  const builtIn = visibleBuiltInKeys.value.map((key) => ({
+    id: key,
+    name: t(searchEngines[key].nameKey),
+    iconUrl: searchEngines[key].iconUrl,
+    custom: false,
+  }))
+  const custom = customSearchEngineStore.items.map((engine) => ({
+    id: engine.id,
+    name: engine.name,
+    iconUrl: getCustomEngineFavicon(engine),
+    custom: true,
+  }))
+  return [builtIn, custom].filter((items) => items.length > 0)
+})
+
 const isBuiltInEngine = computed(() => {
   return settings.search.engine in searchEngines
 })
@@ -97,53 +113,30 @@ defineExpose({ hide, showEngineToast })
       effect="customized"
     >
       <template #content>
-        <!-- 内置搜索引擎 -->
-        <div
-          v-for="key in visibleBuiltInKeys"
-          :key="key"
-          class="search-engine-menu-item"
-          :class="{
-            'search-engine-menu-item--active': settings.search.engine === key,
-          }"
-          @click="settings.search.engine = key"
-        >
-          <div style="display: flex; align-items: center">
-            <el-icon class="search-engine-menu-item__icon">
-              <img :src="searchEngines[key].iconUrl" class="search-engine-menu__image" alt="" />
-            </el-icon>
-            <span>{{ t(searchEngines[key].nameKey) }}</span>
-          </div>
+        <template v-for="(section, sectionIndex) in menuSections" :key="sectionIndex">
+          <el-divider v-if="sectionIndex > 0" />
           <div
-            v-if="key === settings.search.engine"
-            style="font-size: 11px; color: var(--el-text-color-secondary)"
-          >
-            {{ t('search.engineMenu.current') }}
-          </div>
-        </div>
-
-        <!-- 自定义搜索引擎 -->
-        <template v-if="customSearchEngineStore.items.length > 0">
-          <el-divider v-if="visibleBuiltInKeys.length > 0" />
-          <div
-            v-for="engine in customSearchEngineStore.items"
-            :key="engine.id"
+            v-for="item in section"
+            :key="item.id"
             class="search-engine-menu-item"
             :class="{
-              'search-engine-menu-item--active': settings.search.engine === engine.id,
+              'search-engine-menu-item--active': settings.search.engine === item.id,
             }"
-            @click="settings.search.engine = engine.id"
+            @click="settings.search.engine = item.id"
           >
             <div style="display: flex; align-items: center">
               <div
+                v-if="item.custom"
                 class="search-engine-menu-item__icon search-engine-menu-item__icon--custom"
-                :style="{
-                  backgroundImage: `url(${getCustomEngineFavicon(engine)})`,
-                }"
+                :style="{ backgroundImage: `url(${item.iconUrl})` }"
               ></div>
-              <span>{{ engine.name }}</span>
+              <el-icon v-else class="search-engine-menu-item__icon">
+                <img :src="item.iconUrl" class="search-engine-menu__image" alt="" />
+              </el-icon>
+              <span>{{ item.name }}</span>
             </div>
             <div
-              v-if="engine.id === settings.search.engine"
+              v-if="item.id === settings.search.engine"
               style="font-size: 11px; color: var(--el-text-color-secondary)"
             >
               {{ t('search.engineMenu.current') }}

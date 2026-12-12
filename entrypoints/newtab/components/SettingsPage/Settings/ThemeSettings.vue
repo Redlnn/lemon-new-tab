@@ -72,8 +72,9 @@ async function refreshMonetPermission() {
     !(await browser.permissions.contains({ origins: ['*://*/*'] }))
 }
 
-onMounted(refreshMonetPermission)
-watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMonetPermission)
+watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMonetPermission, {
+  immediate: true,
+})
 
 const beforeMonetChange = async () => {
   // 已经开了就是想要关，所以允许关

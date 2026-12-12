@@ -350,14 +350,17 @@ const dateFormatters = computed(() => {
   }
 })
 
-const noteItems = computed(() =>
-  notes.value.map((note) => ({
+const noteItems = computed(() => {
+  const today = new Date()
+  const todayYear = today.getFullYear()
+  const todayStartMs = new Date(todayYear, today.getMonth(), today.getDate()).getTime()
+  return notes.value.map((note) => ({
     note,
     title: getNoteTitle(note) || t('note.untitled'),
     preview: isCompact.value ? getNotePreview(note.markdown) : undefined,
-    time: formatNoteTime(note.updatedAt),
-  })),
-)
+    time: formatNoteTime(note.updatedAt, todayYear, todayStartMs),
+  }))
+})
 
 function getNotePreview(markdown: string): string {
   return (
@@ -369,20 +372,16 @@ function getNotePreview(markdown: string): string {
   )
 }
 
-function formatNoteTime(updatedAt: string): string {
+function formatNoteTime(updatedAt: string, todayYear: number, todayStartMs: number): string {
   const date = new Date(updatedAt)
-  const today = new Date()
-  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate())
-  const dateStart = new Date(date.getFullYear(), date.getMonth(), date.getDate())
-  const daysAgo = Math.round((todayStart.getTime() - dateStart.getTime()) / 86_400_000)
+  const dateStartMs = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+  const daysAgo = Math.round((todayStartMs - dateStartMs) / 86_400_000)
   if (daysAgo >= 0 && daysAgo <= 2) {
     return t(`note.time.${['today', 'yesterday', 'dayBeforeYesterday'][daysAgo]}`, {
       time: dateFormatters.value.time.format(date),
     })
   }
-  return dateFormatters.value[date.getFullYear() === today.getFullYear() ? 'date' : 'year'].format(
-    date,
-  )
+  return dateFormatters.value[date.getFullYear() === todayYear ? 'date' : 'year'].format(date)
 }
 
 watch(
