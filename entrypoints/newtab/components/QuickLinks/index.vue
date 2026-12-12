@@ -113,7 +113,7 @@ const topSites = useQuickLinkTopSites(() => settings.quickLinks.topSites)
 
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
-const topSitesGroupName = t('newtab:quickLinks.groups.topSites')
+const topSitesGroupName = computed(() => t('newtab:quickLinks.groups.topSites'))
 
 const userGroups = computed(() => {
   if (!settings.quickLinks.grouping) return []
@@ -185,7 +185,7 @@ const scrollSections = computed<ScrollSection[]>(() => {
   }
   return buildQuickLinkScrollSections({
     ...items,
-    topSitesTitle: topSitesGroupName,
+    topSitesTitle: topSitesGroupName.value,
     defaultGroupId: DEFAULT_QUICK_LINK_GROUP_ID,
     defaultGroupName: quickLinksStore.groups[0]?.name,
     topSitesGroupId,

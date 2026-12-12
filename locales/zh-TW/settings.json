@@ -411,6 +411,7 @@
   "perf": {
     "actionBtns": {
       "blur": "功能按鈕模糊",
+      "title": "功能按鈕",
       "transparent": "功能按鈕透明"
     },
     "bgSwitchAnim": "壁紙切換動畫",

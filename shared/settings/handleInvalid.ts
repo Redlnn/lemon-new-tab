@@ -14,7 +14,7 @@ export async function handleInvalidSettings(): Promise<void> {
   await ElMessageBox.alert(
     () =>
       h('div', null, [
-        h('p', { style: 'margin-bootom:.5em' }, i18next.t('bootstrap.invalidVer.msg')),
+        h('p', { style: 'margin-bottom:.5em' }, i18next.t('bootstrap.invalidVer.msg')),
         h('p', { style: 'margin:.5em 0' }, [i18next.t('bootstrap.invalidVer.bak')]),
         h(
           ElButton,

@@ -4,6 +4,7 @@ import { createPinia } from 'pinia'
 import { createVaporApp } from 'vue'
 
 import { i18n, initI18n } from '@/shared/i18n'
+import { setFaviconCacheEnabled } from '@/shared/media'
 import { inspectSettings, useSettingsStore } from '@/shared/settings'
 import {
   applyStoredMonetColors,
@@ -38,6 +39,7 @@ export async function bootstrapPopup() {
 
   const settings = useSettingsStore()
   await settings.init(hasSettings)
+  setFaviconCacheEnabled(settings.faviconCacheEnabled)
 
   changeTheme(settings.theme.primaryColor)
   toggleDocumentClass('colorful', settings.theme.colorfulMode)

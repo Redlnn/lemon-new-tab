@@ -25,7 +25,7 @@ const effectTitleGetters: Record<EffectSettingKey, () => string> = {
   yiyan: () => t('yiyan.title'),
   bookmark: () => t('bookmark.title'),
   dialog: () => t('perf.dialog.title'),
-  actionBtns: () => t('perf.actionBtns.transparent').replace(/透明$/, ''),
+  actionBtns: () => t('perf.actionBtns.title'),
 }
 
 function formatBackdropBlur(value: number) {

@@ -411,6 +411,7 @@
   "perf": {
     "actionBtns": {
       "blur": "Eylem düğmeleri bulanıklığı",
+      "title": "Eylem düğmeleri",
       "transparent": "Eylem düğmeleri saydamlığı"
     },
     "bgSwitchAnim": "Duvar kağıdı geçiş animasyonu",

@@ -54,7 +54,9 @@ const isTopLevel = computed(() => props.depth === 1)
 // 搜索、非原始排序或显式禁用时不允许改写真实书签顺序。
 const isDragDisabled = computed(() => props.isSearching || props.isSortedMode)
 const id = computed(() => props.node.id)
-const faviconRef = props.node.url ? getFaviconURL(props.node.url) : ref('')
+const faviconRef = props.node.children
+  ? ref('')
+  : getFaviconURL(computed(() => props.node.url ?? null))
 
 const itemRef = useTemplateRef('itemRef')
 const sortableRef = ref<HTMLElement | null>(null)

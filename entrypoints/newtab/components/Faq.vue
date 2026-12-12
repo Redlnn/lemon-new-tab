@@ -86,15 +86,6 @@ function handleEmailClick() {
         </div>
       </div>
       <div class="faq-item">
-        <div class="faq-item__title">{{ t('items.performance.title') }}</div>
-        <div class="markdown-body">
-          <ul>
-            <li>{{ t('items.performance.content.item1') }}</li>
-            <li>{{ t('items.performance.content.item2') }}</li>
-          </ul>
-        </div>
-      </div>
-      <div class="faq-item">
         <div class="faq-item__title">{{ t('items.chromeFooter.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.chromeFooter.content.reason') }}</p>

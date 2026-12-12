@@ -411,6 +411,7 @@
   "perf": {
     "actionBtns": {
       "blur": "Action buttons blur",
+      "title": "Action buttons",
       "transparent": "Action buttons transparency"
     },
     "bgSwitchAnim": "Wallpaper switch animation",

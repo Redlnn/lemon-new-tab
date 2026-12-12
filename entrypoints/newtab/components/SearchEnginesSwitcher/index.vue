@@ -233,7 +233,7 @@ async function handleDragEnd(event: DragEndEvent) {
               <plus />
             </el-icon>
             <div class="se-switcher-item__content">
-              <div class="se-switcher-item__label" style="font-weight: var(--el-font-size-base)">
+              <div class="se-switcher-item__label">
                 {{ t('customSearchEngine.add') }}
               </div>
             </div>
