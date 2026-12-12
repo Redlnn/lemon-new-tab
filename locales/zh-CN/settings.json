@@ -19,7 +19,7 @@
     "dynamicDisabledNote": "使用动态背景时部分功能将被禁用",
     "waterCaustics": "水面波光",
     "map": {
-      "name": "地图",
+      "name": "老地图",
       "showNavigationLake": "导航大湖",
       "navigationLakeSize": "导航大湖大小",
       "trains": "火车数量",

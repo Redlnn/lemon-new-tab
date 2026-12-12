@@ -19,7 +19,7 @@
     "dynamicDisabledNote": "Dinamik arka plan kullanılırken bazı özellikler devre dışı bırakılır",
     "waterCaustics": "Su ışık yansımaları",
     "map": {
-      "name": "Harita",
+      "name": "Eski Harita",
       "showNavigationLake": "Gezinme gölü",
       "navigationLakeSize": "Gezinme gölü boyutu",
       "trains": "Tren sayısı",
