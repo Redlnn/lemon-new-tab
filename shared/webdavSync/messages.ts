@@ -97,7 +97,8 @@ const setup = (value: unknown) =>
   scope(value.scope)
 const preview = (value: unknown) =>
   isPlainRecord(value) &&
-  ['empty', 'existing', 'remote-conflict'].includes(String(value.state)) &&
+  string(value.state) &&
+  ['empty', 'existing', 'remote-conflict'].includes(value.state) &&
   optionalString(value.vaultId) &&
   optionalString(value.generationId) &&
   string(value.localSnapshotHash) &&

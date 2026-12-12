@@ -111,7 +111,7 @@ function showSyncError(error: unknown) {
   ElMessage.error(formatWebDavError(error, t))
 }
 
-async function refresh(checkStorage = false) {
+async function refresh({ checkStorage = false, silent = false } = {}) {
   loading.value = true
   try {
     connectionAddress.value = (await webDavSyncConfigStorage.getValue())?.connection.baseUrl ?? ''
@@ -122,8 +122,7 @@ async function refresh(checkStorage = false) {
         : await getSyncState(),
     )
   } catch (error) {
-    showSyncError(error)
-    throw error
+    if (!silent) showSyncError(error)
   } finally {
     loading.value = false
   }
@@ -137,8 +136,7 @@ async function runSync() {
     else if (!state.value.paused) ElMessage.success(t('webdavSync.messages.syncComplete'))
   } catch (error) {
     showSyncError(error)
-    await refresh()
-    throw error
+    await refresh({ silent: true })
   } finally {
     syncing.value = false
   }
@@ -151,7 +149,6 @@ async function changeScope(key: keyof SyncScopePreferences, value: boolean | str
     setWebDavSyncState(await updateSyncPreferences({ scope: { [key]: enabled } }))
   } catch (error) {
     showSyncError(error)
-    throw error
   } finally {
     updatingScope.value = null
   }
@@ -163,7 +160,6 @@ async function changeEnabled(value: boolean | string | number) {
     setWebDavSyncState(await updateSyncPreferences({ enabled: Boolean(value) }))
   } catch (error) {
     showSyncError(error)
-    throw error
   } finally {
     updatingEnabled.value = false
   }
@@ -192,26 +188,27 @@ async function restorePermission() {
       ElMessage.error(t('webdavSync.errors.permission-required'))
       return
     }
-    await runSync()
   } catch (error) {
     showSyncError(error)
-    throw error
+    return
   }
+  await runSync()
 }
 
 async function saveCredentials() {
   savingCredentials.value = true
+  let updated = false
   try {
     setWebDavSyncState(await updateSyncCredentials(credentials))
     credentials.password = ''
     credentialsVisible.value = false
-    await runSync()
+    updated = true
   } catch (error) {
     showSyncError(error)
-    throw error
   } finally {
     savingCredentials.value = false
   }
+  if (updated) await runSync()
 }
 
 function closeDialogs() {
@@ -269,7 +266,7 @@ onMounted(() => void refresh())
             :icon="RefreshRound"
             circle
             :aria-label="t('webdavSync.refresh')"
-            @click="refresh(true)"
+            @click="refresh({ checkStorage: true })"
           />
           <el-button
             type="primary"

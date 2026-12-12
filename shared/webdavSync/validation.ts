@@ -247,7 +247,8 @@ function isWallpapers(value: unknown): boolean {
     (value.rotation === undefined ||
       (isPlainRecord(value.rotation) &&
         typeof value.rotation.enabled === 'boolean' &&
-        ['random', 'ordered'].includes(String(value.rotation.order))))
+        typeof value.rotation.order === 'string' &&
+        ['random', 'ordered'].includes(value.rotation.order)))
   )
 }
 
@@ -283,7 +284,8 @@ function isSyncSnapshot(value: unknown): boolean {
     (!isPlainRecord(value.ui) ||
       typeof value.ui.language !== 'string' ||
       value.ui.language.length === 0 ||
-      !['auto', 'dark', 'light'].includes(String(value.ui.colorMode)))
+      typeof value.ui.colorMode !== 'string' ||
+      !['auto', 'dark', 'light'].includes(value.ui.colorMode))
   )
     return false
   if (value.quickLinks !== undefined && !isQuickLinks(value.quickLinks, images)) return false
