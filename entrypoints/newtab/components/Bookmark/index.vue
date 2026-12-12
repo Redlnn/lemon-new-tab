@@ -425,7 +425,12 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           </el-scrollbar>
           <bookmark-edit-dialog ref="editDialogRef" />
         </template>
-        <el-skeleton v-else-if="!store.loaded && !store.loadError" class="bookmark-loading" :rows="4" animated />
+        <el-skeleton
+          v-else-if="!store.loaded && !store.loadError"
+          class="bookmark-loading"
+          :rows="4"
+          animated
+        />
         <template v-else-if="store.loaded">
           <div class="bookmark-404">
             <div class="bookmark-404--icon">🧐</div>
