@@ -18,8 +18,8 @@ import {
   updateSyncPreferences,
   updateSyncCredentials,
 } from '@/shared/webdavSync/bridge'
-import { SYNC_SCOPE_KEYS } from '@/shared/webdavSync/domains'
-import { webDavErrorKey } from '@/shared/webdavSync/errors'
+import { SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
+import { formatWebDavError } from '@/shared/webdavSync/errors'
 import { webDavSyncConfigStorage } from '@/shared/webdavSync/localState'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 import type { LocalSyncStateV1, SyncScopePreferences } from '@/shared/webdavSync/types'
@@ -108,7 +108,7 @@ const lastError = computed(() => {
 })
 
 function showSyncError(error: unknown) {
-  ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+  ElMessage.error(formatWebDavError(error, t))
 }
 
 async function refresh(checkStorage = false) {
@@ -311,7 +311,7 @@ onMounted(() => void refresh())
           class="settings__item settings__item--horizontal settings__item--with-note"
         >
           <div class="settings__label">
-            {{ key === 'quickLinks' ? t('quickLinks.title') : t(`webdavSync.scope.${key}`) }}
+            {{ t(syncScopeLabelKey(key)) }}
           </div>
           <el-switch
             :model-value="state.scope[key]"

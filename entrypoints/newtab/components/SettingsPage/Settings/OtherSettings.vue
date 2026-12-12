@@ -20,6 +20,7 @@ import {
   createBrowserJsonBackup,
   prepareBrowserImport,
 } from '@/shared/webdavSync/browserBackup'
+import { DELETE_REMOTE_CONFIRMATION } from '@/shared/webdavSync/messages'
 import { sendSyncDataChanged } from '@/shared/webdavSync/notifications'
 
 import {
@@ -104,24 +105,10 @@ async function confirmClearExtensionData() {
           ...(syncState?.configured
             ? [
                 h('p', { style: 'margin: 16px 0 8px' }, t('other.purge.confirm.data.syncQuestion')),
-                h(
-                  ElRadioGroup,
-                  {
-                    modelValue: resetMode.value,
-                    'onUpdate:modelValue': (value: string | number | boolean | undefined) => {
-                      if (value === 'delete' || value === 'keep') resetMode.value = value
-                    },
-                  },
-                  () => [
-                    h(ElRadio, { value: 'keep' }, () => t('other.purge.confirm.data.keepRemote')),
-                    h(ElRadio, { value: 'delete' }, () =>
-                      t('other.purge.confirm.data.deleteRemote'),
-                    ),
-                  ],
-                ),
-                ...(resetMode.value === 'delete'
-                  ? [renderDeleteDirectoryOption(deleteDirectory)]
-                  : []),
+                ...renderRemoteDispositionOptions(resetMode, deleteDirectory, {
+                  keepLabel: t('other.purge.confirm.data.keepRemote'),
+                  deleteLabel: t('other.purge.confirm.data.deleteRemote'),
+                }),
               ]
             : []),
         ]),
@@ -139,12 +126,12 @@ async function confirmClearExtensionData() {
   const selectedMode = syncState?.configured ? resetMode.value : 'keep'
   if (syncState?.configured && selectedMode === 'delete') {
     try {
-      const confirmation = await ElMessageBox.prompt(
-        t('other.purge.confirm.data.deleteRemotePrompt', { text: 'DELETE WEBDAV DATA' }),
+      const { value } = await ElMessageBox.prompt(
+        t('other.purge.confirm.data.deleteRemotePrompt', { text: DELETE_REMOTE_CONFIRMATION }),
         t('other.purge.confirm.data.deleteRemoteTitle'),
         { showCancelButton: true },
       )
-      if (confirmation.value !== 'DELETE WEBDAV DATA') return
+      if (value !== DELETE_REMOTE_CONFIRMATION) return
     } catch {
       return
     }
@@ -152,17 +139,41 @@ async function confirmClearExtensionData() {
   void clearExtensionDataAndReload(includeSync.value, selectedMode, deleteDirectory.value)
 }
 
-function renderDeleteDirectoryOption(model: { value: boolean }) {
-  return h('p', null, [
+function renderRemoteDispositionOptions(
+  disposition: { value: 'delete' | 'keep' },
+  deleteDirectory: { value: boolean },
+  labels: { keepLabel: string; deleteLabel: string },
+) {
+  return [
     h(
-      ElCheckbox,
+      ElRadioGroup,
       {
-        modelValue: model.value,
-        'onUpdate:modelValue': (value: CheckboxValueType) => (model.value = value === true),
+        modelValue: disposition.value,
+        'onUpdate:modelValue': (value: string | number | boolean | undefined) => {
+          if (value === 'delete' || value === 'keep') disposition.value = value
+        },
       },
-      () => t('webdavSync.disconnect.deleteDirectory'),
+      () => [
+        h(ElRadio, { value: 'keep' }, () => labels.keepLabel),
+        h(ElRadio, { value: 'delete' }, () => labels.deleteLabel),
+      ],
     ),
-  ])
+    ...(disposition.value === 'delete'
+      ? [
+          h('p', null, [
+            h(
+              ElCheckbox,
+              {
+                modelValue: deleteDirectory.value,
+                'onUpdate:modelValue': (value: CheckboxValueType) =>
+                  (deleteDirectory.value = value === true),
+              },
+              () => t('webdavSync.disconnect.deleteDirectory'),
+            ),
+          ]),
+        ]
+      : []),
+  ]
 }
 
 async function confirmClearWallpaperData() {
@@ -247,7 +258,7 @@ async function clearExtensionDataAndReload(
     if (state?.configured) {
       await disconnectSyncConnection(
         resetMode === 'delete',
-        resetMode === 'delete' ? 'DELETE WEBDAV DATA' : undefined,
+        resetMode === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
         deleteDirectory,
       )
     }
@@ -322,36 +333,28 @@ async function disconnectBeforeReplacement() {
   const deleteDirectory = ref(false)
   await ElMessageBox.confirm(
     () =>
-      h('div', null, [
-        h(
-          ElRadioGroup,
-          {
-            modelValue: disposition.value,
-            'onUpdate:modelValue': (value: string | number | boolean | undefined) => {
-              if (value === 'delete' || value === 'keep') disposition.value = value
-            },
-          },
-          () => [
-            h(ElRadio, { value: 'keep' }, () => t('other.importExport.syncMode.keepRemote')),
-            h(ElRadio, { value: 'delete' }, () => t('other.importExport.syncMode.deleteRemote')),
-          ],
-        ),
-        ...(disposition.value === 'delete' ? [renderDeleteDirectoryOption(deleteDirectory)] : []),
-      ]),
+      h(
+        'div',
+        null,
+        renderRemoteDispositionOptions(disposition, deleteDirectory, {
+          keepLabel: t('other.importExport.syncMode.keepRemote'),
+          deleteLabel: t('other.importExport.syncMode.deleteRemote'),
+        }),
+      ),
     t('other.importExport.syncMode.disconnectTitle'),
     { type: 'warning' },
   )
   if (disposition.value === 'delete') {
     const { value } = await ElMessageBox.prompt(
-      t('other.importExport.syncMode.deletePrompt', { text: 'DELETE WEBDAV DATA' }),
+      t('other.importExport.syncMode.deletePrompt', { text: DELETE_REMOTE_CONFIRMATION }),
       t('other.importExport.syncMode.disconnectTitle'),
     )
-    if (value !== 'DELETE WEBDAV DATA')
+    if (value !== DELETE_REMOTE_CONFIRMATION)
       throw new Error(t('other.importExport.syncMode.confirmMismatch'))
   }
   await disconnectSyncConnection(
     disposition.value === 'delete',
-    disposition.value === 'delete' ? 'DELETE WEBDAV DATA' : undefined,
+    disposition.value === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
     deleteDirectory.value,
   )
 }

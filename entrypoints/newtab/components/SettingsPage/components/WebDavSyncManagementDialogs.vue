@@ -41,20 +41,20 @@ import {
   unlockSyncEncryption,
 } from '@/shared/webdavSync/bridge'
 import type {
+  BrowserCorruptionInspection,
   BrowserSyncDeviceEntry,
   BrowserSyncHistoryEntry,
   BrowserSyncHistoryPreview,
-} from '@/shared/webdavSync/browserEngine'
-import type { BrowserCorruptionInspection } from '@/shared/webdavSync/browserManagement'
+} from '@/shared/webdavSync/browserManagement'
 import {
   createSyncConflictDisplayContext,
   displaySyncCategory,
   displaySyncDifference,
   presentSyncConflict,
 } from '@/shared/webdavSync/conflictPresentation'
-import { webDavErrorKey } from '@/shared/webdavSync/errors'
+import { formatWebDavError } from '@/shared/webdavSync/errors'
+import { DELETE_REMOTE_CONFIRMATION } from '@/shared/webdavSync/messages'
 import type {
-  JsonValue,
   LocalSyncStateV1,
   SyncConflict,
   SyncConflictResolution,
@@ -128,49 +128,51 @@ const canRemoveRemoteWallpapers = computed(
     props.state.resourceOmissions.some((item) => item.kind === 'wallpaper'),
 )
 
-const conflictRows = computed(
-  () =>
-    new Map(
-      conflicts.value.map((conflict) => [
-        conflict.id,
-        presentSyncConflict(conflict, conflictDisplayContext.value, t),
-      ]),
-    ),
+const conflictRows = computed(() =>
+  conflicts.value.map((conflict) => {
+    const formatCandidate = (candidate: NonNullable<SyncConflict['candidates']>[number]) => ({
+      ...candidate,
+      displayValue: displaySyncDifference(
+        { category: conflict.category, path: conflict.path, value: candidate.value },
+        conflictDisplayContext.value,
+        t,
+      ).value,
+    })
+    const candidates = conflict.candidates ?? []
+    const localCandidate = candidates.find((candidate) => candidate.source === 'local')
+    const remoteCandidates = candidates
+      .filter((candidate) => candidate.source === 'remote')
+      .map(formatCandidate)
+    return {
+      conflict,
+      presentation: presentSyncConflict(conflict, conflictDisplayContext.value, t),
+      localCandidate: localCandidate ? formatCandidate(localCandidate) : undefined,
+      remoteCandidates,
+    }
+  }),
 )
-function displayConflict(conflict: SyncConflict) {
-  return conflictRows.value.get(conflict.id)!
-}
 
-function displayDifference(difference: {
-  category: SyncConflict['category']
-  path: string
-  value?: JsonValue
-}) {
-  return displaySyncDifference(difference, conflictDisplayContext.value, t)
-}
-
-function displayCategory(category: SyncConflict['category']) {
-  return displaySyncCategory(category, t)
-}
-
-function displayCandidate(
-  conflict: SyncConflict,
-  candidate: NonNullable<SyncConflict['candidates']>[number],
-) {
-  return displayDifference({
-    category: conflict.category,
-    path: conflict.path,
-    value: candidate.value,
-  }).value
-}
-
-function localCandidate(conflict: SyncConflict) {
-  return conflict.candidates?.find((candidate) => candidate.source === 'local')
-}
-
-function remoteCandidates(conflict: SyncConflict) {
-  return conflict.candidates?.filter((candidate) => candidate.source === 'remote') ?? []
-}
+const historyDiffRows = computed(() =>
+  (historyPreview.value?.differences ?? []).map((difference) => {
+    const current = displaySyncDifference(
+      { ...difference, value: difference.current },
+      conflictDisplayContext.value,
+      t,
+    )
+    const target = displaySyncDifference(
+      { ...difference, value: difference.target },
+      conflictDisplayContext.value,
+      t,
+    )
+    return {
+      key: `${difference.category}:${difference.path}`,
+      categoryLabel: displaySyncCategory(difference.category, t),
+      title: current.title,
+      currentValue: current.value,
+      targetValue: target.value,
+    }
+  }),
+)
 
 function preferAllConflicts(choice: 'local' | 'remote') {
   for (const conflict of conflicts.value) resolutions[conflict.id] = choice
@@ -192,7 +194,7 @@ function applyConflictDetails(details: NonNullable<Awaited<ReturnType<typeof get
 }
 
 function showError(error: unknown) {
-  ElMessage.error(t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') }))
+  ElMessage.error(formatWebDavError(error, t))
 }
 
 const tasks = createTaskScope((value) => {
@@ -382,7 +384,7 @@ function removeRemoteWallpapers() {
 }
 
 function disconnect(deleteRemote: boolean) {
-  if (deleteRemote && deleteConfirmation.value !== 'DELETE WEBDAV DATA') return
+  if (deleteRemote && deleteConfirmation.value !== DELETE_REMOTE_CONFIRMATION) return
   return tasks.run(
     () =>
       disconnectSyncConnection(
@@ -452,24 +454,24 @@ watch(
       </el-button>
     </el-space>
     <div v-loading="loading" class="conflict-list">
-      <article v-for="conflict in conflicts" :key="conflict.id" class="conflict-item">
+      <article v-for="row in conflictRows" :key="row.conflict.id" class="conflict-item">
         <header>
           <el-tag size="small" effect="plain">
-            {{ displayConflict(conflict).section }}
+            {{ row.presentation.section }}
           </el-tag>
-          <strong>{{ displayConflict(conflict).title }}</strong>
+          <strong>{{ row.presentation.title }}</strong>
         </header>
-        <el-radio-group v-model="resolutions[conflict.id]" class="conflict-options">
-          <template v-if="conflict.candidates?.length">
-            <el-radio v-if="localCandidate(conflict)" :value="localCandidate(conflict)!.id" border>
+        <el-radio-group v-model="resolutions[row.conflict.id]" class="conflict-options">
+          <template v-if="row.conflict.candidates?.length">
+            <el-radio v-if="row.localCandidate" :value="row.localCandidate.id" border>
               <el-space>
                 <computer-round />
                 <span>{{ t('webdavSync.conflicts.local') }}</span>
               </el-space>
-              <small>{{ displayCandidate(conflict, localCandidate(conflict)!) }}</small>
+              <small>{{ row.localCandidate.displayValue }}</small>
             </el-radio>
             <el-radio
-              v-for="candidate in remoteCandidates(conflict)"
+              v-for="candidate in row.remoteCandidates"
               :key="candidate.id"
               :value="candidate.id"
               border
@@ -480,7 +482,7 @@ watch(
                   {{ t('webdavSync.conflicts.useDevice', { device: candidate.deviceName }) }}
                 </span>
               </el-space>
-              <small>{{ displayCandidate(conflict, candidate) }}</small>
+              <small>{{ candidate.displayValue }}</small>
             </el-radio>
           </template>
           <template v-else>
@@ -489,16 +491,16 @@ watch(
                 <computer-round />
                 <span>{{ t('webdavSync.conflicts.local') }}</span>
               </el-space>
-              <small>{{ displayConflict(conflict).local }}</small>
+              <small>{{ row.presentation.local }}</small>
             </el-radio>
             <el-radio value="remote" border>
               <el-space>
                 <storage-round />
                 <span>{{ t('webdavSync.conflicts.remote') }}</span>
               </el-space>
-              <small>{{ displayConflict(conflict).remote }}</small>
+              <small>{{ row.presentation.remote }}</small>
             </el-radio>
-            <el-radio v-if="conflict.canKeepBoth" value="both" border>
+            <el-radio v-if="row.conflict.canKeepBoth" value="both" border>
               <call-merge-round />
               {{ t('webdavSync.conflicts.both') }}
               <small>{{ t('webdavSync.conflicts.bothNote') }}</small>
@@ -541,33 +543,30 @@ watch(
           :title="t('webdavSync.history.wallpaperMissing')"
         />
         <div class="history-diff-list">
-          <article
-            v-for="difference in historyPreview.differences"
-            :key="`${difference.category}:${difference.path}`"
-          >
+          <article v-for="row in historyDiffRows" :key="row.key">
             <header>
               <el-tag size="small" effect="plain">
-                {{ displayCategory(difference.category) }}
+                {{ row.categoryLabel }}
               </el-tag>
               <strong>
-                {{ displayDifference({ ...difference, value: difference.current }).title }}
+                {{ row.title }}
               </strong>
             </header>
             <div>
               <span>{{ t('webdavSync.history.current') }}</span>
               <span class="conflict-value">
-                {{ displayDifference({ ...difference, value: difference.current }).value }}
+                {{ row.currentValue }}
               </span>
             </div>
             <div>
               <span>{{ t('webdavSync.history.target') }}</span>
               <span class="conflict-value">
-                {{ displayDifference({ ...difference, value: difference.target }).value }}
+                {{ row.targetValue }}
               </span>
             </div>
           </article>
           <el-empty
-            v-if="historyPreview.differences.length === 0"
+            v-if="historyDiffRows.length === 0"
             :description="t('webdavSync.history.noDifferences')"
           />
         </div>
@@ -760,7 +759,10 @@ watch(
         {{ t('webdavSync.repair.wallpaperDescription') }}
       </el-alert>
       <ul>
-        <li v-for="item in state.resourceOmissions" :key="JSON.stringify(item)">
+        <li
+          v-for="(item, index) in state.resourceOmissions"
+          :key="`${item.kind}:${item.kind === 'wallpaper' ? item.variant : item.id}:${item.reason}:${index}`"
+        >
           {{
             item.reason === 'storage-full'
               ? t('webdavSync.status.storageFull')
@@ -828,14 +830,14 @@ watch(
             </el-checkbox>
           </p>
           <p>
-            {{ t('webdavSync.disconnect.typePrompt', { text: 'DELETE WEBDAV DATA' }) }}
+            {{ t('webdavSync.disconnect.typePrompt', { text: DELETE_REMOTE_CONFIRMATION }) }}
           </p>
           <el-space>
             <el-input v-model="deleteConfirmation" autocomplete="off" />
             <el-button
               type="danger"
               :icon="DeleteForeverRound"
-              :disabled="deleteConfirmation !== 'DELETE WEBDAV DATA'"
+              :disabled="deleteConfirmation !== DELETE_REMOTE_CONFIRMATION"
               @click="disconnect(true)"
             >
               {{ t('webdavSync.disconnect.deleteAction') }}

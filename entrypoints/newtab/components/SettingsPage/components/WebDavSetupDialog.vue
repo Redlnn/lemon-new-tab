@@ -12,12 +12,15 @@ import { connectSyncConnection, previewSyncConnection } from '@/shared/webdavSyn
 import type {
   BrowserWebDavSetupInput,
   BrowserWebDavSetupPreview,
-} from '@/shared/webdavSync/browserEngine'
+} from '@/shared/webdavSync/browserSetup'
 import { MAX_SYNC_WALLPAPER_BYTES } from '@/shared/webdavSync/catalog'
-import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS } from '@/shared/webdavSync/domains'
-import { WebDavError, webDavErrorKey } from '@/shared/webdavSync/errors'
+import {
+  DEFAULT_SYNC_SCOPE,
+  SYNC_SCOPE_KEYS,
+  syncScopeLabelKey,
+} from '@/shared/webdavSync/domains'
+import { formatWebDavError, WebDavError } from '@/shared/webdavSync/errors'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
-import { isSyncScope } from '@/shared/webdavSync/validation'
 
 import { formatBytes } from '@newtab/shared/utils'
 
@@ -70,7 +73,7 @@ const effectiveEncryption = computed(() =>
     ? form.value.encrypted
     : (preview.value?.encrypted ?? form.value.encrypted),
 )
-const hasEnabledScope = computed(() => isSyncScope(scope.value))
+const hasEnabledScope = computed(() => Object.values(scope.value).some(Boolean))
 
 const canContinue = computed(() => {
   if (step.value === 0) {
@@ -121,7 +124,7 @@ function createInput(): BrowserWebDavSetupInput {
 }
 
 function readableError(error: unknown) {
-  return t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') })
+  return formatWebDavError(error, t)
 }
 
 async function inspectWallpapers() {
@@ -386,9 +389,7 @@ watch(
             <div class="setup-scope-list">
               <label v-for="key in setupScopes" :key="key">
                 <span>
-                  <strong>{{
-                    t(key === 'quickLinks' ? 'quickLinks.title' : `webdavSync.scope.${key}`)
-                  }}</strong>
+                  <strong>{{ t(syncScopeLabelKey(key)) }}</strong>
                   <small v-if="key === 'onlineWallpaperUrl' || key === 'userIcons'">
                     {{ t(`webdavSync.scope.${key}Note`) }}
                   </small>
