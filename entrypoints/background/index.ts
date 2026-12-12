@@ -1,11 +1,12 @@
 import { defineBackground } from '#imports'
-import { browser, type Browser } from 'wxt/browser'
+import { browser } from 'wxt/browser'
 
 import {
   consumeExtensionUpdateNotice,
   isExtensionUpdateMessage,
   markExtensionUpdateAvailable,
 } from '@/shared/extensionUpdate'
+import { createSerialQueue } from '@/shared/serialQueue'
 import { createSyncConflictDetails } from '@/shared/webdavSync/conflictDetails'
 import { SyncCoordinator } from '@/shared/webdavSync/coordinator'
 import { SYNC_DATA_KEYS } from '@/shared/webdavSync/domains'
@@ -27,44 +28,18 @@ import {
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
 import { initializeBookmarkCache } from './bookmarkCache'
-
-function routeWebDavMessage(handler: (message: WebDavSyncMessage) => Promise<unknown>) {
-  return (message: unknown, sender: Browser.runtime.MessageSender) => {
-    if (sender.id && sender.id !== browser.runtime.id) return undefined
-    return isWebDavSyncMessage(message)
-      ? handler(message).then(
-          (value) => ({ ok: true, value }),
-          (error: unknown) => ({ ok: false, error: serializeWebDavError(error) }),
-        )
-      : undefined
-  }
-}
-
-function routeExtensionUpdateMessage(handler: () => Promise<unknown>) {
-  return (message: unknown, sender: Browser.runtime.MessageSender) => {
-    if (sender.id && sender.id !== browser.runtime.id) return undefined
-    return isExtensionUpdateMessage(message) ? handler() : undefined
-  }
-}
+import { onInternalMessage } from './internalMessage'
 
 export default defineBackground(() => {
-  let extensionUpdateTail: Promise<void> = Promise.resolve()
-  const runExtensionUpdateTask = <T>(task: () => Promise<T>): Promise<T> => {
-    const run = extensionUpdateTail.then(task, task)
-    extensionUpdateTail = run.then(
-      () => undefined,
-      () => undefined,
-    )
-    return run
-  }
+  const runExtensionUpdateTask = createSerialQueue()
 
   browser.runtime.onUpdateAvailable.addListener(({ version }) => {
     void runExtensionUpdateTask(() => markExtensionUpdateAvailable(version)).catch((error) => {
       console.warn('[ExtensionUpdate] Failed to save restart notice:', error)
     })
   })
-  browser.runtime.onMessage.addListener(
-    routeExtensionUpdateMessage(() => runExtensionUpdateTask(consumeExtensionUpdateNotice)),
+  onInternalMessage(isExtensionUpdateMessage, () =>
+    runExtensionUpdateTask(consumeExtensionUpdateNotice),
   )
 
   initializeBookmarkCache()
@@ -257,7 +232,12 @@ export default defineBackground(() => {
     await coordinator.trigger(trigger)
     return getOrCreateSyncState()
   }
-  browser.runtime.onMessage.addListener(routeWebDavMessage(handleWebDavMessage))
+  onInternalMessage(isWebDavSyncMessage, (message) =>
+    handleWebDavMessage(message).then(
+      (value) => ({ ok: true, value }),
+      (error: unknown) => ({ ok: false, error: serializeWebDavError(error) }),
+    ),
+  )
 
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === SYNC_RETRY_ALARM) void coordinator.trigger('natural')

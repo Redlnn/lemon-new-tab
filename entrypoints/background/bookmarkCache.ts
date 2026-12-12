@@ -1,6 +1,6 @@
 import { browser, type Browser } from 'wxt/browser'
 
-import { isBookmarkCacheMessage } from '@/shared/bookmarks/cacheBridge'
+import { hasBookmarkContent, isBookmarkCacheMessage } from '@/shared/bookmarks/cacheBridge'
 import {
   idbDeleteMany,
   idbGet,
@@ -8,6 +8,8 @@ import {
   type BookmarkCacheEntry,
   type BookmarkCacheMetadata,
 } from '@/shared/storage/idb'
+
+import { onInternalMessage } from './internalMessage'
 
 const CACHE_SCHEMA_VERSION = 1
 const CACHE_METADATA_KEY = 'metadata'
@@ -37,10 +39,6 @@ function isCacheMetadata(value: BookmarkCacheEntry | undefined): value is Bookma
 function estimateStringBytes(value: string | undefined) {
   // UTF-16 code units can become up to six bytes after JSON escaping.
   return (value?.length ?? 0) * 6
-}
-
-function hasBookmarkContent(nodes: BookmarkTreeNode[]) {
-  return nodes.some((node) => Boolean(node.url) || Boolean(node.children?.length))
 }
 
 function normalizeAndEstimateTree(nodes: BookmarkTreeNode[]) {
@@ -286,10 +284,7 @@ function registerBookmarkCacheListeners() {
 export function initializeBookmarkCache() {
   registerBookmarkCacheListeners()
 
-  browser.runtime.onMessage.addListener((message, sender) => {
-    if (sender.id && sender.id !== browser.runtime.id) return undefined
-    if (!isBookmarkCacheMessage(message)) return undefined
-
-    return message.type === 'bookmark-cache:warm' ? warmBookmarkCache() : getBookmarkTree()
-  })
+  onInternalMessage(isBookmarkCacheMessage, (message) =>
+    message.type === 'bookmark-cache:warm' ? warmBookmarkCache() : getBookmarkTree(),
+  )
 }

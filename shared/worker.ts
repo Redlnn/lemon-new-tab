@@ -1,4 +1,4 @@
-const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA
+import { IS_CHROMIUM } from './env'
 
 /**
  * Chromium 开发态先从扩展自身启动 Worker，再由本地引导脚本加载 Vite 模块。
@@ -6,7 +6,7 @@ const isChromium = import.meta.env.CHROME || import.meta.env.EDGE || import.meta
  */
 export function createExtensionWorker(workerUrl: string): Worker {
   if (!import.meta.env.DEV) return new Worker(workerUrl)
-  if (!isChromium) return new Worker(workerUrl, { type: 'module' })
+  if (!IS_CHROMIUM) return new Worker(workerUrl, { type: 'module' })
 
   const bootstrapUrl = new URL('/dev-worker-bootstrap.js', location.href)
   bootstrapUrl.searchParams.set('url', workerUrl)

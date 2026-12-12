@@ -2,6 +2,10 @@ import { browser, type Browser } from 'wxt/browser'
 
 export type BookmarkCacheMessage = { type: 'bookmark-cache:warm' } | { type: 'bookmark-cache:get' }
 
+export function hasBookmarkContent(nodes: Browser.bookmarks.BookmarkTreeNode[]): boolean {
+  return nodes.some((node) => Boolean(node.url) || Boolean(node.children?.length))
+}
+
 export function isBookmarkCacheMessage(value: unknown): value is BookmarkCacheMessage {
   if (!value || typeof value !== 'object') return false
   const { type } = value as { type?: unknown }

@@ -3,6 +3,7 @@ import i18next from 'i18next'
 import type { TopSites } from 'webextension-polyfill'
 import browser from 'webextension-polyfill'
 
+import { IS_CHROMIUM } from '@/shared/env'
 import { fetchFaviconWithCache, warmFaviconCache } from '@/shared/media'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
@@ -29,7 +30,7 @@ async function cacheBrowserFavicons(sites: TopSites.MostVisitedURL[]): Promise<v
 
 async function fetchTopSites(): Promise<TopSites.MostVisitedURL[]> {
   let topSites
-  if (import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA) {
+  if (IS_CHROMIUM) {
     topSites = await browser.topSites.get()
   } else if (import.meta.env.FIREFOX) {
     topSites = await browser.topSites.get({ includeFavicon: true })

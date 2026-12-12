@@ -12,6 +12,7 @@ import {
 } from '@/shared/builtinApps'
 import { jsonEquals } from '@/shared/json'
 import { getBuiltinFavicon } from '@/shared/media/builtinFavicons'
+import { createSerialQueue } from '@/shared/serialQueue'
 import { useSettingsStore } from '@/shared/settings'
 import { normalizeCurrentSettings } from '@/shared/settings/normalize'
 import { settingsStorage } from '@/shared/settings/settingsStorage'
@@ -295,7 +296,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   }
 
   const syncApplying = ref(false)
-  let groupingTail: Promise<void> = Promise.resolve()
+  const queueGroupingTask = createSerialQueue()
 
   const convertGrouping = (data: QuickLinksData, enabled: boolean): QuickLinksData => {
     const currentGroups = data.groups ?? []
@@ -316,8 +317,8 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
       : data
   }
 
-  const queueGroupingChange = (enabled?: boolean): Promise<void> => {
-    const task = groupingTail.then(async () => {
+  const queueGroupingChange = (enabled?: boolean): Promise<void> =>
+    queueGroupingTask(async () => {
       await withSyncWriteLock(async () => {
         const stored = (await browser.storage.local.get('webdavSyncState')) as {
           webdavSyncState?: LocalSyncStateV1
@@ -364,9 +365,6 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
         }
       })
     })
-    groupingTail = task.catch(() => undefined)
-    return task
-  }
 
   const reconcileGrouping = () => {
     if (!loaded.value || initTask) return
@@ -404,7 +402,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const save = async (data?: QuickLinksData) => {
     if (!loaded.value && !data) await init()
-    await groupingTail
+    await queueGroupingTask.idle()
     if (data) {
       applyItems(data.items, data.groups, data.folderViewOrder)
       loaded.value = true
