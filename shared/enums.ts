@@ -16,6 +16,14 @@ export type BgType = (typeof BgType)[keyof typeof BgType]
 export const DYNAMIC_BG_TYPES = [BgType.Meadow, BgType.Beach, BgType.Ocean, BgType.Map] as const
 export type DynamicBgType = (typeof DYNAMIC_BG_TYPES)[number]
 
+export const MeadowCharacter = {
+  None: 'none',
+  Random: 'random',
+  Boy: 'boy',
+  Girl: 'girl',
+} as const
+export type MeadowCharacter = (typeof MeadowCharacter)[keyof typeof MeadowCharacter]
+
 export function isDynamicBgType(type: BgType): type is DynamicBgType {
   return (DYNAMIC_BG_TYPES as readonly BgType[]).includes(type)
 }

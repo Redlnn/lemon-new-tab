@@ -13,7 +13,7 @@ import DownloadRound from '~icons/ic/round-download'
 import LaunchRound from '~icons/ic/round-launch'
 import MotionIcon from '~icons/ic/round-motion-photos-on'
 
-import { BgType, isDynamicBgType } from '@/shared/enums'
+import { BgType, isDynamicBgType, MeadowCharacter } from '@/shared/enums'
 import { jsonEquals, sha256Hex } from '@/shared/json'
 import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
 import {
@@ -48,6 +48,12 @@ const dynamicWallpaperItems = [
   { type: BgType.Map, name: 'map' },
 ] as const
 const dynamicFpsOptions = [25, 30, 45, 60, 120] as const
+const meadowCharacterOptions = [
+  MeadowCharacter.None,
+  MeadowCharacter.Random,
+  MeadowCharacter.Boy,
+  MeadowCharacter.Girl,
+] as const
 const maskPredefineColors = ['#f2f3f5', '#000']
 
 const opened = defineModel<boolean>({ required: true })
@@ -887,14 +893,25 @@ function open(url: string) {
               </template>
               <template v-if="effectiveDynamicType === BgType.Meadow">
                 <label>
-                  <span>{{ t('background.meadow.showBoy') }}</span>
-                  <el-switch v-model="settings.background.meadow.showBoy" />
+                  <span>{{ t('background.meadow.character') }}</span>
+                  <el-select
+                    v-model="settings.background.meadow.character"
+                    :aria-label="t('background.meadow.character')"
+                  >
+                    <el-option
+                      v-for="option in meadowCharacterOptions"
+                      :key="option"
+                      :label="t(`background.meadow.characterOptions.${option}`)"
+                      :value="option"
+                    />
+                  </el-select>
                 </label>
                 <label>
                   <span>{{ t('background.meadow.clickToMove') }}</span>
                   <el-switch
                     v-model="settings.background.meadow.clickToMove"
-                    :disabled="!settings.background.meadow.showBoy"
+                    :disabled="settings.background.meadow.character === MeadowCharacter.None"
+                    :aria-label="t('background.meadow.clickToMove')"
                   />
                 </label>
                 <label>

@@ -1,3 +1,5 @@
+import { MeadowCharacter } from '@/shared/enums'
+
 import { createActorTexture } from '../dynamic/actorTexture'
 import { createFieldTextures } from '../dynamic/fieldTextures'
 import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
@@ -13,11 +15,15 @@ import {
   setSceneScissor,
 } from '../dynamic/webgl'
 
+export type MeadowCharacterKind = 'boy' | 'girl'
+export type MeadowCharacterSpriteAssets = {
+  standing: string
+  run?: string
+  frontFrames: string
+  backFrames: string
+}
 export type MeadowAssets = {
-  boy: string
-  boyRun: string
-  boyFrontFrames: string
-  boyBackFrames: string
+  characters: Record<MeadowCharacterKind, MeadowCharacterSpriteAssets>
   cats: [string, string, string, string]
 }
 type OceanDependencies = {
@@ -42,7 +48,7 @@ type MeadowOptions = {
   flow: number
   showNavigationCloud: boolean
   navigationCloudSize: number
-  showBoy: boolean
+  character?: MeadowCharacter
   showCat: boolean
   catCount?: number
   sailboats?: number
@@ -54,7 +60,111 @@ type MeadowOptions = {
   night?: boolean
 }
 type Circle = [number, number, number, number]
+type CloudBody = [number, number, number]
+type CloudLayer = {
+  grid: number
+  key: number
+  size: [number, number]
+  minCi: number
+  band: (ci: number) => number
+  attach?: boolean
+  recordParent?: boolean
+}
+type SkyCloud = {
+  x: number
+  y: number
+  body: CloudBody[]
+  seed: number
+  circles: number[]
+  v: number
+  grow: number
+  hw: number
+  builtSize: number
+  dying?: boolean
+}
 type Field = { s: Float32Array }
+
+const CLOUD_R = 95
+const SKY_CLOUD_BASE_SIZE = 72
+const SKY_CLOUD_RM = CLOUD_R * 0.62
+const SKY_CLOUD_GB = 90
+const MASS_CLOUD_LAYERS: readonly CloudLayer[] = [
+  // 大圆：圆心在云团里，越靠云边越小
+  {
+    grid: CLOUD_R,
+    key: 1,
+    size: [0.55, 0.9],
+    minCi: -1e9,
+    band: (ci) => smoothstep(-0.15 * CLOUD_R, -0.8 * CLOUD_R, ci),
+    recordParent: true,
+  },
+  // 小圆：靠云边的一圈（再往里会被大圆盖住，看不见）
+  {
+    grid: 34,
+    key: 11,
+    size: [0.5, 0.9],
+    minCi: -1.0 * CLOUD_R - 10,
+    band: (ci) =>
+      smoothstep(-0.05 * CLOUD_R, -0.3 * CLOUD_R, ci) *
+      (1 - smoothstep(-0.7 * CLOUD_R, -1.0 * CLOUD_R, ci)),
+    attach: true,
+  },
+  // 很小的圆：贴着云边一圈，让轮廓上的小鼓包更多
+  {
+    grid: 24,
+    key: 21,
+    size: [0.45, 0.8],
+    minCi: -0.6 * CLOUD_R - 10,
+    band: (ci) =>
+      smoothstep(0, -0.15 * CLOUD_R, ci) * (1 - smoothstep(-0.4 * CLOUD_R, -0.6 * CLOUD_R, ci)),
+    attach: true,
+  },
+]
+const SKY_CLOUD_LAYERS: readonly CloudLayer[] = [
+  // 大圆：只长在云厚的地方（圆心在轮廓里够深），云里就有几个大圆弧
+  {
+    grid: SKY_CLOUD_GB,
+    key: 1,
+    size: [0.55, 0.85],
+    minCi: -1e9,
+    band: (ci) => smoothstep(-0.2 * SKY_CLOUD_GB, -0.65 * SKY_CLOUD_GB, ci),
+    attach: true,
+    recordParent: true,
+  },
+  // 中圆：填充云体中层，云足够厚时在深处淡出，交给大圆与内芯覆盖
+  {
+    grid: SKY_CLOUD_RM,
+    key: 11,
+    size: [0.6, 0.95],
+    minCi: -1.6 * SKY_CLOUD_GB,
+    band: (ci) =>
+      smoothstep(-0.1 * SKY_CLOUD_RM, -0.7 * SKY_CLOUD_RM, ci) *
+      (1 - smoothstep(-1.0 * SKY_CLOUD_GB, -1.6 * SKY_CLOUD_GB, ci)),
+    attach: true,
+    recordParent: true,
+  },
+  // 小圆与很小圆：沿轮廓外圈补齐鼓包，并与内层圆衔接
+  {
+    grid: 34 * 0.85,
+    key: 21,
+    size: [0.5, 0.9],
+    minCi: -1.0 * SKY_CLOUD_RM,
+    band: (ci) =>
+      smoothstep(-0.05 * SKY_CLOUD_RM, -0.35 * SKY_CLOUD_RM, ci) *
+      (1 - smoothstep(-0.7 * SKY_CLOUD_RM, -1.0 * SKY_CLOUD_RM, ci)),
+    attach: true,
+  },
+  {
+    grid: 24 * 0.85,
+    key: 31,
+    size: [0.45, 0.8],
+    minCi: -0.6 * SKY_CLOUD_RM,
+    band: (ci) =>
+      smoothstep(0, -0.2 * SKY_CLOUD_RM, ci) *
+      (1 - smoothstep(-0.4 * SKY_CLOUD_RM, -0.6 * SKY_CLOUD_RM, ci)),
+    attach: true,
+  },
+]
 
 export function createDynamicScene(
   cv: HTMLCanvasElement,
@@ -73,14 +183,14 @@ export function createDynamicScene(
     MORPH_MS = 1800
   const P = {
     sigma: 72,
-    skyCloudScale: 1,
+    skyCloudSize: SKY_CLOUD_BASE_SIZE,
     warp: 40,
     edge: 10,
     cover: 0.3,
     flow: 1,
     quality: 2,
     showNavigationCloud: 1,
-    showBoy: 1,
+    showCharacter: 1,
     showCat: 1,
     sailboats: 1,
     yachts: 1,
@@ -101,6 +211,7 @@ export function createDynamicScene(
   try {
     const oceanActors = ocean ? createActorTexture(gl, 10) : null
     const seed = (Math.random() * 1e6) | 0
+    const randomCharacter: MeadowCharacterKind = seed % 2 === 0 ? 'boy' : 'girl'
 
     const terrain = createTerrain(
       seed,
@@ -424,28 +535,99 @@ void main() {
     const circleList: number[] = []
     const circleOrder: number[] = []
     const rnd1 = (x: number, y: number, k: number) => hash2(x, y, k) // 固定的随机数（和换种子一起变）
-    const skyClouds: (ReturnType<typeof makeSkyCloud> & { dying?: boolean })[] = []
+    const skyClouds: SkyCloud[] = []
     let flowT = 0
+    let nextSkyCloudSeed = 100
+    let curSkyCloudSize: number | null = null
 
-    const makeSkyCloud = (x: number, y = 80 + Math.random() * (H - 120)) => {
-      const rnd = Math.random,
-        R = 95 * 1.2 // 轮廓大一些（云厚一些，才放得下大圆）；圆的大小还是按 95 算
-      // 1) 大致的轮廓：底下一排大圆（中间大、两边小），上面再堆几个 → 底宽上窄的一团
-      const n = 3 + Math.floor(rnd() * 3),
-        w = R * (1.0 + n * 0.5)
-      const body: [number, number, number][] = []
-      for (let i = 0; i < n; i++) {
-        const t = n === 1 ? 0 : i / (n - 1) - 0.5,
-          r = R * (0.6 - Math.abs(t) * 0.45 + rnd() * 0.12)
-        body.push([t * w, -r * 0.55, r])
+    const fillCloudCircles = ({
+      bounds,
+      sampleCi,
+      layers,
+      seedOffset = 0,
+      coreInset,
+      coreCircles,
+    }: {
+      bounds: { x0: number; x1: number; y0: number; y1: number }
+      sampleCi: (x: number, y: number) => number
+      layers: readonly CloudLayer[]
+      seedOffset?: number
+      coreInset?: number
+      coreCircles?: readonly Circle[]
+    }) => {
+      const list: number[] = []
+      const parents = new Map<string, CloudBody[]>()
+      const recordParent = (x: number, y: number, r: number) => {
+        const key = `${Math.floor(x / CLOUD_R)},${Math.floor(y / CLOUD_R)}`
+        let bucket = parents.get(key)
+        if (!bucket) {
+          bucket = []
+          parents.set(key, bucket)
+        }
+        bucket.push([x, y, r])
       }
-      for (let i = 0; i < n - 1; i++) {
-        const t = n === 2 ? 0 : i / (n - 2) - 0.5,
-          r = R * (0.55 + rnd() * 0.25)
-        body.push([t * w * 0.6 + (rnd() - 0.5) * R * 0.4, -R * (0.5 + rnd() * 0.35), r])
+      if (coreCircles) {
+        for (const [x, y, r, ph] of coreCircles) list.push(x, y, r, ph)
       }
-      if (rnd() < 0.6) body.push([(rnd() - 0.5) * w * 0.3, -R * 1.05, R * (0.4 + rnd() * 0.15)])
-      // 离轮廓边多远（<0 在云里）
+      for (const spec of layers) {
+        const G = spec.grid
+        const gx0 = Math.floor((bounds.x0 - G) / G),
+          gx1 = Math.ceil((bounds.x1 + G) / G)
+        const gy0 = Math.floor((bounds.y0 - G) / G),
+          gy1 = Math.ceil((bounds.y1 + G) / G)
+        for (let gy = gy0; gy <= gy1; gy++)
+          for (let gx = gx0; gx <= gx1; gx++) {
+            const ox = rnd1(gx, gy, seedOffset + spec.key),
+              oy = rnd1(gx, gy, seedOffset + spec.key + 1),
+              rr = rnd1(gx, gy, seedOffset + spec.key + 2),
+              ph = rnd1(gx, gy, seedOffset + spec.key + 3)
+            const x = (gx + 0.1 + ox * 0.8) * G,
+              y = (gy + 0.1 + oy * 0.8) * G
+            const ci = sampleCi(x, y)
+            if (ci > 0 || ci < spec.minCi) continue
+            let r = G * (spec.size[0] + (spec.size[1] - spec.size[0]) * rr) * spec.band(ci)
+            // 要和云团连在一起：碰得到主体，或和已生成的上层圆叠住一截
+            let att =
+              coreInset !== undefined
+                ? smoothstep(ci + coreInset - 4, ci + coreInset + 12, r)
+                : spec.attach
+                  ? 0
+                  : 1
+            let maxOverlapMargin = coreInset !== undefined ? -(ci + coreInset) : -1e9
+            if (spec.attach) {
+              if (coreCircles) {
+                for (const [cx, cy, cr] of coreCircles) {
+                  const margin = cr - Math.hypot(cx - x, cy - y)
+                  maxOverlapMargin = Math.max(maxOverlapMargin, margin)
+                  att = Math.max(att, smoothstep(0.2 * r, 0.6 * r, margin + r))
+                }
+              }
+              const bx = Math.floor(x / CLOUD_R),
+                by = Math.floor(y / CLOUD_R)
+              for (let j = by - 1; j <= by + 1; j++)
+                for (let i = bx - 1; i <= bx + 1; i++) {
+                  const bucket = parents.get(`${i},${j}`)
+                  if (!bucket) continue
+                  for (const o of bucket) {
+                    const margin = o[2] - Math.hypot(o[0] - x, o[1] - y)
+                    maxOverlapMargin = Math.max(maxOverlapMargin, margin)
+                    att = Math.max(att, smoothstep(0.2 * r, 0.6 * r, margin + r))
+                  }
+                }
+            }
+            r *= att
+            r *= smoothstep(5, 11, r) // 太小的圆慢慢缩没，不留小点
+            if (r < 0.5 || (spec.attach && maxOverlapMargin + r <= 0)) continue
+            if (spec.recordParent) recordParent(x, y, r)
+            list.push(x, y, r, ph)
+          }
+      }
+      return list
+    }
+
+    const rebuildSkyCloud = (cloud: SkyCloud, cloudSize: number) => {
+      const R = CLOUD_R * 1.2 * (cloudSize / SKY_CLOUD_BASE_SIZE)
+      const body: CloudBody[] = cloud.body.map(([bx, by, br]) => [bx * R, by * R, br * R])
       const ciOf = (px: number, py: number) => {
         let d = 1e9
         for (const [cx, cy, r] of body) d = Math.min(d, Math.hypot(px - cx, py - cy) - r)
@@ -461,65 +643,89 @@ void main() {
         y0 = Math.min(y0, cy - r)
         y1 = Math.max(y1, cy + r)
       }
-      // 2) 和图标下方的云一样：每层一张格子、每格随机一个圆，圆心要在轮廓里，越靠边越小；
-      //    小圆、很小的圆只长在靠边的一圈，而且要和比它大的圆叠住一截（不会有飘在外面的小点）
-      const circles: Circle[] = []
-      const S = 0.62 / 1.2 // 中圆的格子和原来一样大（59px）
-      const layer = (
-        G: number,
-        size: [number, number],
-        band: number,
-        bandFn: (ci: number) => number,
-        attach: boolean,
-      ) => {
-        for (let gy = Math.floor((y0 - G) / G); gy <= Math.ceil((y1 + G) / G); gy++)
-          for (let gx = Math.floor((x0 - G) / G); gx <= Math.ceil((x1 + G) / G); gx++) {
-            const px = (gx + 0.1 + rnd() * 0.8) * G,
-              py = (gy + 0.1 + rnd() * 0.8) * G
-            const ci = ciOf(px, py)
-            if (ci > 0 || ci < band) continue
-            let r = G * (size[0] + (size[1] - size[0]) * rnd()) * bandFn(ci)
-            if (attach) {
-              let att = 0
-              for (const [cx, cy, cr] of circles)
-                att = Math.max(
-                  att,
-                  smoothstep(0.2 * r, 0.6 * r, cr + r - Math.hypot(cx - px, cy - py)),
-                )
-              r *= att
-            }
-            r *= smoothstep(5, 11, r)
-            if (r > 0.5) circles.push([px, py, r, rnd()])
-          }
+      // 云的深处圆之间不能有缝：轮廓的大圆缩一点垫在底下，仅保留与主云团相连的内芯避免小尺寸云分裂成碎块。
+      const rawCores: (Circle | null)[] = []
+      for (let i = 0; i < body.length; i++) {
+        const [cx, cy, r] = body[i]!
+        const cr = Math.max(r - 0.75 * SKY_CLOUD_RM, r * 0.45)
+        if (cr > 6) rawCores.push([cx, cy, cr, rnd1(i, 0, cloud.seed + 41)])
       }
-      const Rm = R * S
-      // 大圆：只长在云厚的地方（圆心在轮廓里够深），云里就有几个大圆弧
-      const Gb = 90
-      layer(Gb, [0.55, 0.85], -1e9, (ci) => smoothstep(-0.2 * Gb, -0.65 * Gb, ci), false)
-      layer(Rm, [0.6, 0.95], -1e9, (ci) => smoothstep(-0.1 * Rm, -0.7 * Rm, ci), false)
-      // 云的深处圆之间不能有缝：轮廓的大圆缩一点垫在底下
-      for (const [cx, cy, r] of body)
-        if (r > 0.75 * Rm) circles.push([cx, cy, r - 0.75 * Rm, rnd()])
-      layer(
-        34 * 0.85,
-        [0.5, 0.9],
-        -1.0 * Rm,
-        (ci) => smoothstep(-0.05 * Rm, -0.35 * Rm, ci) * (1 - smoothstep(-0.7 * Rm, -1.0 * Rm, ci)),
-        true,
-      )
-      layer(
-        24 * 0.85,
-        [0.45, 0.8],
-        -0.6 * Rm,
-        (ci) => smoothstep(0, -0.2 * Rm, ci) * (1 - smoothstep(-0.4 * Rm, -0.6 * Rm, ci)),
-        true,
-      )
-      return { x, y, circles, v: 0.7 + rnd() * 0.6, grow: 0, hw: Math.max(-x0, x1) + 20 }
+      rawCores.sort((a, b) => b![2] - a![2])
+      const coreCircles: Circle[] = rawCores[0] ? [rawCores[0]] : []
+      let expanded = true
+      while (expanded) {
+        expanded = false
+        for (let i = 1; i < rawCores.length; i++) {
+          const candidate = rawCores[i]
+          if (!candidate) continue
+          if (
+            coreCircles.some(
+              ([ox, oy, or]) =>
+                Math.hypot(candidate[0] - ox, candidate[1] - oy) < candidate[2] + or - 2,
+            )
+          ) {
+            coreCircles.push(candidate)
+            rawCores[i] = null
+            expanded = true
+          }
+        }
+      }
+      cloud.circles = fillCloudCircles({
+        bounds: { x0, x1, y0, y1 },
+        sampleCi: ciOf,
+        layers: SKY_CLOUD_LAYERS,
+        seedOffset: cloud.seed,
+        coreCircles,
+      })
+      cloud.hw = Math.max(-x0, x1) + 20
+      cloud.builtSize = cloudSize
+    }
+
+    const makeSkyCloud = (
+      x: number,
+      y = 80 + Math.random() * (H - 120),
+      cloudSize = curSkyCloudSize ?? P.skyCloudSize,
+    ) => {
+      const rnd = Math.random
+      // 1) 归一化的云团轮廓：底下一排大圆（中间大、两边小），上面再堆几个 → 底宽上窄的一团
+      const n = 3 + Math.floor(rnd() * 3),
+        w = 1.0 + n * 0.5
+      const body: CloudBody[] = []
+      for (let i = 0; i < n; i++) {
+        const t = n === 1 ? 0 : i / (n - 1) - 0.5,
+          r = 0.6 - Math.abs(t) * 0.45 + rnd() * 0.12
+        body.push([t * w, -r * 0.55, r])
+      }
+      for (let i = 0; i < n - 1; i++) {
+        const t = n === 2 ? 0 : i / (n - 2) - 0.5,
+          r = 0.55 + rnd() * 0.25
+        body.push([t * w * 0.6 + (rnd() - 0.5) * 0.4, -(0.5 + rnd() * 0.35), r])
+      }
+      if (rnd() < 0.6) body.push([(rnd() - 0.5) * w * 0.3, -1.05, 0.4 + rnd() * 0.15])
+      const cloud: SkyCloud = {
+        x,
+        y,
+        body,
+        seed: nextSkyCloudSeed++ * 97,
+        circles: [],
+        v: 0.7 + rnd() * 0.6,
+        grow: 0,
+        hw: 0,
+        builtSize: 0,
+      }
+      rebuildSkyCloud(cloud, cloudSize)
+      return cloud
     }
 
     let firstClouds = true
     const stepSkyClouds = (dt: number) => {
       flowT += dt * P.flow // 云自己的时钟：流动速度越快，鼓包呼吸得也越快
+      if (curSkyCloudSize === null) curSkyCloudSize = P.skyCloudSize
+      else if (curSkyCloudSize !== P.skyCloudSize) {
+        const diff = P.skyCloudSize - curSkyCloudSize
+        curSkyCloudSize =
+          Math.abs(diff) < 0.25 ? P.skyCloudSize : curSkyCloudSize + diff * (1 - Math.exp(-dt * 6))
+      }
       const want = Math.round(P.cover * 10)
       // 数量变少：多出来的慢慢缩小消失；变多：直接在画面里淡入（找一块别的小云不太挤的地方）
       let alive = 0
@@ -542,7 +748,7 @@ void main() {
           }
         }
         if (best) {
-          const cloud = makeSkyCloud(best.x, best.y)
+          const cloud = makeSkyCloud(best.x, best.y, curSkyCloudSize)
           if (firstClouds && disableEntrance) cloud.grow = 1
           skyClouds.push(cloud)
         }
@@ -550,6 +756,7 @@ void main() {
       firstClouds = false
       for (let i = skyClouds.length - 1; i >= 0; i--) {
         const c = skyClouds[i]!
+        if (c.builtSize !== curSkyCloudSize) rebuildSkyCloud(c, curSkyCloudSize)
         c.x += P.flow * 10 * c.v * dt // 流动速度 ×1 时约 10px/秒
         c.grow = c.dying ? c.grow - dt * 0.5 : Math.min(1, c.grow + dt * 0.5)
         if (c.grow <= 0) {
@@ -557,8 +764,9 @@ void main() {
           continue
         }
         // 飘出画面：从上风那边画面外重新飘进来
-        if (c.x - c.hw * P.skyCloudScale > W + 50) {
-          const n = makeSkyCloud(-c.hw * P.skyCloudScale - 50)
+        if (c.x - c.hw > W + 50) {
+          const n = makeSkyCloud(0, undefined, curSkyCloudSize)
+          n.x = -n.hw - 50
           n.grow = 1
           skyClouds[i] = n
         }
@@ -568,83 +776,15 @@ void main() {
     let massList: { circles: number[]; W: number; H: number } | null = null
 
     const buildMassCircles = () => {
-      const list: number[] = []
-      if (curMix >= 1 && (!P.showNavigationCloud || !regions.length)) return list
-      // 图标周围的云团：三层圆（大 / 小 / 很小），每层是一张固定的格子，每格随机放一个圆。
-      // 圆的基础大小只看圆心在云团里多深，图标不动就不变；显不显示也按基础大小决定，
-      // 最后才乘上很轻（±4%）、很慢（一圈 50~70 秒）的"呼吸" → 圆的大小不会忽大忽小
-      const R = 95
-      // big：大圆按格子存起来（用基础大小，不含呼吸），小圆要找得到挨着的大圆
-      const big = new Map<string, [number, number, number]>()
-      const layer = (
-        G: number,
-        k0: number,
-        size: [number, number],
-        band: [number, number, (ci: number) => number],
-        isBig: boolean,
-      ) => {
-        if (!FB) return
-        for (let cy = -Math.ceil((2 * R) / G); cy <= Math.ceil((H + 2 * R) / G); cy++)
-          for (let cx = -Math.ceil((2 * R) / G); cx <= Math.ceil((W + 2 * R) / G); cx++) {
-            const ox = rnd1(cx, cy, k0),
-              oy = rnd1(cx, cy, k0 + 1),
-              rr = rnd1(cx, cy, k0 + 2),
-              ph = rnd1(cx, cy, k0 + 3)
-            const x = (cx + 0.1 + ox * 0.8) * G,
-              y = (cy + 0.1 + oy * 0.8) * G
-            const ci = curS(x, y) - P.edge // 圆心处离云团边多远（<0 在云团里）
-            if (ci > 0 || ci < band[1] - 10) continue
-            let r = G * (size[0] + (size[1] - size[0]) * rr) * band[2](ci)
-            // 要和云团连在一起：碰得到主体（主体边在 ci = -0.6R 处），或（小圆）和某个大圆叠住一截
-            const gap = ci + 0.6 * R
-            let att = smoothstep(gap - 4, gap + 12, r)
-            if (!isBig) {
-              const bx = Math.floor(x / R),
-                by = Math.floor(y / R)
-              for (let j = by - 1; j <= by + 1; j++)
-                for (let i = bx - 1; i <= bx + 1; i++) {
-                  const o = big.get(i + ',' + j)
-                  if (!o) continue
-                  const ov = o[2] + r - Math.hypot(o[0] - x, o[1] - y) // 叠住了多少
-                  att = Math.max(att, smoothstep(0.2 * r, 0.6 * r, ov))
-                }
-            }
-            r *= att
-            r *= smoothstep(5, 11, r) // 太小的圆慢慢缩没，不留小点
-            if (r < 0.5) continue
-            if (isBig) big.set(cx + ',' + cy, [x, y, r])
-            // The slow breathing is applied per frame in uploadCircles, so the
-            // base circles only need rebuilding when the cloud field changes.
-            list.push(x, y, r, ph)
-          }
-      }
-      // 大圆：圆心在云团里，越靠云边越小
-      layer(R, 1, [0.55, 0.9], [0, -1e9, (ci) => smoothstep(-0.15 * R, -0.8 * R, ci)], true)
-      // 小圆：靠云边的一圈（再往里会被大圆盖住，看不见）
-      layer(
-        34,
-        11,
-        [0.5, 0.9],
-        [
-          0,
-          -1.0 * R,
-          (ci) => smoothstep(-0.05 * R, -0.3 * R, ci) * (1 - smoothstep(-0.7 * R, -1.0 * R, ci)),
-        ],
-        false,
-      )
-      // 很小的圆：贴着云边一圈，让轮廓上的小鼓包更多
-      layer(
-        24,
-        21,
-        [0.45, 0.8],
-        [
-          0,
-          -0.6 * R,
-          (ci) => smoothstep(0, -0.15 * R, ci) * (1 - smoothstep(-0.4 * R, -0.6 * R, ci)),
-        ],
-        false,
-      )
-      return list
+      if (!FB || (curMix >= 1 && (!P.showNavigationCloud || !regions.length))) return []
+      // 图标周围的云团：与天上小云共用固定格子排布逻辑；圆的基础大小只看离云边的距离，
+      // 呼吸动画每帧在 uploadCircles 叠加，尺寸变化时自然增减内部小团块数量。
+      return fillCloudCircles({
+        bounds: { x0: -2 * CLOUD_R, x1: W + 2 * CLOUD_R, y0: -2 * CLOUD_R, y1: H + 2 * CLOUD_R },
+        sampleCi: (x, y) => curS(x, y) - P.edge,
+        layers: MASS_CLOUD_LAYERS,
+        coreInset: 0.6 * CLOUD_R,
+      })
     }
 
     // 云里的圆在动：每个圆绕着原来的位置慢慢转一个小圈（约 6~15px，大圆动得多一点，一圈 20~30 秒）。
@@ -665,29 +805,26 @@ void main() {
       if (morphing) massList = { circles: buildMassCircles(), W, H }
       const list = circleList
       list.length = 0
-      for (const value of massList!.circles) list.push(value)
-      for (let i = 0; i < list.length; i += 4) {
-        const x = list[i]!,
-          y = list[i + 1]!,
-          r = list[i + 2]!,
-          ph = list[i + 3]!
-        list[i] = x + wobX(x, y, r, ph)
-        list[i + 1] = y + wobY(x, y, r, ph)
-        list[i + 2] = r * (1 + 0.04 * Math.sin(flowT * (0.09 + 0.035 * ph) + ph * 6.283))
-      }
-      // 天上的小云
-      const cloudScale = P.skyCloudScale
-      for (const c of skyClouds) {
-        const g = c.grow * c.grow * (3 - 2 * c.grow) * cloudScale
-        c.circles.forEach(([dx, dy, r, ph], i) => {
-          const sx = dx * cloudScale
-          const sy = dy * cloudScale
-          const sr = r * cloudScale
-          const rb = r * g * (1 + 0.04 * Math.sin(flowT * (0.09 + 0.035 * ph) + ph * 6.283 + i))
+      const appendWobbledCircles = (
+        source: readonly number[],
+        offsetX: number,
+        offsetY: number,
+        grow: number,
+      ) => {
+        for (let i = 0; i < source.length; i += 4) {
+          const x = source[i]!,
+            y = source[i + 1]!,
+            r = source[i + 2]!,
+            ph = source[i + 3]!
+          const rb = r * grow * (1 + 0.04 * Math.sin(flowT * (0.09 + 0.035 * ph) + ph * 6.283))
           if (rb > 0.5)
-            list.push(c.x + sx + wobX(sx, sy, sr, ph), c.y + sy + wobY(sx, sy, sr, ph), rb, ph) // 天上的云：按云自己的坐标算，整朵飘的时候也在轻轻翻动
-        })
+            list.push(offsetX + x + wobX(x, y, r, ph), offsetY + y + wobY(x, y, r, ph), rb, ph)
+        }
       }
+      appendWobbledCircles(massList!.circles, 0, 0, 1)
+      // 天上的小云：按云自己的局部坐标摆动，尺寸变化通过增减固定粒度的内部小团块实现
+      for (const c of skyClouds)
+        appendWobbledCircles(c.circles, c.x, c.y, c.grow * c.grow * (3 - 2 * c.grow))
       if (!list.length) {
         if (circTex) {
           gl.deleteTexture(circTex)
@@ -840,10 +977,11 @@ void main() {
       return distance
     }
     const drawScene = (now: number, dt: number) => {
-      // 隐藏男孩时只保留路线状态，小猫仍能独立显示并避开男孩再次出现的路线。
-      const boy = P.showBoy || P.showCat ? characters?.prepareBoy(now, P.showBoy === 1) : null
-      const actor = P.showBoy === 1 && boy?.rect ? boy : null
-      const cats = P.showCat === 1 ? (characters?.prepareCat(boy ?? null, now) ?? []) : []
+      // 隐藏人物时只保留路线状态，小猫仍能独立显示并避开人物再次出现的路线。
+      const character =
+        P.showCharacter || P.showCat ? characters?.prepareBoy(now, P.showCharacter === 1) : null
+      const actor = P.showCharacter === 1 && character?.rect ? character : null
+      const cats = P.showCat === 1 ? (characters?.prepareCat(character ?? null, now) ?? []) : []
       // 小猫的局部绘制共享本帧云数据，不额外重算、上传云团。
       uploadCircles()
       const t = now / 1000
@@ -1114,12 +1252,22 @@ void main() {
         P.showNavigationCloud !== (options.showNavigationCloud ? 1 : 0)
       P.showNavigationCloud = options.showNavigationCloud ? 1 : 0
       P.sigma = options.navigationCloudSize
-      P.skyCloudScale = options.cloudSize / 72
+      P.skyCloudSize = options.cloudSize
       P.cover = options.cloudCover
       P.flow = options.flow
-      P.showBoy = !ocean && options.showBoy && !options.night ? 1 : 0
+      const characterOption = options.character ?? MeadowCharacter.None
+      const activeCharacter: MeadowCharacterKind | null =
+        !ocean && !options.night && characterOption !== MeadowCharacter.None
+          ? characterOption === MeadowCharacter.Random
+            ? randomCharacter
+            : characterOption
+          : null
+      P.showCharacter = activeCharacter ? 1 : 0
       P.showCat = !ocean && options.showCat ? 1 : 0
-      if (characters) characters.setCatCount(options.catCount ?? 2)
+      if (characters) {
+        if (activeCharacter) characters.setCharacter(activeCharacter)
+        characters.setCatCount(options.catCount ?? 2)
+      }
       if (ocean) {
         P.sailboats = options.night ? 0 : (options.sailboats ?? 1)
         P.yachts = options.night ? 0 : (options.yachts ?? 1)

@@ -1,9 +1,11 @@
+import { RUN_FRAME_COUNT } from './meadowFrameAtlas'
+
 export type MeadowPoint = { x: number; y: number }
 
-// 九帧对应一个完整步态周期；每次只显示一帧。
+// 六帧对应一个对称左右交替步态周期（3 帧左步 + 3 帧右步）；每次只显示一帧。
 export function meadowRunFrame(phase: number): number {
   const cycle = (((phase / (2 * Math.PI)) % 1) + 1) % 1
-  return Math.floor(cycle * 9)
+  return Math.floor(cycle * RUN_FRAME_COUNT)
 }
 
 // 人物坐标在身体中部，点击位置对应脚下的草地；边缘留出半个人物的空间。

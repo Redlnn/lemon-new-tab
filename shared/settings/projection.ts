@@ -1,4 +1,4 @@
-import { BgType, ClockWeight, DrawerDirection, SortMode } from '../enums.ts'
+import { BgType, ClockWeight, DrawerDirection, MeadowCharacter, SortMode } from '../enums.ts'
 import { isPlainRecord } from '../json.ts'
 import { isBuiltInSearchEngineKey, normalizeBuiltInSearchEngineOrder } from '../searchEngines.ts'
 import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
@@ -42,6 +42,7 @@ const LOCAL_PATHS = new Set([
 ])
 const ENUMS: Record<string, readonly unknown[]> = {
   'background.bgType': Object.values(BgType),
+  'background.meadow.character': Object.values(MeadowCharacter),
   'background.bing.resolution': ['1080p', 'uhd'],
   'background.bing.cachedResolution': [null, '1080p', 'uhd'],
   'background.rotation.order': ['random', 'ordered'],

@@ -6,6 +6,9 @@ import catCalico from '@newtab/assets/meadow/cat-calico.webp'
 import catRagdoll from '@newtab/assets/meadow/cat-ragdoll.webp'
 import catWhite from '@newtab/assets/meadow/cat-white.webp'
 import cat from '@newtab/assets/meadow/cat.webp'
+import girlBackFrames from '@newtab/assets/meadow/girl-back-frames.webp'
+import girlFrontFrames from '@newtab/assets/meadow/girl-front-frames.webp'
+import girl from '@newtab/assets/meadow/girl.webp'
 
 import { createMeadowCharacters } from './meadowCharacters'
 import { createDynamicScene } from './meadowScene'
@@ -17,10 +20,19 @@ export function createMeadowRenderer(canvas: HTMLCanvasElement, disableEntrance 
       characters: {
         createCharacters: createMeadowCharacters,
         assets: {
-          boy,
-          boyRun,
-          boyFrontFrames,
-          boyBackFrames,
+          characters: {
+            boy: {
+              standing: boy,
+              run: boyRun,
+              frontFrames: boyFrontFrames,
+              backFrames: boyBackFrames,
+            },
+            girl: {
+              standing: girl,
+              frontFrames: girlFrontFrames,
+              backFrames: girlBackFrames,
+            },
+          },
           cats: [cat, catWhite, catCalico, catRagdoll],
         },
       },

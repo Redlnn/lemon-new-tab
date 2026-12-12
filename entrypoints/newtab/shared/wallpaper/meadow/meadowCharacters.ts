@@ -2,41 +2,117 @@ import { smoothstep01 } from '../dynamic/math'
 import { loadWebGLImageTexture } from '../dynamic/webgl'
 
 import { chooseMeadowCats } from './meadowCats'
-import { BACK_RUN_ATLAS, FRONT_RUN_ATLAS, RUN_ATLAS } from './meadowFrameAtlas'
+import { RUN_ATLAS, RUN_ATLAS_GRID, RUN_FRAME_COUNT } from './meadowFrameAtlas'
 import {
   meadowClickTarget,
   meadowMoveFacing,
   meadowResizeEntry,
   meadowRunFrame,
 } from './meadowMotion'
-import type { MeadowAssets, MeadowProgram, MeadowRegion } from './meadowScene'
+import type {
+  MeadowAssets,
+  MeadowCharacterKind,
+  MeadowProgram,
+  MeadowRegion,
+} from './meadowScene'
 
 type Point = { x: number; y: number }
 type Vec2 = [number, number]
 type Vec3 = [number, number, number]
 type Vec4 = [number, number, number, number]
-const BACK_RUN_FEET: Vec2[] = [
-  [-7.2, 69.1],
-  [-2.4, 72.1],
-  [25.9, 71.2],
-  [-1.9, 67.8],
-  [-3.2, 66.9],
-  [21, 70.8],
-  [27.8, 70.4],
-  [-7.8, 69.5],
-  [-5.8, 69.5],
-]
-const FRONT_RUN_FEET: Vec2[] = [
-  [14.7, 72.9],
-  [-0.9, 70.4],
-  [-0.3, 72.5],
-  [12.7, 73.4],
-  [15.3, 69.5],
-  [18, 74.7],
-  [15.3, 77.2],
-  [15.9, 75.5],
-  [17.7, 77.2],
-]
+type CharacterMetrics = {
+  frontFeet: Vec2[]
+  backFeet: Vec2[]
+  frontHands: Vec2[]
+  backHands: Vec2[]
+  standingHand: Vec2
+  standingFeet: [Vec2, Vec2]
+  sleeveColor: Vec3
+}
+const CHARACTER_METRICS: Record<MeadowCharacterKind, CharacterMetrics> = {
+  boy: {
+    backFeet: [
+      [-26.9, 73.2],
+      [-14.3, 75.5],
+      [-4.9, 72],
+      [-17.7, 72.6],
+      [1.7, 74.9],
+      [8.2, 77.9],
+    ],
+    frontFeet: [
+      [-27.9, 71.4],
+      [30.8, 66.6],
+      [4.9, 69],
+      [-22.4, 71.4],
+      [12.9, 72.6],
+      [-5.3, 75.5],
+    ],
+    backHands: [
+      [43.6, -41.1],
+      [43.9, -40],
+      [45.5, -33.8],
+      [42, -42.3],
+      [44, -39.9],
+      [44.2, -38.3],
+    ],
+    frontHands: [
+      [-55.4, -44.5],
+      [-54.2, -43.4],
+      [-54.3, -42.8],
+      [-51.2, -44.9],
+      [-51.1, -43.6],
+      [-50.8, -42.8],
+    ],
+    standingHand: [-49, -45.5],
+    standingFeet: [
+      [-22.5, 72],
+      [37.8, 63.3],
+    ],
+    sleeveColor: [0.9, 0.22, 0.16],
+  },
+  girl: {
+    backFeet: [
+      [-29.9, 74.9],
+      [-12.2, 77.3],
+      [-16.9, 78.5],
+      [-22.8, 74.3],
+      [1, 76.7],
+      [7, 78.5],
+    ],
+    frontFeet: [
+      [-25, 72.6],
+      [33.7, 75.5],
+      [7.1, 76.7],
+      [-23.8, 73.2],
+      [14.9, 74.9],
+      [-4.9, 76.1],
+    ],
+    backHands: [
+      [41.1, -45.5],
+      [42, -43.4],
+      [42.7, -40.1],
+      [38.3, -50.8],
+      [40.7, -48.5],
+      [41.8, -47.5],
+    ],
+    frontHands: [
+      [-51, -53],
+      [-52.3, -50.8],
+      [-52, -51],
+      [-48.7, -53.2],
+      [-48.3, -51.6],
+      [-48.7, -51],
+    ],
+    standingHand: [-49.3, -48.1],
+    standingFeet: [
+      [-23.7, 74.2],
+      [38.5, 66.3],
+    ],
+    sleeveColor: [0.92, 0.42, 0.43],
+  },
+}
+// 起止对齐到第 2 帧（双脚收拢的过渡站姿），避免停步时停在抬腿腾空帧再硬切。
+const RUN_START_PHASE = (2 / RUN_FRAME_COUNT) * Math.PI * 2
 const BOY_DRAW_REGIONS: [Vec4[], Vec4[]] = [
   [
     [-70, 25, 185, 230],
@@ -121,9 +197,9 @@ export function createMeadowCharacters({
   }
 
   let meadowBoyScene: ReturnType<typeof createMeadowBoyScene> | null = null
-  const meadowBoyRunDuration = 2,
-    meadowBoyTurnDuration = 0.22,
-    runFrameSpeed = 0.6
+  let activeCharacter: MeadowCharacterKind = 'boy'
+  const meadowBoyRunDuration = 1.8,
+    meadowBoyTurnDuration = 0.22
 
   const meadowBoyTripPose = (
     elapsed: number,
@@ -170,8 +246,10 @@ export function createMeadowCharacters({
             (moveDuration - (accelerate + decelerate) * 0.5),
         ),
       )
-      const lead = trip.enter ? 0 : 0.18
-      const phase = (lead * smoothstep01(stepTime / 0.1) + (cycles - lead) * progress) * Math.PI * 2
+      const lead = trip.enter ? 0 : 0.12
+      const phase =
+        RUN_START_PHASE +
+        (lead * smoothstep01(stepTime / 0.1) + (cycles - lead) * progress) * Math.PI * 2
       const gait = smoothstep01(stepTime / 0.07) * smoothstep01((duration - runTime) / 0.12)
       const squeeze = elapsed < turn ? 1 - 0.2 * Math.sin((elapsed / turn) * Math.PI) : 1
       return {
@@ -182,7 +260,8 @@ export function createMeadowCharacters({
         squeeze,
         phase,
         gait,
-        bob: -(1 - Math.cos(phase * 2)) * 0.65 * gait,
+        // 6 帧图集已自带轻微腾空/落地起伏，额外叠加少量平滑弹跳即可。
+        bob: -(1 - Math.cos((phase - RUN_START_PHASE) * 2)) * 0.45 * gait,
         done: false,
       }
     }
@@ -211,9 +290,10 @@ export function createMeadowCharacters({
     activity: Activity,
     pose: ReturnType<typeof meadowBoyPose>,
     runFrame: number,
+    metrics: CharacterMetrics,
   ) => {
     if (runFrame >= 0) {
-      const foot = (activity.back ? BACK_RUN_FEET : FRONT_RUN_FEET)[runFrame]!
+      const foot = (activity.back ? metrics.backFeet : metrics.frontFeet)[runFrame]!
       const x = foot[0] * activity.squeeze
       const y = foot[1] + activity.bob
       const slope = activity.back ? -0.19 : 0
@@ -239,9 +319,16 @@ export function createMeadowCharacters({
             ]
       feet = rest.map((p) => [p[0] * activity.squeeze, p[1] + activity.bob - 10])
     } else {
+      const [leftFoot, rightFoot] = metrics.standingFeet
       feet = [
-        [-22.5 * activity.squeeze - pose.legs[0] * 0.24 * activity.squeeze, 72 - pose.legs[0]],
-        [37.8 * activity.squeeze + pose.legs[1] * 0.24 * activity.squeeze, 63.3 - pose.legs[1]],
+        [
+          leftFoot[0] * activity.squeeze - pose.legs[0] * 0.24 * activity.squeeze,
+          leftFoot[1] - pose.legs[0],
+        ],
+        [
+          rightFoot[0] * activity.squeeze + pose.legs[1] * 0.24 * activity.squeeze,
+          rightFoot[1] - pose.legs[1],
+        ],
       ]
     }
     const dx = feet[1]![0] - feet[0]![0]
@@ -294,7 +381,11 @@ export function createMeadowCharacters({
     return Math.pow(Math.sin(Math.PI * wave), 2)
   }
 
-  const meadowBoyPose = (time: number, tug: Tug = { active: false, reach: 0, pull: 0 }) => {
+  const meadowBoyPose = (
+    time: number,
+    tug: Tug = { active: false, reach: 0, pull: 0 },
+    standingHand: Vec2 = CHARACTER_METRICS.boy.standingHand,
+  ) => {
     const shift = Math.sin(time * 1.05)
     const body: Vec2 = [
       Math.sin(time * 0.85) * 1.7 - tug.pull * 1.8,
@@ -320,7 +411,7 @@ export function createMeadowCharacters({
       tugOffset,
       body,
       legs: [Math.max(0, shift) * 3.8, Math.max(0, -shift) * 3.2] as Vec2,
-      hand: armPoint(-49, -45.5),
+      hand: armPoint(standingHand[0], standingHand[1]),
     }
   }
 
@@ -334,9 +425,9 @@ export function createMeadowCharacters({
 precision highp float;
 uniform sampler2D uCharacter, uRunSprite, uFrontRunSprite, uBackRunSprite;
 uniform vec2 uRes, uOffset, uKite, uBody, uLegs, uHand, uTug;
-uniform vec4 uMotion, uRunCrop, uFrameCrop;
-uniform vec2 uGround, uRunCellSize, uFrameCellSize;
-uniform vec3 uContactL, uContactR;
+uniform vec4 uMotion, uRunCrop;
+uniform vec2 uGround, uRunCellSize;
+uniform vec3 uContactL, uContactR, uSleeveColor;
 uniform vec3 uPlace;
 uniform float uScale, uTime, uReel, uShadow, uRunWind, uTension, uKiteRock, uFacing;
 uniform float uRunFrame;
@@ -356,7 +447,9 @@ vec2 bodySpace(vec2 p) {
 }
 float armMask(vec2 p) {
   float boundary=p.y < -30. ? -38.+(-p.y-30.)*.10 : min(-17.,-38.+(p.y+30.)*.78);
-  return (1.-smoothstep(boundary-.45,boundary+.45,p.x))*(1.-smoothstep(0.,3.,p.y));
+  // 斜向截断线轮上方区域，避免挥手时把小女孩左侧双马尾一同带走。
+  float topLimit=-68.+(p.x+62.)*.35;
+  return (1.-smoothstep(boundary-.45,boundary+.45,p.x))*(1.-smoothstep(0.,3.,p.y))*smoothstep(topLimit-.6,topLimit+.6,p.y);
 }
 vec4 spriteColor(vec4 color,vec2 p) {
   color.a*=step(-76.,p.x)*step(-95.,p.y)*step(p.x,76.)*step(p.y,85.);
@@ -415,19 +508,15 @@ vec4 characterColor(vec2 p) {
   p.x*=uFacing;
   p.x/=uMotion.z;
   if(uRunFrame>=0.) {
-    // 每次只取一格，不叠加相邻帧；列间偏移校正素材中的排版误差。
+    // 6 帧 3x2 图集已预对齐重心并保留四周透明留白，仅在当前格子内 0 级采样，避免跨格渗色与列偏移抖动。
     float col=mod(uRunFrame,3.);
-    vec2 cell=vec2(col,floor(uRunFrame/3.));
-    vec2 uv=spriteUV(p-vec2(0.,uMotion.w));
-    uv.x=clamp(uv.x-col*26./418.,.002,.998);
-    vec2 frameUV=(uv*320.-uFrameCrop.xy)/uFrameCellSize;
-    float inFrame=step(0.,frameUV.x)*step(0.,frameUV.y)*step(frameUV.x,uFrameCrop.z/uFrameCellSize.x)*step(frameUV.y,uFrameCrop.w/uFrameCellSize.y);
+    float row=floor(uRunFrame/3.);
+    vec2 rp=p-vec2(0.,uMotion.w);
+    vec2 cellUV=(vec2(col,row)+spriteUV(rp))/vec2(3.,2.);
     vec4 frameSample=uMotion.y>.5
-      ? textureLod(uBackRunSprite,(cell+frameUV)/3.,uShadow*2.8)
-      : textureLod(uFrontRunSprite,(cell+frameUV)/3.,uShadow*2.8);
-    vec4 frame=spriteColor(frameSample,p);
-    frame.a*=inFrame;
-    return frame;
+      ? textureLod(uBackRunSprite,cellUV,0.)
+      : textureLod(uFrontRunSprite,cellUV,0.);
+    return spriteColor(frameSample,rp);
   }
   vec2 boy=personSource(p),space=bodySpace(p);
   // 直接使用新男孩全身素材；右手本来就在画面左侧，不再镜像人物或拼旧身体。
@@ -439,7 +528,7 @@ vec4 characterColor(vec2 p) {
   person.a*=1.-armMask(boy);
   arm.a*=armMask(armSource);
   // 肩关节留在手臂后面，挥手和拉线时袖口不会断开。
-  vec4 shoulder=rigJoint(space,pivot,vec3(.90,.22,.16),5.0);
+  vec4 shoulder=rigJoint(space,pivot,uSleeveColor,5.0);
   vec4 front=over(over(person,shoulder),arm);
   vec2 runPoint=p-vec2(0.,uMotion.w-10.);
   vec2 cell=vec2(step(1.5,uMotion.x),0.);
@@ -481,16 +570,23 @@ void main() {
   float silhouette=max(max(person.a,kite.a),max(contactL,contactR));
   o=mix(result,vec4(vec3(silhouette),1.),uShadow);
 }`)
-    const texture = gl.createTexture(),
-      runTexture = gl.createTexture(),
-      frontFramesTexture = gl.createTexture(),
-      backFramesTexture = gl.createTexture()
+    type CharacterTextures = {
+      standing: WebGLTexture | null
+      run: WebGLTexture | null
+      frontFrames: WebGLTexture | null
+      backFrames: WebGLTexture | null
+      standingReady: boolean
+      runReady: boolean
+      frontReady: boolean
+      backReady: boolean
+      hasRun: boolean
+    }
+    const spriteSets: Partial<Record<MeadowCharacterKind, CharacterTextures>> = {}
     const framebuffer = gl.createFramebuffer(),
       layers: [WebGLTexture | null, WebGLTexture | null] = [gl.createTexture(), gl.createTexture()]
     let targetWidth = 0,
       targetHeight = 0
-    let ready = 0,
-      position: Point | null = null,
+    let position: Point | null = null,
       target: Point | null = null,
       signature = '',
       previousTime: number | null = null,
@@ -503,9 +599,7 @@ void main() {
     let home: Point | null = null,
       homeAvoidCenter = false,
       pendingMove: Point | null = null
-    let frontReady = false,
-      backReady = false,
-      standingMirror = false
+    let standingMirror = false
     let nextPullAt = 2.2,
       pullStarted = -Infinity,
       lastLinePull = 0
@@ -517,13 +611,13 @@ void main() {
       flags: { enter?: boolean; exit?: boolean; click?: boolean } = {},
     ): Trip => {
       const distance = Math.hypot(to.x - from.x, to.y - from.y)
-      const cycles = Math.max(2, Math.round(distance / (s * 80)))
+      const cycles = Math.max(2, Math.round(distance / (s * 120)))
       return {
         start: time,
         from: { ...from },
         to: { x: to.x, y: to.y },
-        // 长路程增加迈步次数，保留清楚的收腿动作，不靠加快步频赶完。
-        duration: Math.max(meadowBoyRunDuration, distance / 55, cycles * 0.52),
+        // 整周期运行：6 帧对称步态自然步频约 0.68s/周期，停步恰好落回紧凑过渡帧。
+        duration: Math.max(meadowBoyRunDuration, distance / 58, cycles * 0.68),
         cycles,
         ...flags,
         front: !!flags.click && to.y >= from.y,
@@ -533,10 +627,8 @@ void main() {
       path: string,
       unit: number,
       targetTexture: WebGLTexture | null,
-      size = 384,
-      onLoad = () => {
-        ready++
-      },
+      size: number,
+      onLoad: () => void,
       heightRatio = 1,
     ) => {
       loadWebGLImageTexture(gl, {
@@ -551,35 +643,61 @@ void main() {
         onError: () => console.warn('草地人物素材加载失败：' + path),
       })
     }
-    loadSprite(assets.boy, gl.TEXTURE4, texture)
-    loadSprite(
-      assets.boyRun,
-      gl.TEXTURE7,
-      runTexture,
-      RUN_ATLAS.cell[0] * 2,
-      undefined,
-      RUN_ATLAS.cell[1] / RUN_ATLAS.cell[0],
-    )
-    loadSprite(
-      assets.boyFrontFrames,
-      gl.TEXTURE10,
-      frontFramesTexture,
-      FRONT_RUN_ATLAS.cell[0] * 3,
-      () => {
-        frontReady = true
-      },
-      FRONT_RUN_ATLAS.cell[1] / FRONT_RUN_ATLAS.cell[0],
-    )
-    loadSprite(
-      assets.boyBackFrames,
-      gl.TEXTURE11,
-      backFramesTexture,
-      BACK_RUN_ATLAS.cell[0] * 3,
-      () => {
-        backReady = true
-      },
-      BACK_RUN_ATLAS.cell[1] / BACK_RUN_ATLAS.cell[0],
-    )
+    const runAtlasWidth = RUN_ATLAS_GRID.cell[0] * RUN_ATLAS_GRID.cols
+    const runAtlasRatio = (RUN_ATLAS_GRID.cell[1] * RUN_ATLAS_GRID.rows) / runAtlasWidth
+    const ensureSpriteSet = (kind: MeadowCharacterKind): CharacterTextures => {
+      const existing = spriteSets[kind]
+      if (existing) return existing
+      const source = assets.characters[kind]
+      const set: CharacterTextures = {
+        standing: gl.createTexture(),
+        run: source.run ? gl.createTexture() : null,
+        frontFrames: gl.createTexture(),
+        backFrames: gl.createTexture(),
+        standingReady: false,
+        runReady: false,
+        frontReady: false,
+        backReady: false,
+        hasRun: !!source.run,
+      }
+      spriteSets[kind] = set
+      loadSprite(source.standing, gl.TEXTURE4, set.standing, 384, () => {
+        set.standingReady = true
+      })
+      if (source.run && set.run) {
+        loadSprite(
+          source.run,
+          gl.TEXTURE7,
+          set.run,
+          RUN_ATLAS.cell[0] * 2,
+          () => {
+            set.runReady = true
+          },
+          RUN_ATLAS.cell[1] / RUN_ATLAS.cell[0],
+        )
+      }
+      loadSprite(
+        source.frontFrames,
+        gl.TEXTURE10,
+        set.frontFrames,
+        runAtlasWidth,
+        () => {
+          set.frontReady = true
+        },
+        runAtlasRatio,
+      )
+      loadSprite(
+        source.backFrames,
+        gl.TEXTURE11,
+        set.backFrames,
+        runAtlasWidth,
+        () => {
+          set.backReady = true
+        },
+        runAtlasRatio,
+      )
+      return set
+    }
     const choosePosition = (s: number, preferredPosition: Point | null = position) => {
       let best = null,
         bestScore = Infinity
@@ -623,7 +741,13 @@ void main() {
         pendingMove = { x, y }
       },
       draw(now: number, visible = true): Boy | null {
-        if (ready < 2) return null
+        const sprites = visible ? ensureSpriteSet(activeCharacter) : null
+        const metrics = CHARACTER_METRICS[activeCharacter]
+        if (
+          visible &&
+          (!sprites || !sprites.standingReady || (!sprites.backReady && !sprites.runReady))
+        )
+          return null
         const dt =
           previousTime === null ? 0 : Math.min(0.05, Math.max(0, (now - previousTime) / 1000))
         previousTime = now
@@ -706,16 +830,17 @@ void main() {
                   (trip.duration || meadowBoyRunDuration) + meadowBoyTurnDuration * 1.5 + 0.18
               )
             : standingMirror
-        if (facing && trip && !trip.front && !activity.running && !activity.done) {
+        // 需要水平翻转的背面转身才加深收窄以衔接镜像切换，普通背面转身沿用 gentle squeeze（0.2），避免压成纸片。
+        if (facing?.mirror && trip && !trip.front && !activity.done) {
+          const turnBackStart =
+            (trip.duration || meadowBoyRunDuration) + meadowBoyTurnDuration + 0.18
           const phase =
             turningTime < meadowBoyTurnDuration
               ? turningTime / meadowBoyTurnDuration
-              : (turningTime -
-                  (trip.duration || meadowBoyRunDuration) -
-                  meadowBoyTurnDuration -
-                  0.18) /
-                meadowBoyTurnDuration
-          if (phase >= 0 && phase <= 1) activity.squeeze = 1 - 0.8 * Math.sin(phase * Math.PI)
+              : turningTime >= turnBackStart
+                ? (turningTime - turnBackStart) / meadowBoyTurnDuration
+                : -1
+          if (phase >= 0 && phase <= 1) activity.squeeze = 1 - 0.45 * Math.sin(phase * Math.PI)
         }
         if (trip) {
           position.x = trip.from.x + (trip.to.x - trip.from.x) * activity.progress
@@ -772,20 +897,24 @@ void main() {
           kiteReaction.y -
           linePull * 12
         const kiteRock = kiteReaction.angle + linePull * 0.1
-        const pose = meadowBoyPose(time, tug)
+        const pose = meadowBoyPose(time, tug, metrics.standingHand)
         if (facing && !facing.back && activity.running) {
           pose.body[1] += activity.bob
         }
+        const frontReady = !!sprites?.frontReady
+        const backReady = !!sprites?.backReady
+        // 背面转身、起跑前与停步回正阶段复用新背面图集第 2 帧（紧凑站姿），避免短暂回退到旧 boy-run 造成画风和高度跳变。
         const runFrame =
           activity.running && (activity.back ? backReady : frontReady)
-            ? meadowRunFrame((activity.phase || 0) * runFrameSpeed)
-            : -1
-        const ground = meadowBoyGroundPose(activity, pose, runFrame)
+            ? meadowRunFrame(activity.phase || 0)
+            : activity.back && backReady
+              ? 2
+              : -1
+        const ground = meadowBoyGroundPose(activity, pose, runFrame, metrics)
         if (runFrame >= 0) {
-          // 新素材的头部与线轮已逐帧对齐，绳端固定在线轮上。
-          pose.hand = activity.back
-            ? [46 * activity.squeeze, -52 + activity.bob]
-            : [-36 * activity.squeeze, -49 + activity.bob]
+          // 线端精确锚定每帧实测线轮白轴中心，避免连线脱离或抖动。
+          const hand = (activity.back ? metrics.backHands : metrics.frontHands)[runFrame]!
+          pose.hand = [hand[0] * activity.squeeze, hand[1] + activity.bob]
         } else if (activity.back) {
           // 斜背面各帧的握线手位置，连线随转身和跑步动作一起移动。
           const grip: Vec2 = (
@@ -811,7 +940,7 @@ void main() {
           layout: signature,
           routeTarget: trip ? trip.to : target,
         }
-        if (!visible) return { state }
+        if (!visible || !sprites) return { state }
         const k = resolution.scale,
           left = Math.floor((position.x - 96 * s) * k) - 1,
           top = Math.floor((position.y - 116 * s) * k) - 1
@@ -844,30 +973,18 @@ void main() {
         gl.viewport(0, 0, width, height)
         gl.useProgram(shader.program)
         gl.activeTexture(gl.TEXTURE4)
-        gl.bindTexture(gl.TEXTURE_2D, texture)
+        gl.bindTexture(gl.TEXTURE_2D, sprites.standing)
         gl.activeTexture(gl.TEXTURE7)
-        gl.bindTexture(gl.TEXTURE_2D, runTexture)
+        gl.bindTexture(gl.TEXTURE_2D, sprites.run ?? sprites.standing)
         gl.activeTexture(gl.TEXTURE10)
-        gl.bindTexture(gl.TEXTURE_2D, frontFramesTexture)
+        gl.bindTexture(gl.TEXTURE_2D, sprites.frontFrames)
         gl.uniform1i(shader.uniforms.uFrontRunSprite!, 10)
         gl.activeTexture(gl.TEXTURE11)
-        gl.bindTexture(gl.TEXTURE_2D, backFramesTexture)
+        gl.bindTexture(gl.TEXTURE_2D, sprites.backFrames)
         gl.uniform1i(shader.uniforms.uBackRunSprite!, 11)
         gl.uniform1f(shader.uniforms.uRunFrame!, runFrame)
-        const frameCrop = (activity.back ? BACK_RUN_ATLAS : FRONT_RUN_ATLAS).crops[
-          Math.max(0, Math.floor(runFrame))
-        ]!
-        const frameCell = activity.back ? BACK_RUN_ATLAS.cell : FRONT_RUN_ATLAS.cell
         const runFrameIndex = activity.frame > 1.5 ? 1 : 0
         const runCrop = RUN_ATLAS.crops[runFrameIndex]!
-        gl.uniform4f(
-          shader.uniforms.uFrameCrop!,
-          frameCrop[0],
-          frameCrop[1],
-          frameCrop[2],
-          frameCrop[3],
-        )
-        gl.uniform2f(shader.uniforms.uFrameCellSize!, frameCell[0], frameCell[1])
         gl.uniform4f(shader.uniforms.uRunCrop!, runCrop[0], runCrop[1], runCrop[2], runCrop[3])
         gl.uniform2f(shader.uniforms.uRunCellSize!, RUN_ATLAS.cell[0], RUN_ATLAS.cell[1])
         gl.uniform1i(shader.uniforms.uRunSprite!, 7)
@@ -887,6 +1004,7 @@ void main() {
         gl.uniform2f(shader.uniforms.uGround!, ...ground.line)
         gl.uniform3f(shader.uniforms.uContactL!, ...ground.contacts[0]!)
         gl.uniform3f(shader.uniforms.uContactR!, ...ground.contacts[1]!)
+        gl.uniform3f(shader.uniforms.uSleeveColor!, ...metrics.sleeveColor)
         gl.uniform2f(shader.uniforms.uBody!, ...pose.body)
         gl.uniform2f(shader.uniforms.uLegs!, ...pose.legs)
         gl.uniform2f(shader.uniforms.uHand!, ...pose.hand)
@@ -1126,6 +1244,9 @@ void main() {
   }
 
   return {
+    setCharacter(kind: MeadowCharacterKind) {
+      activeCharacter = kind
+    },
     setCatCount(count: number) {
       catCount = Math.max(0, Math.round(count))
     },

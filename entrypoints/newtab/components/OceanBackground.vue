@@ -21,7 +21,6 @@ const { running, night, loseContext, restoreContext, getRenderer } = useDynamicW
         ...settings.background.ocean,
         navigationCloudSize: settings.background.dynamic.navigationCloudSize,
         night: night.value,
-        showBoy: false,
         showCat: false,
       },
       settings.quickLinks.enabled && !settings.quickLinks.useScroll,

@@ -61,8 +61,14 @@
       "cloudCover": "Bulut yoğunluğu",
       "flow": "Bulut hızı",
       "showNavigationCloud": "Gezinme bulutu",
-      "showBoy": "Çocuğu göster",
-      "clickToMove": "Çocuğu hareket ettirmek için arka plana tıkla",
+      "character": "Çayır karakteri",
+      "characterOptions": {
+        "none": "Yok",
+        "random": "Rastgele",
+        "boy": "Erkek çocuk",
+        "girl": "Kız çocuk"
+      },
+      "clickToMove": "Koşmak için arka plana tıkla",
       "catCount": "Kedi sayısı",
       "showCat": "Kediyi göster",
       "error": "Çayır arka planı başlatılamadı. Düz renge geçildi.",

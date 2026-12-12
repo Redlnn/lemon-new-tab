@@ -15,15 +15,12 @@ export interface SettingsSchemaV12 extends Omit<
   greetingEnabled: boolean
   disableSettingsScrollRestore: boolean
   quickLinks: SettingsSchemaV11['quickLinks'] & {
-    folderView: boolean
-    topSitesFolder: boolean
     hideAddButton: boolean
   }
   dock: SettingsSchemaV11['dock'] & {
     replaceQuickLinks: boolean
     groupId: string
     showOtherGroups: boolean
-    showCustomLinks: boolean
     folderCount: number
   }
   layout: Omit<SettingsSchemaV11['layout'], 'mainPosition'> & {
@@ -47,7 +44,6 @@ export interface SettingsSchemaV12 extends Omit<
     solid: { light: string; dark: string }
     rotation: { enabled: boolean; order: 'random' | 'ordered' }
     dynamic: {
-      random: boolean
       fps: 25 | 30 | 45 | 60 | 120
       navigationCloudSize: number
       autoNightTheme: boolean
@@ -80,7 +76,6 @@ export interface SettingsSchemaV12 extends Omit<
       shallow: number
       palms: number
       kayaks: number
-      restKayaksAtNight: boolean
       birds: number
       showMainIsland: boolean
       waterCaustics: boolean

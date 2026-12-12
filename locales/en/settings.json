@@ -61,8 +61,14 @@
       "cloudCover": "Cloud coverage",
       "flow": "Cloud speed",
       "showNavigationCloud": "Navigation cloud",
-      "showBoy": "Show boy",
-      "clickToMove": "Click background to move boy",
+      "character": "Meadow character",
+      "characterOptions": {
+        "none": "None",
+        "random": "Random",
+        "boy": "Boy",
+        "girl": "Girl"
+      },
+      "clickToMove": "Click background to run",
       "catCount": "Cat count",
       "showCat": "Show cat",
       "error": "The meadow background could not start. Switched to a solid background.",

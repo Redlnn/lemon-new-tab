@@ -11,8 +11,10 @@ export function migrateFromVer11To12(
   old: PartialSettings<SettingsSchemaV11>,
 ): PartialSettings<SettingsSchemaV12> {
   const { local: _local, localDark: _localDark, ...background } = old.background ?? {}
+  const { random: _random, ...dynamic } = defaultSettings.background.dynamic
   void _local
   void _localDark
+  void _random
   return {
     ...old,
     version: 12,
@@ -21,7 +23,7 @@ export function migrateFromVer11To12(
       solid: { light: '', dark: '' },
       rotation: { enabled: false, order: 'random' },
       map: { ...defaultSettings.background.map },
-      dynamic: { ...defaultSettings.background.dynamic },
+      dynamic,
     },
   }
 }

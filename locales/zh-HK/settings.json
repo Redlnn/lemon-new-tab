@@ -61,8 +61,14 @@
       "cloudCover": "隨機雲數量",
       "flow": "雲流動速度",
       "showNavigationCloud": "導航雲團",
-      "showBoy": "顯示男孩",
-      "clickToMove": "點擊背景讓男孩跑動",
+      "character": "草地人物",
+      "characterOptions": {
+        "none": "不顯示",
+        "random": "隨機出場",
+        "boy": "小男孩",
+        "girl": "小女孩"
+      },
+      "clickToMove": "點擊背景讓人物跑動",
       "catCount": "小貓數量",
       "showCat": "顯示小貓",
       "error": "草地背景無法啟動，已切換至純色背景。",

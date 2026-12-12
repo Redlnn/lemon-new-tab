@@ -14,6 +14,7 @@ import {
 import type {
   SettingsSchemaV10,
   SettingsSchemaV11,
+  SettingsSchemaV12,
   SettingsSchemaV7,
   SettingsSchemaV8,
   SettingsSchemaV9,
@@ -46,8 +47,9 @@ const storedSettings = storage.defineItem<CURRENT_CONFIG_SCHEMA>('local:settings
     11: createMigration<SettingsSchemaV10, SettingsSchemaV11>(10),
     12: async (settings: SettingsSchemaV11) => {
       await migrateWallpaperLibrary(settings.background)
-      return createMigration<SettingsSchemaV11, CURRENT_CONFIG_SCHEMA>(11)(settings)
+      return createMigration<SettingsSchemaV11, SettingsSchemaV12>(11)(settings)
     },
+    13: createMigration<SettingsSchemaV12, CURRENT_CONFIG_SCHEMA>(12),
   },
 })
 

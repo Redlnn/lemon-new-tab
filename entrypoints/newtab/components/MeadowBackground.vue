@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MeadowCharacter } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
@@ -32,7 +33,7 @@ function moveBoy(x: number, y: number) {
     running.value &&
     !night.value &&
     settings.background.meadow.clickToMove &&
-    settings.background.meadow.showBoy
+    settings.background.meadow.character !== MeadowCharacter.None
   )
     getRenderer()?.moveBoy(x, y)
 }

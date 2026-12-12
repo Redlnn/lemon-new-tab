@@ -7,6 +7,7 @@ import { normalizeCurrentSettings } from './normalize'
 import type {
   SettingsSchemaV10,
   SettingsSchemaV11,
+  SettingsSchemaV12,
   SettingsSchemaV7,
   SettingsSchemaV8,
   SettingsSchemaV9,
@@ -18,6 +19,7 @@ export type MigratableSettings =
   | SettingsSchemaV9
   | SettingsSchemaV10
   | SettingsSchemaV11
+  | SettingsSchemaV12
   | CURRENT_CONFIG_SCHEMA
 
 export function migrateSettingsOneVersion(settings: MigratableSettings): MigratableSettings {
