@@ -137,6 +137,12 @@ function normalizeLeaf(value: unknown, path: string): unknown {
 }
 
 /** 只读取当前结构的字段。远端非法值拒绝；本机缺失/无效值可以补齐默认值。 */
+export function enforceSettingsInvariants(settings: RecordValue): void {
+  const bookmark = settings.bookmark as RecordValue | undefined
+  const launchpad = (settings.dock as RecordValue | undefined)?.launchpad as RecordValue | undefined
+  if (bookmark?.rightClickToOpen === true && launchpad) launchpad.rightClickToOpen = false
+}
+
 export function projectSettings(
   input: unknown,
   { syncOnly = false, defaults = false, strict = true } = {},
@@ -165,8 +171,6 @@ export function projectSettings(
   }
   if (!isPlainRecord(input)) throw new TypeError('Settings must be an object')
   const result = visit(defaultSettings, input, '')
-  const bookmark = result.bookmark as RecordValue | undefined
-  const launchpad = (result.dock as RecordValue | undefined)?.launchpad as RecordValue | undefined
-  if (bookmark?.rightClickToOpen === true && launchpad) launchpad.rightClickToOpen = false
+  enforceSettingsInvariants(result)
   return result
 }

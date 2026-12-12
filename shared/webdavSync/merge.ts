@@ -1,5 +1,6 @@
 import { canonicalize, isJsonObject, jsonEquals, stringArraysEqual } from '../json.ts'
 import { folderKey, linkKey, topSitesFolderKey } from '../quickLinks/folderViewOrder.ts'
+import { enforceSettingsInvariants } from '../settings/projection.ts'
 
 import { pruneInlineImages } from './apply.ts'
 import { SYNC_ENTITIES } from './domains.ts'
@@ -9,7 +10,7 @@ import {
   mergeProjectedSettings,
   pickSyncSettings,
 } from './settingsWhitelist.ts'
-import { normalizeSnapshotOrder } from './snapshotOrder.ts'
+import { cleanOrder, normalizeSnapshotOrder } from './snapshotOrder.ts'
 import type {
   JsonObject,
   JsonValue,
@@ -162,20 +163,6 @@ function mergeEntities<T extends Entity>(
   return result
 }
 
-function normalizeOrder(order: readonly string[], validIds: ReadonlySet<string>): string[] {
-  const result: string[] = []
-  const seen = new Set<string>()
-  for (const id of order) {
-    if (validIds.has(id) && !seen.has(id)) {
-      seen.add(id)
-      result.push(id)
-    }
-  }
-  if (seen.size === validIds.size) return result
-  const missing = [...validIds].filter((id) => !seen.has(id))
-  return result.concat(missing.sort())
-}
-
 function mergeOrder(
   category: SyncConflict['category'],
   path: string,
@@ -185,9 +172,9 @@ function mergeOrder(
   validIds: ReadonlySet<string>,
   conflicts: SyncConflict[],
 ): string[] {
-  const baseOrder = normalizeOrder(base, validIds)
-  const localOrder = normalizeOrder(local, validIds)
-  const remoteOrder = normalizeOrder(remote, validIds)
+  const baseOrder = cleanOrder(base, validIds)
+  const localOrder = cleanOrder(local, validIds)
+  const remoteOrder = cleanOrder(remote, validIds)
   if (stringArraysEqual(localOrder, remoteOrder)) return localOrder
   if (stringArraysEqual(localOrder, baseOrder)) return remoteOrder
   if (stringArraysEqual(remoteOrder, baseOrder)) return localOrder
@@ -558,6 +545,7 @@ export function mergeSyncSnapshots(
       remoteSettings,
       conflicts,
     )
+    if (isJsonObject(settings)) enforceSettingsInvariants(settings)
   }
   const ui = mergeJson('ui', 'ui', base.ui, local.ui, remote.ui, conflicts)
   const scope = { ...local.scope }
