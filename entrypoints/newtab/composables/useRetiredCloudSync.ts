@@ -10,7 +10,6 @@ import {
   useSettingsStore,
 } from '@/shared/settings'
 
-import { OPEN_SYNC_RETIREMENT } from '@newtab/shared/keys'
 import { retiredCloudSyncNoticeShownStorage } from '@newtab/shared/storages/notificationStorage'
 
 import { runAfterFirstPaint } from '../shared/schedule'
@@ -22,7 +21,6 @@ export function useRetiredCloudSync() {
   const wasEnabled = settings.sync.enabled
   const dialogLoaded = ref(false)
   const dialogVisible = ref(false)
-  const dialogAcknowledgementOnly = ref(false)
 
   if (wasEnabled) {
     settings.sync.enabled = false
@@ -31,16 +29,13 @@ export function useRetiredCloudSync() {
     })
   }
 
-  const showDialog = (acknowledgementOnly = false) => {
-    dialogAcknowledgementOnly.value = acknowledgementOnly
+  const showDialog = () => {
     dialogLoaded.value = true
     dialogVisible.value = true
     void retiredCloudSyncNoticeShownStorage.setValue(true).catch((error) => {
       console.warn('[sync-retirement] Failed to remember the retirement notice:', error)
     })
   }
-
-  provide(OPEN_SYNC_RETIREMENT, () => showDialog(true))
 
   const reportClearFailure = (error: unknown) => {
     console.error('[sync-retirement] Failed to clear cloud data:', error)
@@ -123,7 +118,6 @@ export function useRetiredCloudSync() {
     },
     dialogLoaded,
     dialogVisible,
-    dialogAcknowledgementOnly,
     downloadCloudData,
     deleteCloudData,
   }

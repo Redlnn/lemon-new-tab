@@ -66,7 +66,6 @@ watch(
     v-if="retirement.dialogLoaded.value"
     :model-value="retirement.dialogVisible.value"
     @update:model-value="!$event && retirement.closeDialog()"
-    :acknowledgement-only="retirement.dialogAcknowledgementOnly.value"
     @download="retirement.downloadCloudData"
     @delete="retirement.deleteCloudData"
   />

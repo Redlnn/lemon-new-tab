@@ -126,7 +126,6 @@ async function addCurrentPage() {
 
   let finalFavicon: string | null = null
   if (hasValidFavicon) {
-    currentTab.value.favIconUrl = currentTabFaviconRef.value
     finalFavicon = await warmFaviconCache(currentTab.value.url, currentTabFaviconRef.value)
   }
 
@@ -308,7 +307,7 @@ function reloadPage() {
   </main>
 </template>
 
-<style lang="scss" scoped>
+<style>
 .popup {
   width: 360px;
   padding: 20px;

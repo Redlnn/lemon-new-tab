@@ -8,9 +8,6 @@ export interface FocusState {
 }
 export const FOCUS_STATE: InjectionKey<FocusState> = Symbol('focusState')
 
-// 打开已退役云同步说明
-export const OPEN_SYNC_RETIREMENT: InjectionKey<() => void> = Symbol('openSyncRetirement')
-
 // 打开书签编辑弹窗
 export const OPEN_BOOKMARK_EDIT_DIALOG: InjectionKey<
   (node: Browser.bookmarks.BookmarkTreeNode) => void
@@ -33,11 +30,6 @@ export const BOOKMARK_ACTIVE_MAP: InjectionKey<Ref<Record<number, string[]>>> =
 // 关闭已打开的书签菜单的函数
 export const BOOKMARK_OPENED_MENU_CLOSE_FN: InjectionKey<Ref<(() => void) | null>> = Symbol(
   'bookmarkOpenedMenuCloseFn',
-)
-
-// 关闭已打开的快速导航菜单的函数
-export const QUICK_LINK_OPENED_MENU_CLOSE_FN: InjectionKey<Ref<(() => void) | null>> = Symbol(
-  'quickLinkOpenedMenuCloseFn',
 )
 
 // 关闭已打开的搜索引擎菜单的函数

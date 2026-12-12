@@ -3,9 +3,6 @@ import { useTranslation } from 'i18next-vue'
 import DownloadRound from '~icons/ic/round-download'
 
 const model = defineModel<boolean>({ required: true })
-defineProps<{
-  acknowledgementOnly?: boolean
-}>()
 const emit = defineEmits<{
   download: []
   delete: []
@@ -27,19 +24,11 @@ const { t } = useTranslation('settings')
     <div class="sync-retirement-dialog__message">
       {{ t('other.syncRetirement.message') }}
     </div>
-    <div v-if="!acknowledgementOnly" class="sync-retirement-dialog__backup-note">
+    <div class="sync-retirement-dialog__backup-note">
       {{ t('other.syncRetirement.downloadNote') }}
     </div>
     <template #footer>
-      <el-space v-if="acknowledgementOnly" wrap>
-        <el-button @click="emit('delete')">
-          {{ t('other.syncRetirement.clearCloudData') }}
-        </el-button>
-        <el-button type="primary" @click="model = false">
-          {{ t('other.syncRetirement.acknowledge') }}
-        </el-button>
-      </el-space>
-      <el-space v-else wrap>
+      <el-space wrap>
         <el-button :icon="DownloadRound" @click="emit('download')">
           {{ t('other.syncRetirement.downloadCloudData') }}
         </el-button>
