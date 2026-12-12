@@ -1,3 +1,5 @@
+import { browser } from 'wxt/browser'
+
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { withNotesLock } from '@/shared/notes'
 import {
@@ -7,14 +9,17 @@ import {
   type QuickLink,
   type QuickLinksData,
 } from '@/shared/quickLinks'
-import { migrateSettingsToCurrent, type MigratableSettings } from '@/shared/settings'
+import {
+  CURRENT_CONFIG_VERSION,
+  migrateSettingsToCurrent,
+  type MigratableSettings,
+} from '@/shared/settings'
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { getUiPreferences } from '@/shared/uiPreferences'
 
-import { fatalUtf8Decoder, isPlainRecord } from '../json.ts'
+import { canonicalJson, fatalUtf8Decoder, isPlainRecord } from '../json.ts'
 
-import { mergeImportedSnapshot } from './apply.ts'
-import { parseJsonBackup, serializeJsonBackup, type ParsedLocalBackup } from './backupFormat.ts'
+import { mergeImportedSnapshot, stripSnapshotWallpapers } from './apply.ts'
 import {
   captureBrowserSyncSnapshotResult,
   prepareBrowserApply,
@@ -22,10 +27,62 @@ import {
 } from './browserData.ts'
 import { captureSyncSnapshot, deduplicateInlineImages } from './capture.ts'
 import { JSON_BACKUP_SCOPE } from './catalog.ts'
-import { DEFAULT_SYNC_SCOPE } from './domains.ts'
+import { DEFAULT_SYNC_SCOPE, snapshotCoverage } from './domains.ts'
+import { decodeSyncSnapshot } from './snapshotCodec.ts'
 import type { SyncScopePreferences, SyncSnapshotV1 } from './types.ts'
+import { validateStoredSyncSnapshot } from './validation.ts'
+import { requireSupportedSource, type SyncSource } from './version.ts'
 
+const FORMAT_VERSION = 1
 const MAX_JSON_BACKUP_BYTES = 25 * 1024 * 1024
+
+export interface ParsedLocalBackup {
+  snapshot: SyncSnapshotV1
+}
+
+function validateSnapshot(value: unknown): SyncSnapshotV1 {
+  const validation = validateStoredSyncSnapshot(value)
+  if (!validation.ok) throw new TypeError(validation.error)
+  return validation.value
+}
+
+export function serializeJsonBackup(snapshot: SyncSnapshotV1, pluginVersion: string): string {
+  const cleaned = decodeSyncSnapshot(
+    validateSnapshot(snapshot),
+    {
+      formatVersion: FORMAT_VERSION,
+      settingsSchemaVersion: CURRENT_CONFIG_VERSION,
+      pluginVersion,
+    },
+    pluginVersion,
+  )
+  cleaned.scope.wallpapers = false
+  stripSnapshotWallpapers(cleaned)
+  return canonicalJson({
+    product: 'lemon-new-tab',
+    formatVersion: FORMAT_VERSION,
+    pluginVersion,
+    settingsSchemaVersion: CURRENT_CONFIG_VERSION,
+    snapshot: cleaned,
+  })
+}
+
+export function parseJsonBackup(value: unknown, pluginVersion: string): ParsedLocalBackup {
+  if (!isPlainRecord(value)) {
+    throw new TypeError('Backup must be an object')
+  }
+  requireSupportedSource(value as unknown as SyncSource, pluginVersion)
+  if (value.product !== 'lemon-new-tab' || value.formatVersion !== FORMAT_VERSION) {
+    throw new TypeError('Backup format is unsupported')
+  }
+  return {
+    snapshot: decodeSyncSnapshot(
+      validateSnapshot(value.snapshot),
+      value as unknown as SyncSource,
+      pluginVersion,
+    ),
+  }
+}
 
 interface PreparedBrowserImport extends ParsedLocalBackup {
   scope: SyncScopePreferences
@@ -57,7 +114,7 @@ export async function prepareBrowserImport(file: Blob): Promise<PreparedBrowserI
     const parsed = parseJsonBackup(value, browser.runtime.getManifest().version)
     return {
       ...parsed,
-      scope: inferImportScope(parsed.snapshot),
+      scope: { ...snapshotCoverage(parsed.snapshot), wallpapers: false },
     }
   }
   return prepareLegacyImport(value)
@@ -69,11 +126,11 @@ export async function applyPreparedBrowserImport(
 ): Promise<void> {
   return withNotesLock(() =>
     withSyncWriteLock(async () => {
-      const snapshot = merge
-        ? mergeImportedSnapshot(
-            (await captureBrowserSyncSnapshotResult(input.scope, undefined, true)).snapshot,
-            input.snapshot,
-          )
+      const localBefore = merge
+        ? (await captureBrowserSyncSnapshotResult(input.scope, undefined, true)).snapshot
+        : undefined
+      const snapshot = localBefore
+        ? mergeImportedSnapshot(localBefore, input.snapshot)
         : input.snapshot
       await applyPreparedBrowserSnapshot(
         await prepareBrowserApply(
@@ -84,24 +141,12 @@ export async function applyPreparedBrowserImport(
           undefined,
           'import',
         ),
+        undefined,
+        localBefore,
       )
       if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
     }),
   )
-}
-
-function inferImportScope(snapshot: SyncSnapshotV1): SyncScopePreferences {
-  return {
-    settings: Boolean(snapshot.settings),
-    quickLinks: Boolean(snapshot.quickLinks),
-    notes: Boolean(snapshot.notes),
-    customSearchEngines: Boolean(snapshot.customSearchEngines),
-    uiPreferences: Boolean(snapshot.ui),
-    blockedTopSites: Boolean(snapshot.optional?.blockedTopSites),
-    wallpapers: false,
-    onlineWallpaperUrl: snapshot.optional?.onlineWallpaperUrl !== undefined,
-    userIcons: Boolean(snapshot.inlineImages),
-  }
 }
 
 async function prepareLegacyImport(value: unknown): Promise<PreparedBrowserImport> {
@@ -257,11 +302,13 @@ function materializeLegacyQuickLinks(
       }
 }
 
+function isQuickLinkRecord(item: unknown): boolean {
+  return isPlainRecord(item) && typeof item.url === 'string' && typeof item.title === 'string'
+}
+
 function isQuickLinksData(value: unknown): value is QuickLinksData {
   if (!isPlainRecord(value) || !Array.isArray(value.items)) return false
-  const itemsValid = value.items.every(
-    (item) => isPlainRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
-  )
+  const itemsValid = value.items.every(isQuickLinkRecord)
   const groupsValid =
     value.groups === undefined ||
     (Array.isArray(value.groups) &&
@@ -271,10 +318,7 @@ function isQuickLinksData(value: unknown): value is QuickLinksData {
           typeof group.id === 'string' &&
           typeof group.name === 'string' &&
           Array.isArray(group.items) &&
-          group.items.every(
-            (item) =>
-              isPlainRecord(item) && typeof item.url === 'string' && typeof item.title === 'string',
-          ),
+          group.items.every(isQuickLinkRecord),
       ))
   return itemsValid && groupsValid
 }
@@ -295,4 +339,3 @@ function isCustomSearchEngines(
     )
   )
 }
-import { browser } from 'wxt/browser'

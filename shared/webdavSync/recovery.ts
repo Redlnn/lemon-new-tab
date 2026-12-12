@@ -30,7 +30,6 @@ const RECORD_MEMBERS = new Set([
   'scope',
   'phase',
   'wallpaperSignature',
-  'uiPreferencesApplied',
   'wallpapers',
   'tombstones',
   'conflicts',
@@ -41,26 +40,26 @@ const RECORD_MEMBERS = new Set([
   'remoteVersions',
 ])
 
+const SNAPSHOT_MEMBER_SET = new Set<string>(SNAPSHOT_MEMBERS)
+
 /** 工作日志与历史分开：工作副本升级后移除废弃字段，操作身份及原始哈希保持不变。 */
 export function decodeWorkingRecord<T extends object>(
   record: WorkingRecord<T>,
   pluginVersion: string,
 ): T {
   requireSupportedSource(record.source, pluginVersion)
-  const value = Object.fromEntries(
-    Object.entries(record.value)
-      .filter(([key]) => RECORD_MEMBERS.has(key))
-      .map(([key, item]) => [key, structuredClone(item)]),
-  ) as T
-  const members = value as Record<string, unknown>
-  for (const key of SNAPSHOT_MEMBERS) {
-    if (members[key])
-      members[key] = decodeSyncSnapshot(
-        members[key] as SyncSnapshotV1,
-        record.source,
-        pluginVersion,
-      )
+  const members: Record<string, unknown> = {}
+  for (const [key, item] of Object.entries(record.value)) {
+    if (!RECORD_MEMBERS.has(key)) continue
+    if (SNAPSHOT_MEMBER_SET.has(key)) {
+      members[key] = item
+        ? decodeSyncSnapshot(item as SyncSnapshotV1, record.source, pluginVersion)
+        : item
+    } else {
+      members[key] = item !== null && typeof item === 'object' ? structuredClone(item) : item
+    }
   }
+  const value = members as T
   if (members.scope)
     members.scope = Object.fromEntries(
       SYNC_SCOPE_KEYS.map((key) => [key, (members.scope as SyncSnapshotV1['scope'])[key]]),

@@ -77,19 +77,9 @@ export interface PendingApplyV1 {
   operationId: string
   wallpaperSignature?: string
   revisionId: string
-  phase:
-    | 'validated'
-    | 'wallpapers'
-    | 'settings'
-    | 'quick-links'
-    | 'notes'
-    | 'search-engines'
-    | 'ui'
-    | 'optional'
+  phase: 'validated' | 'wallpapers'
   snapshot: SyncSnapshotV1
   scope: SyncScopePreferences
-  /** 已先于设置写入的主题偏好，避免恢复时重复触发主题切换。 */
-  uiPreferencesApplied?: true
   wallpapers?: Record<string, PendingWallpaperApplyV1>
 }
 
@@ -169,10 +159,13 @@ export function getOrCreateSyncState(): Promise<LocalSyncStateV1> {
   return navigator.locks.request('lemon-webdav-state', readSyncState)
 }
 
-export async function patchSyncState(patch: Partial<LocalSyncStateV1>): Promise<LocalSyncStateV1> {
+export async function patchSyncState(
+  patch: Partial<LocalSyncStateV1> | ((current: LocalSyncStateV1) => Partial<LocalSyncStateV1>),
+): Promise<LocalSyncStateV1> {
   return navigator.locks.request('lemon-webdav-state', async () => {
     const current = await readSyncState()
-    const next = { ...current, ...patch }
+    const changes = typeof patch === 'function' ? patch(current) : patch
+    const next = { ...current, ...changes }
     await webDavSyncStateStorage.setValue(next)
     return next
   })
@@ -270,12 +263,10 @@ export function currentSyncSource(): SyncSource {
 async function readWorking<T extends object>(key: string): Promise<T | undefined> {
   const stored = (await idbGet('webdavSync', key)) as WorkingRecord<T> | undefined
   if (!stored) return undefined
-  const value = decodeWorkingRecord(stored, browser.runtime.getManifest().version)
-  if (
-    JSON.stringify(stored.value) !== JSON.stringify(value) ||
-    JSON.stringify(stored.source) !== JSON.stringify(currentSyncSource())
-  ) {
-    await writeWorking(key, value)
+  const source = currentSyncSource()
+  const value = decodeWorkingRecord(stored, source.pluginVersion)
+  if (!jsonEquals(stored.value, value) || !jsonEquals(stored.source, source)) {
+    await idbSet('webdavSync', key, { source, value })
   }
   return value
 }

@@ -53,6 +53,12 @@ export interface BrowserSyncCaptureResult {
   resourceOmissions: LocalResourceOmission[]
 }
 
+export interface LocalWallpaperData {
+  blob: Blob
+  bytes: Uint8Array<ArrayBuffer>
+  sha256: string
+}
+
 interface CapturedWallpaper {
   preserveBaseline?: boolean
   reason?: Extract<LocalResourceOmission, { kind: 'wallpaper' }>['reason']
@@ -205,10 +211,14 @@ async function materializeSettings(snapshot: SyncSnapshotV1, scope: SyncScopePre
   }
   if (scope.wallpapers && snapshot.optional?.wallpapers?.rotation)
     merged.background.rotation = structuredClone(snapshot.optional.wallpapers.rotation)
-  return normalizeCurrentSettings(structuredClone(merged))
+  return normalizeCurrentSettings(merged)
 }
 
-async function continueApply(pending: PendingApplyV1, scope: SyncScopePreferences): Promise<void> {
+async function continueApply(
+  pending: PendingApplyV1,
+  scope: SyncScopePreferences,
+  preverifiedResources?: ReadonlyMap<string, Blob>,
+): Promise<void> {
   if (pending.phase === 'validated') {
     if (scope.wallpapers && pending.snapshot.optional?.wallpapers) {
       const alreadyApplied = await idbGet('wallpaperLibrary', `applied:${pending.operationId}`)
@@ -223,6 +233,12 @@ async function continueApply(pending: PendingApplyV1, scope: SyncScopePreference
         }
         const resources = new Map<string, Blob>()
         for (const wallpaper of Object.values(pending.wallpapers ?? {})) {
+          const resourceKey = `${wallpaper.variant}:${wallpaper.itemId}`
+          const preverified = preverifiedResources?.get(resourceKey)
+          if (preverified) {
+            resources.set(resourceKey, preverified)
+            continue
+          }
           const blob = await idbGet('webdavSync', wallpaper.temporaryKey)
           if (
             !(blob instanceof Blob) ||
@@ -231,7 +247,7 @@ async function continueApply(pending: PendingApplyV1, scope: SyncScopePreference
             (await sha256Hex(await blob.arrayBuffer())) !== wallpaper.sha256
           )
             throw new Error('Pending wallpaper resource is invalid')
-          resources.set(`${wallpaper.variant}:${wallpaper.itemId}`, blob)
+          resources.set(resourceKey, blob)
         }
         // 未下载的已有文件也必须匹配远端引用，不能只检查 ID 存在。
         for (const variant of ['light', 'dark'] as const) {
@@ -323,29 +339,19 @@ async function continueApply(pending: PendingApplyV1, scope: SyncScopePreference
   const marker = 'webdavAppliedOperationId'
   if ((await browser.storage.local.get(marker))[marker] !== pending.operationId) {
     const updates: Record<string, unknown> = {}
-    const phases = [
-      'wallpapers',
-      'settings',
-      'quick-links',
-      'notes',
-      'search-engines',
-      'ui',
-      'optional',
-    ]
-    const phase = phases.indexOf(pending.phase)
-    if (phase <= 0 && (scope.settings || scope.onlineWallpaperUrl || scope.wallpapers))
+    if (scope.settings || scope.onlineWallpaperUrl || scope.wallpapers)
       updates.settings = await materializeSettings(pending.snapshot, scope)
-    if (phase <= 1 && scope.quickLinks && pending.snapshot.quickLinks)
+    if (scope.quickLinks && pending.snapshot.quickLinks)
       updates.quickLinks = materializeQuickLinks(
         pending.snapshot.quickLinks,
         await getQuickLinksStorageValue(true),
         scope.userIcons,
         pending.snapshot.inlineImages,
       )
-    if (phase <= 2 && scope.notes && pending.snapshot.notes)
+    if (scope.notes && pending.snapshot.notes)
       updates.notes = { notes: structuredClone(pending.snapshot.notes.items) }
     const engines = pending.snapshot.customSearchEngines
-    if (phase <= 3 && scope.customSearchEngines && engines) {
+    if (scope.customSearchEngines && engines) {
       const current = await customSearchEngineStorage.getValue()
       const currentById = new Map(current.items.map((item) => [item.id, item]))
       const incomingById = new Map(engines.items.map((item) => [item.id, item]))
@@ -359,9 +365,9 @@ async function continueApply(pending: PendingApplyV1, scope: SyncScopePreference
         }),
       }
     }
-    if (phase <= 4 && scope.uiPreferences && pending.snapshot.ui && !pending.uiPreferencesApplied)
+    if (scope.uiPreferences && pending.snapshot.ui)
       updates.uiPreferences = { ...(await uiPreferencesStorage.getValue()), ...pending.snapshot.ui }
-    if (phase <= 5 && scope.blockedTopSites && pending.snapshot.optional?.blockedTopSites)
+    if (scope.blockedTopSites && pending.snapshot.optional?.blockedTopSites)
       updates.blockedTopStites = pending.snapshot.optional.blockedTopSites.urls
     await browser.storage.local.set({ ...updates, [marker]: pending.operationId })
   }
@@ -371,10 +377,7 @@ async function continueApply(pending: PendingApplyV1, scope: SyncScopePreference
       revisionId: pending.revisionId,
       snapshot: pending.snapshot,
     })
-  for (const wallpaper of Object.values(pending.wallpapers ?? {}))
-    await idbDelete('webdavSync', wallpaper.temporaryKey)
-  await clearPendingApply()
-  await idbDelete('wallpaperLibrary', `applied:${pending.operationId}`)
+  await discardPendingApply(pending)
 }
 
 export type IncomingWallpaperResources = Record<
@@ -407,6 +410,7 @@ export async function prepareBrowserApply(
   const validation = validateSyncSnapshot(snapshot)
   if (!validation.ok) throw new Error(validation.error)
   const resources: Array<readonly [string, Blob]> = []
+  const preverifiedResources = new Map<string, Blob>()
   const pendingWallpapers: Record<string, PendingWallpaperApplyV1> = {}
   const referencesByVariant = new Map<WallpaperVariant, Map<string, SyncWallpaperV1>>()
   const verifiedBlobs = new WeakMap<Blob, string>()
@@ -436,6 +440,7 @@ export async function prepareBrowserApply(
       throw new Error('Incoming wallpaper does not match the validated snapshot')
     const temporaryKey = `pending-wallpaper-${operationId}-${key}`
     resources.push([temporaryKey, wallpaper.blob])
+    preverifiedResources.set(`${wallpaper.variant}:${wallpaper.itemId}`, wallpaper.blob)
     pendingWallpapers[key] = {
       variant: wallpaper.variant,
       itemId: wallpaper.itemId,
@@ -456,7 +461,7 @@ export async function prepareBrowserApply(
     scope: { ...scope },
     ...(Object.keys(pendingWallpapers).length ? { wallpapers: pendingWallpapers } : {}),
   }
-  return { pending, resources }
+  return { pending, resources, preverifiedResources }
 }
 
 /** 调用方持有同步写入锁；所有下载与输入资源校验已经完成。 */
@@ -472,20 +477,29 @@ export async function applyPreparedBrowserSnapshot(
     localBefore: localBefore ?? (await captureBrowserSyncSnapshot(prepared.pending.scope, true)),
   }
   await setPendingApply(pending, prepared.resources)
-  await continueApply(pending, pending.scope)
+  await continueApply(pending, pending.scope, prepared.preverifiedResources)
+}
+
+export async function getLocalWallpaperData(
+  variant: WallpaperVariant,
+  expectedSha256: string,
+): Promise<LocalWallpaperData | undefined> {
+  const library = await readWallpaperLibrary()
+  for (const item of library[variant].items) {
+    if (item.mediaType !== 'image' || (item.sha256 && item.sha256 !== expectedSha256)) continue
+    const blob = await idbGet(wallpaperStore(variant), item.id)
+    if (!blob) continue
+    const bytes = new Uint8Array(await blob.arrayBuffer())
+    if ((await sha256Hex(bytes)) === expectedSha256) return { blob, bytes, sha256: expectedSha256 }
+  }
+  return undefined
 }
 
 export async function getLocalWallpaperBlob(
   variant: WallpaperVariant,
   expectedSha256: string,
 ): Promise<Blob | undefined> {
-  const library = await readWallpaperLibrary()
-  for (const item of library[variant].items) {
-    if (item.mediaType !== 'image' || (item.sha256 && item.sha256 !== expectedSha256)) continue
-    const blob = await idbGet(wallpaperStore(variant), item.id)
-    if (blob && (await sha256Hex(await blob.arrayBuffer())) === expectedSha256) return blob
-  }
-  return undefined
+  return (await getLocalWallpaperData(variant, expectedSha256))?.blob
 }
 export async function resumePendingBrowserApply(): Promise<boolean> {
   return withNotesLock(() =>
