@@ -6,11 +6,7 @@ export function waitForFirstPaint(): Promise<void> {
   return new Promise((resolve) => {
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        if (typeof window.requestIdleCallback === 'function') {
-          window.requestIdleCallback(() => resolve(), { timeout: 500 })
-        } else {
-          window.setTimeout(resolve, 0)
-        }
+        window.requestIdleCallback(() => resolve(), { timeout: 500 })
       })
     })
   })

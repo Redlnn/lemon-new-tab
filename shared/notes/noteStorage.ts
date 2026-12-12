@@ -13,7 +13,7 @@ import {
 
 export * from './model.ts'
 
-const defaultNoteSnapshot: NoteSnapshot = { notes: [] }
+const HEADING_PREFIX_RE = /^#{1,6}\s+/
 
 type ValidateNoteSnapshot = (snapshot: NoteSnapshot) => Promise<void>
 
@@ -22,7 +22,7 @@ function withNotesWriteLock<T>(operation: () => Promise<T>, validate?: ValidateN
 }
 
 export const noteStorage = storage.defineItem<NoteSnapshot>('local:notes', {
-  fallback: structuredClone(defaultNoteSnapshot),
+  fallback: { notes: [] },
 })
 
 /** 所有便签写入共用跨页面/后台锁；同步调用方需从本机校验前持锁到落盘完成。 */
@@ -46,11 +46,12 @@ export function getNoteTitle(note: Pick<NoteRecord, 'title' | 'markdown'>): stri
   if (explicit) return explicit
   const firstLine = note.markdown.split(/\r?\n/, 1)[0]?.trim() ?? ''
   if (!firstLine) return ''
+  const isHeading = HEADING_PREFIX_RE.test(firstLine)
   const text = firstLine
-    .replace(/^#{1,6}\s+/, '')
+    .replace(HEADING_PREFIX_RE, '')
     .replace(/[`*_~[\]()]/g, '')
     .trim()
-  return /^#{1,6}\s+/.test(firstLine) ? text : text.slice(0, 10)
+  return isHeading ? text : text.slice(0, 10)
 }
 
 export async function listNotes(): Promise<NoteRecord[]> {
@@ -66,11 +67,12 @@ export async function saveNote(
   before?: NoteRecord,
   validate?: ValidateNoteSnapshot,
 ): Promise<NoteRecord> {
-  let next: NoteRecord = {
-    ...projectNote(note),
+  const updatedAt = new Date().toISOString()
+  let next: NoteRecord = projectNote({
+    ...note,
     title: note.title?.trim() || undefined,
-    updatedAt: new Date().toISOString(),
-  }
+    updatedAt,
+  })
   return withNotesWriteLock(async () => {
     const snapshot = projectNotes(await noteStorage.getValue())
     const index = snapshot.notes.findIndex((item) => item.id === next.id)
@@ -78,15 +80,16 @@ export async function saveNote(
     if (index >= 0) {
       if (!before || before.id !== note.id) throw new NoteSaveError('conflict')
       const current = snapshot.notes[index]!
-      next = { ...current, updatedAt: next.updatedAt }
+      const merged: NoteRecord = { ...current, updatedAt }
       // 只重放实际编辑；同一字段发生分歧时保留两端数据，交由用户处理。
       for (const key of ['title', 'markdown'] as const) {
         const edited = key === 'title' ? note.title?.trim() || undefined : note.markdown
         if (edited === before[key]) continue
         if (current[key] !== before[key] && current[key] !== edited)
           throw new NoteSaveError('conflict')
-        Object.assign(next, { [key]: edited })
+        Object.assign(merged, { [key]: edited })
       }
+      next = projectNote(merged)
     }
     if (index >= 0) snapshot.notes.splice(index, 1, next)
     else snapshot.notes.push(next)
@@ -114,7 +117,7 @@ export async function setNotePinned(
     const snapshot = projectNotes(await noteStorage.getValue())
     const index = snapshot.notes.findIndex((note) => note.id === id)
     if (index < 0) return null
-    const next = { ...snapshot.notes[index]!, pinned: pinned || undefined }
+    const next = projectNote({ ...snapshot.notes[index]!, pinned: pinned || undefined })
     snapshot.notes.splice(index, 1, next)
     assertNoteSnapshotSize(snapshot)
     await validate?.(snapshot)

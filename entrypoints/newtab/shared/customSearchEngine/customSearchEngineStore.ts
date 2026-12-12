@@ -8,7 +8,7 @@ import {
 import { createDraftWriter } from '@/shared/storage/syncWrite'
 
 export const useCustomSearchEngineStore = defineStore('customSearchEngine', () => {
-  const items = ref(structuredClone(defaultCustomSearchEngine.items))
+  const items = ref<CustomSearchEngineStorage['items']>([])
   const loaded = ref(false)
   let initTask: Promise<void> | null = null
 

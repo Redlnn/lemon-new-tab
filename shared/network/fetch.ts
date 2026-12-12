@@ -38,8 +38,8 @@ export async function enhancedFetch<T = unknown>(
   const headers = new Headers(requestOptions.headers)
   // 仅当存在 body 或非 GET 请求时设置默认 Content-Type
   const method = (requestOptions.method || 'GET').toUpperCase()
-  if ((!headers.has('Content-Type') && requestOptions.body) || method !== 'GET') {
-    headers.set('Content-Type', headers.get('Content-Type') || 'application/json')
+  if (!headers.has('Content-Type') && (requestOptions.body || method !== 'GET')) {
+    headers.set('Content-Type', 'application/json')
   }
 
   const controller = new AbortController()
@@ -92,33 +92,23 @@ export async function enhancedFetch<T = unknown>(
       )
     }
   } catch (error) {
-    if (error instanceof EnhancedFetchError) {
-      console.error(`[fetch:${error.kind}] ${error.message}`)
-      throw error
-    }
+    if (controller.signal.aborted && !timedOut) throw error
 
-    if (controller.signal.aborted) {
-      if (!timedOut) throw error
-      const wrappedError = new EnhancedFetchError(
-        `Fetch timed out after ${timeout}ms: ${url}`,
-        'timeout',
-        url,
-        undefined,
-        { cause: error },
-      )
-      console.error(`[fetch:${wrappedError.kind}] ${wrappedError.message}`)
-      throw wrappedError
-    }
+    const wrappedError =
+      error instanceof EnhancedFetchError
+        ? error
+        : timedOut
+          ? new EnhancedFetchError(
+              `Fetch timed out after ${timeout}ms: ${url}`,
+              'timeout',
+              url,
+              undefined,
+              { cause: error },
+            )
+          : new EnhancedFetchError(`Network request failed: ${url}`, 'network', url, undefined, {
+              cause: error,
+            })
 
-    const wrappedError = new EnhancedFetchError(
-      `Network request failed: ${url}`,
-      'network',
-      url,
-      undefined,
-      {
-        cause: error,
-      },
-    )
     console.error(`[fetch:${wrappedError.kind}] ${wrappedError.message}`)
     throw wrappedError
   } finally {

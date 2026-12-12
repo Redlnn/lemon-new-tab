@@ -139,7 +139,11 @@ const EMPTY_CONTEXT: SyncConflictDisplayContext = {
 export function createSyncConflictDisplayContext(
   snapshots: readonly SyncSnapshotV1[],
 ): SyncConflictDisplayContext {
-  const context: SyncConflictDisplayContext = structuredClone(EMPTY_CONTEXT)
+  const context: SyncConflictDisplayContext = {
+    customSearchEngines: {},
+    quickLinkGroups: {},
+    quickLinks: {},
+  }
   for (const snapshot of snapshots) {
     for (const item of snapshot.quickLinks?.items ?? []) {
       context.quickLinks[item.id] = { title: item.title, url: item.url }

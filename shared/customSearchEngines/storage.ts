@@ -16,7 +16,7 @@ export interface CustomSearchEngineStorage {
 export const defaultCustomSearchEngine: CustomSearchEngineStorage = { items: [] }
 
 const rawStorage = storage.defineItem<CustomSearchEngineStorage>('local:customSearchEngine', {
-  fallback: structuredClone(defaultCustomSearchEngine),
+  fallback: { items: [] },
 })
 
 export const customSearchEngineStorage = coordinateStorage(rawStorage)

@@ -10,10 +10,8 @@ export interface UiPreferencesV1 {
   colorMode?: ColorModePreference
 }
 
-const defaultUiPreferences: UiPreferencesV1 = { version: 1 }
-
 const rawStorage = storage.defineItem<UiPreferencesV1>('local:uiPreferences', {
-  fallback: structuredClone(defaultUiPreferences),
+  fallback: { version: 1 },
 })
 
 export const uiPreferencesStorage = coordinateStorage(rawStorage)
@@ -23,7 +21,7 @@ export function getUiPreferences(): Promise<UiPreferencesV1> {
 }
 
 export function patchUiPreferences(patch: Partial<Omit<UiPreferencesV1, 'version'>>) {
-  const changes = structuredClone(patch)
+  const changes = { ...patch }
   return withSyncWriteLock(async () => {
     const current = await rawStorage.getValue()
     const next: UiPreferencesV1 = { ...current, ...changes, version: 1 }

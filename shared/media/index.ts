@@ -15,6 +15,7 @@ export {
 
 import {
   fetchFaviconWithCache,
+  isFaviconCacheHydrating,
   loadImageElement,
   markFaviconFetchFailed,
   peekFaviconFromL1,
@@ -115,10 +116,12 @@ export function getFaviconDisplay(
     if (useCachedFavicon()) return
     display.value = { src: '', state: 'pending' }
 
-    // 给启动阶段的 L1 预热两个帧的机会，避免不必要的图标请求，但不阻塞卡片和文字渲染。
-    await waitForAnimationFrames(2)
-    if (currentSeq !== seq) return
-    if (useCachedFavicon()) return
+    // 仅在启动阶段 L1 水合进行中时让出两帧，避免水合完成后平白增加 ~33ms 延迟。
+    if (isFaviconCacheHydrating()) {
+      await waitForAnimationFrames(2)
+      if (currentSeq !== seq) return
+      if (useCachedFavicon()) return
+    }
 
     const favicon = await fetchFaviconWithCache(u, unref(allowChromiumNativeFallback)).catch(
       () => null,

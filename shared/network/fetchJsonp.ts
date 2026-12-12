@@ -27,9 +27,6 @@ async function fetchJsonp(options: fetchJsonpOptions): Promise<string[]> {
     responseType: 'text',
     responseEncoding: options.encoding,
     signal: options.signal,
-    headers: {
-      'Content-Type': 'text/plain',
-    },
   })
 
   return options.parser(response)

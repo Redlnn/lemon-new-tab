@@ -67,6 +67,10 @@ export function setFaviconCacheEnabled(enabled: boolean): void {
   if (enabled) void persistL1Cache(cacheGeneration)
 }
 
+export function isFaviconCacheHydrating(): boolean {
+  return faviconHydrationTask !== null
+}
+
 /**
  * 在 UI 挂载前将持久缓存一次性提升到 L1，避免每个图标分别等待 IndexedDB 后逐个出现。
  * 读取期间若缓存开关或 generation 变化，则直接丢弃本次结果。
@@ -157,7 +161,6 @@ const COMMON_FAVICON_PATHS = [
 ] as const
 
 const PAGE_LINK_ICON_SCAN_LIMIT = 256 * 1024
-const LINK_TAG_RE = /<link\b[^>]*>/gi
 const HTML_ATTR_RE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
 
 // ---------------------------------------------------------------------------
@@ -322,23 +325,24 @@ async function tryFetchIconFromDiscoveredLinkTags(
   html: string,
   state: { processedIndex: number; attemptedIconUrls: Set<string> },
 ): Promise<string | null> {
-  LINK_TAG_RE.lastIndex = state.processedIndex
+  const linkTagRe = /<link\b[^>]*>/gi
+  linkTagRe.lastIndex = state.processedIndex
 
   const fluidIconCandidates: string[] = []
   const appleTouchCandidates: string[] = []
-  const genericIconCandidates: string[] = []
+  const svgCandidates: string[] = []
+  const genericFallbackCandidates: string[] = []
 
   let match: RegExpExecArray | null
-  while ((match = LINK_TAG_RE.exec(html)) !== null) {
-    state.processedIndex = LINK_TAG_RE.lastIndex
+  while ((match = linkTagRe.exec(html)) !== null) {
+    state.processedIndex = linkTagRe.lastIndex
 
-    const linkTag = match[0]
-    const attrs = parseHtmlAttributes(linkTag)
+    const attrs = parseHtmlAttributes(match[0])
     const rel = attrs.rel?.toLowerCase() ?? ''
     const href = attrs.href?.trim() ?? ''
     if (!rel || !href) continue
 
-    let iconUrl: string | null = null
+    let iconUrl: string
     try {
       const u = new URL(href, pageUrl)
       if (!['http:', 'https:', 'data:', 'blob:'].includes(u.protocol)) continue
@@ -347,43 +351,25 @@ async function tryFetchIconFromDiscoveredLinkTags(
       continue
     }
 
-    if (!iconUrl || state.attemptedIconUrls.has(iconUrl)) continue
+    if (state.attemptedIconUrls.has(iconUrl)) continue
     state.attemptedIconUrls.add(iconUrl)
 
     if (rel.includes('fluid-icon')) {
       fluidIconCandidates.push(iconUrl)
-      continue
-    }
-
-    if (rel.includes('apple-touch-icon')) {
+    } else if (rel.includes('apple-touch-icon')) {
       appleTouchCandidates.push(iconUrl)
-      continue
-    }
-
-    if (rel.includes('icon')) {
-      genericIconCandidates.push(iconUrl)
+    } else if (rel.includes('icon')) {
+      if (iconUrl.toLowerCase().endsWith('.svg')) svgCandidates.push(iconUrl)
+      else genericFallbackCandidates.push(iconUrl)
     }
   }
 
-  for (const candidateGroup of [fluidIconCandidates, appleTouchCandidates]) {
-    for (const iconUrl of candidateGroup) {
-      const data = await fetchIconAsDataUrl(iconUrl)
-      if (data) return data
-    }
-  }
-
-  const svgCandidates = genericIconCandidates.filter((str) => str.toLowerCase().endsWith('.svg'))
-  const genericFallbackCandidates =
-    svgCandidates.length > 0
-      ? genericIconCandidates.filter((str) => !str.toLowerCase().endsWith('.svg'))
-      : genericIconCandidates
-
-  for (const iconUrl of svgCandidates) {
-    const data = await fetchIconAsDataUrl(iconUrl)
-    if (data) return data
-  }
-
-  for (const iconUrl of genericFallbackCandidates) {
+  for (const iconUrl of [
+    ...fluidIconCandidates,
+    ...appleTouchCandidates,
+    ...svgCandidates,
+    ...genericFallbackCandidates,
+  ]) {
     const data = await fetchIconAsDataUrl(iconUrl)
     if (data) return data
   }

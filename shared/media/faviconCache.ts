@@ -1,6 +1,13 @@
-import { idbClear, getDB, idbGet, idbSet, idbSetMany } from '@/shared/storage/idb'
+import {
+  idbClear,
+  getDB,
+  idbGet,
+  idbSet,
+  idbSetMany,
+  type FaviconCacheEntry,
+} from '@/shared/storage/idb'
 
-export type { FaviconCacheEntry } from '@/shared/storage/idb'
+export type { FaviconCacheEntry }
 
 export const FAVICON_CACHE_TTL = 7 * 24 * 60 * 60 * 1000 // 7 days in ms
 export const FAVICON_CACHE_MAX_ENTRIES = 200
@@ -19,7 +26,7 @@ export async function getFaviconCacheEntry(origin: string) {
  * 仍返回读取到的旧条目供 L1 使用，保留过期图标先展示、后台刷新的行为。 */
 export async function getAllFaviconCacheEntries(
   now = Date.now(),
-): Promise<Array<readonly [string, import('@/shared/storage/idb').FaviconCacheEntry]>> {
+): Promise<Array<readonly [string, FaviconCacheEntry]>> {
   try {
     const db = await getDB()
     const transaction = db.transaction('favicon', 'readwrite')
@@ -40,10 +47,7 @@ export async function getAllFaviconCacheEntries(
 
 /** 将缓存条目写入（或覆盖）指定 origin。`entry.fetchedAt` 应为 `Date.now()`。
  * 存储失败时会静默忽略错误。 */
-export async function setFaviconCacheEntry(
-  origin: string,
-  entry: import('@/shared/storage/idb').FaviconCacheEntry,
-): Promise<void> {
+export async function setFaviconCacheEntry(origin: string, entry: FaviconCacheEntry): Promise<void> {
   try {
     await idbSet('favicon', origin, entry)
   } catch {
@@ -53,7 +57,7 @@ export async function setFaviconCacheEntry(
 
 /** 批量写入缓存条目。 */
 export async function setFaviconCacheEntries(
-  entries: ReadonlyArray<readonly [string, import('@/shared/storage/idb').FaviconCacheEntry]>,
+  entries: ReadonlyArray<readonly [string, FaviconCacheEntry]>,
 ): Promise<void> {
   try {
     await idbSetMany('favicon', entries)
@@ -63,11 +67,10 @@ export async function setFaviconCacheEntries(
 }
 
 export function selectFaviconEntriesToDelete(
-  entries: ReadonlyArray<readonly [string, import('@/shared/storage/idb').FaviconCacheEntry]>,
+  entries: ReadonlyArray<readonly [string, Pick<FaviconCacheEntry, 'fetchedAt'>]>,
   now = Date.now(),
 ): string[] {
-  const freshEntries: Array<readonly [string, import('@/shared/storage/idb').FaviconCacheEntry]> =
-    []
+  const freshEntries: Array<readonly [string, Pick<FaviconCacheEntry, 'fetchedAt'>]> = []
   const keysToDelete: string[] = []
 
   for (const entry of entries) {
@@ -81,9 +84,24 @@ export function selectFaviconEntriesToDelete(
   return keysToDelete
 }
 
-/** 删除超过 TTL 或 200 条上限的最旧持久化缓存。 */
+/** 使用游标按需清理超过 TTL 或 200 条上限的最旧持久化缓存，避免把所有 base64 常驻内存。 */
 export async function pruneFaviconCacheEntries(now = Date.now()): Promise<void> {
-  await getAllFaviconCacheEntries(now)
+  try {
+    const db = await getDB()
+    const transaction = db.transaction('favicon', 'readwrite')
+    const entries: Array<readonly [string, Pick<FaviconCacheEntry, 'fetchedAt'>]> = []
+    let cursor = await transaction.store.openCursor()
+    while (cursor) {
+      entries.push([String(cursor.key), { fetchedAt: cursor.value.fetchedAt }])
+      cursor = await cursor.continue()
+    }
+    await Promise.all([
+      ...selectFaviconEntriesToDelete(entries, now).map((key) => transaction.store.delete(key)),
+      transaction.done,
+    ])
+  } catch {
+    // 清理失败时静默处理
+  }
 }
 
 /** 清空所有 favicon 持久化缓存。用户主动清理时应将失败反馈给调用方。 */
