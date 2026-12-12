@@ -82,8 +82,8 @@ const renderedCells = computed(() => {
   if (nearViewport.value) {
     for (let index = first; index < last; index++) if (itemAt(index)) set.add(index)
   }
-  // 单个测量格保留真实主题/字体尺寸，不为测量挂载整个列表。
-  if (itemAt(0) && pageStart.value === 0) set.add(0)
+  // 单个测量格保留当前页真实主题/字体尺寸，不为测量挂载整个列表。
+  if (pageStart.value < pageEnd.value && itemAt(pageStart.value)) set.add(pageStart.value)
   const source = props.controller.source.value
   for (const key of [
     focusedKey.value,
@@ -104,19 +104,30 @@ const position = (index: number) => ({
   gridColumn: ((index - pageStart.value) % props.columns) + 1,
 })
 
-function syncSampleElement() {
-  sampleEl.value =
-    rootRef.value?.querySelector<HTMLElement>('.quick-links__item, .launchpad-item') ?? null
+const SAMPLE_SELECTOR =
+  '.quick-link-virtual-cell[data-virtual-index] > *, button[data-virtual-index]'
+
+function isVisibleSample(root: HTMLElement, el: HTMLElement | null): el is HTMLElement {
+  return Boolean(el && root.contains(el) && el.offsetHeight > 0)
+}
+
+function resolveSampleElement(root: HTMLElement): HTMLElement | null {
+  if (isVisibleSample(root, sampleEl.value)) return sampleEl.value
+  for (const el of root.querySelectorAll<HTMLElement>(SAMPLE_SELECTOR)) {
+    if (el.offsetHeight > 0) {
+      sampleEl.value = el
+      return el
+    }
+  }
+  sampleEl.value = null
+  return null
 }
 
 function measure(cached = false) {
   const root = rootRef.value
   if (!root) return
   if (!cached) {
-    syncSampleElement()
-    const sample = root.querySelector<HTMLElement>(
-      '[data-virtual-index="0"]:is(button), [data-virtual-index="0"] > *, [data-virtual-add] > *',
-    )
+    const sample = resolveSampleElement(root)
     const height = sample?.offsetHeight
     if (height && height !== rowHeight.value) rowHeight.value = height
     const style = getComputedStyle(root)
@@ -149,8 +160,24 @@ useIntersectionObserver(
 useResizeObserver(rootRef, schedule)
 useResizeObserver(sampleEl, schedule)
 watch(
-  () => [props.items, props.columns, renderedCells.value.length],
+  () => [
+    props.items,
+    props.order,
+    props.trailingItems,
+    props.columns,
+    pageStart.value,
+    pageEnd.value,
+    props.add,
+  ],
   () => nextTick(schedule),
+)
+watch(
+  renderedCells,
+  () => {
+    const root = rootRef.value
+    if (root && !isVisibleSample(root, sampleEl.value)) schedule()
+  },
+  { flush: 'post' },
 )
 
 const registration = {
