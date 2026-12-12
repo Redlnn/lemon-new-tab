@@ -25,6 +25,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { dndSensors } from '@newtab/shared/dnd'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import AddQuickLink from './components/AddQuickLink.vue'
@@ -71,7 +72,6 @@ import {
   quickLinkContainerDndId,
   quickLinkDndId,
   quickLinkGroupDndId,
-  quickLinkDndSensors,
   virtualQuickLinkDndSensors,
   resolveQuickLinkMoveTarget,
   resolveStoreIndexFromSortableIndex,
@@ -1023,7 +1023,7 @@ defineExpose({ refresh, getActiveGroupId })
   >
     <DragDropProvider
       :key="dndRenderKey"
-      :sensors="scrollView ? virtualQuickLinkDndSensors : quickLinkDndSensors"
+      :sensors="scrollView ? virtualQuickLinkDndSensors : dndSensors"
       @dragStart="handleQuickLinkDragStart"
       @dragMove="handleQuickLinkDragMove"
       @dragOver="handleQuickLinkDragOver"

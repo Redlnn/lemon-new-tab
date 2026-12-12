@@ -3,12 +3,8 @@ import { onLongPress } from '@vueuse/core'
 
 import { MAX_QUICK_LINK_GROUP_NAME_LENGTH } from '@/shared/quickLinks'
 
+import { DND_ACTIVATION_DELAY, TOUCH_DRAG_MOVE_THRESHOLD } from '@newtab/shared/dnd'
 import { isTouchEvent } from '@newtab/shared/touch'
-
-import {
-  QUICK_LINK_DND_ACTIVATION_DELAY,
-  QUICK_LINK_TOUCH_DRAG_MOVE_THRESHOLD,
-} from '../composables/useQuickLinkDnd'
 
 const props = defineProps<{
   name: string
@@ -38,8 +34,8 @@ onLongPress(
     props.onContextMenu(event)
   },
   {
-    delay: QUICK_LINK_DND_ACTIVATION_DELAY,
-    distanceThreshold: QUICK_LINK_TOUCH_DRAG_MOVE_THRESHOLD,
+    delay: DND_ACTIVATION_DELAY,
+    distanceThreshold: TOUCH_DRAG_MOVE_THRESHOLD,
   },
 )
 

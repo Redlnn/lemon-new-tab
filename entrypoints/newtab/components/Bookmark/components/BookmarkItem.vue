@@ -17,8 +17,10 @@ import { browser, type Browser } from 'wxt/browser'
 import { getFaviconURL } from '@/shared/media'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
+import { isValidUrl } from '@/shared/url'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import {
   BOOKMARK_ACTIVE_MAP,
   BOOKMARK_OPENED_MENU_CLOSE_FN,
@@ -27,7 +29,6 @@ import {
   OPEN_QUICK_LINK_GROUP_SELECT_DIALOG,
 } from '@newtab/shared/keys'
 import { isHasTouchDevice, isTouchEvent } from '@newtab/shared/touch'
-import { isValidUrl } from '@newtab/shared/utils'
 
 import { useBookmarkItemContext } from '../composables/bookmarkItemContext'
 import {
@@ -128,20 +129,7 @@ const { isDropTarget } = useDroppable({
   data: bookmarkDndData,
   disabled: itemDndDisabled,
 })
-let suppressClickUntil = 0
-
-watch(isDragging, (dragging, wasDragging) => {
-  if (!dragging && wasDragging) {
-    suppressClickUntil = Date.now() + 350
-  }
-})
-
-function handleClickCapture(event: MouseEvent) {
-  if (isDragging.value || Date.now() < suppressClickUntil) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-}
+const { handleClickCapture } = useDragClickGuard(isDragging)
 
 const { isDropTarget: isChildrenDropTarget } = useDroppable({
   id: computed(() => bookmarkContainerDndId(props.node.id)),

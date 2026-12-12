@@ -10,6 +10,7 @@ import BaseDialog from '@newtab/components/BaseDialog.vue'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { useCustomEngineFavicon } from '@newtab/shared/customSearchEngine/useCustomEngineFavicon'
+import { dndSensors } from '@newtab/shared/dnd'
 import { SEARCH_ENGINE_OPENED_MENU_CLOSE_FN } from '@newtab/shared/keys'
 import {
   getAvailableSearchEngineIds,
@@ -18,8 +19,6 @@ import {
   normalizeBuiltInSearchEngineOrder,
   searchEngines,
 } from '@newtab/shared/search'
-
-import { quickLinkDndSensors } from '../QuickLinks/composables/useQuickLinkDnd'
 
 import AddCustomSearchEngine from './components/AddCustomSearchEngine.vue'
 import SearchEngineItem from './components/SearchEngineItem.vue'
@@ -178,11 +177,7 @@ async function handleDragEnd(event: DragEndEvent) {
     @scroll="closeOpenedMenu"
   >
     <div style="width: 100%; margin-top: 20px; overflow: hidden">
-      <DragDropProvider
-        :sensors="quickLinkDndSensors"
-        @dragStart="closeOpenedMenu"
-        @dragEnd="handleDragEnd"
-      >
+      <DragDropProvider :sensors="dndSensors" @dragStart="closeOpenedMenu" @dragEnd="handleDragEnd">
         <!-- 内置搜索引擎 -->
         <div class="se-switcher-container noselect">
           <SearchEngineItem

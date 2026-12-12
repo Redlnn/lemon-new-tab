@@ -34,6 +34,7 @@ import { toggleDocumentClass } from '@/shared/theme'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
+import { dndSensors } from '@newtab/shared/dnd'
 
 import BatchRemoveButton from './components/BatchRemoveButton.vue'
 import FolderLink from './components/FolderLink.vue'
@@ -63,7 +64,6 @@ import {
   getDndData,
   getPointerClientPoint,
   getSortableMoveState,
-  quickLinkDndSensors,
   virtualQuickLinkDndSensors,
   persistQuickLinkDndMove,
   quickLinkContainerDndId,
@@ -731,9 +731,7 @@ onBeforeUnmount(() => {
 
             <DragDropProvider
               :key="dndRenderKey"
-              :sensors="
-                settings.quickLinks.grouping ? virtualQuickLinkDndSensors : quickLinkDndSensors
-              "
+              :sensors="settings.quickLinks.grouping ? virtualQuickLinkDndSensors : dndSensors"
               @dragStart="handleLaunchpadDragStart"
               @dragMove="handleLaunchpadDragMove"
               @dragOver="handleLaunchpadDragOver"

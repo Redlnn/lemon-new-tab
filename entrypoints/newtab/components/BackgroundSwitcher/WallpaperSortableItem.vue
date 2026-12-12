@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useSortable } from '@dnd-kit/vue/sortable'
 
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
+
 const props = defineProps<{ id: string; index: number; disabled: boolean; label: string }>()
 const element = ref<HTMLElement | null>(null)
 const handle = ref<HTMLElement | null>(null)
@@ -14,16 +16,7 @@ const { isDragging } = useSortable({
   accept: 'wallpaper',
   data: computed(() => ({ id: props.id })),
 })
-let suppressUntil = 0
-watch(isDragging, (value, old) => {
-  if (old && !value) suppressUntil = Date.now() + 300
-})
-function capture(event: MouseEvent) {
-  if (isDragging.value || Date.now() < suppressUntil) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-}
+const { handleClickCapture: capture } = useDragClickGuard(isDragging, 300)
 </script>
 
 <template>

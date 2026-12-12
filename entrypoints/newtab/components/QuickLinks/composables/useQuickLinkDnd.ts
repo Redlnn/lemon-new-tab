@@ -1,6 +1,8 @@
-import { KeyboardSensor, PointerSensor } from '@dnd-kit/vue'
+import { KeyboardSensor } from '@dnd-kit/vue'
 
 import type { QuickLink, useQuickLinksStore } from '@/shared/quickLinks'
+
+import { dndPointerSensor } from '@newtab/shared/dnd'
 
 import type { QuickLinkDisplayItem } from './quickLinkDisplayItems'
 
@@ -8,12 +10,6 @@ export const QUICK_LINK_GROUP_DND_TYPE = 'quick-link-group'
 export const QUICK_LINK_GROUPS_DND_ID = 'quick-link-groups'
 export const TOP_SITES_DND_GROUP_ID = '__top-sites__'
 export const FLAT_QUICK_LINK_DND_GROUP_ID = 'flat'
-export const QUICK_LINK_TOUCH_CONTEXT_MENU_EVENT = 'quick-link-touch-context-menu'
-export const QUICK_LINK_DND_ACTIVATION_DELAY = 500
-export const QUICK_LINK_TOUCH_DRAG_STATIONARY_DELAY = 100
-export const QUICK_LINK_TOUCH_DRAG_MOVE_THRESHOLD = 8
-export const QUICK_LINK_MOUSE_DRAG_MOVE_THRESHOLD = 4
-export const QUICK_LINK_DND_CLICK_SUPPRESS_DURATION = 350
 
 export type QuickLinkDndSource = 'quick-links' | 'launchpad'
 
@@ -69,141 +65,8 @@ export type QuickLinkDndMoveTarget = {
   storeIndex: number
 }
 
-type PointerActivationController = {
-  signal: AbortSignal
-  activate(event: PointerEvent): void
-  abort(event?: PointerEvent): void
-}
-
-class QuickLinkLongPressActivationConstraint {
-  private controllerRef: PointerActivationController | undefined
-  private initialEvent: PointerEvent | undefined
-  private latestEvent: PointerEvent | undefined
-  private timer: ReturnType<typeof setTimeout> | undefined
-  private stationaryTimer: ReturnType<typeof setTimeout> | undefined
-  private touchDragReady = false
-  private moved = false
-  private activated = false
-  private readonly options: { touchMenu: boolean }
-
-  constructor(options: { touchMenu: boolean }) {
-    this.options = options
-  }
-
-  set controller(controller: PointerActivationController) {
-    this.controllerRef = controller
-    controller.signal.addEventListener('abort', () => this.abort())
-  }
-
-  onEvent(event: PointerEvent) {
-    if (event.type === 'pointerdown') {
-      this.initialEvent = event
-      this.latestEvent = event
-      this.touchDragReady = !this.options.touchMenu
-      this.moved = false
-      this.activated = false
-      if (this.options.touchMenu) {
-        this.timer = setTimeout(() => this.activateOrOpenMenu(), QUICK_LINK_DND_ACTIVATION_DELAY)
-        this.stationaryTimer = setTimeout(() => {
-          this.touchDragReady = true
-          this.stationaryTimer = undefined
-        }, QUICK_LINK_TOUCH_DRAG_STATIONARY_DELAY)
-      }
-      return
-    }
-
-    if (event.type === 'pointermove') {
-      this.latestEvent = event
-      if (!this.initialEvent) return
-      const deltaX = event.clientX - this.initialEvent.clientX
-      const deltaY = event.clientY - this.initialEvent.clientY
-      const distance = Math.hypot(deltaX, deltaY)
-      const moveThreshold = this.options.touchMenu
-        ? QUICK_LINK_TOUCH_DRAG_MOVE_THRESHOLD
-        : QUICK_LINK_MOUSE_DRAG_MOVE_THRESHOLD
-      if (distance > moveThreshold) {
-        if (this.options.touchMenu && !this.touchDragReady) {
-          this.controllerRef?.abort(event)
-          return
-        }
-        this.moved = true
-        this.activateOrOpenMenu()
-      }
-    }
-  }
-
-  abort() {
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-    if (this.stationaryTimer) {
-      clearTimeout(this.stationaryTimer)
-      this.stationaryTimer = undefined
-    }
-    this.initialEvent = undefined
-    this.latestEvent = undefined
-    this.touchDragReady = false
-    this.moved = false
-    this.activated = false
-  }
-
-  private activateOrOpenMenu() {
-    if (this.activated) return
-    const event = this.latestEvent ?? this.initialEvent
-    if (this.timer) {
-      clearTimeout(this.timer)
-      this.timer = undefined
-    }
-    if (this.stationaryTimer) {
-      clearTimeout(this.stationaryTimer)
-      this.stationaryTimer = undefined
-    }
-    if (!event) return
-
-    if (!this.options.touchMenu && !this.moved) {
-      this.controllerRef?.abort(event)
-      return
-    }
-
-    if (this.options.touchMenu && !this.moved) {
-      this.activated = true
-      const { target } = event
-      const initialEvent = this.initialEvent ?? event
-      this.controllerRef?.abort(event)
-      target?.dispatchEvent(
-        new CustomEvent(QUICK_LINK_TOUCH_CONTEXT_MENU_EVENT, {
-          bubbles: true,
-          detail: { event: initialEvent },
-        }),
-      )
-      return
-    }
-
-    this.activated = true
-    this.controllerRef?.activate(event)
-  }
-}
-
-function createQuickLinkDndSensors() {
-  return [
-    PointerSensor.configure({
-      activationConstraints(event) {
-        return [
-          new QuickLinkLongPressActivationConstraint({
-            touchMenu: event.pointerType === 'touch',
-          }),
-        ] as never
-      },
-    }),
-    KeyboardSensor,
-  ]
-}
-
-export const quickLinkDndSensors = createQuickLinkDndSensors()
-
 export const virtualQuickLinkDndSensors = [
-  quickLinkDndSensors[0]!,
+  dndPointerSensor,
   KeyboardSensor.configure({
     // 焦点位于真实链接内容，而不是外层拖拽包装；Enter 仍交给链接打开。
     preventActivation: (event, source) =>

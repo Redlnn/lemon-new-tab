@@ -7,12 +7,9 @@ import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 import BlockRound from '~icons/ic/round-block'
 
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
+import { TOUCH_CONTEXT_MENU_EVENT } from '@newtab/shared/dnd'
 import { SEARCH_ENGINE_OPENED_MENU_CLOSE_FN } from '@newtab/shared/keys'
-
-import {
-  QUICK_LINK_DND_CLICK_SUPPRESS_DURATION,
-  QUICK_LINK_TOUCH_CONTEXT_MENU_EVENT,
-} from '../../QuickLinks/composables/useQuickLinkDnd'
 
 const props = defineProps<{
   id: string
@@ -57,19 +54,7 @@ const { isDragging, isDropTarget } = useSortable({
   transition: { duration: 150, easing: 'ease' },
 })
 
-let suppressClickUntil = 0
-watch(isDragging, (dragging, wasDragging) => {
-  if (!dragging && wasDragging) {
-    suppressClickUntil = Date.now() + QUICK_LINK_DND_CLICK_SUPPRESS_DURATION
-  }
-})
-
-function suppressDragClick(event: MouseEvent) {
-  if (isDragging.value || Date.now() < suppressClickUntil) {
-    event.preventDefault()
-    event.stopImmediatePropagation()
-  }
-}
+const { handleClickCapture: suppressDragClick, suppressClicks } = useDragClickGuard(isDragging)
 
 function openMenu(event: MouseEvent | TouchEvent | PointerEvent) {
   openedMenuCloseFn?.value?.()
@@ -84,7 +69,7 @@ function openMenu(event: MouseEvent | TouchEvent | PointerEvent) {
 function openTouchMenu(event: Event) {
   const pointerEvent = (event as CustomEvent<{ event?: PointerEvent }>).detail?.event
   if (!pointerEvent) return
-  suppressClickUntil = Date.now() + QUICK_LINK_DND_CLICK_SUPPRESS_DURATION
+  suppressClicks()
   openMenu(pointerEvent)
 }
 </script>
@@ -106,7 +91,7 @@ function openTouchMenu(event: Event) {
     @click="emit('select', id)"
     @keydown.enter.prevent="emit('select', id)"
     @contextmenu.stop.prevent="openMenu"
-    @[QUICK_LINK_TOUCH_CONTEXT_MENU_EVENT].stop="openTouchMenu"
+    @[TOUCH_CONTEXT_MENU_EVENT].stop="openTouchMenu"
   >
     <div class="se-switcher-item__icon">
       <img :src="iconUrl" alt="" />
