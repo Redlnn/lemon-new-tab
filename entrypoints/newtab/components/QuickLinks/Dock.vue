@@ -366,11 +366,12 @@ function onItemLongPress(
   }
 }
 
-const { pinToGroup, moveToGroup, moveGroupByOffset, confirmDeleteGroup } =
-  useQuickLinkGroupActions({
+const { pinToGroup, moveToGroup, moveGroupByOffset, confirmDeleteGroup } = useQuickLinkGroupActions(
+  {
     groupSelectDialogRef,
     refresh: refreshDebounced,
-  })
+  },
+)
 
 function getDockQuickLinkCount(groupId = dockGroupId.value) {
   if (!settings.quickLinks.grouping) return quickLinksStore.items.length

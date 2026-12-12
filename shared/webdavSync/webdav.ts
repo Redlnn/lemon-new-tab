@@ -984,10 +984,7 @@ export class WebDavVaultRepository {
   async deleteRevision(metadata: VaultMetadataV1, revisionId: string): Promise<void> {
     const root = this.generationPath(metadata)
     await this.client.delete(`${root}/commits/${revisionId}.json`, true)
-    await this.client.delete(
-      `${root}/revisions/${revisionId}.${revisionExtension(metadata)}`,
-      true,
-    )
+    await this.client.delete(`${root}/revisions/${revisionId}.${revisionExtension(metadata)}`, true)
   }
 
   async deleteAsset(asset: AssetReferenceV1): Promise<void> {

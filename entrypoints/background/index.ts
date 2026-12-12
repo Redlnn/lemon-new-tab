@@ -203,8 +203,7 @@ export default defineBackground(() => {
       return coordinator.runExclusive(() => repairBrowserSyncCorruption(message))
     }
     if (message.type === 'webdav-sync:update-preferences') {
-      const { updateBrowserSyncPreferences } =
-        await import('@/shared/webdavSync/browserManagement')
+      const { updateBrowserSyncPreferences } = await import('@/shared/webdavSync/browserManagement')
       return coordinator.runExclusive(() =>
         updateBrowserSyncPreferences({
           enabled: message.enabled,

@@ -550,7 +550,14 @@ export function mergeSyncSnapshots(
       completeBase,
       pickSyncSettings(remote.settings ?? {}),
     )
-    settings = mergeJson('settings', 'settings', baseSettings, localSettings, remoteSettings, conflicts)
+    settings = mergeJson(
+      'settings',
+      'settings',
+      baseSettings,
+      localSettings,
+      remoteSettings,
+      conflicts,
+    )
   }
   const ui = mergeJson('ui', 'ui', base.ui, local.ui, remote.ui, conflicts)
   const scope = { ...local.scope }

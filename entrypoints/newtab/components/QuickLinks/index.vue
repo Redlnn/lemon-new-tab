@@ -1059,9 +1059,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
             <quick-link-drop-target
               :ref="
                 (el) =>
-                  setRef(
-                    (el as InstanceType<typeof QuickLinkDropTarget> | null)?.element ?? null,
-                  )
+                  setRef((el as InstanceType<typeof QuickLinkDropTarget> | null)?.element ?? null)
               "
               :id="
                 quickLinkContainerDndId(
@@ -1184,10 +1182,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
         />
       </div>
 
-      <quick-link-drag-overlay
-        :data="activeDndData"
-        :folders="folderView ? folders : undefined"
-      />
+      <quick-link-drag-overlay :data="activeDndData" :folders="folderView ? folders : undefined" />
     </DragDropProvider>
 
     <!-- 共享右键菜单 -->

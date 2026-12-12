@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import '../folderPopover.scss'
-
 import { useTranslation } from 'i18next-vue'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'

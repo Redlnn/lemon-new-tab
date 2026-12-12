@@ -332,7 +332,10 @@ export function useQuickLinkDndSession(options: {
     target: QuickLinkDndData | null,
     sortableMove: SortableMoveState,
   ) => QuickLinkDndMoveTarget | null
-  onPersisted: (source: Extract<QuickLinkDndData, { kind: 'quick-link' }>, changed: boolean) => Promise<void> | void
+  onPersisted: (
+    source: Extract<QuickLinkDndData, { kind: 'quick-link' }>,
+    changed: boolean,
+  ) => Promise<void> | void
   onPersistError: () => Promise<void> | void
   onDragFinally?: (context: { requestRemount: () => void }) => void
   onTouchMenu: (event: PointerEvent, item: QuickLinkDisplayItem) => void

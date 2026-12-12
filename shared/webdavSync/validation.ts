@@ -26,8 +26,7 @@ export const MAX_STORED_REVISION_BYTES = MAX_REVISION_BYTES + 64 * 1024
 
 export type ValidationResult<T> = { ok: true; value: T } | { ok: false; error: string }
 
-export const UUID_PATTERN =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const HASH_PATTERN = /^[0-9a-f]{64}$/i
 const REVISION_REASONS = new Set<SyncRevisionReason>([
   'initial',

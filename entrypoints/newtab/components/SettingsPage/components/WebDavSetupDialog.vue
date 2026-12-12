@@ -14,11 +14,7 @@ import type {
   BrowserWebDavSetupPreview,
 } from '@/shared/webdavSync/browserSetup'
 import { MAX_SYNC_WALLPAPER_BYTES } from '@/shared/webdavSync/catalog'
-import {
-  DEFAULT_SYNC_SCOPE,
-  SYNC_SCOPE_KEYS,
-  syncScopeLabelKey,
-} from '@/shared/webdavSync/domains'
+import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 import { formatWebDavError, WebDavError } from '@/shared/webdavSync/errors'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
 

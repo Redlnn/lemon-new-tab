@@ -268,7 +268,12 @@ async function runSynchronizationOnce(): Promise<void> {
     return
   }
   if (decision.action === 'conflict') {
-    await persistSyncConflict(decision, revisions, state, reinitialize || recoveredFromPrunedHistory)
+    await persistSyncConflict(
+      decision,
+      revisions,
+      state,
+      reinitialize || recoveredFromPrunedHistory,
+    )
     return
   }
   if (decision.action === 'up-to-date' || decision.action === 'apply-remote') {

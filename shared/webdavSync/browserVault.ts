@@ -9,13 +9,7 @@ import {
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { readWallpaperLibrary, wallpaperLibrarySignature } from '@/shared/wallpaperLibrary'
 
-import {
-  canonicalJson,
-  hashCanonicalJson,
-  jsonEquals,
-  sha256Hex,
-  utf8Encoder,
-} from '../json.ts'
+import { canonicalJson, hashCanonicalJson, jsonEquals, sha256Hex, utf8Encoder } from '../json.ts'
 
 import {
   expectedAppliedSnapshot,
@@ -177,8 +171,7 @@ export async function decryptVaultPayload(
   errorMessage: string,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (!metadata.encrypted) return bytes
-  if (!encryptionKey)
-    throw new WebDavError('encryption-locked', 'Encrypted WebDAV vault is locked')
+  if (!encryptionKey) throw new WebDavError('encryption-locked', 'Encrypted WebDAV vault is locked')
   try {
     return await decryptSyncBytes(
       encryptionKey,
@@ -763,9 +756,7 @@ export async function publishAndFinalize(input: {
     input.metadata,
     input.encryptionKey,
     input.corruptedRevisionToIgnore
-      ? commitsAfterPublish.filter(
-          (item) => item.revisionId !== input.corruptedRevisionToIgnore,
-        )
+      ? commitsAfterPublish.filter((item) => item.revisionId !== input.corruptedRevisionToIgnore)
       : commitsAfterPublish,
   )
   const heads = findRevisionHeads(revisionsAfterPublish)
@@ -1013,11 +1004,7 @@ export async function writeDevicePresence(
   force: boolean,
 ): Promise<void> {
   const now = new Date().toISOString()
-  if (
-    !force &&
-    state.deviceRecordAt &&
-    Date.now() - Date.parse(state.deviceRecordAt) < DAY_MS
-  ) {
+  if (!force && state.deviceRecordAt && Date.now() - Date.parse(state.deviceRecordAt) < DAY_MS) {
     return
   }
   const record: SyncDeviceRecordV1 = {

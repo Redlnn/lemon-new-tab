@@ -26,12 +26,7 @@ import {
 } from './localState.ts'
 import type { mergeSyncSnapshots } from './merge.ts'
 import { decideInitialization, findRevisionHeads } from './syncDecision.ts'
-import type {
-  LocalSyncStateV1,
-  SyncRevisionV1,
-  SyncSnapshotV1,
-  VaultMetadataV1,
-} from './types.ts'
+import type { LocalSyncStateV1, SyncRevisionV1, SyncSnapshotV1, VaultMetadataV1 } from './types.ts'
 import { isSyncScope } from './validation.ts'
 import {
   cleanupWebDavProbes,
