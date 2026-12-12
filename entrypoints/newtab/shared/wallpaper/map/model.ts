@@ -14,6 +14,7 @@ export type MapRequest = {
   navigation: Bounds
   quiet?: NonNullable<Bounds>[]
   compassCandidates?: Point[]
+  night: boolean
   preview?: boolean
   shoreline?: boolean
   islandLimit?: number

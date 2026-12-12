@@ -5,6 +5,7 @@ import { paperTexture } from './paper'
 import { createTerrain, sampleMapField } from './terrain'
 
 export type MapFrame = {
+  night: boolean
   id: number
   scale: number
   bitmap: ImageBitmap
@@ -39,7 +40,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
         Math.ceil(request.height * scale),
       )
       const ctx = canvas.getContext('2d', { alpha: false })!
-      const texture = paperTexture(request.seed, request.width, request.height)
+      const texture = paperTexture(request.seed, request.width, request.height, request.night)
       ctx.drawImage(texture, 0, 0, canvas.width, canvas.height)
       const bitmap = canvas.transferToImageBitmap()
       const preview: MapPreview = {
@@ -83,7 +84,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
     )
     const ctx = canvas.getContext('2d', { alpha: false })
     if (!ctx) throw new Error('Map canvas unavailable')
-    paintTerrain(ctx, map, request.scale, request.shoreline)
+    paintTerrain(ctx, map, request)
     let details: ImageBitmap | undefined
     let paper: ImageBitmap | undefined
     if (request.shoreline) {
@@ -92,7 +93,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
       const detailCanvas = new OffscreenCanvas(canvas.width, canvas.height)
       paintMapDetails(detailCanvas.getContext('2d')!, map, request)
       details = detailCanvas.transferToImageBitmap()
-      const texture = paperTexture(request.seed, request.width, request.height)
+      const texture = paperTexture(request.seed, request.width, request.height, request.night)
       const paperCanvas = new OffscreenCanvas(texture.width, texture.height)
       paperCanvas.getContext('2d')!.drawImage(texture, 0, 0)
       paper = paperCanvas.transferToImageBitmap()
@@ -102,6 +103,7 @@ self.onmessage = (event: MessageEvent<MapRequest>) => {
     const field = cached?.field ?? sampleMapField(request, terrain)
     const fieldValues = field.values.slice()
     const frame: MapFrame = {
+      night: request.night,
       id: request.id,
       scale: request.scale,
       bitmap,

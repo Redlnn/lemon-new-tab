@@ -1,8 +1,8 @@
 import type { MapData } from './model'
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
-const ink = '#654323'
-export function paintCompass(ctx: Context, x: number, y: number) {
+export function paintCompass(ctx: Context, x: number, y: number, night: boolean) {
+  const ink = night ? '#d9a459' : '#654323'
   ctx.save()
   ctx.translate(x, y)
   ctx.strokeStyle = ink
@@ -15,7 +15,7 @@ export function paintCompass(ctx: Context, x: number, y: number) {
     ctx.arc(0, 0, 32, start, end)
     ctx.arc(0, 0, 29, end, start, true)
     ctx.closePath()
-    ctx.fillStyle = i % 2 ? '#efdcae' : ink
+    ctx.fillStyle = i % 2 ? (night ? '#152030' : '#efdcae') : ink
     ctx.fill()
   }
   ctx.fillStyle = ink
@@ -50,12 +50,12 @@ export function paintCompass(ctx: Context, x: number, y: number) {
   ctx.fillText('E', 43, 4)
   ctx.restore()
 }
-export function paintLabel(ctx: Context, label: MapData['labels'][number]) {
+export function paintLabel(ctx: Context, label: MapData['labels'][number], night: boolean) {
   ctx.font = `italic ${label.size}px Georgia, "Times New Roman", serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = ink
-  ctx.strokeStyle = 'rgba(239,220,174,0.8)'
+  ctx.fillStyle = night ? '#ffe0ad' : '#654323'
+  ctx.strokeStyle = night ? '#101827dd' : 'rgba(239,220,174,0.8)'
   ctx.lineWidth = 3 * 1.25
   ctx.strokeText(label.text, label.x, label.y)
   ctx.fillText(label.text, label.x, label.y)

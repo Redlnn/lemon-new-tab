@@ -28,6 +28,7 @@ export function createMapScene(
   coastCanvas: HTMLCanvasElement,
   detailsCanvas: HTMLCanvasElement,
   getCounts: () => MapCounts,
+  isNight: () => boolean,
   onError: () => void,
   disableEntrance: boolean,
   onFirstFrame: () => void,
@@ -99,7 +100,7 @@ export function createMapScene(
   }
 
   const paintBackground = () => {
-    ground.fillStyle = '#efdcae'
+    ground.fillStyle = isNight() ? '#202a3b' : '#efdcae'
     ground.fillRect(0, 0, background.width, background.height)
     if (preview) {
       const ratio = scale / preview.scale
@@ -255,7 +256,15 @@ export function createMapScene(
       detailsBitmap = frame.details ?? null
       if (frame.paper) {
         try {
-          coast?.begin(bitmap, frame.paper, frame.field, frame.scale, lastTime, !expanded)
+          coast?.begin(
+            bitmap,
+            frame.paper,
+            frame.field,
+            frame.scale,
+            lastTime,
+            !expanded,
+            frame.night,
+          )
         } catch (error) {
           disableCoast(error)
         } finally {
@@ -283,7 +292,7 @@ export function createMapScene(
         paintBackground()
         paintReveal(lastTime)
       }
-      motion = createMapMotion(frame.motion, getCounts)
+      motion = createMapMotion(frame.motion, getCounts, frame.night)
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
@@ -339,7 +348,9 @@ export function createMapScene(
         })
         .filter((r) => r.width > 30 && r.height > 24)
       const lakeSize = counts.showNavigationLake ? counts.navigationLakeSize : 0
+      const night = isNight()
       const nextKey = JSON.stringify([
+        night,
         width,
         height,
         scale,
@@ -372,6 +383,7 @@ export function createMapScene(
       requestedKey = nextKey
       pending = {
         id: ++generation,
+        night,
         seed,
         width,
         height,

@@ -14,21 +14,50 @@ import {
 import { paperColor, paperTexture } from './paper'
 
 type Context = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
-const ink = '#654323',
-  paper = '#efdcae',
-  waterColor = '#f7e5b8'
+const day = {
+  ink: '#654323',
+  paper: '#efdcae',
+  sea: '#f7e5b8',
+  coast: '#625137',
+  contour: '#a39269',
+  river: '#786c50',
+  road: '#8f7e5c',
+  rail: '#716044',
+  town: '#654323',
+  building: '#efdcae',
+  ship: '#654323',
+  engine: '#594b34',
+  car: '#8d7954',
+  lamp: '#e9dbb7',
+}
+const dusk = {
+  ink: '#95a5b7',
+  paper: '#202a3b',
+  sea: '#091223',
+  coast: '#edb568',
+  contour: '#a37c51',
+  river: '#080f20',
+  road: '#887f74',
+  rail: '#b1a18b',
+  town: '#d2ac78',
+  building: '#191d29',
+  ship: '#efc48a',
+  engine: '#141721',
+  car: '#39313a',
+  lamp: '#ffce70',
+}
 function path(ctx: Context, points: Point[], close = false) {
   if (!points.length) return
   ctx.moveTo(points[0]!.x, points[0]!.y)
   for (let i = 1; i < points.length; i++) ctx.lineTo(points[i]!.x, points[i]!.y)
   if (close) ctx.closePath()
 }
-function symbol(ctx: Context, s: Symbol, seed: number) {
+function symbol(ctx: Context, s: Symbol, seed: number, night: boolean) {
   ctx.save()
   ctx.translate(s.x, s.y)
   ctx.lineWidth = (s.kind === 'mountain' ? 0.85 : 0.65) * 1.25
-  ctx.strokeStyle = ink
-  ctx.fillStyle = paperColor(seed, s.x, s.y)
+  ctx.strokeStyle = night ? dusk.ink : day.ink
+  ctx.fillStyle = paperColor(seed, s.x, s.y, night)
   const z = s.size
   ctx.beginPath()
   if (s.kind === 'mountain') {
@@ -101,7 +130,15 @@ function symbol(ctx: Context, s: Symbol, seed: number) {
   ctx.stroke()
   ctx.restore()
 }
-function house(ctx: Context, x: number, y: number, w: number, h: number, spire = false) {
+function house(
+  ctx: Context,
+  night: boolean,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  spire = false,
+) {
   ctx.beginPath()
   ctx.roundRect(x - w / 2, y - h, w, h, 1)
   ctx.moveTo(x - w / 2 - 1, y - h)
@@ -112,6 +149,16 @@ function house(ctx: Context, x: number, y: number, w: number, h: number, spire =
   ctx.fill()
   ctx.stroke()
   ctx.beginPath()
+  if (night) {
+    ctx.save()
+    ctx.fillStyle = '#ffda82'
+    ctx.shadowColor = '#ff901a'
+    ctx.shadowBlur = 5
+    ctx.fillRect(x - 1, y - h * 0.68, 2, 3)
+    ctx.fillRect(x - 1, y - 3, 2, 3)
+    ctx.restore()
+    return
+  }
   ctx.moveTo(x, y - h * 0.64)
   ctx.lineTo(x, y - h * 0.46)
   ctx.moveTo(x - 1, y)
@@ -120,16 +167,29 @@ function house(ctx: Context, x: number, y: number, w: number, h: number, spire =
   ctx.lineTo(x + 1, y)
   ctx.stroke()
 }
-function settlement(ctx: Context, place: Place) {
+function settlement(ctx: Context, place: Place, night: boolean) {
   ctx.save()
   ctx.translate(place.x, place.y)
   ctx.lineWidth = 0.8 * 1.25
-  ctx.fillStyle = paper
-  ctx.strokeStyle = ink
+  const colors = night ? dusk : day
+  if (night) {
+    ctx.save()
+    ctx.translate(0, 5)
+    ctx.scale(1, 0.62)
+    const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, 47)
+    glow.addColorStop(0, '#ffb44c85')
+    glow.addColorStop(0.45, '#ff9b3036')
+    glow.addColorStop(1, '#ff942000')
+    ctx.fillStyle = glow
+    ctx.fillRect(-47, -47, 94, 94)
+    ctx.restore()
+  }
+  ctx.fillStyle = colors.building
+  ctx.strokeStyle = colors.town
   if (place.kind === 'port') {
     // Warehouse, quay approach, mooring posts and a small lifting crane.
-    house(ctx, -10, 0, 14, 10)
-    house(ctx, 3, -1, 10, 13)
+    house(ctx, night, -10, 0, 14, 10)
+    house(ctx, night, 3, -1, 10, 13)
     ctx.save()
     ctx.rotate(place.angle)
     const start = place.pier?.offset || 0,
@@ -169,9 +229,9 @@ function settlement(ctx: Context, place: Place) {
     ctx.stroke()
     ctx.restore()
   } else if (place.kind === 'castle') {
-    house(ctx, -13, 1, 10, 19, true)
-    house(ctx, 12, 1, 10, 19, true)
-    house(ctx, 0, -5, 14, 23, true)
+    house(ctx, night, -13, 1, 10, 19, true)
+    house(ctx, night, 12, 1, 10, 19, true)
+    house(ctx, night, 0, -5, 14, 23, true)
     ctx.beginPath()
     ctx.rect(-14, -9, 28, 13)
     ctx.fill()
@@ -183,14 +243,21 @@ function settlement(ctx: Context, place: Place) {
     ctx.arc(0, -2, 3, Math.PI, 0)
     ctx.lineTo(3, 4)
     ctx.stroke()
+    if (night) {
+      ctx.fillStyle = '#ffd37a'
+      ctx.shadowColor = '#ffa32b'
+      ctx.shadowBlur = 6
+      ctx.fill()
+      for (const x of [-10, 8]) ctx.fillRect(x, -6, 2, 4)
+    }
   } else {
-    house(ctx, -14, -4, 9, 11)
-    house(ctx, 0, -7, 11, 18, true)
-    house(ctx, 13, -3, 10, 12)
-    house(ctx, -19, 5, 8, 8)
-    house(ctx, -7, 6, 10, 10)
-    house(ctx, 6, 6, 9, 9)
-    house(ctx, 20, 5, 8, 10)
+    house(ctx, night, -14, -4, 9, 11)
+    house(ctx, night, 0, -7, 11, 18, true)
+    house(ctx, night, 13, -3, 10, 12)
+    house(ctx, night, -19, 5, 8, 8)
+    house(ctx, night, -7, 6, 10, 10)
+    house(ctx, night, 6, 6, 9, 9)
+    house(ctx, night, 20, 5, 8, 10)
   }
   ctx.beginPath()
   ctx.moveTo(-12, 11)
@@ -203,20 +270,20 @@ function settlement(ctx: Context, place: Place) {
 export function paintTerrain(
   ctx: Context,
   map: Pick<MapData, 'width' | 'height' | 'seed' | 'coast' | 'waterPolygons'>,
-  scale: number,
-  shoreline = true,
+  { scale, shoreline, night }: MapRequest,
 ) {
   const { width, height, seed } = map
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
-  ctx.fillStyle = paper
+  const colors = night ? dusk : day
+  ctx.fillStyle = colors.paper
   ctx.fillRect(0, 0, width, height)
-  const texture = paperTexture(seed, width, height)
+  const texture = paperTexture(seed, width, height, night)
   ctx.drawImage(texture, 0, 0, texture.width * 4, texture.height * 4)
   ctx.beginPath()
   for (const polygon of map.waterPolygons) path(ctx, polygon, true)
-  ctx.fillStyle = waterColor
+  ctx.fillStyle = colors.sea
   ctx.fill()
   ctx.save()
   ctx.clip()
@@ -227,10 +294,15 @@ export function paintTerrain(
       ctx.fillRect(x + random(seed + 2, x, y) * 30, y + random(seed + 3, x, y) * 30, 0.8, 0.8)
     }
   ctx.restore()
-  if (shoreline) paintCoast(ctx, map.coast, seed)
+  if (shoreline) paintCoast(ctx, map.coast, seed, colors)
 }
 
-export function paintCoast(ctx: Context, coast: MapData['coast'], seed: number) {
+export function paintCoast(
+  ctx: Context,
+  coast: MapData['coast'],
+  seed: number,
+  colors: typeof day,
+) {
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   coast.forEach((segments, i) => {
@@ -243,7 +315,7 @@ export function paintCoast(ctx: Context, coast: MapData['coast'], seed: number) 
         )
           path(ctx, segment)
       }
-      ctx.strokeStyle = i === 0 ? '#625137' : '#a39269'
+      ctx.strokeStyle = i === 0 ? colors.coast : colors.contour
       ctx.lineWidth = (i === 0 ? 1.35 + band * 0.4 : 0.6 + band * 0.18) * 1.25
       ctx.stroke()
     }
@@ -251,12 +323,14 @@ export function paintCoast(ctx: Context, coast: MapData['coast'], seed: number) 
 }
 
 export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest) {
+  const { night } = request
+  const colors = night ? dusk : day
   ctx.setTransform(request.scale, 0, 0, request.scale, 0, 0)
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
   const { width, height, seed } = map
   ctx.save()
-  ctx.strokeStyle = 'rgba(101,67,35,0.24)'
+  ctx.strokeStyle = night ? '#b0bdd438' : 'rgba(101,67,35,0.24)'
   ctx.lineWidth = 0.8
   ctx.setLineDash([3, 7])
   const reach = Math.hypot(width, height) + 100
@@ -270,7 +344,7 @@ export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest)
     ctx.stroke()
   }
   ctx.restore()
-  ctx.fillStyle = '#786c50'
+  ctx.fillStyle = colors.river
   for (const [r, river] of map.rivers.entries()) {
     ctx.beginPath()
     // A filled ribbon follows the finely sampled curve with continuously
@@ -292,7 +366,7 @@ export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest)
     ctx.closePath()
     ctx.fill()
   }
-  ctx.strokeStyle = '#8f7e5c'
+  ctx.strokeStyle = colors.road
   ctx.lineWidth = 0.8 * 1.25
   ctx.setLineDash([3.5, 3])
   for (const road of map.roads) {
@@ -304,7 +378,7 @@ export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest)
   for (const rail of map.rails) {
     const lengths = pathLengths(rail.points),
       total = lengths.at(-1)!
-    ctx.strokeStyle = '#716044'
+    ctx.strokeStyle = colors.rail
     ctx.lineWidth = 0.6 * 1.25
     for (const side of [-1.5, 1.5]) {
       ctx.beginPath()
@@ -331,9 +405,9 @@ export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest)
     ctx.save()
     ctx.translate(bridge.x, bridge.y)
     ctx.rotate(bridge.angle)
-    ctx.fillStyle = paper
+    ctx.fillStyle = colors.paper
     ctx.fillRect(-bridge.length / 2, -4, bridge.length, 8)
-    ctx.strokeStyle = ink
+    ctx.strokeStyle = colors.rail
     ctx.lineWidth = 0.8 * 1.25
     ctx.beginPath()
     for (const y of [-4, 4]) {
@@ -351,13 +425,13 @@ export function paintMapDetails(ctx: Context, map: MapData, request: MapRequest)
     ctx.stroke()
     ctx.restore()
   }
-  for (const s of map.symbols) symbol(ctx, s, seed)
-  for (const place of map.places) settlement(ctx, place)
-  ctx.fillStyle = 'rgba(93,70,35,0.07)'
+  for (const s of map.symbols) symbol(ctx, s, seed, night)
+  for (const place of map.places) settlement(ctx, place, night)
+  ctx.fillStyle = night ? '#dbeaff12' : 'rgba(93,70,35,0.07)'
   for (let i = 0; i < (width * height) / 100; i++)
     ctx.fillRect(random(seed + 18, i) * width, random(seed + 19, i) * height, 0.65, 0.65)
-  for (const label of map.labels) paintLabel(ctx, label)
-  paintCompass(ctx, map.compass.x, map.compass.y)
+  for (const label of map.labels) paintLabel(ctx, label, night)
+  paintCompass(ctx, map.compass.x, map.compass.y, night)
 }
 
 export type MotionData = Pick<
@@ -371,7 +445,8 @@ export type MotionData = Pick<
   | 'waves'
   | 'ships'
 >
-export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
+export function createMapMotion(map: MotionData, getCounts: () => MapCounts, night: boolean) {
+  const colors = night ? dusk : day
   const rails = map.rails
     .map((route) => ({ route, lengths: pathLengths(route.points) }))
     .filter(({ lengths }) => lengths.at(-1)! > 120)
@@ -420,6 +495,7 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
       p.x <= viewportWidth + margin &&
       p.y >= -margin &&
       p.y <= viewportHeight + margin
+    ctx.strokeStyle = colors.ink
     const lake = map.navigationLakeCenter
     if (lake && showNavigationLake) {
       const radius = navigationLakeSize
@@ -439,7 +515,6 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
       }
       ctx.globalAlpha = 1
     }
-    ctx.strokeStyle = ink
     ctx.lineWidth = 0.8 * 1.25
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
@@ -458,6 +533,7 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
       ctx.stroke()
     }
     ctx.globalAlpha = 1
+    ctx.strokeStyle = colors.ship
     ships.forEach((ship, index) => {
       if (index >= shipLimit) return
       const total = ship.lengths.at(-1)!,
@@ -471,7 +547,7 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
       ctx.translate(p.x, p.y + Math.sin(time + ship.phase * 6) * 1.3)
       ctx.scale(Math.cos(p.angle) < 0 ? -1 : 1, 1)
       ctx.rotate(Math.sin(p.angle) * 0.06)
-      ctx.fillStyle = waterColor
+      ctx.fillStyle = colors.sea
       ctx.beginPath()
       ctx.moveTo(-17, 4)
       ctx.lineTo(18, 4)
@@ -532,11 +608,11 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts) {
           ctx.globalAlpha = alpha
           ctx.translate(p.x, p.y)
           ctx.rotate(p.angle + (forward ? 0 : Math.PI))
-          ctx.fillStyle = car ? '#8d7954' : '#594b34'
+          ctx.fillStyle = car ? colors.car : colors.engine
           ctx.fillRect(-4, -2.5, 8, 5)
           ctx.strokeRect(-4, -2.5, 8, 5)
           if (!car) {
-            ctx.fillStyle = '#e9dbb7'
+            ctx.fillStyle = colors.lamp
             ctx.fillRect(1, -1.5, 2, 3)
             for (let puff = 0; puff < 3; puff++) {
               const age = (time * 0.6 + puff / 3) % 1

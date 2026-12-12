@@ -763,30 +763,22 @@ function open(url: string) {
                   :aria-label="t('background.disableEntrance')"
                 />
               </label>
-              <template
-                v-if="
-                  effectiveDynamicType === BgType.Meadow ||
-                  effectiveDynamicType === BgType.Beach ||
-                  effectiveDynamicType === BgType.Ocean
-                "
-              >
-                <label>
-                  <span>{{ t('background.dynamicAutoNightTheme') }}</span>
-                  <el-switch
-                    v-model="settings.background.dynamic.autoNightTheme"
-                    :aria-label="t('background.dynamicAutoNightTheme')"
-                  />
-                </label>
-                <label>
-                  <span>{{ t('background.dynamicNightMode') }}</span>
-                  <el-switch
-                    v-model="settings.background.dynamic.nightByTime"
-                    :disabled="!settings.background.dynamic.autoNightTheme"
-                    :active-text="t('background.dynamicNightByTime')"
-                    :inactive-text="t('background.dynamicNightByDarkMode')"
-                  />
-                </label>
-              </template>
+              <label>
+                <span>{{ t('background.dynamicAutoNightTheme') }}</span>
+                <el-switch
+                  v-model="settings.background.dynamic.autoNightTheme"
+                  :aria-label="t('background.dynamicAutoNightTheme')"
+                />
+              </label>
+              <label>
+                <span>{{ t('background.dynamicNightMode') }}</span>
+                <el-switch
+                  v-model="settings.background.dynamic.nightByTime"
+                  :disabled="!settings.background.dynamic.autoNightTheme"
+                  :active-text="t('background.dynamicNightByTime')"
+                  :inactive-text="t('background.dynamicNightByDarkMode')"
+                />
+              </label>
               <template
                 v-if="
                   effectiveDynamicType === BgType.Meadow || effectiveDynamicType === BgType.Ocean

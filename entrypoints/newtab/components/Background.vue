@@ -66,13 +66,12 @@ const solidColor = computed(
 const wallpaperColors: Partial<Record<BgType, { day: string; night: string }>> = {
   [BgType.Meadow]: { day: '#a3bf70', night: '#172321' },
   [BgType.Beach]: { day: '#008fb9', night: '#101d31' },
+  [BgType.Map]: { day: '#efdcae', night: '#202a3b' },
   [BgType.Ocean]: { day: '#315fb2', night: '#0c1930' },
 }
 
 const wallpaperCanvasBaseColor = computed(() => {
   const type = renderedType.value
-
-  if (type === BgType.Map) return '#efdcae'
 
   const colors = wallpaperColors[type]
   return (dynamicWallpaperNight.value ? colors?.night : colors?.day) ?? solidColor.value

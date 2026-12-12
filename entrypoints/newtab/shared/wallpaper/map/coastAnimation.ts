@@ -12,13 +12,13 @@ const fragment = `#version 300 es
 precision highp float;
 uniform sampler2D uFrom,uTo,uPaper;
 uniform vec2 uGrid,uWorld,uCanvas;
-uniform float uStep,uMix,uScale,uFirst,uFinal;
+uniform float uStep,uMix,uScale,uFirst,uFinal,uNight;
 out vec4 color;
 float stroke(float d,float width){float aa=max(.01,fwidth(d)*.65);return 1.-smoothstep(max(0.,width*.5-aa),width*.5+aa,abs(d));}
 void main(){
  vec2 p=vec2(gl_FragCoord.x,uCanvas.y-gl_FragCoord.y)/uScale;
  vec2 uv=p/uWorld,fieldUV=(p/uStep+.5)/uGrid;
- vec3 paper=texture(uPaper,uv).rgb,sea=vec3(247.,229.,184.)/255.;
+ vec3 paper=texture(uPaper,uv).rgb,sea=uNight>.5?vec3(9.,18.,35.)/255.:vec3(247.,229.,184.)/255.;
  float to=texture(uTo,fieldUV).r,raw=mix(texture(uFrom,fieldUV).r,to,uMix);
  float d=raw;
  float wet=1.-smoothstep(-.65,.65,d);
@@ -27,7 +27,7 @@ void main(){
  float pixel=max(length(vec2(dFdx(d),dFdy(d))),.1/uScale);
  float ink=max(stroke(d,pixel*1.7),max(stroke(d+5.,pixel*.85)*.6,stroke(d+10.,pixel*.7)*.42));
  float inkAlpha=ink*.93,alpha=cover+(1.-cover)*inkAlpha;
- vec3 premult=base*cover*(1.-inkAlpha)+vec3(101.,67.,35.)/255.*inkAlpha;
+ vec3 premult=base*cover*(1.-inkAlpha)+(uNight>.5?vec3(237.,181.,104.):vec3(101.,67.,35.))/255.*inkAlpha;
  color=vec4(premult,alpha);
 }`
 
@@ -136,6 +136,7 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
     scale: number,
     time: number,
     animate: boolean,
+    night: boolean,
   ) => {
     const first = !to.length
     const mix = active ? smoothstep01((time - started) / duration) : 1
@@ -158,6 +159,8 @@ function initializeCoastAnimation(canvas: HTMLCanvasElement, gl: WebGL2Rendering
       return
     }
     releaseImages()
+    gl.useProgram(program)
+    gl.uniform1f(uniforms.uNight!, night ? 1 : 0)
     paper = upload(paperBitmap)
     fields.resize(cols, rows)
     fields.upload(0, from)

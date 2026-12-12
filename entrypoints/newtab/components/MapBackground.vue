@@ -13,7 +13,7 @@ const details = useTemplateRef('details')
 const settings = useSettingsStore()
 const disableEntrance = settings.background.dynamic.disableEntrance
 const firstFrameReady = ref(false)
-const { running, getRenderer, fail } = useDynamicWallpaper({
+const { running, night, getRenderer, fail } = useDynamicWallpaper({
   name: 'map',
   create: (): ReturnType<typeof createMapScene> => {
     if (!canvas.value || !background.value || !coast.value || !details.value)
@@ -24,6 +24,7 @@ const { running, getRenderer, fail } = useDynamicWallpaper({
       coast.value,
       details.value,
       () => settings.background.map,
+      () => night.value,
       fail,
       disableEntrance,
       () => (firstFrameReady.value = true),
@@ -42,6 +43,7 @@ watch(
 )
 watch(
   () => [
+    night.value,
     settings.background.map.islands,
     settings.background.map.showNavigationLake,
     settings.background.map.navigationLakeSize,
@@ -56,6 +58,7 @@ watch(
     :class="{
       'map-background--waiting': disableEntrance && !firstFrameReady,
       'map-background--fade': disableEntrance && settings.perf.bgSwitchAnim,
+      'map-background--night': night,
     }"
     aria-hidden="true"
   >
@@ -73,6 +76,10 @@ watch(
 <style>
 .map-background {
   background: #efdcae;
+}
+
+.map-background--night {
+  background: #202a3b;
 }
 
 .map-background--waiting {
