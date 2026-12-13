@@ -109,7 +109,7 @@ export const defaultSettings = {
       fps: 30,
       navigationCloudSize: 72,
       autoNightTheme: true,
-      nightByTime: true,
+      nightByTime: false,
       disableEntrance: false,
     },
     map: { trains: 5, ships: 4, islands: 3, showNavigationLake: true, navigationLakeSize: 100 },
