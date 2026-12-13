@@ -24,12 +24,14 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Wallpaper:** Improved the beach wallpaper's night scene and kayak interactions, and added a blue tears effect.
 - **Wallpaper:** Added a girl character to the Meadow wallpaper, with options to choose her or switch characters randomly.
 - **Wallpaper:** Meadow cats now face a random direction.
+- **Sync:** Added orphaned data management to prevent leftover files from using up cloud storage quota in some cases.
 
 ### Improvements⚡️
 
 - **Wallpaper:** Improved animated wallpaper rendering and video memory usage, with fewer unnecessary redraws when paging.
 - **Bookmarks:** Improved bookmark sidebar loading and refreshing.
 - **Search:** Improved the shadow around search suggestions in dark mode.
+- Switched Monet color extraction to the 2025 specification and refined component colors in global color mode.
 - Refactored and consolidated duplicate code to reduce code size and improve performance.
 - Improved the wording in sync conflict management.
 - Improved new tab startup, settings saves, and frequent interactions.
