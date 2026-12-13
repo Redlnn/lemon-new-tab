@@ -62,6 +62,8 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
       fallbackLng: {
         'zh-MO': ['zh-HK'],
         zh: ['zh-CN'],
+        'ja-JP': ['ja'],
+        tr: ['tr-TR'],
         default: ['en'],
       },
       load: 'currentOnly',

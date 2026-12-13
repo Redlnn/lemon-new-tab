@@ -1,0 +1,1032 @@
+{
+  "a11y": {
+    "back": "前の設定画面に戻る"
+  },
+  "background": {
+    "apply": "適用",
+    "beach": {
+      "birds": "カモメの数",
+      "error": "ビーチ壁紙を起動できなかったため、単色背景に切り替えました",
+      "fishSchools": "魚の群れ",
+      "kayaks": "カヤックの数",
+      "name": "ビーチ",
+      "palms": "ヤシの木の数",
+      "restKayaksAtNight": "夜間はカヤックを岸に戻す",
+      "shallow": "浅瀬の幅",
+      "shoal": "透き通った浅瀬",
+      "showMainIsland": "メイン島を表示",
+      "sigma": "島の大きさ",
+      "warp": "海岸線のうねり",
+      "waterDensity": "波紋の密度",
+      "waterTransparency": "波紋の透明度"
+    },
+    "bingFrom": "Bing 日替わり画像",
+    "blur": "ぼかし強度",
+    "cache": {
+      "askEnable": {
+        "message": "オンライン壁紙をキャッシュすると再読み込みを減らせ、オフライン時も表示できます。壁紙キャッシュを有効にしますか？",
+        "title": "壁紙キャッシュを有効にしますか？"
+      },
+      "disabledTip": "背景の種類が「オンライン URL」のときのみ有効にできます（Bing 壁紙はデフォルトでキャッシュされます）",
+      "duration": "キャッシュの有効期限",
+      "label": "オンライン壁紙キャッシュ",
+      "nextStartup": "次回起動時から有効になります",
+      "noExpires": "キャッシュを無期限にする"
+    },
+    "change": "背景を変更",
+    "changesApplyImmediately": "変更はすぐに反映されます",
+    "custom": "カスタム",
+    "dailyRecommendation": "今日のおすすめ",
+    "disableEntrance": "入場アニメーションを無効にする",
+    "drawerSubtitle": "空間の雰囲気を着せ替えましょう",
+    "dynamic": "ライブ壁紙",
+    "dynamicAutoNightTheme": "自動夜間テーマ",
+    "dynamicDisabledNote": "ライブ壁紙の使用中は一部の機能が無効になります",
+    "dynamicNightByDarkMode": "ダークモードに連動",
+    "dynamicNightByTime": "時間帯で切り替え",
+    "dynamicNightMode": "夜間切り替え",
+    "dynamicPerformanceHint": "ライブ壁紙を使用中は、「設定 ＞ パフォーマンスと効果」でぼかし効果をすべてオフにすると負荷を抑えられます。",
+    "dynamicRandom": "新しいタブごとにランダム切り替え",
+    "dynamicUnsupportedTip": "ライブ壁紙では利用できません。",
+    "fasterBgAnim": "起動時に背景を素早く表示",
+    "library": {
+      "add": "追加",
+      "clearPreviews": "プレビューキャッシュを消去",
+      "collapse": "折りたたむ",
+      "confirmRemove": "選択した {{count}} 件の壁紙を削除しますか？",
+      "dark": "ダークモード",
+      "done": "完了",
+      "download": "ダウンロード",
+      "dragAddHint": "画像や動画をドラッグ＆ドロップして追加できます。ダークモード一覧が空の場合はライトモード一覧が使用されます。",
+      "empty": "画像または動画を追加してください。複数選択やドラッグ＆ドロップに対応しています。",
+      "expand": "すべて表示",
+      "group": "壁紙グループ",
+      "image": "画像",
+      "importFailed": "{{count}} 件のファイルを追加できませんでした。その他のファイルは保持されています。",
+      "inherit": "ダークモード用の壁紙が未設定の場合、ライトモード用の壁紙が自動で使われます。",
+      "light": "ライトモード",
+      "loading": "情報を読み込み中",
+      "manage": "管理",
+      "order": "切り替え順",
+      "ordered": "一覧順",
+      "random": "ランダム",
+      "remove": "削除",
+      "reset": "初期設定に戻す",
+      "rotation": "壁紙の自動切り替え",
+      "solid": "単色背景",
+      "sortHint": "ドラッグで並び替え",
+      "unavailable": "読み込めません",
+      "video": "動画"
+    },
+    "localMedia": "ローカルメディア",
+    "map": {
+      "error": "マップ壁紙を起動できなかったため、単色背景に切り替えました。",
+      "islands": "島の数",
+      "name": "古地図",
+      "navigationLakeSize": "ナビゲーション湖の大きさ",
+      "ships": "船の数",
+      "showNavigationLake": "ナビゲーション湖を表示",
+      "trains": "列車の数"
+    },
+    "mask": {
+      "color": "マスクの色",
+      "enable": "マスクを有効にする"
+    },
+    "meadow": {
+      "catCount": "猫の数",
+      "character": "草原のキャラクター",
+      "characterOptions": {
+        "boy": "男の子",
+        "girl": "女の子",
+        "none": "非表示",
+        "random": "ランダム"
+      },
+      "clickToMove": "背景クリックでキャラクターを走らせる",
+      "cloudCover": "ランダムな雲の量",
+      "cloudSize": "ランダムな雲の大きさ",
+      "error": "草原壁紙を起動できなかったため、単色背景に切り替えました。",
+      "flow": "雲の流れる速さ",
+      "fps": "フレームレート上限",
+      "name": "草原",
+      "navigationCloudSize": "ナビゲーション雲の大きさ",
+      "showCat": "猫を表示",
+      "showNavigationCloud": "ナビゲーション雲を表示"
+    },
+    "ocean": {
+      "birds": "海鳥の数",
+      "error": "海壁紙を起動できなかったため、単色背景に切り替えました。",
+      "glintDensity": "きらめきの密度",
+      "glints": "海面のきらめき",
+      "name": "海",
+      "sailboats": "ヨット（帆船）の数",
+      "showNavigationCloud": "ナビゲーション雲を表示",
+      "whales": "クジラの数",
+      "yachts": "クルーザーの数"
+    },
+    "onlineTips": {
+      "a": "「適用」をクリックするか Enter キーで URL を反映します。",
+      "b": "キャッシュの挙動はブラウザに依存するため、オフライン時は表示できない場合があります。",
+      "c": "読み込み完了まで一時的に白い画面が表示されることがあり、時間は回線速度に依存します。"
+    },
+    "parallax": "壁紙の視差効果",
+    "pauseWhenBlur": "フォーカスが外れたら背景を一時停止",
+    "pauseWhenHidden": "ページが非表示のとき背景を一時停止",
+    "permission": {
+      "allowAll": "すべてのサイトを許可",
+      "allowCurrent": "この API URL のみ許可",
+      "deny": "拒否",
+      "request": {
+        "faviconCacheMessage": "アイコンキャッシュを有効にするには、「すべてのサイトへのアクセス」権限が必要です。",
+        "message": "オンライン壁紙を取得するため、該当するアクセス権限の許可が必要です：",
+        "monetColorMessage": "動的テーマカラー（Monet 抽出）を有効にするには、「すべてのサイトへのアクセス」権限が必要です。",
+        "subA": {
+          "content": "「この API URL へのアクセス」が必要です。",
+          "label": "通常モード："
+        },
+        "subB": {
+          "content": "「すべてのサイトへのアクセス」が必要です。",
+          "label": "動的テーマカラー / キャッシュ："
+        },
+        "title": "権限のリクエスト",
+        "wallpaperCacheMessage": "オンライン壁紙キャッシュを有効にするには、「すべてのサイトへのアクセス」権限が必要です。"
+      }
+    },
+    "preferenceTitle": "壁紙の設定",
+    "resetCurrentDynamicHint": "現在のライブ壁紙の設定のみリセットします",
+    "resetDefaults": "初期設定に戻す",
+    "resolution": "解像度",
+    "showDownloadBtn": "ダウンロードボタンを表示",
+    "showDownloadBtnNote": "表示中の Bing・オンライン・ローカル壁紙をダウンロードできます",
+    "source": "壁紙のソースを選択",
+    "title": "背景",
+    "type": {
+      "local": "ローカル画像・動画",
+      "online": "オンライン URL"
+    },
+    "unsaved": "壁紙設定の変更を保存しますか？",
+    "video": {
+      "blurTip": "背景の一時停止をオンにすると負荷を軽減できます"
+    },
+    "vignette": "ビネット効果（周辺減光）",
+    "warning": {
+      "bingResolutionCacheFailed": "選択した解像度をキャッシュできませんでした。既存のキャッシュを引き続き使用し、後ほど再試行します。",
+      "cacheDisabled": "「すべてのサイトへのアクセス」権限が許可されなかったため、オンライン壁紙キャッシュをオフにしました。",
+      "fileIsNotImage": "選択されたファイルは画像ではありません。",
+      "invalidUrl": "有効な HTTP(S) の壁紙 URL を入力してください。",
+      "monetDisabled": "「すべてのサイトへのアクセス」権限が許可されなかったため、動的テーマカラー（Monet 抽出）をオフにしました。",
+      "notGranted": "権限が許可されていないため、このアドレスにアクセスできません。",
+      "title": "警告",
+      "unknownSource": "信頼できない提供元の画像を背景に使用すると、セキュリティ上のリスクが生じる場合があります。続行しますか？"
+    },
+    "waterCaustics": "水面の光のゆらぎ"
+  },
+  "bookmark": {
+    "defaultSort": "デフォルトの並び順",
+    "direction": {
+      "ltr": "左から右",
+      "rtl": "右から左",
+      "title": "開く方向"
+    },
+    "rightClickDisabledNote": "「背景を右クリックして Launchpad を開く」が有効になっています。先にオフにしてください。",
+    "rightClickToOpen": "背景を右クリックして開く",
+    "showBtn": "右下のボタンを表示",
+    "syncNote": "ブックマークはブラウザ側で管理されるため、WebDAV では同期されません。",
+    "title": "ブックマークバー"
+  },
+  "clock": {
+    "blink": "時刻のコロンを点滅",
+    "blinkingTip": "オフにすると継続的な GPU 負荷を抑えられます。",
+    "colorful": "カラフル時計",
+    "dateSize": "日付のサイズ",
+    "gradient": "グラデーション時計",
+    "hour12": "12 時間制を使用",
+    "invertColor": {
+      "dark": "ダークモードで濃い文字色を使う",
+      "light": "ライトモードで濃い文字色を使う"
+    },
+    "meridiem": {
+      "followSize": "「午前 / 午後」を大きく表示",
+      "show": "「午前 / 午後」を表示"
+    },
+    "newStyle": "新スタイル",
+    "newStyleDesc": "オンにすると「午前 / 午後を表示」と「秒を表示」が自動でオンになり、有効中は変更できません。",
+    "newStyleDisabledTip": "「新スタイル」が有効な間は変更できません。",
+    "secondsTip": "リソース消費が増える場合があります。",
+    "shadow": "影を表示",
+    "showDate": "日付を表示",
+    "showLunar": "旧暦を表示",
+    "showSeconds": "秒を表示",
+    "size": {
+      "title": "時計のサイズ"
+    },
+    "title": "時計",
+    "transparency": "時計の透明度",
+    "weight": {
+      "black": "極太",
+      "bold": "太字",
+      "dateTitle": "日付の太さ",
+      "extraBold": "特太",
+      "heavy": "超太",
+      "medium": "中太",
+      "normal": "標準",
+      "title": "時計の太さ"
+    }
+  },
+  "common": {
+    "copyLink": "リンクのアドレスをコピー",
+    "disableOptionFirstTip": "先に「{{option}}」をオフにしてください。",
+    "enableOptionFirstTip": "先に「{{option}}」をオンにしてください。",
+    "hour": "時間",
+    "incognitoPermission": {
+      "message": "プライベートウィンドウを開くには、Firefox のアドオンマネージャーでこの拡張機能のプライベートウィンドウでの実行を許可してから再試行してください。",
+      "title": "プライベートブラウジングの権限が必要です"
+    },
+    "openInIncognitoWindow": "シークレットウィンドウで開く",
+    "openInNewTab": "新しいタブで開く",
+    "openInNewWindow": "新しいウィンドウで開く",
+    "sections": {
+      "appearance": "外観",
+      "behavior": "操作と動作",
+      "danger": "データの消去",
+      "data": "データと復元",
+      "display": "表示とコンテンツ",
+      "general": "一般",
+      "layout": "レイアウトと余白",
+      "position": "ページ配置",
+      "radius": "角丸",
+      "source": "コンテンツソース",
+      "summary": {
+        "appearance": "色・影・サイズ",
+        "behavior": "操作方法と開き方",
+        "danger": "元に戻せない操作です。ご注意ください",
+        "data": "バックアップとキャッシュ",
+        "display": "表示項目と見せ方",
+        "general": "よく使う設定",
+        "layout": "サイズ・個数・間隔",
+        "position": "メイン領域と操作ボタン",
+        "radius": "各パーツの角丸をまとめて調整",
+        "source": "提供元とカスタム内容"
+      }
+    },
+    "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。"
+  },
+  "dock": {
+    "actionBtnNote": "Dock を有効にすると、操作ボタンは上部のみに配置できます（「レイアウト」で左右を選択可能）",
+    "borderRadius": "角丸",
+    "displayGroup": "展開表示するグループ",
+    "emptyGroup": "このグループにはまだリンクがありません",
+    "folderCount": "表示するフォルダ数",
+    "launchpad": {
+      "requiredTip": "カスタムリンクとよくアクセスするサイトの両方がオフのときは、Launchpad が常に有効になります。",
+      "rightClickDisabledNote": "「背景を右クリックしてブックマークバーを開く」が有効になっています。先にオフにしてください。",
+      "show": "Dock に Launchpad を表示",
+      "title": "Launchpad"
+    },
+    "limitCount": "最大表示数を制限",
+    "maxCount": "最大表示数",
+    "noExpandedGroup": "なし",
+    "replaceQuickLinks": "クイックリンクの代わりに Dock を使用",
+    "replaceQuickLinksLayoutTip": "レイアウト設定で上からの距離を少し広げると、さらにゆとりのある配置になります。",
+    "replaceQuickLinksTip": "検索設定で「{{option}}」をオンにすると、よりすっきりとしたレイアウトになります。",
+    "showOtherGroups": "その他のグループをフォルダとして表示",
+    "showOtherGroupsDisabledTip": "展開表示するグループが「なし」の場合、その他のグループは常にフォルダとして表示されます。",
+    "title": "Dock"
+  },
+  "layout": {
+    "actionBtn": {
+      "borderRadius": "操作ボタンの角丸",
+      "bottomLeft": "左下",
+      "bottomRight": "右下",
+      "dockNote": "Dock が有効なため、操作ボタンは上部に固定されます",
+      "label": "操作ボタンの位置",
+      "topLeft": "左上",
+      "topRight": "右上"
+    },
+    "dockBorderRadius": "Dock の角丸",
+    "globalBorderRadius": "その他のパーツの角丸",
+    "mainPosition": {
+      "bottomDvh": "下からの距離（%）",
+      "bottomDvhValue": "下からの距離（dvh）",
+      "bottomNote": "下基準に配置すると、検索候補は上向きに開きます。クイックリンクをオフにして Dock を使うのがおすすめです。",
+      "bottomPx": "下からの距離（px）",
+      "bottomPxValue": "下からの距離（px）",
+      "center": "中央",
+      "dvh": "上からの距離（%）",
+      "dvhValue": "上からの距離（dvh）",
+      "label": "メイン領域の位置",
+      "px": "上からの距離（px）",
+      "pxValue": "上からの距離（px）",
+      "quickLinksScrollNote": "クイックリンクがスクロールモードのときは中央配置を使用できません。"
+    },
+    "minimalModeOnDoubleClick": "背景の余白をダブルクリックでミニマルモードを切り替え",
+    "quickLinksIconBorderRadius": "クイックリンクのアイコン背景角丸",
+    "title": "レイアウト"
+  },
+  "other": {
+    "changelog": {
+      "description": "大型アップデート時は表示されます",
+      "label": "アップデート時に更新履歴を自動で開かない"
+    },
+    "disableSettingsScrollRestore": "設定ウィンドウのスクロール位置を保存しない",
+    "faviconCache": {
+      "description": "サイトアイコンをローカルにキャッシュして高速化します（「すべてのサイトへのアクセス」権限が必要）",
+      "label": "アイコンキャッシュ",
+      "permissionDenied": "「すべてのサイトへのアクセス」権限が許可されなかったため、アイコンキャッシュはオフのままです"
+    },
+    "greeting": {
+      "description": "ブラウザ起動ごとに 1 回表示されます。",
+      "label": "起動時のあいさつ"
+    },
+    "importExport": {
+      "backup": "拡張機能の設定をバックアップ",
+      "export": "エクスポート",
+      "exporting": "バックアップを作成中...",
+      "import": "インポート",
+      "importFailed": "インポートに失敗しました：{{reason}}",
+      "importSuccess": "インポートが完了しました",
+      "importing": "インポートデータを安全に適用中...",
+      "noFileSelected": "ファイルが選択されていません",
+      "omittedIcons": "サイズ上限を超える {{count}} 件のユーザーアイコンはこのバックアップから除外されました",
+      "syncMode": {
+        "confirmMismatch": "入力された確認テキストが一致しません",
+        "deletePrompt": "WebDAV データを削除するには「{{text}}」と入力してください",
+        "deleteRemote": "クラウド同期データ庫を削除して切断し、ローカルデータを置き換える",
+        "description": "WebDAV 同期が有効です。今回のインポートを他の端末にどう反映するか選択してください。",
+        "disconnectTitle": "ローカルデータを置き換える前に同期を切断",
+        "keepRemote": "クラウド同期データを残して切断し、ローカルデータを置き換える",
+        "merge": "現在のデータと統合して同期（競合時は一時停止）",
+        "replace": "すべての同期データをインポート内容で置き換える",
+        "title": "インポートと同期"
+      },
+      "unknownError": "不明なエラー",
+      "validating": "バックアップの整合性を検証中...",
+      "warningDialog": {
+        "content": "インポートすると現在のデータが上書きされます。ご注意ください。続行しますか？",
+        "no": "やめる",
+        "title": "ファイルからインポートしてもよろしいですか？",
+        "yes": "続行"
+      }
+    },
+    "language": "言語",
+    "purge": {
+      "btn": "消去",
+      "confirm": {
+        "data": {
+          "deleteRemote": "クラウドデータを削除して切断し、リセットする",
+          "deleteRemotePrompt": "クラウド同期データを削除するには「{{text}}」と入力してください",
+          "deleteRemoteTitle": "クラウド同期データを削除しますか？",
+          "includeSync": "廃止されたブラウザ同期の残留データも消去する",
+          "keepRemote": "クラウドデータを残して切断し、リセットする",
+          "message": "拡張機能の設定、非表示にしたサイト、ピン留めしたリンク、選択した背景画像・動画などがすべてリセットされます。",
+          "purging": "拡張機能データを消去中...",
+          "syncQuestion": "同期が有効です。このリセットをどう処理しますか？",
+          "title": "すべてのデータを消去してもよろしいですか？"
+        },
+        "icon": {
+          "message": "キャッシュされているサイトアイコンをすべて削除します。",
+          "purging": "アイコンキャッシュを消去中...",
+          "title": "アイコンキャッシュを消去してもよろしいですか？"
+        },
+        "wallpaper": {
+          "message": "選択されている背景画像・動画を削除します。",
+          "purging": "壁紙キャッシュを消去中...",
+          "title": "壁紙キャッシュを消去してもよろしいですか？"
+        }
+      },
+      "data": "拡張機能データをすべて消去",
+      "failed": {
+        "refresh": "ページを再読み込み",
+        "title": "データを消去できませんでした"
+      },
+      "icon": "アイコンキャッシュを消去",
+      "wallpaper": "壁紙キャッシュを消去"
+    },
+    "syncRetirement": {
+      "acknowledge": "OK",
+      "clearCloudData": "クラウドデータを消去",
+      "clearFailedMessage": "古いクラウドデータを削除できませんでした。アップロードや適用は行われず、次回の再起動後に再度お知らせします。",
+      "clearFailedTitle": "クラウドデータを削除できませんでした",
+      "clearSuccess": "古いクラウドデータを消去しました",
+      "downloadCloudData": "クラウドデータをダウンロード",
+      "downloadFailed": "クラウドデータを読み取りまたはダウンロードできませんでした。後ほど再試行してください。",
+      "downloadNote": "現在のクラウドデータをダウンロードできますが、このファイルを拡張機能へ再インポートすることはできません。",
+      "downloadStarted": "クラウドデータのダウンロードを開始しました",
+      "message": "旧クラウド同期では古いデータで現在の設定が上書きされる場合がありました。データを保護するため、この機能は廃止され自動でオフになりました。この端末の設定に影響はありません。",
+      "noCloudData": "ダウンロードできるクラウドデータが見つかりませんでした",
+      "residualMessage": "以前のクラウドデータが見つかりました。この端末の現在の設定に影響せずに削除できます。",
+      "residualTitle": "古いクラウドデータが見つかりました",
+      "title": "旧クラウド同期はサポート終了しました"
+    },
+    "title": "その他"
+  },
+  "perf": {
+    "actionBtns": {
+      "blur": "操作ボタンのぼかし",
+      "title": "操作ボタン",
+      "transparent": "操作ボタンの透過"
+    },
+    "bgSwitchAnim": "壁紙の切り替えアニメーション",
+    "blurIntensity": "背景のぼかし度",
+    "blurRequiresTransparencyTip": "ぼかしを有効にするには、背景の透明度を 0% より大きくしてください。",
+    "bookmark": {
+      "blur": "ブックマークバーのぼかし",
+      "transparent": "ブックマークバーの透過"
+    },
+    "dialog": {
+      "animation": "ダイアログのアニメーション",
+      "blur": "ダイアログのぼかし",
+      "title": "ダイアログ",
+      "transparent": "ダイアログの透過"
+    },
+    "dock": {
+      "enterAnim": "Dock の入場アニメーション",
+      "scale": "Dock アイコンの拡大アニメーション"
+    },
+    "effectsTitle": "効果設定",
+    "focus": {
+      "blur": "検索フォーカス時に背景をぼかす",
+      "scale": "検索フォーカス時に背景を拡大"
+    },
+    "quickLinks": {
+      "blur": "クイックリンク・Dock・Launchpad のぼかし",
+      "transparent": "クイックリンクと Dock の透過"
+    },
+    "resetTransparencyAndBlur": "透過とぼかしをリセット",
+    "searchBar": {
+      "blur": "検索バーのぼかし",
+      "transparent": "検索バーの透過"
+    },
+    "title": "パフォーマンスと効果",
+    "toggleAll": {
+      "animation": "アニメーション",
+      "blur": "ぼかし効果",
+      "disable": "まとめてオフ",
+      "enable": "まとめてオン",
+      "transparent": "透過効果"
+    },
+    "transparency": "背景の透明度",
+    "wallpaper": "壁紙",
+    "yiyan": {
+      "blur": "ひとことのぼかし",
+      "ripple": "ひとことの波紋アニメーション",
+      "transparent": "ひとことの透過"
+    }
+  },
+  "quickLinks": {
+    "border": "アイコンの枠線を表示",
+    "fallbackToTitleInitial": "アイコン未取得時はタイトルの頭文字を表示",
+    "fallbackToTitleInitialChromeTip": "Chrome では「アイコンキャッシュ」を有効にする必要があります。",
+    "folders": "フォルダ",
+    "groupDisplay": "グループの表示形式",
+    "grouping": "グループとフォルダ",
+    "groupingDisableConfirm": "グループとフォルダをオフにしますか？すべてのフォルダ内のリンクが統合され、重複する URL は 1 件にまとめられます。",
+    "hideAddButton": "リンク追加ボタンを非表示",
+    "iconBorderRadius": "アイコン背景の角丸",
+    "iconCacheTip": "より高解像度なアイコンを取得するには、「設定 → その他 → アイコンキャッシュ」を有効にするのがおすすめです。",
+    "iconRatio": "アイコンの充填率",
+    "iconSize": "アイコンのサイズ",
+    "marginTop": "上コンテンツとの間隔",
+    "maxColumns": "最大列数",
+    "maxItemsTipForChrome": "ヒント：よくアクセスするサイトは最大 10 件まで表示されます。",
+    "maxRows": "最大行数",
+    "navigationMode": "表示モード",
+    "pagingLoop": "ページをループする",
+    "pagingMode": "ページ送りモード",
+    "pagingModeTip": "横長の画面ではページ送りモードがおすすめです。",
+    "pinnedIcon": "ピン留めアイコンを表示",
+    "restoreDefault": "非表示のリンクを復元",
+    "restoreDefaultTitle": "クイックリンクをデフォルトに戻してもよろしいですか？",
+    "scrollMode": "スクロールモード",
+    "scrollModeTip": "縦長の画面ではスクロールモードがおすすめです。",
+    "shadow": "アイコンの影を表示",
+    "showCustomLinks": "カスタムリンクを表示",
+    "showCustomLinksDisabledTip": "オフにするには、先に「グループとフォルダ」をオフにしてください。",
+    "showOnSearchFocus": "検索フォーカス時も表示",
+    "showTitle": "リンクタイトルを表示",
+    "spacing": {
+      "iconTitleGap": "アイコンとタイトルの間隔",
+      "itemGapX": "リンクの横間隔",
+      "itemGapY": "リンクの縦間隔"
+    },
+    "tabs": "タブ",
+    "tip": "設定ウィンドウをドラッグして動かすと、クイックリンクの変化を確認できます。",
+    "title": "クイックリンク",
+    "titleExtraWidth": "タイトルの拡張幅",
+    "titleWhiteInLight": "ライトモードでも白文字を使う",
+    "topSites": "よくアクセスするサイトを表示",
+    "topSitesFolder": "よくアクセスするサイトをフォルダにまとめる"
+  },
+  "search": {
+    "alwaysExpandSearchBar": "検索バーを常に展開",
+    "alwaysShowIcon": "検索エンジンアイコンを常に表示",
+    "authorizeHistory": "履歴へのアクセスを許可",
+    "border": "検索バーの枠線を表示",
+    "borderRadius": "検索バーの角丸",
+    "browserHistoryLimit": "ブラウザ履歴の候補数",
+    "clickToChange": "変更する",
+    "defaultSearchEngine": "検索エンジン",
+    "expandWidth": "展開時の幅",
+    "historyPermissionDenied": "履歴へのアクセスが許可されませんでした。他の候補ソースは引き続き利用できます。",
+    "historyPermissionDescription": "ブラウザ履歴の候補表示には権限が必要で、タイトルまたは URL に一致します。",
+    "historyPermissionPending": "ブラウザ履歴が選択されていますが、この端末ではまだ許可されていません。",
+    "launchAnim": "起動時の検索バー展開アニメーション",
+    "leftAlignInput": "検索入力を左揃えにする",
+    "noSuggestionProviders": "未選択",
+    "placeholder": "検索バーの入力ヒント",
+    "providers": {
+      "browser-history": "ブラウザ履歴",
+      "calculator": "電卓",
+      "quick-links": "クイックリンク",
+      "remote": "検索エンジンの候補",
+      "search-history": "拡張機能の検索履歴",
+      "top-sites": "よくアクセスするサイト",
+      "url": "URL 判定"
+    },
+    "recordSearchHistory": "検索履歴を記録",
+    "restoreHiddenEngines": "非表示の内蔵検索エンジンを復元",
+    "restoreHiddenEnginesTitle": "すべての内蔵検索エンジンとデフォルトの並び順を復元しますか？",
+    "searchSuggestionProvider": "検索候補 API",
+    "searchSuggestions": "検索候補",
+    "shadow": "検索バーの影を表示",
+    "suggestionProviders": "候補の取得元",
+    "tip": "新しいタブを開いたときにすぐ検索入力したい場合は、右下のメニューから「ヘルプ / フィードバック」をご覧ください。",
+    "title": "検索"
+  },
+  "sync": {
+    "availability": {
+      "blockedTopSitesScopeDisabled": "非表示サイトの記録はこの端末のみに保存されます。WebDAV 同期範囲で有効にできます。",
+      "bookmarksBrowserManaged": "ブックマークはブラウザ側で管理されるため、WebDAV では同期されません。",
+      "faviconCacheLocal": "サイトアイコンのキャッシュは再生成できるためアップロードされません。有効・無効の設定のみ同期されます。",
+      "onlineWallpaperCacheLocal": "キャッシュファイルはこの端末のみに保存され、有効・無効の設定のみ同期されます。",
+      "onlineWallpaperUrlScopeDisabled": "オンライン/API 壁紙の URL はこの端末のみに保存されます。詳細同期範囲で有効にできます。",
+      "pendingPermission": "設定は同期済みですが、この端末ではまだ権限が許可されていません。",
+      "quickLinksScopeDisabled": "クイックリンクの同期がオフのため、データはこの端末のみに保存されます。",
+      "searchEnginesScopeDisabled": "カスタム検索エンジンの同期がオフのため、データはこの端末のみに保存されます。",
+      "searchHistoryLocal": "検索履歴は常にこの端末のみに保存され、アップロードされません。",
+      "settingsScopeDisabled": "設定の同期がオフのため、データはこの端末のみに保存されます。",
+      "uiScopeDisabled": "言語とカラーモードの同期がオフのため、この端末のみに保存されます。",
+      "userIconsScopeDisabled": "カスタムアイコンはこの端末のみに保存されます。詳細同期範囲で有効にできます。",
+      "wallpaperFailed": "壁紙のアップロードまたは整合性検証に失敗しました。他のデータは引き続き同期されます。",
+      "wallpaperPartial": "20 MiB 以内の静止画像のみ同期されます。動画やアニメーション画像、スキップされたファイルはこの端末に残ります。",
+      "wallpaperScopeDisabled": "ローカル画像壁紙はこの端末のみに保存されます。WebDAV 同期範囲で有効にできます。",
+      "wallpaperTooLarge": "画像が 20 MB を超えているため壁紙は同期されません。他のデータは引き続き同期されます。",
+      "wallpaperVideo": "動画壁紙は WebDAV では同期されません。"
+    }
+  },
+  "theme": {
+    "color": {
+      "acgn": {
+        "aveMujica": "Ave Mujica",
+        "bocchi": "後藤ひとり",
+        "kessoku": "結束バンド",
+        "luo": "洛天依",
+        "miku": "初音ミク",
+        "mygo": "MyGO!!!!!",
+        "togeari": "トゲナシトゲアリ"
+      },
+      "classic": {
+        "antBlue": "Ant ブルー",
+        "bellflower": "紺桔梗",
+        "crimson": "深緋",
+        "ink": "墨",
+        "lapisBlue": "瑠璃",
+        "ochre": "赭",
+        "orangeRed": "黄赤",
+        "teal": "納戸",
+        "yamabuki": "山吹",
+        "yellowGreen": "萌黄"
+      }
+    },
+    "colorful": {
+      "desc": "テーマカラーをより多くの UI 要素に適用します",
+      "label": "全体カラーモード"
+    },
+    "idleHide": "非操作時にページ要素をフェードアウト",
+    "keepClockVisibleOnIdle": "非操作時も時計と日付を表示したままにする",
+    "mode": {
+      "alwaysOff": "常にオフ",
+      "alwaysOn": "常にオン",
+      "dark": "ダークモード",
+      "light": "ライトモード",
+      "system": "システムに従う"
+    },
+    "monet": {
+      "askEnableCache": {
+        "message": "動的テーマカラーを使用するには、オンライン壁紙キャッシュを有効にする必要があります。このドメインからの画像が保存されます。有効にしますか？",
+        "title": "壁紙キャッシュを有効にしますか？"
+      },
+      "desc": "Material Design 3 に基づき壁紙からテーマカラーを抽出します。動画壁紙は非対応です。「全体カラーモード」との併用がおすすめです。",
+      "disabledTip": "単色背景では動的テーマカラーを利用できません。先に他の壁紙を選択してください。",
+      "label": "動的テーマカラー（Monet 抽出）",
+      "scheme": {
+        "expressive": "表現豊か（Expressive）",
+        "label": "配色スキーム",
+        "neutral": "ニュートラル（Neutral）",
+        "tonalSpot": "ソフト（Tonal Spot）",
+        "vibrant": "鮮やか（Vibrant）"
+      }
+    },
+    "primaryColor": "テーマカラー",
+    "title": "テーマ"
+  },
+  "title": "設定",
+  "webdavSync": {
+    "conflicts": {
+      "batch": {
+        "prefer": "一括選択"
+      },
+      "both": "両方残す",
+      "bothNote": "変更されたコピーには新しい固定 ID が割り当てられます。",
+      "categories": {
+        "blocked-top-sites": "非表示サイト",
+        "search-engines": "検索エンジン",
+        "settings": "設定",
+        "ui": "表示設定"
+      },
+      "deleted": "削除済みまたは存在しません",
+      "empty": "未解決の競合は見つかりませんでした",
+      "fields": {
+        "colorMode": "カラーモード",
+        "customSearchEngine": "カスタム検索エンジン",
+        "folderViewOrder": "リンクとフォルダの並び順",
+        "groupName": "グループ名",
+        "groupOrder": "グループの並び順",
+        "linkGroup": "所属グループ",
+        "linkIcon": "リンクアイコン",
+        "linkOrder": "クイックリンクの並び順",
+        "linkTitle": "リンクタイトル",
+        "linkUrl": "リンク URL",
+        "quickLink": "クイックリンク",
+        "quickLinkGroup": "クイックリンクグループ",
+        "searchEngineIcon": "検索エンジンアイコン",
+        "searchEngineName": "検索エンジン名",
+        "searchEngineOrder": "検索エンジンの並び順",
+        "searchEngineUrl": "検索エンジン URL",
+        "wallpaper": "壁紙",
+        "wallpaperDark": "ダーク壁紙",
+        "wallpaperFixed": "固定壁紙",
+        "wallpaperLight": "ライト壁紙",
+        "wallpaperOrder": "壁紙の並び順"
+      },
+      "finish": "統合バージョンを作成",
+      "local": "ローカルデータを保持",
+      "notice": "複数の端末で異なる変更が行われています。残す内容を選択してください。",
+      "noticeTitle": "同期内容の確認",
+      "remote": "クラウドデータを使用",
+      "resolved": "競合を解決し、新しい統合バージョンを作成しました",
+      "sourceDevice": "端末 {{device}}",
+      "sourceLocal": "ローカル",
+      "sourceRemote": "クラウド",
+      "sources": "競合データのソース",
+      "title": "同期の競合を解決",
+      "useDevice": "{{device}} のデータを使用",
+      "values": {
+        "changed": "変更あり",
+        "customIcon": "カスタムアイコン使用",
+        "disabled": "オフ",
+        "enabled": "オン",
+        "enabledScopeCount": "{{count}} 件の同期項目が有効",
+        "group": "グループ：{{name}}",
+        "groupSummary": "{{name}} · {{count}} 件のリンク",
+        "itemCount": "{{count}} 件",
+        "noBaseline": "共通の基準に存在しません",
+        "noCustomIcon": "カスタムアイコンなし",
+        "orderChanged": "並び順を変更",
+        "quickLinksSummary": "{{items}} 件のリンク · {{groups}} 件のグループ",
+        "rootGroup": "未分類",
+        "searchEnginesSummary": "{{count}} 件の検索エンジン",
+        "settingCount": "{{count}} 件の設定",
+        "unknownGroup": "その他のグループ",
+        "untitled": "無題",
+        "wallpaperCount": "{{count}} 枚の壁紙を選択中"
+      }
+    },
+    "connectionActions": {
+      "open": "接続を管理",
+      "title": "切断または削除"
+    },
+    "credentials": {
+      "save": "検証して保存",
+      "title": "ログイン情報を更新",
+      "username": "ユーザー名（空欄で現在のまま維持）"
+    },
+    "deviceName": "現在の端末：{{name}}",
+    "devices": {
+      "firstSeen": "初回同期：{{time}}",
+      "stale": "180 日以上オフライン",
+      "title": "同期済みの端末",
+      "unknownDescription": "WebDAV の認証情報が漏えいしている可能性があります。サービス側でパスワードまたはアプリパスワードを変更し、信頼できる端末のみ再接続してください。端末履歴の削除だけではアクセス権は取り消されません。",
+      "unknownTitle": "見覚えのない端末がありますか？"
+    },
+    "disconnect": {
+      "deleteAction": "完全に削除して切断",
+      "deleteDescription": "同期ディレクトリの中身を消去し、空フォルダはデフォルトで残します。フォルダごと削除するには下の項目にチェックを入れてください",
+      "deleteDirectory": "同期フォルダも同時に削除",
+      "deleteTitle": "クラウド上の同期データを完全に削除",
+      "deleted": "クラウド同期データを削除し、この端末を切断しました",
+      "disconnected": "クラウドデータを残してこの端末を切断しました",
+      "impact": "{{devices}} 台の端末と {{versions}} 件のバージョンに影響します",
+      "keepAction": "クラウドを残して切断",
+      "keepDescription": "この端末の接続設定のみ消去します。他の端末やクラウド上のデータには影響しません。",
+      "keepTitle": "WebDAV 同期をオフにする",
+      "title": "WebDAV 接続の管理",
+      "typePrompt": "続行するには「{{text}}」と入力してください"
+    },
+    "empty": {
+      "title": "WebDAV 同期は未設定です"
+    },
+    "enabled": "この端末で同期を有効にする",
+    "encrypted": "クライアント側暗号化あり",
+    "encryption": {
+      "description": "このパスワードは WebDAV のログインパスワードとは別です。忘れると同期データを削除するしかなく、復旧できません。",
+      "disabled": "暗号化はデフォルトでオフです",
+      "enabled": "この同期データは暗号化されています",
+      "fixedMode": "暗号化設定は作成時に決まり、後から変更できません。",
+      "keyNote": "成功後はエクスポート不可の派生キーのみ保存されます。パスワードはアップロード・エクスポート・ログ出力されません。",
+      "password": "同期専用の暗号化パスワード",
+      "title": "クライアント側暗号化",
+      "unlock": "同期データのロックを解除"
+    },
+    "errors": {
+      "authentication": "パスワードが誤っているか、サーバー側でアクセスが拒否されました",
+      "conflict": "リモートデータに競合があります",
+      "corrupted": "リモートデータが破損しています",
+      "data-too-large": "データサイズが上限を超えています（メモ 1 件 1 MiB、全メモ 8 MiB、スナップショット全体 10 MiB）。ローカルまたはリモートのデータを減らして再試行してください。",
+      "network": "サーバーに一時的に接続できません",
+      "permission-required": "この WebDAV サーバーへのアクセス権限を許可する必要があります",
+      "redirect-cross-origin": "サーバーが異なるオリジンへリダイレクトしたため同期を停止しました",
+      "redirect-insecure": "サーバーが HTTPS から HTTP へダウングレードしようとしたため同期を停止しました",
+      "redirect-required": "安全でない、または検証できないリダイレクトです。同一オリジンのリダイレクトおよび同一ホストの HTTP→HTTPS アップグレードのみ許可されます。最終的な WebDAV アドレスを直接入力することもできます。",
+      "server": "WebDAV サービスが一時的にエラーを返しました",
+      "storage-full": "WebDAV の容量が不足しています",
+      "timeout": "接続がタイムアウトしました",
+      "unknown": "同期に失敗しました。ステータスを確認して再試行してください。"
+    },
+    "experimental": {
+      "description": "この機能は現在テストおよび改善中です。上書きを防ぐため、有効にする前に「その他」設定から現在の設定をエクスポートしておくことをおすすめします。",
+      "title": "実験的機能"
+    },
+    "history": {
+      "back": "履歴一覧に戻る",
+      "current": "現在のローカル",
+      "noDifferences": "このバージョンは現在のローカルデータと同一です",
+      "preview": "差分を確認",
+      "reasons": {
+        "import": "インポート",
+        "initial": "初回バージョン",
+        "local-change": "ローカル変更",
+        "merge": "自動統合",
+        "repair": "破損修復",
+        "restore": "履歴から復元"
+      },
+      "restore": "新しいバージョンとして復元",
+      "restoreDescription": "確認した過去の内容を最新のバージョンとして送信します。プレビュー後にローカルまたはクラウドが変更された場合、処理は中断され再比較が必要になります。",
+      "restoreTitle": "確認した履歴バージョンを復元しますか？",
+      "restored": "履歴から新しい最新バージョンを作成しました",
+      "target": "履歴バージョン",
+      "title": "バージョン履歴",
+      "truncated": "最初の 200 件の差分のみ表示しています。復元前にはバージョン全体が検証されます。",
+      "wallpaperMissing": "この履歴の壁紙は保持されていないため、現在の壁紙が維持されます"
+    },
+    "lastSuccess": "最終同期：{{time}}",
+    "later": "あとで",
+    "legacy": {
+      "clearConfirm": "廃止されたブラウザ同期の残留データのみ消去します。現在の設定や新しい WebDAV 同期には影響しません。続行しますか？",
+      "description": "旧ブラウザ storage.sync の残留データです。WebDAV にはアップロードされません。",
+      "found": "残留データあり",
+      "title": "旧ブラウザ同期データ"
+    },
+    "management": {
+      "devices": "端末",
+      "history": "履歴",
+      "storage": "データ管理",
+      "summary": "履歴・端末・データ管理・暗号化",
+      "title": "同期管理"
+    },
+    "messages": {
+      "syncComplete": "同期チェックが完了しました"
+    },
+    "never": "まだ同期されていません",
+    "omissions": {
+      "aggregate-too-large": "選択したアイコンの合計サイズが 8 MB を超えています",
+      "item-too-large": "選択したアイコンが 2 MB を超えています",
+      "too-large": "壁紙 1 枚が 20 MB を超えています",
+      "unavailable": "選択したローカル画像を読み込めません",
+      "unsupported": "アニメーション画像と動画は同期されません"
+    },
+    "plaintext": "クライアント側暗号化オフ",
+    "refresh": "状態を更新",
+    "remoteDeleted": {
+      "action": "この端末の接続を消去",
+      "description": "接続先のクラウド同期データは削除されています。この端末の接続設定を消去してから再設定してください（クラウドファイルの読み取りや削除は行いません）。",
+      "title": "クラウド同期データが削除されました"
+    },
+    "repair": {
+      "action": "修復バージョンを作成",
+      "completed": "破損バージョンを隔離し、修復バージョンを作成しました",
+      "corrupted": "最新バージョンが破損しているため自動同期を停止しました",
+      "corruptedDescription": "まず元のファイルをダウンロードして控えを取り、現在のローカルデータかクラウド上の直前の正常バージョンを選択してください。",
+      "corruptionTitle": "破損データの修復",
+      "deleteEvidenceDescription": "まず新しい修復バージョンをアップロードして検証し、成功した場合のみダウンロード済みの破損バージョンをクラウドから削除します。",
+      "deleteEvidenceTitle": "修復成功後にクラウドの破損バージョンを削除しますか？",
+      "download": "破損した元ファイルをダウンロード",
+      "downloaded": "元ファイルをダウンロードしました",
+      "local": "現在のローカルデータを使用",
+      "missingPayload": "破損バージョンの本体が失われておりダウンロードできません。ローカルデータまたは直前の正常バージョンから修復できます。",
+      "previous": "クラウド上の直前の正常バージョンを使用",
+      "removeWallpapersAction": "壁紙の同期を停止してクラウド画像を整理",
+      "removeWallpapersCompleted": "壁紙の同期を停止し、未使用のクラウド画像を整理しました",
+      "removeWallpapersDescription": "壁紙を含まない新バージョンを発行したあと、保持バージョンから参照されなくなったクラウド画像を削除します。ローカルの壁紙は削除されません。",
+      "removeWallpapersTitle": "壁紙の同期を停止してクラウド画像を整理しますか？",
+      "retry": "再チェック",
+      "revision": "破損バージョン：{{id}}",
+      "same": "ローカルデータは直前の正常バージョンと同一のため、直前のバージョンを使って自動で修復バージョンを作成します。",
+      "size": "元ファイルサイズ：{{size}} バイト",
+      "wallpaperDescription": "容量超過または非対応の画像はスキップされます。同期範囲を見直すか小さい画像をお選びください（元画像は変更されません）。",
+      "wallpaperTitle": "一部の画像が同期されませんでした"
+    },
+    "resolve": "問題を解決",
+    "scope": {
+      "blockedTopSites": "非表示のよくアクセスするサイト",
+      "customSearchEngines": "カスタム検索エンジン",
+      "notes": "メモ",
+      "onlineWallpaperUrl": "オンライン壁紙 URL",
+      "onlineWallpaperUrlNote": "アクセストークンが含まれる場合があります。",
+      "settings": "基本設定",
+      "summary": "この端末にのみ適用されます。オフにしたカテゴリのリモートデータは保持され、再びオンにすると比較を再開します。",
+      "title": "同期範囲",
+      "uiPreferences": "言語とダークモード",
+      "userIcons": "カスタムリンクアイコン",
+      "userIconsNote": "カスタムのクイックリンクや検索エンジンアイコンなど。1 件あたり最大 2 MB、合計最大 8 MB。",
+      "wallpapers": "ローカル画像壁紙",
+      "wallpapersNote": "動画壁紙は対象外です。1 枚あたり最大 20 MB で、上限を超える画像はスキップされます。"
+    },
+    "setup": {
+      "advanced": "詳細設定",
+      "back": "戻る",
+      "compare": {
+        "conflicts": "{{count}} 件の競合を解決する必要があります",
+        "existing": "リモートに既存データがあります",
+        "existingTitle": "この端末とクラウドを比較",
+        "firstConnectionNote": "この端末とクラウドの両方にデータがあり、まだ共通の同期バージョンがありません。同期を有効にしたあと設定画面で個別に解決するか一括優先を選択すると、共通の基準が作成されます。",
+        "firstConnectionTitle": "初回接続：残すデータを選択",
+        "initialTitle": "初回アップロード内容の確認",
+        "safe": "ローカルとクラウドに競合はありません。安全に同期を開始できます。"
+      },
+      "confirm": {
+        "autoDevice": "詳細な OS バージョンを含まない匿名端末名が生成されます",
+        "description": "ここで確定するまで、クラウド上の同期データは作成・変更されません。",
+        "encrypted": "オン（パスワードを忘れると復旧不可）",
+        "plaintext": "オフ（デフォルト）",
+        "title": "最終確認"
+      },
+      "connected": "WebDAV 同期を有効にしました",
+      "connection": {
+        "deviceName": "端末名（任意）",
+        "deviceNamePlaceholder": "例：職場の PC",
+        "directory": "拡張機能専用ディレクトリ",
+        "password": "パスワードまたはアプリパスワード",
+        "proxyNote": "AList / OpenList などのゲートウェイをお使いの場合は、対象ストレージの WebDAV ポリシーを「ネイティブプロキシ（Native Proxy）」に設定してください（クロスオリジン 302 ダウンロードリダイレクトは非対応）。",
+        "remember": "このブラウザのプロファイルに保存し、バックグラウンド自動同期を許可する",
+        "rememberNote": "パスワードはアップロード・エクスポート・ログ出力されません。",
+        "sessionNote": "今回のセッションのみ有効です。ブラウザを閉じると消去され、バックグラウンド自動同期は利用できません。",
+        "title": "ネットワークストレージへ接続",
+        "url": "サーバー URL",
+        "username": "ユーザー名"
+      },
+      "encryption": {
+        "enable": "独立したパスワードで同期内容を暗号化する",
+        "password": "同期専用の暗号化パスワード（8 文字以上）"
+      },
+      "errors": {
+        "authentication": "パスワードが誤っているか、このアカウントのアクセスが拒否されました。ユーザー名・パスワード・アプリパスワードをご確認ください。",
+        "encryption": "この同期データは暗号化されています。詳細設定で正しい暗号化パスワードを入力してください。",
+        "foreign": "このディレクトリには Lemon New Tab 以外のデータが含まれています。空のディレクトリまたは正しい専用ディレクトリを指定してください。",
+        "format": "より新しいバージョンの拡張機能で作成された同期形式です。先に拡張機能を更新してください。",
+        "network": "リクエストを送信できませんでした。通常のタブでサーバー URL を開いてアドレスと HTTPS 証明書が有効か確認し、ネットワーク・プロキシ・リダイレクト設定も見直してください。",
+        "permission": "この WebDAV サーバーへのアクセス権限が許可されなかったため、接続は保存されませんでした。",
+        "unsupported": "サーバーが WebDAV ファイルの作成・読み取り・一覧取得・削除を正しく処理できません。"
+      },
+      "finish": "同期を有効にする",
+      "http": {
+        "accept": "同一ネットワーク内の第三者に LAN HTTP 通信を傍受される可能性があることを理解しています",
+        "localWarning": "これは LAN HTTP アドレスです。ログイン情報や暗号化されていない内容は、同じネットワーク上の第三者から閲覧される可能性があります。",
+        "publicUnsupported": "外部インターネットの HTTP WebDAV アドレスは非対応です。HTTPS または LAN アドレスを使用してください。"
+      },
+      "next": "次へ",
+      "scan": {
+        "empty": "ディレクトリは空です。新しい同期データを作成できます",
+        "emptyNote": "最終確認を行うまで LemonNewTab ディレクトリと最初のバージョンは作成されません。",
+        "existing": "既存の同期データが見つかりました",
+        "existingNote": "所有権マーカーとバージョン整合性を検証しました。次のステップでローカルデータと比較します。",
+        "remote-conflict": "リモートに複数のバージョン分岐があります",
+        "remoteConflictNote": "この端末で項目ごとに解決できます。接続後、すべての競合が解決されるまで同期は一時停止されます。",
+        "title": "リモートスキャン結果"
+      },
+      "scope": {
+        "description": "この端末にのみ適用されます。オフにしたカテゴリのリモートデータは保持され、再びオンにすると比較を再開します。",
+        "omittedResources": "上限超過または非対応の選択画像 {{count}} 件はスキップされます",
+        "required": "少なくとも 1 つの同期範囲を有効にしてください。",
+        "title": "同期範囲を選択"
+      },
+      "steps": {
+        "compare": "比較",
+        "confirm": "確認",
+        "connection": "接続",
+        "scan": "スキャン",
+        "scope": "範囲",
+        "test": "テスト"
+      },
+      "test": {
+        "action": "接続テスト",
+        "notTested": "未テスト",
+        "permissionNote": "テストをクリックすると、この WebDAV サーバーへのアクセスおよびリクエスト検証のための任意権限が求められます。前者は接続用、後者は接続の安全性を確認するために使用します。",
+        "retry": "再テスト",
+        "scanned": "サーバーに正常に接続しました。",
+        "success": "接続成功",
+        "title": "接続テストと権限の許可"
+      },
+      "title": "WebDAV 同期のセットアップ",
+      "wallpaper": {
+        "oversized": "{{count}} 枚の壁紙が 20 MB を超えているためスキップされます",
+        "summary": "動画壁紙を除く {{count}} 枚（合計 {{size}}）。1 枚あたり最大 20 MB で、上限を超える画像はスキップされます。"
+      }
+    },
+    "status": {
+      "authentication": "再ログインが必要です",
+      "conflict": "解決が必要な競合があります",
+      "corrupted": "リモートの最新バージョンが破損しています",
+      "dataTooLarge": "データが上限を超えています。削減して再試行してください",
+      "encryptionPassword": "暗号化パスワードが必要です",
+      "formatTooNew": "同期形式が新しいため、拡張機能を更新してください",
+      "noSelection": "同期項目が選択されていません",
+      "paused": "同期一時停止中",
+      "pending": "アップロード待ちの変更があります",
+      "permission": "サーバーアクセス権限の再許可が必要です",
+      "ready": "接続済み・初回チェック待機中",
+      "remoteDeleted": "クラウド同期データが削除されました",
+      "storageFull": "WebDAV の容量が不足しています",
+      "synced": "同期済み",
+      "unconfigured": "未設定",
+      "wallpaperSkipped": "基本データは同期済み（壁紙は未同期）"
+    },
+    "storage": {
+      "cleanMessage": "クラウド上に整理可能な孤立ファイルはありません。ストレージ状態は良好です。",
+      "cleanupAll": "すべて整理（{{size}}）",
+      "cleanupAllConfirm": "{{count}} 件の孤立ファイルを完全に削除し、約 {{size}} の空き容量を確保します。現在および履歴バージョンには影響しません。他の端末がアップロード中でないことを確認してください。",
+      "cleanupConfirmTitle": "孤立リソースを整理しますか？",
+      "cleanupNothing": "整理が必要な孤立ファイルはありません",
+      "cleanupOneConfirm": "この孤立ファイルを完全に削除し、約 {{size}} の空き容量を確保します。現在および履歴バージョンには影響しません。他の端末がアップロード中でないことを確認してください。",
+      "cleanupSuccess": "{{count}} 件の孤立ファイルを削除し、{{size}} を解放しました",
+      "current": "現在のデータ",
+      "currentBreakdown": "データ {{data}} · 壁紙 {{wallpapers}}",
+      "deleteItem": "この孤立ファイルを削除",
+      "fileCount": "計 {{count}} ファイル",
+      "history": "履歴バージョン",
+      "historyBreakdown": "データ {{data}} · 履歴専用の壁紙 {{wallpapers}}",
+      "kinds": {
+        "asset": "壁紙ファイル",
+        "device": "期限切れの端末記録",
+        "generation": "旧世代ディレクトリ",
+        "probe": "一時確認フォルダ",
+        "revision": "未完了バージョン"
+      },
+      "loadFailed": "クラウド使用量を読み込めませんでした",
+      "noOrphansShort": "整理不要",
+      "note": "孤立リソースは中断されたアップロード、旧世代ディレクトリ、履歴整理の残りなどから発生します。一部は 24 時間後に自動整理されますが、現在・履歴バージョンに影響せずにここで今すぐ解放することもできます。",
+      "orphanCount": "整理可能なファイル {{count}} 件",
+      "orphanSectionTitle": "整理可能な孤立リソース",
+      "orphans": "孤立リソース",
+      "recentTag": "24 時間以内",
+      "title": "データ管理",
+      "total": "クラウド総使用量",
+      "versionFileSummary": "{{versions}} バージョン · {{files}} ファイル"
+    },
+    "syncNow": "今すぐ同期",
+    "title": "WebDAV 同期"
+  },
+  "yiyan": {
+    "alwaysShow": "常に表示",
+    "borderRadius": "ひとこと背景の角丸",
+    "customLinesLabel": "カスタム内容",
+    "customLinesNote": "1 行につき 1 件として扱われます。行内で改行したい場合は「\\n」を使用してください。",
+    "customLinesPlaceholder": "1 行に 1 件、行内改行は \\n を使用",
+    "description": "検索バーの下にランダムな中国語の名言・ひとことを表示します。気になる方はお試しください（いつでもオフにできます）。",
+    "normalyShowTip": "オフにすると、検索バーにフォーカスしたときのみ表示されます。",
+    "provider": "提供元",
+    "providers": {
+      "custom": {
+        "name": "カスタム"
+      },
+      "hitokoto": {
+        "name": "Hitokoto.cn",
+        "note": "Hitokoto.cn は QPS（1 秒あたりのリクエスト数）制限が非常に厳格です。この拡張機能ではキャッシュを行っていますが、短時間に複数サイトからリクエストが重なると IP が一時的に制限される場合があります。"
+      },
+      "jinrishici": {
+        "name": "今日詩詞（中国詩詞）"
+      }
+    },
+    "shadow": "文字の影を表示",
+    "title": "ひとこと"
+  }
+}

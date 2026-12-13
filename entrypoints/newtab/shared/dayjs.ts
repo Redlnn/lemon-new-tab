@@ -6,7 +6,7 @@ import { getLang } from '@/shared/i18n'
 
 export { formatLunarDate } from './lunar'
 
-const dayjsLocales = import.meta.glob('/node_modules/dayjs/esm/locale/zh*.js', {
+const dayjsLocales = import.meta.glob('/node_modules/dayjs/esm/locale/{zh*,ja,tr}.js', {
   eager: false,
 }) as Record<string, () => Promise<{ default: ILocale }>>
 
@@ -17,20 +17,23 @@ export const dayjsLanguage = ref('')
 
 const changeLanguage = async (lng: string) => {
   const version = ++languageVersion
-  const language = lng.toLowerCase()
-  let mod: { default?: ILocale } | undefined
-  if (lng?.startsWith('zh')) {
-    const loader = dayjsLocales[`/node_modules/dayjs/esm/locale/${language}.js`]
-    const fallback = dayjsLocales['/node_modules/dayjs/esm/locale/zh-cn.js']
-    mod = await (loader || fallback)?.()
+  const normalized = lng.toLowerCase().replaceAll('_', '-')
+  const candidates = [normalized, normalized.split('-')[0]]
+  let loader: (() => Promise<{ default: ILocale }>) | undefined
+  for (const name of candidates) {
+    loader = dayjsLocales[`/node_modules/dayjs/esm/locale/${name}.js`]
+    if (loader) break
   }
+  if (!loader && normalized.startsWith('zh')) {
+    loader = dayjsLocales['/node_modules/dayjs/esm/locale/zh-cn.js']
+  }
+  const mod = await loader?.()
   if (version !== languageVersion) return
   const localeData = mod?.default
   if (localeData?.name) {
     dayjs.locale(localeData.name, localeData, true)
     dayjs.locale(localeData.name)
-  } else if (!lng?.startsWith('zh')) {
-    // 使用已加载语言时不再需要两次设置 locale
+  } else {
     dayjs.locale('en')
   }
   dayjsLanguage.value = lng

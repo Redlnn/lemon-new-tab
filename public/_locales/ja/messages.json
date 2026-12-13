@@ -1,0 +1,11 @@
+{
+  "action_title": {
+    "message": "現在のページをクイックリンクに追加"
+  },
+  "extension_description": {
+    "message": "高速検索、グループ対応クイックリンク、ブックマーク、壁紙、テーマ、WebDAV 同期を備えたローカル優先の新しいタブ拡張機能です。"
+  },
+  "extension_name": {
+    "message": "Lemon New Tab"
+  }
+}
