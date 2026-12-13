@@ -36,6 +36,7 @@ function notes(snapshot: SyncSnapshotV1): Notes {
 interface OrderReinsertionSpec {
   target: string[]
   source: readonly string[]
+  orderPath?: string
 }
 
 interface DeferredOrderInsertion {
@@ -45,13 +46,27 @@ interface DeferredOrderInsertion {
   insertedId: string
 }
 
+interface QuickLinkLocationChoice {
+  source: SyncSnapshotV1
+  location: string
+}
+
 export interface ConflictOrderTracker {
   deferred: DeferredOrderInsertion[]
   explicitPaths: Set<string>
+  removedOrderIds: Map<ConflictEntityDescriptor['kind'], Set<string>>
+  quickLinkLocations: Map<string, QuickLinkLocationChoice>
+  itemIndices: WeakMap<EntityValue[], Map<string, number>>
 }
 
 export function createConflictOrderTracker(): ConflictOrderTracker {
-  return { deferred: [], explicitPaths: new Set() }
+  return {
+    deferred: [],
+    explicitPaths: new Set(),
+    removedOrderIds: new Map(),
+    quickLinkLocations: new Map(),
+    itemIndices: new WeakMap(),
+  }
 }
 
 interface ConflictEntityDescriptor {
@@ -69,7 +84,7 @@ interface ConflictEntityDescriptor {
     target: SyncSnapshotV1,
     source: SyncSnapshotV1,
     sourceId: string,
-  ) => OrderReinsertionSpec & { orderPath?: string }
+  ) => OrderReinsertionSpec
 }
 
 function wallpaperDescriptor(variant: 'light' | 'dark'): ConflictEntityDescriptor {
@@ -104,27 +119,6 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
     target(snapshot) {
       const links = quickLinks(snapshot)
       return { items: links.items as unknown as EntityValue[], order: links.rootOrder }
-    },
-    resolveOrder(target, source, sourceId) {
-      const targetLinks = quickLinks(target)
-      const sourceLinks = quickLinks(source)
-      const sourceGroup = sourceLinks.groups.find((group) => group.itemIds.includes(sourceId))
-      if (!sourceGroup) {
-        return {
-          target: targetLinks.rootOrder,
-          source: sourceLinks.rootOrder,
-          orderPath: 'quickLinks.rootOrder',
-        }
-      }
-      const targetGroup = targetLinks.groups.find((group) => group.id === sourceGroup.id)
-      if (targetGroup) {
-        return {
-          target: targetGroup.itemIds,
-          source: sourceGroup.itemIds,
-          orderPath: `quickLinks.groups.${targetGroup.id}.itemIds`,
-        }
-      }
-      return { target: targetLinks.rootOrder, source: [] }
     },
   },
   {
@@ -286,12 +280,43 @@ export function applyConflictCandidate(
     /^notes\.items\.[^.]+$/.test(conflict.path)
   ) {
     applyEntity(target, source, conflict, value, localTracker)
+  } else if (conflict.path.startsWith('quickLinks.location.')) {
+    const id = conflict.path.slice('quickLinks.location.'.length)
+    localTracker.quickLinkLocations.set(id, {
+      source,
+      location: typeof value === 'string' && value !== 'root' ? value : 'root',
+    })
   } else {
     if (conflict.kind === 'order') localTracker.explicitPaths.add(conflict.path)
     applyPathValue(target, conflict.path, value, value !== undefined)
   }
   if (source.inlineImages) target.inlineImages = { ...target.inlineImages, ...source.inlineImages }
   if (!orderTracker) flushConflictOrders(target, localTracker)
+}
+
+function getItemIndexMap(
+  tracker: ConflictOrderTracker,
+  items: EntityValue[],
+): Map<string, number> {
+  let indexMap = tracker.itemIndices.get(items)
+  if (!indexMap) {
+    indexMap = new Map(items.map((item, index) => [item.id, index]))
+    tracker.itemIndices.set(items, indexMap)
+  }
+  return indexMap
+}
+
+function recordRemovedOrderId(
+  tracker: ConflictOrderTracker,
+  kind: ConflictEntityDescriptor['kind'],
+  id: string,
+): void {
+  let set = tracker.removedOrderIds.get(kind)
+  if (!set) {
+    set = new Set()
+    tracker.removedOrderIds.set(kind, set)
+  }
+  set.add(id)
 }
 
 function applyEntity(
@@ -303,8 +328,10 @@ function applyEntity(
 ): void {
   const { descriptor, rest: id } = requireEntityMatch(conflict.path)
   const destination = descriptor.target(target)
-  removeEntity(destination, target, descriptor, id)
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    removeEntity(destination, target, descriptor, id, orderTracker)
+    return
+  }
   const entity = structuredClone(value) as EntityValue
   if (descriptor.kind === 'quick-link-group') {
     const sourceGroup = quickLinks(source).groups.find((group) => group.id === id)
@@ -315,13 +342,21 @@ function applyEntity(
       const movedIds = new Set(itemIds)
       targetLinks.rootOrder = targetLinks.rootOrder.filter((item) => !movedIds.has(item))
       for (const group of targetLinks.groups) {
+        if (group.id === id) continue
         group.itemIds = group.itemIds.filter((item) => !movedIds.has(item))
       }
     }
     entity.itemIds = itemIds
   }
-  destination.items.push(entity)
-  if (descriptor.resolveOrder) {
+  const indexMap = getItemIndexMap(orderTracker, destination.items)
+  const existingIndex = indexMap.get(id)
+  if (existingIndex !== undefined) {
+    destination.items[existingIndex] = entity
+  } else {
+    indexMap.set(id, destination.items.length)
+    destination.items.push(entity)
+  }
+  if (descriptor.resolveOrder || descriptor.kind === 'quick-link') {
     orderTracker.deferred.push({ descriptor, source, sourceId: id, insertedId: id })
   }
 }
@@ -338,7 +373,8 @@ function keepBothEntities(
     throw new TypeError('Duplicate entity ID is invalid')
   const { descriptor, rest: originalId } = requireEntityMatch(conflict.path)
   const destination = descriptor.target(target)
-  if (destination.items.some((item) => item.id === duplicateId)) {
+  const indexMap = getItemIndexMap(orderTracker, destination.items)
+  if (indexMap.has(duplicateId)) {
     throw new TypeError('Duplicate entity ID already exists')
   }
   const localValue = conflict.local
@@ -349,15 +385,16 @@ function keepBothEntities(
     throw new TypeError('Conflict has no entity to duplicate')
   }
   if (conflict.kind === 'delete-vs-modify') {
-    removeEntity(destination, target, descriptor, originalId)
+    removeEntity(destination, target, descriptor, originalId, orderTracker)
   } else if (conflict.kind === 'field') {
     // 便签字段冲突已聚合为整个实体，保留本机原文并复制远端原文。
     applyEntity(target, local, conflict, localValue, orderTracker)
   }
   const duplicate = { ...(structuredClone(modified) as JsonObject), id: duplicateId } as EntityValue
+  getItemIndexMap(orderTracker, destination.items).set(duplicateId, destination.items.length)
   destination.items.push(duplicate)
   const source = duplicateRemote || !localValue ? remote : local
-  if (descriptor.resolveOrder) {
+  if (descriptor.resolveOrder || descriptor.kind === 'quick-link') {
     orderTracker.deferred.push({
       descriptor,
       source,
@@ -372,23 +409,23 @@ function removeEntity(
   snapshot: SyncSnapshotV1,
   descriptor: ConflictEntityDescriptor,
   id: string,
+  orderTracker: ConflictOrderTracker,
 ): void {
-  const index = target.items.findIndex((item) => item.id === id)
-  const links =
-    descriptor.kind === 'quick-link' || descriptor.kind === 'quick-link-group'
-      ? quickLinks(snapshot)
-      : undefined
+  const indexMap = getItemIndexMap(orderTracker, target.items)
+  const index = indexMap.get(id)
+  const links = descriptor.kind === 'quick-link-group' ? quickLinks(snapshot) : undefined
   const removedGroup =
-    descriptor.kind === 'quick-link-group'
-      ? links?.groups.find((group) => group.id === id)
+    descriptor.kind === 'quick-link-group' && index !== undefined
+      ? links?.groups[index]
       : undefined
-  if (index >= 0) target.items.splice(index, 1)
-  target.order.splice(0, target.order.length, ...target.order.filter((item) => item !== id))
-  if (descriptor.kind === 'quick-link') {
-    for (const group of links!.groups) {
-      group.itemIds = group.itemIds.filter((item) => item !== id)
-    }
-  } else if (descriptor.kind === 'quick-link-group' && removedGroup) {
+  if (index !== undefined) {
+    target.items.splice(index, 1)
+    orderTracker.itemIndices.delete(target.items)
+  }
+  if (descriptor.kind !== 'note') {
+    recordRemovedOrderId(orderTracker, descriptor.kind, id)
+  }
+  if (descriptor.kind === 'quick-link-group' && removedGroup) {
     const existingRoot = new Set(links!.rootOrder)
     for (const itemId of removedGroup.itemIds) {
       if (!existingRoot.has(itemId)) {
@@ -399,39 +436,202 @@ function removeEntity(
   }
 }
 
+function filterInPlace(items: string[], keep: (id: string) => boolean): void {
+  const filtered = items.filter(keep)
+  if (filtered.length !== items.length) items.splice(0, items.length, ...filtered)
+}
+
 export function flushConflictOrders(
   snapshot: SyncSnapshotV1,
   tracker: ConflictOrderTracker,
 ): void {
-  if (!tracker.deferred.length) return
-  const byTarget = new Map<
-    string[],
-    { explicit: boolean; entries: { source: readonly string[]; sourceId: string; insertedId: string }[] }
-  >()
-  for (const item of tracker.deferred) {
-    const resolved = item.descriptor.resolveOrder?.(snapshot, item.source, item.sourceId)
-    if (!resolved) continue
-    let group = byTarget.get(resolved.target)
+  if (
+    !tracker.deferred.length &&
+    !tracker.removedOrderIds.size &&
+    !tracker.quickLinkLocations.size
+  ) {
+    return
+  }
+
+  type InsertionEntry = { source: readonly string[]; sourceId: string; insertedId: string }
+  const byTarget = new Map<string[], { explicit: boolean; entries: InsertionEntry[] }>()
+  const addEntry = (spec: OrderReinsertionSpec, sourceId: string, insertedId: string) => {
+    let group = byTarget.get(spec.target)
     if (!group) {
       group = {
-        explicit: Boolean(resolved.orderPath && tracker.explicitPaths.has(resolved.orderPath)),
+        explicit: Boolean(spec.orderPath && tracker.explicitPaths.has(spec.orderPath)),
         entries: [],
       }
-      byTarget.set(resolved.target, group)
+      byTarget.set(spec.target, group)
     }
-    group.entries.push({
-      source: resolved.source,
-      sourceId: item.sourceId,
-      insertedId: item.insertedId,
-    })
+    group.entries.push({ source: spec.source, sourceId, insertedId })
+  }
+
+  // 每份来源快照仅建一次快捷方式归属和分组顺序索引，避免批量冲突下二次方扫描。
+  const sourceQuickLinkLocations = new Map<
+    SyncSnapshotV1,
+    Map<string, { groupId: string | null; order: readonly string[] }>
+  >()
+  const sourceQuickLinkGroupOrders = new Map<SyncSnapshotV1, Map<string, readonly string[]>>()
+  const getSourceQuickLinkMap = (source: SyncSnapshotV1) => {
+    let index = sourceQuickLinkLocations.get(source)
+    if (index) return index
+    index = new Map()
+    const links = source.quickLinks
+    if (links) {
+      for (const group of links.groups) {
+        for (const id of group.itemIds) {
+          index.set(id, { groupId: group.id, order: group.itemIds })
+        }
+      }
+      for (const id of links.rootOrder) {
+        if (!index.has(id)) index.set(id, { groupId: null, order: links.rootOrder })
+      }
+    }
+    sourceQuickLinkLocations.set(source, index)
+    return index
+  }
+  const getSourceGroupOrder = (source: SyncSnapshotV1, location: string): readonly string[] => {
+    const links = source.quickLinks
+    if (!links) return []
+    if (location === 'root') return links.rootOrder
+    let orders = sourceQuickLinkGroupOrders.get(source)
+    if (!orders) {
+      orders = new Map(links.groups.map((group) => [group.id, group.itemIds]))
+      sourceQuickLinkGroupOrders.set(source, orders)
+    }
+    return orders.get(location) ?? []
+  }
+
+  const targetLinks = snapshot.quickLinks
+  const targetGroupsById = new Map(targetLinks?.groups.map((group) => [group.id, group]) ?? [])
+  const existingIdsByKind = new Map<ConflictEntityDescriptor['kind'], Set<string>>()
+  const hasEntity = (descriptor: ConflictEntityDescriptor, id: string): boolean => {
+    let existing = existingIdsByKind.get(descriptor.kind)
+    if (!existing) {
+      existing = new Set(descriptor.readItems(snapshot)?.map((item) => item.id) ?? [])
+      existingIdsByKind.set(descriptor.kind, existing)
+    }
+    return existing.has(id)
+  }
+
+  const resolveExplicitQuickLinkOrder = (
+    choice: QuickLinkLocationChoice,
+  ): OrderReinsertionSpec => {
+    const links = quickLinks(snapshot)
+    if (choice.location !== 'root') {
+      const targetGroup = targetGroupsById.get(choice.location)
+      if (targetGroup) {
+        return {
+          target: targetGroup.itemIds,
+          source: getSourceGroupOrder(choice.source, choice.location),
+          orderPath: `quickLinks.groups.${targetGroup.id}.itemIds`,
+        }
+      }
+    }
+    return {
+      target: links.rootOrder,
+      source: choice.location === 'root' ? getSourceGroupOrder(choice.source, 'root') : [],
+      orderPath: 'quickLinks.rootOrder',
+    }
+  }
+
+  const resolveQuickLinkOrder = (
+    source: SyncSnapshotV1,
+    sourceId: string,
+    insertedId: string,
+  ): OrderReinsertionSpec => {
+    // 显式位置选择优先于内容来源，避免回填到内容来源分组造成双重归属。
+    const explicitChoice = tracker.quickLinkLocations.get(insertedId)
+    if (explicitChoice) return resolveExplicitQuickLinkOrder(explicitChoice)
+    const links = quickLinks(snapshot)
+    const sourceLocation = getSourceQuickLinkMap(source).get(sourceId)
+    if (!sourceLocation?.groupId) {
+      return {
+        target: links.rootOrder,
+        source: source.quickLinks?.rootOrder ?? [],
+        orderPath: 'quickLinks.rootOrder',
+      }
+    }
+    const targetGroup = targetGroupsById.get(sourceLocation.groupId)
+    if (targetGroup) {
+      return {
+        target: targetGroup.itemIds,
+        source: sourceLocation.order,
+        orderPath: `quickLinks.groups.${targetGroup.id}.itemIds`,
+      }
+    }
+    return { target: links.rootOrder, source: [], orderPath: 'quickLinks.rootOrder' }
+  }
+
+  const finalQuickLinkTarget = new Map<string, string[]>()
+  const scheduledQuickLinks = new Set<string>()
+
+  for (const item of tracker.deferred) {
+    if (!hasEntity(item.descriptor, item.insertedId)) continue
+    if (item.descriptor.kind === 'quick-link') {
+      if (scheduledQuickLinks.has(item.insertedId)) continue
+      scheduledQuickLinks.add(item.insertedId)
+      const resolved = resolveQuickLinkOrder(item.source, item.sourceId, item.insertedId)
+      finalQuickLinkTarget.set(item.insertedId, resolved.target)
+      addEntry(resolved, item.sourceId, item.insertedId)
+      continue
+    }
+    const resolved = item.descriptor.resolveOrder?.(snapshot, item.source, item.sourceId)
+    if (!resolved) continue
+    addEntry(resolved, item.sourceId, item.insertedId)
+  }
+
+  if (targetLinks && tracker.quickLinkLocations.size) {
+    const existingQuickLinks = new Set(targetLinks.items.map((item) => item.id))
+    for (const [id, choice] of tracker.quickLinkLocations) {
+      if (scheduledQuickLinks.has(id) || !existingQuickLinks.has(id)) continue
+      scheduledQuickLinks.add(id)
+      const resolved = resolveExplicitQuickLinkOrder(choice)
+      finalQuickLinkTarget.set(id, resolved.target)
+      addEntry(resolved, id, id)
+    }
+  }
+
+  // 按目标容器统一过滤已移除、已迁移和待重排的占位项，每个容器仅扫描一次。
+  const removedQuickLinks = tracker.removedOrderIds.get('quick-link')
+  if (targetLinks && (removedQuickLinks?.size || finalQuickLinkTarget.size)) {
+    const stripQuickLinkContainer = (container: string[], orderPath: string) => {
+      const isExplicit = tracker.explicitPaths.has(orderPath)
+      filterInPlace(container, (id) => {
+        const destination = finalQuickLinkTarget.get(id)
+        if (destination) return destination === container && isExplicit
+        return !removedQuickLinks?.has(id)
+      })
+    }
+    stripQuickLinkContainer(targetLinks.rootOrder, 'quickLinks.rootOrder')
+    for (const group of targetLinks.groups) {
+      stripQuickLinkContainer(group.itemIds, `quickLinks.groups.${group.id}.itemIds`)
+    }
+  }
+
+  const strippedTargets = new Set<string[]>()
+  if (targetLinks) {
+    strippedTargets.add(targetLinks.rootOrder)
+    for (const group of targetLinks.groups) strippedTargets.add(group.itemIds)
+  }
+  for (const descriptor of CONFLICT_ENTITY_DESCRIPTORS) {
+    if (descriptor.kind === 'quick-link' || descriptor.kind === 'note') continue
+    const removedIds = tracker.removedOrderIds.get(descriptor.kind)
+    if (!removedIds?.size) continue
+    const target = descriptor.target(snapshot).order
+    const group = byTarget.get(target)
+    const pendingIds =
+      group && !group.explicit ? new Set(group.entries.map((entry) => entry.insertedId)) : null
+    filterInPlace(target, (id) => !removedIds.has(id) && !pendingIds?.has(id))
+    strippedTargets.add(target)
   }
 
   for (const [target, { explicit, entries }] of byTarget) {
-    if (!explicit) {
+    if (!explicit && !strippedTargets.has(target)) {
       // 移除合并阶段为未决冲突实体临时补到末尾的占位项，避免相邻冲突互相错锚。
       const pendingIds = new Set(entries.map((entry) => entry.insertedId))
-      const cleaned = target.filter((id) => !pendingIds.has(id))
-      if (cleaned.length !== target.length) target.splice(0, target.length, ...cleaned)
+      filterInPlace(target, (id) => !pendingIds.has(id))
     }
     const targetPos = new Map(target.map((id, index) => [id, index]))
     const anchorsBySource = new Map<
@@ -481,8 +681,10 @@ export function flushConflictOrders(
       })
 
     const buckets = new Map<number, string[]>()
+    const inserted = new Set<string>()
     for (const { entry, anchors, sourceIndex } of ranked) {
-      if (targetPos.has(entry.insertedId)) continue
+      if (targetPos.has(entry.insertedId) || inserted.has(entry.insertedId)) continue
+      inserted.add(entry.insertedId)
       let slot = target.length
       if (sourceIndex >= 0) {
         const selfIndex =
@@ -493,8 +695,6 @@ export function flushConflictOrders(
           slot = anchors.prevAnchor[sourceIndex]! + 1
         } else if (anchors.nextAnchor[sourceIndex]! >= 0) {
           slot = anchors.nextAnchor[sourceIndex]!
-        } else if (sourceIndex === 0) {
-          slot = 0
         }
       }
       let bucket = buckets.get(slot)
@@ -528,10 +728,6 @@ function applyPathValue(
       return
     }
     applyEntityField(matched.descriptor.target(snapshot).items, matched.rest, value, present)
-    return
-  }
-  if (path.startsWith('quickLinks.location.')) {
-    moveQuickLink(snapshot, path.slice('quickLinks.location.'.length), present ? value : undefined)
     return
   }
   if (path === 'quickLinks.folderViewOrder') {
@@ -599,22 +795,6 @@ function applyQuickLinkGroupPath(
   } else {
     applyObjectPath(group as unknown as JsonObject, key.split('.'), value, present)
   }
-}
-
-function moveQuickLink(snapshot: SyncSnapshotV1, id: string, value: JsonValue | undefined): void {
-  const links = quickLinks(snapshot)
-  links.rootOrder = links.rootOrder.filter((item) => item !== id)
-  for (const group of links.groups) {
-    group.itemIds = group.itemIds.filter((item) => item !== id)
-  }
-  if (typeof value === 'string' && value !== 'root') {
-    const group = links.groups.find((candidate) => candidate.id === value)
-    if (group) {
-      group.itemIds.push(id)
-      return
-    }
-  }
-  links.rootOrder.push(id)
 }
 
 function applyObjectPath(
