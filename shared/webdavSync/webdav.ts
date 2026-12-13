@@ -1,5 +1,3 @@
-import { DOMParser, type Element } from '@xmldom/xmldom'
-
 import {
   canonicalJson,
   fatalUtf8Decoder,
@@ -28,6 +26,12 @@ import {
   validateCommitRecord,
   validateSyncRevision,
 } from './validation.ts'
+import {
+  findDirectChildren,
+  findFirstDirectChild,
+  parseXmlDocument,
+  type XmlElement,
+} from './xml.ts'
 
 const MAX_PROPFIND_BYTES = 5 * 1024 * 1024
 const MAX_PROPFIND_ENTRIES = 2048
@@ -232,36 +236,77 @@ async function readBoundedBytes(
   return result
 }
 
-function directText(element: Element | undefined): string | undefined {
-  const value = element?.textContent?.trim()
+function directText(element: XmlElement | undefined): string | undefined {
+  const value = element?.text.trim()
   return value || undefined
 }
 
-function firstDavElement(parent: Element, localName: string): Element | undefined {
+function isDavNamespace(namespaceUri: string): boolean {
+  return namespaceUri === 'DAV:' || namespaceUri === ''
+}
+
+function davChildren(parent: XmlElement, localName: string): XmlElement[] {
+  const dav = findDirectChildren(parent, localName, 'DAV:')
+  return dav.length > 0 ? dav : findDirectChildren(parent, localName, '')
+}
+
+function firstDavChild(parent: XmlElement, localName: string): XmlElement | undefined {
   return (
-    parent.getElementsByTagNameNS('DAV:', localName)[0] ??
-    parent.getElementsByTagNameNS('*', localName)[0]
+    findFirstDirectChild(parent, localName, 'DAV:') ??
+    findFirstDirectChild(parent, localName, '')
   )
 }
 
-function parseMultiStatusResponses(xml: string): Element[] {
-  let document: ReturnType<DOMParser['parseFromString']>
+function parseHttpStatusCode(statusText: string | undefined): number | undefined {
+  const match = statusText?.match(/^HTTP\/\d+(?:\.\d+)?\s+(\d{3})(?:\s|$)/)
+  return match ? Number(match[1]) : undefined
+}
+
+function decodeXmlBytes(bytes: Uint8Array, contentType: string | null): string {
+  let encoding: string | undefined
+  if (bytes.length >= 3 && bytes[0] === 0xef && bytes[1] === 0xbb && bytes[2] === 0xbf) {
+    encoding = 'utf-8'
+  } else if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    encoding = 'utf-16le'
+  } else if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    encoding = 'utf-16be'
+  } else {
+    const charsetMatch = contentType?.match(/;\s*charset\s*=\s*(?:"([^"]+)"|([^;\s]+))/i)
+    const declared = (charsetMatch?.[1] ?? charsetMatch?.[2])?.trim().toLowerCase()
+    if (declared === 'utf-16') {
+      encoding = bytes.length >= 2 && bytes[0] === 0x00 && bytes[1] === 0x3c ? 'utf-16be' : 'utf-16le'
+    } else if (declared) {
+      encoding = declared
+    } else if (bytes.length >= 2 && bytes[0] === 0x3c && bytes[1] === 0x00) {
+      encoding = 'utf-16le'
+    } else if (bytes.length >= 2 && bytes[0] === 0x00 && bytes[1] === 0x3c) {
+      encoding = 'utf-16be'
+    } else {
+      encoding = 'utf-8'
+    }
+  }
+
   try {
-    document = new DOMParser({
-      onError(level, message) {
-        if (level !== 'warning') throw new Error(message)
-      },
-    }).parseFromString(xml, 'application/xml')
+    if (encoding === 'utf-8' || encoding === 'utf8') {
+      return fatalUtf8Decoder.decode(bytes)
+    }
+    return new TextDecoder(encoding, { fatal: true }).decode(bytes)
   } catch {
     throw new WebDavError('invalid-response', 'WebDAV returned malformed XML')
   }
-  if (document.getElementsByTagName('parsererror').length > 0) {
+}
+
+function parseMultiStatusResponses(xml: string): XmlElement[] {
+  let root: XmlElement
+  try {
+    root = parseXmlDocument(xml)
+  } catch {
     throw new WebDavError('invalid-response', 'WebDAV returned malformed XML')
   }
-  if (document.documentElement?.localName !== 'multistatus') {
+  if (root.localName !== 'multistatus' || !isDavNamespace(root.namespaceUri)) {
     throw new WebDavError('invalid-response', 'WebDAV returned no multistatus document')
   }
-  const elements = Array.from(document.getElementsByTagNameNS('*', 'response'))
+  const elements = davChildren(root, 'response')
   if (elements.length > MAX_PROPFIND_ENTRIES) {
     throw new WebDavError('response-too-large', 'WebDAV directory contains too many entries')
   }
@@ -269,8 +314,25 @@ function parseMultiStatusResponses(xml: string): Element[] {
 }
 
 export function parseWebDavMultiStatus(xml: string, requestUrl: URL): WebDavEntry[] {
-  return parseMultiStatusResponses(xml).map((element) => {
-    const href = directText(firstDavElement(element, 'href'))
+  const entries: WebDavEntry[] = []
+  for (const element of parseMultiStatusResponses(xml)) {
+    // 资源级错误必须中断枚举，避免清理流程基于不完整的目录列表误删有效数据。
+    const resourceStatusEl = firstDavChild(element, 'status')
+    if (resourceStatusEl) {
+      const resourceStatus = parseHttpStatusCode(directText(resourceStatusEl))
+      if (resourceStatus === undefined) {
+        throw new WebDavError('invalid-response', 'WebDAV entry status is malformed')
+      }
+      // 只有整个 PROPFIND 请求返回 404 才能判定目录不存在。
+      if (resourceStatus === 404) {
+        throw new WebDavError('invalid-response', 'WebDAV directory listing is incomplete', 404)
+      }
+      if (resourceStatus < 200 || resourceStatus >= 300) {
+        throw statusError(resourceStatus)
+      }
+    }
+
+    const href = directText(firstDavChild(element, 'href'))
     if (!href) throw new WebDavError('invalid-response', 'WebDAV entry is missing its path')
     const entryUrl = new URL(href, requestUrl)
     if (entryUrl.origin !== requestUrl.origin) {
@@ -283,18 +345,78 @@ export function parseWebDavMultiStatus(xml: string, requestUrl: URL): WebDavEntr
     } catch {
       throw new WebDavError('invalid-response', 'WebDAV entry path is malformed')
     }
-    const resourceType = firstDavElement(element, 'resourcetype')
-    const collection = resourceType && firstDavElement(resourceType, 'collection')
-    const lengthText = directText(firstDavElement(element, 'getcontentlength'))
-    const contentLength = lengthText === undefined ? undefined : Number(lengthText)
-    return {
+
+    let isCollection = false
+    let contentLength: number | undefined
+    let lastModified: string | undefined
+
+    const propstats = davChildren(element, 'propstat')
+    let hasSuccessPropstat = false
+    let requiredPropError: number | undefined
+    let anyPropError: number | undefined
+
+    for (const propstat of propstats) {
+      const propStatus = parseHttpStatusCode(directText(firstDavChild(propstat, 'status')))
+      const prop = firstDavChild(propstat, 'prop')
+      if (propStatus === undefined || !prop) {
+        throw new WebDavError('invalid-response', 'WebDAV property result is incomplete')
+      }
+      if (propStatus < 200 || propStatus >= 300) {
+        if (propStatus !== 404) {
+          anyPropError ??= propStatus
+          if (
+            firstDavChild(prop, 'resourcetype') ||
+            firstDavChild(prop, 'getcontentlength') ||
+            firstDavChild(prop, 'getlastmodified')
+          ) {
+            requiredPropError ??= propStatus
+          }
+        } else if (firstDavChild(prop, 'resourcetype')) {
+          requiredPropError ??= 404
+        }
+        continue
+      }
+
+      hasSuccessPropstat = true
+
+      const resourceType = firstDavChild(prop, 'resourcetype')
+      if (resourceType && firstDavChild(resourceType, 'collection')) {
+        isCollection = true
+      }
+      if (contentLength === undefined) {
+        const lengthText = directText(firstDavChild(prop, 'getcontentlength'))
+        const parsed = lengthText === undefined ? undefined : Number(lengthText)
+        if (parsed !== undefined && Number.isFinite(parsed)) {
+          contentLength = parsed
+        }
+      }
+      if (lastModified === undefined) {
+        lastModified = directText(firstDavChild(prop, 'getlastmodified'))
+      }
+    }
+
+    if (propstats.length > 0) {
+      if (requiredPropError !== undefined) {
+        throw requiredPropError === 404
+          ? new WebDavError('invalid-response', 'WebDAV entry is missing required resource type')
+          : statusError(requiredPropError)
+      }
+      if (!hasSuccessPropstat) {
+        throw anyPropError !== undefined
+          ? statusError(anyPropError)
+          : new WebDavError('invalid-response', 'WebDAV entry properties could not be read')
+      }
+    }
+
+    entries.push({
       url: entryUrl.toString(),
       name,
-      isCollection: Boolean(collection),
-      lastModified: directText(firstDavElement(element, 'getlastmodified')),
-      ...(Number.isFinite(contentLength) ? { contentLength } : {}),
-    }
-  })
+      isCollection,
+      lastModified,
+      ...(contentLength !== undefined ? { contentLength } : {}),
+    })
+  }
+  return entries
 }
 
 export interface WebDavClientOptions {
@@ -357,25 +479,23 @@ export class WebDavClient {
       if (!(ignoreMissing && response.status === 404) && !response.ok)
         throw statusError(response.status)
       if (response.status === 207) {
-        let xml: string
         const bytes = await readBoundedBytes(response, MAX_PROPFIND_BYTES)
-        try {
-          xml = fatalUtf8Decoder.decode(bytes)
-        } catch {
-          throw new WebDavError('invalid-response', 'WebDAV returned malformed XML')
-        }
+        const xml = decodeXmlBytes(bytes, response.headers.get('content-type'))
         const entries = parseMultiStatusResponses(xml)
         if (!entries.length)
           throw new WebDavError('invalid-response', 'WebDAV deletion result is empty')
         for (const entry of entries) {
-          const status = directText(firstDavElement(entry, 'status'))
-          const match = status?.match(/^HTTP\/\d+(?:\.\d+)?\s+(\d{3})(?:\s|$)/)
-          if (!match)
+          const propstat = firstDavChild(entry, 'propstat')
+          const code =
+            parseHttpStatusCode(directText(firstDavChild(entry, 'status'))) ??
+            (propstat
+              ? parseHttpStatusCode(directText(firstDavChild(propstat, 'status')))
+              : undefined)
+          if (code === undefined)
             throw new WebDavError(
               'invalid-response',
               'WebDAV deletion result is missing its status',
             )
-          const code = Number(match[1])
           if (!(ignoreMissing && code === 404) && (code < 200 || code >= 300))
             throw statusError(code)
         }
@@ -419,7 +539,8 @@ export class WebDavClient {
       },
       async (response) => {
         if (response.status !== 207) throw statusError(response.status)
-        return fatalUtf8Decoder.decode(await readBoundedBytes(response, MAX_PROPFIND_BYTES))
+        const bytes = await readBoundedBytes(response, MAX_PROPFIND_BYTES)
+        return decodeXmlBytes(bytes, response.headers.get('content-type'))
       },
     )
     const entries = this.parseMultiStatus(xml, this.resolve(collectionPath))
