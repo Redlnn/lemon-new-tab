@@ -9,28 +9,13 @@ import { CLOCK_WEIGHT_VALUES } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
-import { dayjsLanguage, ensureLunarPlugin } from '@newtab/shared/dayjs'
+import { dayjsLanguage, formatLunarDate } from '@newtab/shared/dayjs'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
 
 const { t } = useTranslation('newtab')
 const settings = useSettingsStore()
-const lunarReady = ref(false)
 const showLunar = computed(
   () => settings.clock.showDate && settings.clock.showLunar && isChinese.value,
-)
-
-watch(
-  showLunar,
-  async (enabled) => {
-    if (!enabled || lunarReady.value) return
-    try {
-      await ensureLunarPlugin()
-      lunarReady.value = true
-    } catch (error) {
-      console.error('[clock] Failed to load lunar calendar:', error)
-    }
-  },
-  { immediate: true },
 )
 
 function customMeridiem(hours: number) {
@@ -89,7 +74,7 @@ const formattedDate = computed(() => {
   return {
     weekday: now.format('dddd'),
     date: now.format('LL'),
-    lunar: showLunar.value && lunarReady.value ? now.format('LMLD') : '',
+    lunar: showLunar.value ? formatLunarDate(currentDate.value) : '',
   }
 })
 
@@ -177,7 +162,7 @@ const dateStyle = computed(() => {
         {{ formattedDate.date }}
         {{ formattedDate.weekday }}
       </span>
-      <span v-if="showLunar && lunarReady">{{ ` ${formattedDate.lunar}` }}</span>
+      <span v-if="showLunar">{{ ` ${formattedDate.lunar}` }}</span>
     </div>
   </div>
 </template>

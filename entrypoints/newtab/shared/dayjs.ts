@@ -1,9 +1,10 @@
-import type { PluginFunc } from 'dayjs/esm'
 import dayjs from 'dayjs/esm'
 import localizedFormat from 'dayjs/esm/plugin/localizedFormat'
 import i18next from 'i18next'
 
 import { getLang } from '@/shared/i18n'
+
+export { formatLunarDate } from './lunar'
 
 const dayjsLocales = import.meta.glob('/node_modules/dayjs/esm/locale/zh*.js', {
   eager: false,
@@ -11,20 +12,8 @@ const dayjsLocales = import.meta.glob('/node_modules/dayjs/esm/locale/zh*.js', {
 
 dayjs.extend(localizedFormat)
 
-let lunarTask: Promise<void> | undefined
 let languageVersion = 0
 export const dayjsLanguage = ref('')
-
-export function ensureLunarPlugin(): Promise<void> {
-  return (lunarTask ??= import('dayjs-plugin-lunar')
-    .then(({ PluginLunar }) => {
-      dayjs.extend(PluginLunar as PluginFunc<{ traditional?: boolean }>)
-    })
-    .catch((error) => {
-      lunarTask = undefined
-      throw error
-    }))
-}
 
 const changeLanguage = async (lng: string) => {
   const version = ++languageVersion
