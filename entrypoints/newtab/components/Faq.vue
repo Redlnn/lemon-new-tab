@@ -117,6 +117,13 @@ function handleEmailClick() {
           </ol>
         </div>
       </div>
+      <div class="faq-item">
+        <div class="faq-item__title">{{ t('items.webdavProxy.title') }}</div>
+        <div class="markdown-body">
+          <p>{{ t('items.webdavProxy.content.reason') }}</p>
+          <p>{{ t('items.webdavProxy.content.solution') }}</p>
+        </div>
+      </div>
     </div>
   </base-dialog>
 </template>

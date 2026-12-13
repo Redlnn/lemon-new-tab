@@ -45,6 +45,13 @@
     "restoreQuickLinks": {
       "content": "移除任何快速連結後，可在彈出的通知中進行還原操作。",
       "title": "如何還原已刪除/預設快速連結"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "基於安全性政策，本擴充功能會拒絕 WebDAV 下載時的跨來源 302 重新導向。若使用 AList / OpenList 等雲端硬碟閘道並啟用了「302 重新導向」，可能會出現測試連線與列舉目錄成功，但拉取同步檔案失敗的情況。",
+        "solution": "請在 AList / OpenList 對應儲存空間的設定中，將「WebDAV 策略」切換為「本地代理（Native Proxy）」，讓檔案透過同一個 WebDAV 網域轉發即可正常同步。"
+      },
+      "title": "使用 AList / OpenList 等設定 WebDAV 同步時，連線成功但同步或下載失敗？"
     }
   },
   "subtitle": "希望能幫到你喵~",

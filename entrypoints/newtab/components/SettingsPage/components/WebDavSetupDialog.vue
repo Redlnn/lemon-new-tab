@@ -260,6 +260,7 @@ watch(
                   />
                 </el-form-item>
               </div>
+              <p class="setup-proxy-hint">{{ t('webdavSync.setup.connection.proxyNote') }}</p>
               <el-collapse class="setup-advanced">
                 <el-collapse-item name="advanced" :title="t('webdavSync.setup.advanced')">
                   <el-form-item :label="t('webdavSync.setup.connection.directory')">
@@ -611,6 +612,13 @@ watch(
     .el-collapse-item__content {
       padding-bottom: 0;
     }
+  }
+
+  .setup-proxy-hint {
+    margin: -4px 0 12px;
+    font-size: var(--el-font-size-extra-small);
+    line-height: 1.5;
+    color: var(--el-text-color-secondary);
   }
 
   .setup-note {

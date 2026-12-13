@@ -872,6 +872,7 @@
         "deviceNamePlaceholder": "Örneğin: Ofis bilgisayarı",
         "directory": "Uzantıya özel dizin",
         "password": "Parola veya uygulama parolası",
+        "proxyNote": "AList veya OpenList gibi bir ağ geçidi kullanıyorsanız WebDAV politikasını \"Yerel Proxy (Native Proxy)\" olarak ayarlayın (farklı kaynaklara 302 indirme yönlendirmeleri engellenir).",
         "remember": "Bu tarayıcı profilinde sakla ve arka planda otomatik eşitlemeye izin ver",
         "rememberNote": "Parola yüklenmez, dışa aktarılmaz veya günlüğe yazılmaz.",
         "sessionNote": "Yalnızca bu oturumda kullanılır; tarayıcı kapandığında temizlenir ve arka planda otomatik eşitleme kullanılamaz.",

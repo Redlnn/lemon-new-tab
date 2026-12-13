@@ -45,6 +45,13 @@
     "restoreQuickLinks": {
       "content": "移除任意快速导航链接后，在弹出的通知中操作即可恢复。",
       "title": "如何恢复已删除/默认快速导航链接"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "出于安全策略，本扩展拒绝 WebDAV 下载时的跨源 302 重定向。若使用 AList / OpenList 等网盘网关且启用了「302 重定向」，可能会出现测试连接和列举目录成功，但拉取同步文件失败的情况。",
+        "solution": "请在 AList / OpenList 对应存储的设置中，将「WebDAV 策略」切换为「本地代理（Native Proxy）」，让文件通过同一 WebDAV 域名转发即可正常同步。"
+      },
+      "title": "使用 AList / OpenList 等配置 WebDAV 同步时，连接成功但同步或下载失败？"
     }
   },
   "subtitle": "希望能帮到你喵~",

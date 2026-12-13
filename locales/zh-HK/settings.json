@@ -872,6 +872,7 @@
         "deviceNamePlaceholder": "例如：辦公室電腦",
         "directory": "擴充功能專屬目錄",
         "password": "密碼或應用程式密碼",
+        "proxyNote": "若使用 AList / OpenList 等網盤閘道，請將對應儲存的 WebDAV 策略設為「本地代理」（不支援跨來源 302 下載重定向）。",
         "remember": "保存在目前瀏覽器設定檔並允許背景自動同步",
         "rememberNote": "密碼不會上傳、匯出或寫入記錄。",
         "sessionNote": "僅限本次使用；關閉瀏覽器後清除，背景自動同步不可用。",

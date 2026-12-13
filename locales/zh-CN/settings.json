@@ -872,6 +872,7 @@
         "deviceNamePlaceholder": "例如：办公室电脑",
         "directory": "扩展专属目录",
         "password": "密码或应用专用密码",
+        "proxyNote": "若使用 AList / OpenList 等网盘网关，请将对应存储的 WebDAV 策略设为「本地代理」（不支持跨域 302 下载重定向）。",
         "remember": "保存在当前浏览器配置文件并允许后台自动同步",
         "rememberNote": "密码不会上传、导出或写入日志。",
         "sessionNote": "仅本次使用；关闭浏览器后清除，后台自动同步不可用。",

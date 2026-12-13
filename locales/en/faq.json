@@ -45,6 +45,13 @@
     "restoreQuickLinks": {
       "content": "After removing a Quick Links item, you can restore it from the notification that pops up.",
       "title": "How to restore deleted/default Quick Links items"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "For security reasons, this extension blocks cross-origin 302 redirects during WebDAV downloads. If you use a gateway such as AList or OpenList with 302 Redirect enabled, connection testing and directory listing may succeed while downloading sync files fails.",
+        "solution": "In your AList or OpenList storage settings, switch the WebDAV policy to \"Native Proxy\" so file downloads are served from the same WebDAV origin."
+      },
+      "title": "WebDAV connection succeeds with AList / OpenList, but syncing or downloading fails?"
     }
   },
   "subtitle": "Hope this helps~",

@@ -872,6 +872,7 @@
         "deviceNamePlaceholder": "For example: Office computer",
         "directory": "Extension-only directory",
         "password": "Password or app password",
+        "proxyNote": "If you use a gateway like AList or OpenList, set its WebDAV policy to \"Native Proxy\" (cross-origin 302 download redirects are blocked).",
         "remember": "Save in this browser profile and allow background sync",
         "rememberNote": "The password is never uploaded, exported, or logged.",
         "sessionNote": "This session only. It is cleared after the browser closes and background automatic sync is disabled.",

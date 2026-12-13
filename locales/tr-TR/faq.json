@@ -45,6 +45,13 @@
     "restoreQuickLinks": {
       "content": "Bir Hızlı Bağlantı öğesini kaldırdıktan sonra, açılan bildirimden geri yükleyebilirsiniz.",
       "title": "Silinen/varsayılan Hızlı Bağlantı öğeleri nasıl geri yüklenir?"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "Güvenlik nedeniyle bu uzantı WebDAV indirmeleri sırasında farklı kaynaklara yapılan 302 yönlendirmelerini engeller. AList veya OpenList gibi bir ağ geçidinde 302 Yönlendirme etkinse, bağlantı testi ve dizin listeleme başarılı olurken eşitleme dosyalarını indirme başarısız olabilir.",
+        "solution": "AList veya OpenList depolama ayarlarında WebDAV politikasını \"Yerel Proxy (Native Proxy)\" olarak değiştirerek dosyaların aynı WebDAV kaynağından iletilmesini sağlayın."
+      },
+      "title": "AList / OpenList ile WebDAV bağlantısı başarılı oluyor ancak eşitleme veya indirme başarısız mı oluyor?"
     }
   },
   "subtitle": "Umarım yardımcı olur~",
