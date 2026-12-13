@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "Keep either custom links or most visited enabled.",
     "border": "Show icon border",
     "fallbackToTitleInitial": "Show title initial when icon is unavailable",
     "fallbackToTitleInitialChromeTip": "In Chrome, this requires Icon Cache to be enabled.",

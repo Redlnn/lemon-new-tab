@@ -28,6 +28,9 @@ function handleUseScrollChange(enabled: boolean | string | number) {
 }
 
 const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))
+const hasCustomLinks = computed(
+  () => settings.quickLinks.grouping || settings.quickLinks.showCustomLinks,
+)
 </script>
 
 <template>
@@ -46,8 +49,17 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
           v-model="settings.quickLinks.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
-        <ShowCustomLinksSwitch v-model="settings.quickLinks.showCustomLinks" />
-        <SettingsSwitch v-model="settings.quickLinks.topSites" :label="t('quickLinks.topSites')" />
+        <ShowCustomLinksSwitch
+          v-model="settings.quickLinks.showCustomLinks"
+          :disabled="settings.quickLinks.showCustomLinks && !settings.quickLinks.topSites"
+          :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
+        />
+        <SettingsSwitch
+          v-model="settings.quickLinks.topSites"
+          :disabled="settings.quickLinks.topSites && !hasCustomLinks"
+          :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
+          :label="t('quickLinks.topSites')"
+        />
         <QuickLinksGroupingSettings />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">

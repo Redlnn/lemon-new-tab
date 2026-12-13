@@ -8,6 +8,13 @@ export function normalizeCurrentSettings(settings: CURRENT_CONFIG_SCHEMA): CURRE
     strict: false,
   }) as unknown as CURRENT_CONFIG_SCHEMA
   if (!current.dock.showCustomLinks && !current.dock.topSites) current.dock.launchpad.enabled = true
+  if (
+    !current.quickLinks.grouping &&
+    !current.quickLinks.showCustomLinks &&
+    !current.quickLinks.topSites
+  ) {
+    current.quickLinks.showCustomLinks = true
+  }
   if (!current.dock.enabled) current.dock.replaceQuickLinks = false
   if (current.dock.replaceQuickLinks) current.quickLinks.enabled = false
   const { bing } = current.background

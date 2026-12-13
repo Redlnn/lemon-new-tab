@@ -125,7 +125,7 @@
     },
     "onlineTips": {
       "a": "點擊套用或按 Enter 提交網址。",
-      "b": "圖片快取策略取決於瀏覽器，離線時可能無法展示",
+      "b": "圖片快取策略取決於瀏覽器，離線時可能無法顯示",
       "c": "背景圖片載入前會短暫出現白畫面，時間長短視乎你的網絡速度"
     },
     "parallax": "牆紙視差效果",
@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "自訂連結與最常瀏覽網站需至少開啟一項",
     "border": "顯示圖示邊框",
     "fallbackToTitleInitial": "圖示不可用時顯示標題首字元",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",

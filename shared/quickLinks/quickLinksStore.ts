@@ -353,10 +353,10 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
           (value) =>
             enabled === undefined
               ? value
-              : {
+              : normalizeCurrentSettings({
                   ...value,
                   quickLinks: { ...value.quickLinks, grouping: enabled },
-                },
+                }),
         )
         const target = settingsCommit.value.quickLinks.grouping
         const linksCommit = writer.prepareCommit(storedLinks, (value) =>

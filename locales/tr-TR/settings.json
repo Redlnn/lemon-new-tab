@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "Özel bağlantılar veya en çok ziyaret edilenlerden en az biri açık olmalıdır.",
     "border": "Simge kenarlığını göster",
     "fallbackToTitleInitial": "Simge kullanılamadığında başlığın ilk harfini göster",
     "fallbackToTitleInitialChromeTip": "Chrome'da bunun çalışması için Simge Önbelleği seçeneğinin etkinleştirilmesi gerekir.",

@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "カスタムリンクとよくアクセスするサイトは、少なくとも一方をオンにしておく必要があります",
     "border": "アイコンの枠線を表示",
     "fallbackToTitleInitial": "アイコン未取得時はタイトルの頭文字を表示",
     "fallbackToTitleInitialChromeTip": "Chrome では「アイコンキャッシュ」を有効にする必要があります。",

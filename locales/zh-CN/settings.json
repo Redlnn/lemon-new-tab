@@ -274,9 +274,9 @@
   "dock": {
     "actionBtnNote": "开启 Dock 后，功能按钮只能放在顶部（可在「布局」中选择左/右）",
     "borderRadius": "圆角",
-    "displayGroup": "展开展示的分组",
+    "displayGroup": "展开显示的分组",
     "emptyGroup": "此分组暂无链接",
-    "folderCount": "展示的文件夹数量",
+    "folderCount": "显示的文件夹数量",
     "launchpad": {
       "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
       "rightClickDisabledNote": "已启用右键背景打开书签栏，请先将其关闭。",
@@ -289,8 +289,8 @@
     "replaceQuickLinks": "使用Dock代替快速导航",
     "replaceQuickLinksLayoutTip": "也可以在布局设置中适当增大距顶部距离，让页面布局更从容。",
     "replaceQuickLinksTip": "可以试试在搜索设置中开启“{{option}}”，让布局更舒展。",
-    "showOtherGroups": "以文件夹形式展示其余分组",
-    "showOtherGroupsDisabledTip": "未选择展开展示的分组时，其余分组将始终以文件夹形式展示",
+    "showOtherGroups": "以文件夹形式显示其余分组",
+    "showOtherGroupsDisabledTip": "未选择展开显示的分组时，其余分组将始终以文件夹形式显示",
     "title": "Dock"
   },
   "layout": {
@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "自定义链接与最常访问需至少开启一项",
     "border": "显示图标边框",
     "fallbackToTitleInitial": "图标不可用时显示标题首字符",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需要先开启「图标缓存」才会生效。",
@@ -514,7 +515,7 @@
     "title": "快速导航",
     "titleExtraWidth": "标题扩展宽度",
     "titleWhiteInLight": "浅色模式下使用白色文字",
-    "topSites": "展示最常访问",
+    "topSites": "显示最常访问",
     "topSitesFolder": "将最常访问的网站放入文件夹"
   },
   "search": {

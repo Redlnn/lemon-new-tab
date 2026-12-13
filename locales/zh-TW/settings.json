@@ -474,6 +474,7 @@
     }
   },
   "quickLinks": {
+    "atLeastOneSourceTip": "自訂連結與最常造訪需至少啟用一項",
     "border": "顯示圖示邊框",
     "fallbackToTitleInitial": "圖示不可用時顯示標題首字元",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",
