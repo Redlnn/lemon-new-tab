@@ -6,7 +6,7 @@
 
 Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
 
-## 4.3.0 (Unreleased)
+## 4.3.0 (Dec 13, 2026)
 
 ### New Features✨
 
