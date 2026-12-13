@@ -24,6 +24,14 @@ export const MeadowCharacter = {
 } as const
 export type MeadowCharacter = (typeof MeadowCharacter)[keyof typeof MeadowCharacter]
 
+export const MonetScheme = {
+  TonalSpot: 'tonal-spot',
+  Neutral: 'neutral',
+  Vibrant: 'vibrant',
+  Expressive: 'expressive',
+} as const
+export type MonetScheme = (typeof MonetScheme)[keyof typeof MonetScheme]
+
 export function isDynamicBgType(type: BgType): type is DynamicBgType {
   return (DYNAMIC_BG_TYPES as readonly BgType[]).includes(type)
 }

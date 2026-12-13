@@ -609,7 +609,14 @@
         "title": "启用壁纸缓存？"
       },
       "desc": "源自 Material Design 3，从壁纸中提取主题色。仅支持图片背景，搭配「全局色彩」可获得最佳视觉效果。",
-      "label": "动态主题色（莫奈取色）"
+      "label": "动态主题色（莫奈取色）",
+      "scheme": {
+        "expressive": "表现（Expressive）",
+        "label": "配色方案",
+        "neutral": "中性（Neutral）",
+        "tonalSpot": "柔和（Tonal Spot）",
+        "vibrant": "鲜艳（Vibrant）"
+      }
     },
     "primaryColor": "主题色",
     "title": "主题"

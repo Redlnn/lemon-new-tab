@@ -1,4 +1,11 @@
-import { BgType, ClockWeight, DrawerDirection, MeadowCharacter, SortMode } from '../enums.ts'
+import {
+  BgType,
+  ClockWeight,
+  DrawerDirection,
+  MeadowCharacter,
+  MonetScheme,
+  SortMode,
+} from '../enums.ts'
 import { BUILT_IN_SEARCH_ENGINE_KEYS } from '../searchEngines.ts'
 import { SEARCH_SUGGESTION_PROVIDER_IDS } from '../searchSuggestionProviders.ts'
 
@@ -9,6 +16,7 @@ export const defaultSettings = {
     primaryColor: '#f5b800',
     colorfulMode: false,
     monetColor: false,
+    monetScheme: MonetScheme.TonalSpot,
     idleHide: false,
     keepClockVisibleOnIdle: false,
   },

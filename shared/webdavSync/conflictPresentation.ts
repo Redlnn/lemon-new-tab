@@ -31,6 +31,7 @@ export interface SyncConflictPresentation {
 const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'theme.colorfulMode': 'theme.colorful.label',
   'theme.monetColor': 'theme.monet.label',
+  'theme.monetScheme': 'theme.monet.scheme.label',
   'clock.colorfulNum': 'clock.colorful',
   'clock.size': 'clock.size.title',
   'clock.weight.time': 'clock.weight.title',
@@ -357,6 +358,7 @@ function displayValue(
     return t('webdavSync.conflicts.values.settingCount', { count: leafCount(value) })
   if (conflict.path === 'ui.language') return displayLanguage(value)
   if (conflict.path === 'ui.colorMode') return displayColorMode(value, t)
+  if (conflict.path === 'settings.theme.monetScheme') return displayMonetScheme(value, t)
   if (conflict.path === 'settings.background.bgType') return displayBackgroundType(value, t)
   if (typeof value === 'boolean')
     return t(value ? 'webdavSync.conflicts.values.enabled' : 'webdavSync.conflicts.values.disabled')
@@ -471,6 +473,16 @@ function displayColorMode(value: JsonValue, t: ConflictTranslator): string {
     auto: 'theme.mode.system',
     dark: 'theme.mode.alwaysOn',
     light: 'theme.mode.alwaysOff',
+  }
+  return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
+}
+
+function displayMonetScheme(value: JsonValue, t: ConflictTranslator): string {
+  const keys: Record<string, string> = {
+    'tonal-spot': 'theme.monet.scheme.tonalSpot',
+    neutral: 'theme.monet.scheme.neutral',
+    vibrant: 'theme.monet.scheme.vibrant',
+    expressive: 'theme.monet.scheme.expressive',
   }
   return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
 }

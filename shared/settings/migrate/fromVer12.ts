@@ -50,6 +50,10 @@ export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 
   return {
     ...(migrated as unknown as SettingsSchemaV13),
     version: 13,
+    theme: {
+      monetScheme: defaultSettings.theme.monetScheme,
+      ...old.theme,
+    },
     quickLinks: {
       folderView: defaultSettings.quickLinks.folderView,
       topSitesFolder: defaultSettings.quickLinks.topSitesFolder,

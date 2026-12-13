@@ -430,7 +430,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
   backgroundLoads++
   try {
     const requestVersion = ++backgroundRequestVersion
-    invalidateMonet()
+    if (!isDynamicBgType(type)) invalidateMonet()
 
     let source: BackgroundSource | undefined
     try {
@@ -454,6 +454,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
       hasDisplayedBackground = true
       activeMonetSourceKey.value = source.sourceKey
       if (source.url !== lastBlobUrl.value) revokeDiscardedSource(source)
+      if (!isDynamicBgType(type) && source.url && imageRef.value?.complete) onImgLoaded()
       return
     }
 

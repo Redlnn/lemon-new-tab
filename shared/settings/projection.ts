@@ -1,4 +1,11 @@
-import { BgType, ClockWeight, DrawerDirection, MeadowCharacter, SortMode } from '../enums.ts'
+import {
+  BgType,
+  ClockWeight,
+  DrawerDirection,
+  MeadowCharacter,
+  MonetScheme,
+  SortMode,
+} from '../enums.ts'
 import { isPlainRecord } from '../json.ts'
 import { isBuiltInSearchEngineKey, normalizeBuiltInSearchEngineOrder } from '../searchEngines.ts'
 import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
@@ -41,6 +48,7 @@ const LOCAL_PATHS = new Set([
   'bookmark.drawerWidth',
 ])
 const ENUMS: Record<string, readonly unknown[]> = {
+  'theme.monetScheme': Object.values(MonetScheme),
   'background.bgType': Object.values(BgType),
   'background.meadow.character': Object.values(MeadowCharacter),
   'background.bing.resolution': ['1080p', 'uhd'],

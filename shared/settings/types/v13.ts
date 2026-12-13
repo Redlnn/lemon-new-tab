@@ -1,12 +1,15 @@
-import type { MeadowCharacter } from '../../enums.ts'
+import type { MeadowCharacter, MonetScheme } from '../../enums.ts'
 
 import type { SettingsSchemaV12 } from './v12'
 
 export interface SettingsSchemaV13 extends Omit<
   SettingsSchemaV12,
-  'version' | 'quickLinks' | 'dock' | 'background'
+  'version' | 'theme' | 'quickLinks' | 'dock' | 'background'
 > {
   version: 13
+  theme: SettingsSchemaV12['theme'] & {
+    monetScheme: MonetScheme
+  }
   quickLinks: SettingsSchemaV12['quickLinks'] & {
     folderView: boolean
     topSitesFolder: boolean

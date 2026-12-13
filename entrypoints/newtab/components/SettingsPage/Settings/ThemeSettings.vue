@@ -6,7 +6,7 @@ import LightModeRound from '~icons/ic/round-light-mode'
 
 import { browser } from 'wxt/browser'
 
-import { BgType, isDynamicBgType } from '@/shared/enums'
+import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 
 import {
@@ -30,6 +30,13 @@ const colorModes = [
   { value: 'auto', icon: ComputerRound, label: 'theme.mode.system' },
   { value: 'dark', icon: DarkModeRound, label: 'theme.mode.alwaysOn' },
   { value: 'light', icon: LightModeRound, label: 'theme.mode.alwaysOff' },
+] as const
+
+const monetSchemes = [
+  { value: MonetScheme.TonalSpot, labelKey: 'theme.monet.scheme.tonalSpot' },
+  { value: MonetScheme.Neutral, labelKey: 'theme.monet.scheme.neutral' },
+  { value: MonetScheme.Vibrant, labelKey: 'theme.monet.scheme.vibrant' },
+  { value: MonetScheme.Expressive, labelKey: 'theme.monet.scheme.expressive' },
 ] as const
 
 const predefineColorsMapClassic = [
@@ -123,6 +130,10 @@ const beforeMonetChange = async () => {
   return res
 }
 
+const onMonetChange = (enabled: string | number | boolean) => {
+  if (enabled) settings.theme.colorfulMode = true
+}
+
 const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))
 </script>
 
@@ -168,8 +179,28 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
           v-model="settings.theme.monetColor"
           :disabled="settings.background.bgType === BgType.None"
           :before-change="beforeMonetChange"
+          @change="onMonetChange"
         />
         <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
+      </div>
+      <div v-if="settings.theme.monetColor" class="settings__item settings__item--horizontal">
+        <div class="settings__label">
+          {{ t('theme.monet.scheme.label') }}
+        </div>
+        <el-select
+          v-model="settings.theme.monetScheme"
+          style="width: 183px"
+          popper-class="settings-item-popper"
+          :show-arrow="false"
+          fit-input-width
+        >
+          <el-option
+            v-for="item in monetSchemes"
+            :key="item.value"
+            :label="t(item.labelKey)"
+            :value="item.value"
+          />
+        </el-select>
       </div>
       <div class="settings__item settings__item--horizontal">
         <div

@@ -1,14 +1,15 @@
+import { MonetScheme } from '@/shared/enums'
 import { createExtensionWorker } from '@/shared/worker'
 
 import monetWorkerUrl from './monet.worker?worker&url'
+import type { MonetExtractionResult } from './monetScheme'
 
 let worker: Worker | null = null
 let msgId = 0
-type MonetPalette = { cssLight: Record<string, string>; cssDark: Record<string, string> }
 const pending = new Map<
   number,
   {
-    resolve: (colors: MonetPalette) => void
+    resolve: (colors: MonetExtractionResult) => void
     reject: (error: Error) => void
     timer: ReturnType<typeof setTimeout>
   }
@@ -36,12 +37,12 @@ function getWorker() {
   if (!worker) {
     worker = createExtensionWorker(monetWorkerUrl)
     worker.onmessage = (e) => {
-      const { id, cssLight, cssDark, error } = e.data
+      const { id, cssLight, cssDark, sourceColor, error } = e.data
       const request = takeRequest(id)
       if (error) {
         request?.reject(error instanceof Error ? error : new Error(String(error)))
       } else {
-        request?.resolve({ cssLight, cssDark })
+        request?.resolve({ cssLight, cssDark, sourceColor })
       }
     }
     worker.onerror = (e) => {
@@ -101,10 +102,30 @@ async function prepareBitmap(image: HTMLImageElement, cropCenter = false): Promi
   })
 }
 
+export function generateMonetColors(
+  sourceColor: number | string,
+  scheme: MonetScheme = MonetScheme.TonalSpot,
+): Promise<MonetExtractionResult> {
+  const id = msgId++
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(
+      () => disposeMonetWorker(new Error('Monet generation timed out')),
+      10_000,
+    )
+    pending.set(id, { resolve, reject, timer })
+    try {
+      getWorker().postMessage({ id, type: 'source', sourceColor, scheme })
+    } catch (error) {
+      takeRequest(id)?.reject(error instanceof Error ? error : new Error(String(error)))
+    }
+  })
+}
+
 export function extractMonetColors(
   image: HTMLImageElement,
+  scheme: MonetScheme = MonetScheme.TonalSpot,
   cropCenter = false,
-): Promise<MonetPalette> {
+): Promise<MonetExtractionResult> {
   const id = msgId++
   return new Promise((resolve, reject) => {
     const timer = setTimeout(
@@ -121,7 +142,14 @@ export function extractMonetColors(
         }
         try {
           getWorker().postMessage(
-            { id, imageBitmap: bitmap, width: bitmap.width, height: bitmap.height },
+            {
+              id,
+              type: 'image',
+              imageBitmap: bitmap,
+              width: bitmap.width,
+              height: bitmap.height,
+              scheme,
+            },
             [bitmap],
           )
         } catch (error) {

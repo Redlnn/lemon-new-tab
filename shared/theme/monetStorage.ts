@@ -1,12 +1,29 @@
 import { storage } from '#imports'
 
+import type { MonetScheme } from '@/shared/enums'
+
 import { getOrCreateStyleElement } from './utils'
+
+export const MONET_SPEC_VERSION = '2025' as const
+export const MONET_PALETTE_VERSION = 2 as const
 
 export interface MonetColors {
   cssLight: Record<string, string>
   cssDark: Record<string, string>
   timestamp: number
   sourceKey?: string
+  sourceColor?: number
+  scheme?: MonetScheme
+  specVersion?: typeof MONET_SPEC_VERSION
+  paletteVersion?: number
+}
+
+export interface MonetColorsMeta {
+  sourceKey?: string
+  sourceColor?: number
+  scheme?: MonetScheme
+  specVersion?: typeof MONET_SPEC_VERSION
+  paletteVersion?: number
 }
 
 // 使用 wxt storage 存储莫奈颜色
@@ -20,13 +37,13 @@ const monetColorsStorage = storage.defineItem<MonetColors | null>('local:monetCo
 export async function saveMonetColors(
   cssLight: Record<string, string>,
   cssDark: Record<string, string>,
-  sourceKey?: string,
+  meta: MonetColorsMeta = {},
 ) {
   await monetColorsStorage.setValue({
     cssLight,
     cssDark,
     timestamp: Date.now(),
-    sourceKey,
+    ...meta,
   })
 }
 
@@ -61,5 +78,5 @@ export function applyStoredMonetColors(colors: MonetColors | null) {
     return result
   }
 
-  styleTag.textContent = `html.monet{${toCssText(colors.cssLight)}}html.dark.monet{${toCssText(colors.cssDark)}}`
+  styleTag.textContent = `html.monet,html.light.monet{${toCssText(colors.cssLight)}}html.dark.monet{${toCssText(colors.cssDark)}}`
 }
