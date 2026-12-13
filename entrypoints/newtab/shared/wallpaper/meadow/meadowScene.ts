@@ -88,7 +88,6 @@ const CLOUD_R = 95
 const SKY_CLOUD_BASE_SIZE = 72
 const SKY_CLOUD_RM = CLOUD_R * 0.62
 const SKY_CLOUD_GB = 90
-const SKY_CLOUD_REBUILD_STEP = 4
 const MASS_CLOUD_LAYERS: readonly CloudLayer[] = [
   // 大圆：圆心在云团里，越靠云边越小
   {
@@ -540,6 +539,14 @@ void main() {
     let flowT = 0
     let nextSkyCloudSeed = 100
     let curSkyCloudSize: number | null = null
+    let skySizeFrom = SKY_CLOUD_BASE_SIZE
+    let skySizeTo = SKY_CLOUD_BASE_SIZE
+    let skySizeT0 = -1e9
+    const parentBuckets: number[][] = []
+    let parentGrid = new Int32Array(256)
+    const flatBody = new Float64Array(64)
+    const flatCores = new Float64Array(64)
+    const rowXPair: [number, number] = [0, 0]
 
     const fillCloudCircles = ({
       bounds,
@@ -548,66 +555,114 @@ void main() {
       seedOffset = 0,
       coreInset,
       coreCircles,
+      coreCount = 0,
+      rowXBounds,
+      out = [],
     }: {
       bounds: { x0: number; x1: number; y0: number; y1: number }
-      sampleCi: (x: number, y: number) => number
+      sampleCi: (x: number, y: number, minCi: number) => number
       layers: readonly CloudLayer[]
       seedOffset?: number
       coreInset?: number
-      coreCircles?: readonly Circle[]
+      coreCircles?: Float64Array
+      coreCount?: number
+      rowXBounds?: (yMin: number, yMax: number) => readonly [number, number] | null
+      out?: number[]
     }) => {
-      const list: number[] = []
+      out.length = 0
       const pMinX = Math.floor((bounds.x0 - CLOUD_R) / CLOUD_R) - 1
       const pMaxX = Math.floor((bounds.x1 + CLOUD_R) / CLOUD_R) + 1
       const pMinY = Math.floor((bounds.y0 - CLOUD_R) / CLOUD_R) - 1
       const pMaxY = Math.floor((bounds.y1 + CLOUD_R) / CLOUD_R) + 1
       const pCols = pMaxX - pMinX + 1
       const pRows = pMaxY - pMinY + 1
-      const parents = Array.from<number[] | undefined>({ length: pCols * pRows })
+      const gridLen = pCols * pRows
+      if (parentGrid.length < gridLen) parentGrid = new Int32Array(gridLen)
+      parentGrid.fill(-1, 0, gridLen)
+      let usedBuckets = 0
       const recordParent = (x: number, y: number, r: number) => {
         const idx = (Math.floor(y / CLOUD_R) - pMinY) * pCols + (Math.floor(x / CLOUD_R) - pMinX)
-        let bucket = parents[idx]
-        if (!bucket) {
-          bucket = []
-          parents[idx] = bucket
+        let bucketIndex = parentGrid[idx]!
+        if (bucketIndex < 0) {
+          bucketIndex = usedBuckets++
+          parentGrid[idx] = bucketIndex
+          let bucket = parentBuckets[bucketIndex]
+          if (!bucket) {
+            bucket = []
+            parentBuckets[bucketIndex] = bucket
+          } else {
+            bucket.length = 0
+          }
+          bucket.push(x, y, r)
+        } else {
+          parentBuckets[bucketIndex]!.push(x, y, r)
         }
-        bucket.push(x, y, r)
       }
-      if (coreCircles) {
-        for (const [x, y, r, ph] of coreCircles) list.push(x, y, r, ph)
+      const coreLen = coreCircles ? coreCount * 4 : 0
+      if (coreCircles && coreLen > 0) {
+        for (let i = 0; i < coreLen; i++) out.push(coreCircles[i]!)
       }
-      for (const spec of layers) {
+      for (let li = 0; li < layers.length; li++) {
+        const spec = layers[li]!
         const G = spec.grid
-        const gx0 = Math.floor((bounds.x0 - G) / G),
-          gx1 = Math.ceil((bounds.x1 + G) / G)
-        const gy0 = Math.floor((bounds.y0 - G) / G),
-          gy1 = Math.ceil((bounds.y1 + G) / G)
-        for (let gy = gy0; gy <= gy1; gy++)
+        const invG = 1 / G
+        const key0 = seedOffset + spec.key
+        const key1 = key0 + 1
+        const key2 = key0 + 2
+        const key3 = key0 + 3
+        const sizeMin = spec.size[0]
+        const sizeSpan = spec.size[1] - sizeMin
+        const minCi = spec.minCi
+        const attach = spec.attach
+        const rec = spec.recordParent
+        const band = spec.band
+        const fullGx0 = Math.floor((bounds.x0 - G) * invG),
+          fullGx1 = Math.ceil((bounds.x1 + G) * invG)
+        const gy0 = Math.floor((bounds.y0 - G) * invG),
+          gy1 = Math.ceil((bounds.y1 + G) * invG)
+        for (let gy = gy0; gy <= gy1; gy++) {
+          let gx0 = fullGx0,
+            gx1 = fullGx1
+          if (rowXBounds) {
+            const span = rowXBounds((gy + 0.1) * G, (gy + 0.9) * G)
+            if (!span) continue
+            const rowGx0 = Math.floor(span[0] * invG - 0.9)
+            const rowGx1 = Math.ceil(span[1] * invG - 0.1)
+            if (rowGx0 > gx0) gx0 = rowGx0
+            if (rowGx1 < gx1) gx1 = rowGx1
+            if (gx0 > gx1) continue
+          }
           for (let gx = gx0; gx <= gx1; gx++) {
-            const ox = rnd1(gx, gy, seedOffset + spec.key),
-              oy = rnd1(gx, gy, seedOffset + spec.key + 1),
-              rr = rnd1(gx, gy, seedOffset + spec.key + 2),
-              ph = rnd1(gx, gy, seedOffset + spec.key + 3)
+            const ox = rnd1(gx, gy, key0),
+              oy = rnd1(gx, gy, key1)
             const x = (gx + 0.1 + ox * 0.8) * G,
               y = (gy + 0.1 + oy * 0.8) * G
-            const ci = sampleCi(x, y)
-            if (ci > 0 || ci < spec.minCi) continue
-            let r = G * (spec.size[0] + (spec.size[1] - spec.size[0]) * rr) * spec.band(ci)
+            const ci = sampleCi(x, y, minCi)
+            if (ci > 0 || ci < minCi) continue
+            const b = band(ci)
+            if (b <= 0) continue
+            const rr = rnd1(gx, gy, key2)
+            let r = G * (sizeMin + sizeSpan * rr) * b
+            // 最终圆半径需经过 smoothstep(5, 11, r * att)，att <= 1，r <= 5 必被筛掉，提前跳过衔接检测。
+            if (r <= 5) continue
             // 要和云团连在一起：碰得到主体，或和已生成的上层圆叠住一截
             let att =
               coreInset !== undefined
                 ? smoothstep(ci + coreInset - 4, ci + coreInset + 12, r)
-                : spec.attach
+                : attach
                   ? 0
                   : 1
             let maxOverlapMargin = coreInset !== undefined ? -(ci + coreInset) : -1e9
-            if (spec.attach) {
-              if (coreCircles) {
-                for (let k = 0; k < coreCircles.length; k++) {
-                  const core = coreCircles[k]!
-                  const dx = core[0] - x,
-                    dy = core[1] - y
-                  const margin = core[2] - Math.sqrt(dx * dx + dy * dy)
+            if (attach) {
+              if (coreCircles && coreLen > 0) {
+                for (let k = 0; k < coreLen; k += 4) {
+                  const cr = coreCircles[k + 2]!
+                  const reach = cr + r
+                  const dx = coreCircles[k]! - x,
+                    dy = coreCircles[k + 1]! - y
+                  const distSq = dx * dx + dy * dy
+                  if (distSq >= reach * reach) continue
+                  const margin = cr - Math.sqrt(distSq)
                   if (margin > maxOverlapMargin) maxOverlapMargin = margin
                   const nextAtt = smoothstep(0.2 * r, 0.6 * r, margin + r)
                   if (nextAtt > att) att = nextAtt
@@ -618,12 +673,17 @@ void main() {
               for (let j = by - 1; j <= by + 1; j++) {
                 const rowOffset = j * pCols
                 for (let i = bx - 1; i <= bx + 1; i++) {
-                  const bucket = parents[rowOffset + i]
-                  if (!bucket) continue
+                  const bucketIndex = parentGrid[rowOffset + i]!
+                  if (bucketIndex < 0) continue
+                  const bucket = parentBuckets[bucketIndex]!
                   for (let k = 0; k < bucket.length; k += 3) {
+                    const pr = bucket[k + 2]!
+                    const reach = pr + r
                     const dx = bucket[k]! - x,
                       dy = bucket[k + 1]! - y
-                    const margin = bucket[k + 2]! - Math.sqrt(dx * dx + dy * dy)
+                    const distSq = dx * dx + dy * dy
+                    if (distSq >= reach * reach) continue
+                    const margin = pr - Math.sqrt(distSq)
                     if (margin > maxOverlapMargin) maxOverlapMargin = margin
                     const nextAtt = smoothstep(0.2 * r, 0.6 * r, margin + r)
                     if (nextAtt > att) att = nextAtt
@@ -633,72 +693,130 @@ void main() {
             }
             r *= att
             r *= smoothstep(5, 11, r) // 太小的圆慢慢缩没，不留小点
-            if (r < 0.5 || (spec.attach && maxOverlapMargin + r <= 0)) continue
-            if (spec.recordParent) recordParent(x, y, r)
-            list.push(x, y, r, ph)
+            if (r < 0.5 || (attach && maxOverlapMargin + r <= 0)) continue
+            if (rec) recordParent(x, y, r)
+            out.push(x, y, r, rnd1(gx, gy, key3))
           }
+        }
       }
-      return list
+      return out
     }
 
     const rebuildSkyCloud = (cloud: SkyCloud, cloudSize: number) => {
       const R = CLOUD_R * 1.2 * (cloudSize / SKY_CLOUD_BASE_SIZE)
-      const body: CloudBody[] = cloud.body.map(([bx, by, br]) => [bx * R, by * R, br * R])
-      const ciOf = (px: number, py: number) => {
-        let d = 1e9
-        for (let i = 0; i < body.length; i++) {
-          const lobe = body[i]!
-          const dx = px - lobe[0],
-            dy = py - lobe[1]
-          const dist = Math.sqrt(dx * dx + dy * dy) - lobe[2]
-          if (dist < d) d = dist
-        }
-        return d
-      }
+      const nBody = cloud.body.length
       let x0 = 1e9,
         x1 = -1e9,
         y0 = 1e9,
         y1 = -1e9
-      for (const [cx, cy, r] of body) {
-        x0 = Math.min(x0, cx - r)
-        x1 = Math.max(x1, cx + r)
-        y0 = Math.min(y0, cy - r)
-        y1 = Math.max(y1, cy + r)
+      for (let i = 0; i < nBody; i++) {
+        const lobe = cloud.body[i]!
+        const cx = lobe[0] * R,
+          cy = lobe[1] * R,
+          r = lobe[2] * R
+        const offset = i * 3
+        flatBody[offset] = cx
+        flatBody[offset + 1] = cy
+        flatBody[offset + 2] = r
+        if (cx - r < x0) x0 = cx - r
+        if (cx + r > x1) x1 = cx + r
+        if (cy - r < y0) y0 = cy - r
+        if (cy + r > y1) y1 = cy + r
+      }
+      const bodyLen = nBody * 3
+      const ciOf = (px: number, py: number, minCi: number) => {
+        let d = 1e9
+        for (let i = 0; i < bodyLen; i += 3) {
+          const r = flatBody[i + 2]!
+          const limit = r + d
+          if (limit <= 0) continue
+          const dx = px - flatBody[i]!,
+            dy = py - flatBody[i + 1]!
+          const distSq = dx * dx + dy * dy
+          if (distSq < limit * limit) {
+            d = Math.sqrt(distSq) - r
+            if (d < minCi) return d
+          }
+        }
+        return d
+      }
+      const rowXBounds = (yMin: number, yMax: number): readonly [number, number] | null => {
+        let rx0 = 1e9,
+          rx1 = -1e9
+        for (let i = 0; i < bodyLen; i += 3) {
+          const cy = flatBody[i + 1]!,
+            r = flatBody[i + 2]!
+          if (cy + r < yMin || cy - r > yMax) continue
+          const dy = cy < yMin ? yMin - cy : cy > yMax ? cy - yMax : 0
+          const span = Math.sqrt(Math.max(0, r * r - dy * dy))
+          const cx = flatBody[i]!
+          if (cx - span < rx0) rx0 = cx - span
+          if (cx + span > rx1) rx1 = cx + span
+        }
+        if (rx0 > rx1) return null
+        rowXPair[0] = rx0
+        rowXPair[1] = rx1
+        return rowXPair
       }
       // 云的深处圆之间不能有缝：轮廓的大圆缩一点垫在底下，仅保留与主云团相连的内芯避免小尺寸云分裂成碎块。
       const rawCores: (Circle | null)[] = []
-      for (let i = 0; i < body.length; i++) {
-        const [cx, cy, r] = body[i]!
-        const cr = Math.max(r - 0.75 * SKY_CLOUD_RM, r * 0.45)
-        if (cr > 6) rawCores.push([cx, cy, cr, rnd1(i, 0, cloud.seed + 41)])
+      for (let i = 0; i < nBody; i++) {
+        const offset = i * 3
+        const cx = flatBody[offset]!,
+          cy = flatBody[offset + 1]!,
+          r = flatBody[offset + 2]!
+        const baseCr = Math.max(r - 0.75 * SKY_CLOUD_RM, r * 0.45)
+        const cr = baseCr * smoothstep(5, 11, baseCr)
+        if (cr >= 0.5) rawCores.push([cx, cy, cr, rnd1(i, 0, cloud.seed + 41)])
       }
       rawCores.sort((a, b) => b![2] - a![2])
-      const coreCircles: Circle[] = rawCores[0] ? [rawCores[0]] : []
+      let coreCount = 0
+      if (rawCores[0]) {
+        const first = rawCores[0]
+        flatCores[0] = first[0]
+        flatCores[1] = first[1]
+        flatCores[2] = first[2]
+        flatCores[3] = first[3]
+        coreCount = 1
+      }
       let expanded = true
       while (expanded) {
         expanded = false
         for (let i = 1; i < rawCores.length; i++) {
           const candidate = rawCores[i]
           if (!candidate) continue
-          if (
-            coreCircles.some(([ox, oy, or]) => {
-              const dx = candidate[0] - ox,
-                dy = candidate[1] - oy
-              return Math.sqrt(dx * dx + dy * dy) < candidate[2] + or - 2
-            })
-          ) {
-            coreCircles.push(candidate)
+          let touches = false
+          for (let k = 0; k < coreCount * 4; k += 4) {
+            const limit = candidate[2] + flatCores[k + 2]! - 2
+            if (limit <= 0) continue
+            const dx = candidate[0] - flatCores[k]!,
+              dy = candidate[1] - flatCores[k + 1]!
+            if (dx * dx + dy * dy < limit * limit) {
+              touches = true
+              break
+            }
+          }
+          if (touches) {
+            const offset = coreCount * 4
+            flatCores[offset] = candidate[0]
+            flatCores[offset + 1] = candidate[1]
+            flatCores[offset + 2] = candidate[2]
+            flatCores[offset + 3] = candidate[3]
+            coreCount++
             rawCores[i] = null
             expanded = true
           }
         }
       }
-      cloud.circles = fillCloudCircles({
+      fillCloudCircles({
         bounds: { x0, x1, y0, y1 },
         sampleCi: ciOf,
         layers: SKY_CLOUD_LAYERS,
         seedOffset: cloud.seed,
-        coreCircles,
+        coreCircles: flatCores,
+        coreCount,
+        rowXBounds,
+        out: cloud.circles,
       })
       cloud.hw = Math.max(-x0, x1) + 20
       cloud.builtSize = cloudSize
@@ -725,6 +843,7 @@ void main() {
         body.push([t * w * 0.6 + (rnd() - 0.5) * 0.4, -(0.5 + rnd() * 0.35), r])
       }
       if (rnd() < 0.6) body.push([(rnd() - 0.5) * w * 0.3, -1.05, 0.4 + rnd() * 0.15])
+      body.sort((a, b) => b[2] - a[2])
       const cloud: SkyCloud = {
         x,
         y,
@@ -743,11 +862,19 @@ void main() {
     let firstClouds = true
     const stepSkyClouds = (dt: number) => {
       flowT += dt * P.flow // 云自己的时钟：流动速度越快，鼓包呼吸得也越快
-      if (curSkyCloudSize === null) curSkyCloudSize = P.skyCloudSize
-      else if (curSkyCloudSize !== P.skyCloudSize) {
-        const diff = P.skyCloudSize - curSkyCloudSize
-        curSkyCloudSize =
-          Math.abs(diff) < 0.25 ? P.skyCloudSize : curSkyCloudSize + diff * (1 - Math.exp(-dt * 6))
+      // 与导航云团保持一致的 easeInOutQuad + MORPH_MS 平滑过渡，每帧逐团重算使小团块自然由小变大/由大缩没。
+      if (curSkyCloudSize === null) {
+        curSkyCloudSize = P.skyCloudSize
+        skySizeFrom = P.skyCloudSize
+        skySizeTo = P.skyCloudSize
+      } else if (skySizeTo !== P.skyCloudSize) {
+        skySizeFrom = curSkyCloudSize
+        skySizeTo = P.skyCloudSize
+        skySizeT0 = sceneNow
+      }
+      if (curSkyCloudSize !== skySizeTo) {
+        const mix = easeInOutQuad((sceneNow - skySizeT0) / MORPH_MS)
+        curSkyCloudSize = mix >= 1 ? skySizeTo : skySizeFrom + (skySizeTo - skySizeFrom) * mix
       }
       const want = Math.round(P.cover * 10)
       // 数量变少：多出来的慢慢缩小消失；变多：直接在画面里淡入（找一块别的小云不太挤的地方）
@@ -777,10 +904,6 @@ void main() {
         }
       }
       firstClouds = false
-      // 尺寸变化期间按步长量化并分帧错峰重建，保持增减固定粒度小团块的视觉效果，同时控制单帧 CPU 占用。
-      const sizeSettled = curSkyCloudSize === P.skyCloudSize
-      let staleCloud: SkyCloud | null = null
-      let staleDelta = 0
       for (let i = skyClouds.length - 1; i >= 0; i--) {
         const c = skyClouds[i]!
         c.x += P.flow * 10 * c.v * dt // 流动速度 ×1 时约 10px/秒
@@ -797,16 +920,8 @@ void main() {
           skyClouds[i] = n
           continue
         }
-        const delta = Math.abs(curSkyCloudSize - c.builtSize)
-        if (
-          (sizeSettled ? delta > 0 : delta >= SKY_CLOUD_REBUILD_STEP) &&
-          delta > staleDelta
-        ) {
-          staleDelta = delta
-          staleCloud = c
-        }
+        if (c.builtSize !== curSkyCloudSize) rebuildSkyCloud(c, curSkyCloudSize)
       }
-      if (staleCloud) rebuildSkyCloud(staleCloud, curSkyCloudSize)
     }
 
     let massList: { circles: number[]; W: number; H: number } | null = null
