@@ -91,7 +91,16 @@ html.colorful .settings__dialog {
   --settings-group-active-background: var(--el-color-primary-light-9);
   --settings-aside-background: var(--el-color-primary-light-8);
   --settings-menu-hover-background: var(--el-color-primary-light-9);
-  --settings-option-background: var(--el-fill-color-lighter);
+  --settings-option-background: var(--el-color-primary-light-9);
+  --settings-option-active-background: var(--el-color-primary-light-7);
+}
+
+html.light.monet.colorful .settings__dialog {
+  --settings-dialog-background: var(--el-color-primary-light-8);
+  --settings-items-background: var(--el-color-primary-light-9);
+  --settings-aside-background: var(--el-color-primary-light-9);
+  --settings-menu-hover-background: var(--el-color-primary-light-8);
+  --settings-option-background: var(--el-color-primary-light-8);
   --settings-option-active-background: var(--el-color-primary-light-7);
 }
 
@@ -118,7 +127,7 @@ html.colorful.dialog-transparent .settings__dialog {
   --settings-group-active-background: #{dialog-color(el-color-primary-light-8, dialog-menu)};
   --settings-aside-background: var(--le-bg-color-overlay-dialog-menu);
   --settings-option-active-background: #{dialog-color(el-color-primary-light-8, dialog-menu)};
-  --settings-option-background: #{dialog-color(el-fill-color-lighter, dialog-secondary)};
+  --settings-option-background: #{dialog-color(el-color-primary-light-9, dialog-secondary)};
   --settings-menu-hover-background: #{dialog-color(el-color-primary-light-9, dialog-menu)};
 }
 

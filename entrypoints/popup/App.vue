@@ -473,12 +473,12 @@ function reloadPage() {
 }
 
 .popup__button--primary {
-  color: var(--el-color-white);
+  color: var(--le-on-primary, var(--el-color-white));
   background: var(--el-color-primary);
   border-color: var(--el-color-primary);
 
   &:hover:not(:disabled) {
-    color: var(--el-color-white);
+    color: var(--le-on-primary, var(--el-color-white));
     background: var(--el-color-primary-light-3);
     border-color: var(--el-color-primary-light-3);
   }

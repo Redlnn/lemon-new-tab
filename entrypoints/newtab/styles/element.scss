@@ -186,6 +186,44 @@ body > .el-dropdown {
 
 .quick-links-segmented.el-segmented {
   --el-segmented-item-selected-bg-color: var(--el-color-primary);
-  --el-segmented-item-selected-color: var(--el-color-white);
+  --el-segmented-item-selected-color: var(--le-on-primary, var(--el-color-white));
   --el-segmented-bg-color: var(--el-fill-color-darker);
+}
+
+html.monet {
+  @each $type in (primary, success, warning, danger, info) {
+    .el-button--#{$type}:not(.is-plain, .is-text, .is-link) {
+      --el-button-text-color: var(--le-on-#{$type});
+      --el-button-hover-text-color: var(--le-on-#{$type});
+      --el-button-active-text-color: var(--le-on-#{$type});
+      --el-button-disabled-text-color: color-mix(in oklch, var(--le-on-#{$type}), transparent 35%);
+    }
+
+    .el-button--#{$type}.is-plain {
+      --el-button-hover-text-color: var(--le-on-#{$type});
+      --el-button-active-text-color: var(--le-on-#{$type});
+    }
+
+    .el-tag--dark.el-tag--#{$type} {
+      --el-tag-text-color: var(--le-on-#{$type});
+    }
+
+    .el-badge__content--#{$type} {
+      color: var(--le-on-#{$type});
+    }
+  }
+}
+
+html.dark.monet {
+  .el-switch.is-checked .el-switch__core .el-switch__action {
+    background-color: var(--le-on-primary);
+  }
+
+  .el-checkbox {
+    --el-checkbox-checked-icon-color: var(--le-on-primary);
+  }
+
+  .el-radio.is-checked .el-radio__inner::after {
+    background-color: var(--le-on-primary);
+  }
 }

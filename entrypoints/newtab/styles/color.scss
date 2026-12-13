@@ -50,3 +50,19 @@ html.colorful {
     var(--el-color-primary) 30%
   );
 }
+
+html.monet.colorful {
+  --le-overlay-base: color-mix(
+    in oklch,
+    var(--el-bg-color-overlay) 90%,
+    var(--el-color-primary) 10%
+  );
+}
+
+html.dark.monet.colorful {
+  --le-overlay-base: color-mix(
+    in oklch,
+    var(--el-bg-color-overlay) 91%,
+    var(--el-color-primary) 9%
+  );
+}

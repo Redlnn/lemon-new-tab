@@ -41,3 +41,13 @@ html.dark.colorful {
     background: color-mix(in oklch, var(--el-color-primary) 20%, var(--el-fill-color-light));
   }
 }
+
+html.dark.monet.colorful {
+  .popup {
+    background: var(--el-color-primary-light-9);
+  }
+
+  .popup__site-info {
+    background: var(--el-color-primary-light-8);
+  }
+}

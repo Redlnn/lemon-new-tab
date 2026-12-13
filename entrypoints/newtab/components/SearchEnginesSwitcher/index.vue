@@ -289,9 +289,10 @@ async function handleDragEnd(event: DragEndEvent) {
   --se-item-background: var(--el-bg-color);
   --se-item-hover-background: var(--el-fill-color-dark);
   --se-item-active-background: var(--el-color-primary);
+  --se-item-active-color: var(--le-on-primary, var(--el-color-white));
   --se-icon-background: var(--el-fill-color-blank);
   --se-icon-active-background: var(--se-icon-background);
-  --se-active-url-color: var(--el-fill-color);
+  --se-active-url-color: color-mix(in oklch, var(--se-item-active-color), transparent 22%);
 }
 
 html.dark .se-switcher__dialog {
@@ -299,6 +300,11 @@ html.dark .se-switcher__dialog {
   --se-icon-background: var(--le-text-color-primary-opacity-65);
   --se-icon-active-background: var(--el-text-color-primary);
   --se-active-url-color: var(--el-text-color-secondary);
+}
+
+html.dark.monet .se-switcher__dialog {
+  --se-item-active-background: var(--el-color-primary);
+  --se-active-url-color: color-mix(in oklch, var(--se-item-active-color), transparent 22%);
 }
 
 html.colorful .se-switcher__dialog {
@@ -352,7 +358,7 @@ html.colorful .se-switcher__dialog {
   }
 
   &.is-active {
-    color: var(--el-color-white);
+    color: var(--se-item-active-color);
     background-color: var(--se-item-active-background);
   }
 
