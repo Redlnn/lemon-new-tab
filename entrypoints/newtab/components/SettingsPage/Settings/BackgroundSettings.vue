@@ -87,7 +87,7 @@ const beforeCacheChange = async () => {
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="source" mobile-open>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('background.change') }}
           <SyncAvailabilityIcon
@@ -109,15 +109,11 @@ const beforeCacheChange = async () => {
         <el-button :icon="BubbleChartRound" @click="dialogs.open('background')">
           {{ t('search.clickToChange') }}
         </el-button>
-        <p v-if="isDynamicBgType(settings.background.bgType)" class="settings__item-note">
-          {{ t('background.dynamicDisabledNote') }}
-        </p>
       </div>
       <SettingsSwitch
-        class="settings__item--with-note"
         v-model="settings.background.showDownloadBtn"
         :label="t('background.showDownloadBtn')"
-        :note="t('background.showDownloadBtnNote')"
+        :tip="t('background.showDownloadBtnNote')"
       />
     </SettingsSection>
 
@@ -125,23 +121,27 @@ const beforeCacheChange = async () => {
       <SettingsSwitch
         v-model="settings.background.pauseWhenHidden"
         :label="t('background.pauseWhenHidden')"
+        :tip="t('background.video.blurTip')"
       />
       <SettingsSwitch
-        class="settings__item--with-note"
         v-model="settings.background.pauseOnBlur"
         :disabled="!settings.background.pauseWhenHidden"
+        :disabled-tip="
+          t('common.enableOptionFirstTip', { option: t('background.pauseWhenHidden') })
+        "
         :label="t('background.pauseWhenBlur')"
       />
-      <p class="settings__item-note">{{ t('background.video.blurTip') }}</p>
       <SettingsSwitch
         v-model="settings.background.fastAnimation"
         :disabled="isDynamicBgType(settings.background.bgType)"
+        :disabled-tip="t('background.dynamicUnsupportedTip')"
         :label="t('background.fasterBgAnim')"
       />
       <SettingsSwitch
-        class="settings__item--with-note"
+        :class="{ 'settings__item--with-note': isOnlyTouchDevice }"
         v-model="settings.background.parallax"
         :disabled="isOnlyTouchDevice || isDynamicBgType(settings.background.bgType)"
+        :disabled-tip="!isOnlyTouchDevice ? t('background.dynamicUnsupportedTip') : undefined"
         :label="t('background.parallax')"
         :note="isOnlyTouchDevice ? t('common.touchDeviceDisabledNote') : undefined"
       />
@@ -210,17 +210,21 @@ const beforeCacheChange = async () => {
           :content="t('background.cache.disabledTip')"
           :disabled="settings.background.bgType === BgType.Online"
           placement="top"
+          popper-class="settings-tip-popper"
         >
-          <el-switch
-            v-model="settings.background.online.cache.enabled"
-            :disabled="settings.background.bgType !== BgType.Online"
-            :before-change="beforeCacheChange"
-          />
+          <span class="settings__switch-tooltip-trigger">
+            <el-switch
+              v-model="settings.background.online.cache.enabled"
+              :disabled="settings.background.bgType !== BgType.Online"
+              :before-change="beforeCacheChange"
+            />
+          </span>
         </el-tooltip>
       </div>
       <SettingsSwitch
         v-model="settings.background.online.cache.noExpires"
         :disabled="!settings.background.online.cache.enabled"
+        :disabled-tip="t('common.enableOptionFirstTip', { option: t('background.cache.label') })"
         :label="t('background.cache.noExpires')"
       />
       <div class="settings__item settings__item--horizontal settings-control-wide">

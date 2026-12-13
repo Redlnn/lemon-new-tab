@@ -95,11 +95,20 @@ const dockGroupId = computed({
           </div>
           <div class="settings__item settings__item--horizontal">
             <div class="settings__label">{{ t('dock.showOtherGroups') }}</div>
-            <el-switch
-              :disabled="dockGroupId === ''"
-              :model-value="dockGroupId === '' || settings.dock.showOtherGroups"
-              @update:model-value="settings.dock.showOtherGroups = Boolean($event)"
-            />
+            <el-tooltip
+              :content="t('dock.showOtherGroupsDisabledTip')"
+              :disabled="dockGroupId !== ''"
+              placement="top"
+              popper-class="settings-tip-popper"
+            >
+              <span class="settings__switch-tooltip-trigger">
+                <el-switch
+                  :disabled="dockGroupId === ''"
+                  :model-value="dockGroupId === '' || settings.dock.showOtherGroups"
+                  @update:model-value="settings.dock.showOtherGroups = Boolean($event)"
+                />
+              </span>
+            </el-tooltip>
           </div>
           <SettingsNumberSlider
             v-if="settings.dock.showOtherGroups || dockGroupId === ''"
@@ -193,15 +202,10 @@ const dockGroupId = computed({
           :label="t('common.openInNewTab')"
         />
         <SettingsSwitch
-          class="settings__item--with-note"
           v-model="settings.dock.launchpad.rightClickToOpen"
           :disabled="settings.bookmark.rightClickToOpen"
+          :disabled-tip="t('dock.launchpad.rightClickDisabledNote')"
           :label="t('bookmark.rightClickToOpen')"
-          :note="
-            settings.bookmark.rightClickToOpen
-              ? t('dock.launchpad.rightClickDisabledNote')
-              : undefined
-          "
         />
       </template>
     </SettingsSection>

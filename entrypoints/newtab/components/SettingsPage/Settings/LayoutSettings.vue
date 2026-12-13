@@ -128,6 +128,11 @@ function selectActionBtn(pos: ActionBtnPosition) {
         class="settings-control-wide"
         v-model="settings.theme.keepClockVisibleOnIdle"
         :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
+        :disabled-tip="
+          !isOnlyTouchDevice
+            ? t('common.enableOptionFirstTip', { option: t('theme.idleHide') })
+            : undefined
+        "
         :label="t('theme.keepClockVisibleOnIdle')"
       />
       <el-alert

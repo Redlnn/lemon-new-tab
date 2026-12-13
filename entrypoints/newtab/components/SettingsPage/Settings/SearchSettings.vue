@@ -208,6 +208,9 @@ function restoreBuiltInSearchEngines() {
         <SettingsSwitch
           v-model="settings.search.showIconAlways"
           :disabled="!settings.search.expandAlways"
+          :disabled-tip="
+            t('common.enableOptionFirstTip', { option: t('search.alwaysExpandSearchBar') })
+          "
           :label="t('search.alwaysShowIcon')"
         />
         <SettingsSwitch v-model="settings.search.style.shadow" :label="t('search.shadow')" />

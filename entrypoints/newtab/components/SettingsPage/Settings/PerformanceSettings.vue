@@ -78,8 +78,8 @@ const effects = computed(() =>
   })),
 )
 
-function toggle(label: string, model: Ref<boolean>, disabled = false) {
-  return { label, model, disabled }
+function toggle(label: string, model: Ref<boolean>, disabled = false, disabledTip?: string) {
+  return { label, model, disabled, disabledTip }
 }
 
 const animationGroups = computed(() => [
@@ -92,11 +92,27 @@ const animationGroups = computed(() => [
         'background.pauseWhenBlur',
         toRef(settings.background, 'pauseOnBlur'),
         !settings.background.pauseWhenHidden,
+        t('common.enableOptionFirstTip', { option: t('background.pauseWhenHidden') }),
       ),
       toggle('perf.bgSwitchAnim', toRef(settings.perf, 'bgSwitchAnim')),
-      toggle('perf.focus.scale', toRef(settings.perf.focus, 'scale'), meadowActive.value),
-      toggle('perf.focus.blur', toRef(settings.perf.focus, 'blur'), meadowActive.value),
-      toggle('background.parallax', toRef(settings.background, 'parallax'), parallaxDisabled.value),
+      toggle(
+        'perf.focus.scale',
+        toRef(settings.perf.focus, 'scale'),
+        meadowActive.value,
+        t('background.dynamicUnsupportedTip'),
+      ),
+      toggle(
+        'perf.focus.blur',
+        toRef(settings.perf.focus, 'blur'),
+        meadowActive.value,
+        t('background.dynamicUnsupportedTip'),
+      ),
+      toggle(
+        'background.parallax',
+        toRef(settings.background, 'parallax'),
+        parallaxDisabled.value,
+        !isOnlyTouchDevice.value ? t('background.dynamicUnsupportedTip') : undefined,
+      ),
     ],
   },
   {
@@ -162,10 +178,23 @@ const animationGroups = computed(() => [
 
           <div class="perf-effect-row">
             <span>{{ t('perf.toggleAll.blur') }}</span>
-            <el-switch
-              v-model="item.model.blur"
-              :disabled="!item.model.transparent || item.model.transparency === 0"
-            />
+            <el-tooltip
+              :content="
+                !item.model.transparent
+                  ? t('common.enableOptionFirstTip', { option: t('perf.toggleAll.transparent') })
+                  : t('perf.blurRequiresTransparencyTip')
+              "
+              :disabled="item.model.transparent && item.model.transparency !== 0"
+              placement="top"
+              popper-class="settings-tip-popper"
+            >
+              <span class="settings__switch-tooltip-trigger">
+                <el-switch
+                  v-model="item.model.blur"
+                  :disabled="!item.model.transparent || item.model.transparency === 0"
+                />
+              </span>
+            </el-tooltip>
           </div>
 
           <div
@@ -228,7 +257,18 @@ const animationGroups = computed(() => [
           <div class="perf-behavior-list">
             <div v-for="item in group.items" :key="item.label" class="perf-behavior-row">
               <span>{{ t(item.label) }}</span>
-              <el-switch v-model="item.model.value" :disabled="item.disabled" />
+              <el-tooltip
+                v-if="item.disabledTip"
+                :content="item.disabledTip"
+                :disabled="!item.disabled"
+                placement="top"
+                popper-class="settings-tip-popper"
+              >
+                <span class="settings__switch-tooltip-trigger">
+                  <el-switch v-model="item.model.value" :disabled="item.disabled" />
+                </span>
+              </el-tooltip>
+              <el-switch v-else v-model="item.model.value" :disabled="item.disabled" />
             </div>
           </div>
           <p v-if="group.touchNote && isOnlyTouchDevice" class="perf-touch-note">

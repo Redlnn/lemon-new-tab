@@ -175,12 +175,21 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
             pending-permission="monet"
           />
         </div>
-        <el-switch
-          v-model="settings.theme.monetColor"
-          :disabled="settings.background.bgType === BgType.None"
-          :before-change="beforeMonetChange"
-          @change="onMonetChange"
-        />
+        <el-tooltip
+          :content="t('theme.monet.disabledTip')"
+          :disabled="settings.background.bgType !== BgType.None"
+          placement="top"
+          popper-class="settings-tip-popper"
+        >
+          <span class="settings__switch-tooltip-trigger">
+            <el-switch
+              v-model="settings.theme.monetColor"
+              :disabled="settings.background.bgType === BgType.None"
+              :before-change="beforeMonetChange"
+              @change="onMonetChange"
+            />
+          </span>
+        </el-tooltip>
         <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
       </div>
       <div v-if="settings.theme.monetColor" class="settings__item settings__item--horizontal">
@@ -245,10 +254,9 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
       </div>
       <SettingsSwitch
-        class="settings__item--with-note"
         v-model="settings.theme.colorfulMode"
         :label="t('theme.colorful.label')"
-        :note="t('theme.colorful.desc')"
+        :tip="t('theme.colorful.desc')"
       />
     </SettingsSection>
 

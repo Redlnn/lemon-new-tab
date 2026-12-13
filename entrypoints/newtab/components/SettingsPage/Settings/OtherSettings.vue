@@ -29,6 +29,7 @@ import {
   usePermission,
 } from '@newtab/composables/usePermission'
 
+import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
@@ -460,18 +461,18 @@ function changeLanguage(lang: string) {
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.changelog.label') }}
+          <SettingsInfoTip :content="t('other.changelog.description')" />
           <SyncAvailabilityIcon catalog-key="settings" />
         </div>
         <el-switch v-model="settings.hideMajorChangelog" />
-        <p class="settings__item-note">{{ t('other.changelog.description') }}</p>
       </div>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.greeting.label') }}
+          <SettingsInfoTip :content="t('other.greeting.description')" />
           <SyncAvailabilityIcon catalog-key="settings" />
         </div>
         <el-switch v-model="settings.greetingEnabled" />
-        <p class="settings__item-note">{{ t('other.greeting.description') }}</p>
       </div>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">

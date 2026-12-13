@@ -59,20 +59,26 @@ function handleNewStyleChange(val: string | number | boolean) {
           :label="t('clock.showLunar')"
         />
         <SettingsSwitch
-          class="settings__item--with-note"
           v-model="settings.clock.showSeconds"
           :disabled="settings.clock.newStyle"
+          :disabled-tip="t('clock.newStyleDisabledTip')"
           :label="t('clock.showSeconds')"
-          :note="t('clock.secondsTip')"
+          :tip="t('clock.secondsTip')"
         />
         <SettingsSwitch
           v-model="settings.clock.meridiem.show"
           :disabled="settings.clock.newStyle"
+          :disabled-tip="t('clock.newStyleDisabledTip')"
           :label="t('clock.meridiem.show')"
         />
         <SettingsSwitch
           v-model="settings.clock.meridiem.followSize"
           :disabled="!settings.clock.meridiem.show || settings.clock.newStyle"
+          :disabled-tip="
+            settings.clock.newStyle
+              ? t('clock.newStyleDisabledTip')
+              : t('common.enableOptionFirstTip', { option: t('clock.meridiem.show') })
+          "
           :label="t('clock.meridiem.followSize')"
         />
       </template>
@@ -143,6 +149,11 @@ function handleNewStyleChange(val: string | number | boolean) {
         :label="t('clock.gradient')"
       />
       <SettingsSwitch v-model="settings.clock.style.shadow" :label="t('clock.shadow')" />
+      <SettingsSwitch
+        v-model="settings.clock.style.blink"
+        :label="t('clock.blink')"
+        :tip="t('clock.blinkingTip')"
+      />
       <div class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('clock.transparency') }}</div>
         <el-slider
@@ -152,12 +163,6 @@ function handleNewStyleChange(val: string | number | boolean) {
           :format-tooltip="formatPercent"
         />
       </div>
-      <SettingsSwitch
-        class="settings__item--with-note"
-        v-model="settings.clock.style.blink"
-        :label="t('clock.blink')"
-        :note="t('clock.blinkingTip')"
-      />
     </SettingsSection>
   </div>
 </template>

@@ -37,6 +37,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
         class="settings-control-wide"
         v-model="settings.quickLinks.enabled"
         :disabled="settings.dock.replaceQuickLinks"
+        :disabled-tip="t('common.disableOptionFirstTip', { option: t('dock.replaceQuickLinks') })"
         :label="t('newtab:common.enable')"
       />
       <DockReplacementSwitch />
@@ -76,6 +77,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
       <SettingsSwitch
         v-model="settings.quickLinks.pinnedIcon"
         :disabled="!settings.quickLinks.topSites"
+        :disabled-tip="t('common.enableOptionFirstTip', { option: t('quickLinks.topSites') })"
         :label="t('quickLinks.pinnedIcon')"
       />
       <SettingsSwitch

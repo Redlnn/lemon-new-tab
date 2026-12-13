@@ -9,11 +9,14 @@ import { ref, watch } from 'vue'
 
 import { useTranslation } from 'i18next-vue'
 
+import SettingsInfoTip from '../components/SettingsInfoTip.vue'
+
 const { t } = useTranslation('settings')
 const props = defineProps<{
   section?: string
   title?: string
   summary?: string
+  tip?: string
   mobileOpen?: boolean
   grid?: boolean
 }>()
@@ -52,7 +55,12 @@ function handleToggle(event: Event) {
           summary ?? t(`common.sections.summary.${section}`)
         }}</small>
       </span>
-      <i aria-hidden="true"></i>
+      <div class="settings-section__summary-actions">
+        <span v-if="tip" class="settings-section__tip" @click.stop.prevent>
+          <SettingsInfoTip :content="tip" />
+        </span>
+        <i aria-hidden="true"></i>
+      </div>
     </summary>
     <div class="settings-section__content" :class="{ 'settings-control-grid': grid }">
       <slot />

@@ -38,10 +38,9 @@ const currentProviderNote = computed(() => {
       />
       <template v-if="settings.yiyan.enabled">
         <SettingsSwitch
-          class="settings__item--with-note"
           v-model="settings.yiyan.alwaysShow"
           :label="t('yiyan.alwaysShow')"
-          :note="t('yiyan.normalyShowTip')"
+          :tip="t('yiyan.normalyShowTip')"
         />
         <SettingsSwitch v-model="settings.yiyan.style.shadow" :label="t('yiyan.shadow')" />
       </template>

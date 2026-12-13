@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import SettingsInfoTip from '../components/SettingsInfoTip.vue'
+
 defineProps<{
   label: string
   disabled?: boolean
   disabledTip?: string
+  tip?: string
   ariaLabel?: string
   note?: string
 }>()
@@ -12,8 +15,17 @@ const emit = defineEmits<{ change: [value: string | number | boolean] }>()
 
 <template>
   <div class="settings__item settings__item--horizontal">
-    <div class="settings__label">{{ label }}</div>
-    <el-tooltip v-if="disabledTip" :content="disabledTip" :disabled="!disabled" placement="top">
+    <div class="settings__label">
+      {{ label }}
+      <SettingsInfoTip v-if="tip" :content="tip" />
+    </div>
+    <el-tooltip
+      v-if="disabledTip"
+      :content="disabledTip"
+      :disabled="!disabled"
+      placement="top"
+      popper-class="settings-tip-popper"
+    >
       <span class="settings__switch-tooltip-trigger">
         <el-switch
           v-model="model"
@@ -33,9 +45,3 @@ const emit = defineEmits<{ change: [value: string | number | boolean] }>()
     <p v-if="note" class="settings__item-note">{{ note }}</p>
   </div>
 </template>
-
-<style>
-.settings__switch-tooltip-trigger {
-  display: inline-flex;
-}
-</style>
