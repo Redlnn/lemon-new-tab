@@ -191,13 +191,10 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 }
 
 .bg-switcher-sources {
-  flex-wrap: wrap;
-}
-
-.bg-switcher-sources {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  grid-auto-rows: 1fr;
+  gap: 6px;
 }
 
 .bg-switcher__drawer.el-drawer.rtl button.bg-switcher-source {
@@ -211,10 +208,15 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   align-items: center;
   justify-content: center;
   min-width: 0;
-  aspect-ratio: 1 / 1;
-  padding: 8px 4px;
+  height: 100%;
+  min-height: 68px;
+  padding: 12px 3px;
   line-height: 1.3;
   color: var(--el-text-color-regular);
+  text-align: center;
+  word-break: auto-phrase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   cursor: pointer;
   background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
   border: 1px solid var(--el-border-color-lighter);
@@ -228,6 +230,10 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     flex: none;
     width: 22px;
     height: 22px;
+  }
+
+  span {
+    max-width: 100%;
   }
 
   &:hover,
@@ -582,10 +588,17 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     gap: 14px;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
+
+    > span {
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
   }
 
   .el-slider,
   .el-select {
+    flex: none;
     width: 150px;
   }
 
