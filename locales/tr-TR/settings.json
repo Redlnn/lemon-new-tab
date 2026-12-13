@@ -608,7 +608,7 @@
         "message": "Dinamik tema renklerini kullanmak için çevrimiçi duvar kağıdı önbelleğinin etkinleştirilmesi gerekir. Önbelleği etkinleştirmek, bu alan adlarındaki görselleri depolar. Etkinleştirmek istiyor musunuz?",
         "title": "Duvar kağıdı önbelleği etkinleştirilsin mi?"
       },
-      "desc": "Material Design 3'ten ilham alır, duvar kağıdınızdan tema renkleri çıkarır. Yalnızca resim arka planlarını destekler. En iyi görsel efekt için \"Küresel Renk Modu\" seçeneğiyle birlikte kullanın.",
+      "desc": "Material Design 3'ten ilham alır, duvar kağıdınızdan tema renkleri çıkarır. Video duvar kağıtları desteklenmez. En iyi görsel efekt için \"Küresel Renk Modu\" seçeneğiyle birlikte kullanın.",
       "label": "Dinamik Tema Renkleri (Monet Çıkarma)",
       "scheme": {
         "expressive": "İfadeci (Expressive)",
