@@ -32,6 +32,7 @@ import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 
+import { exportNoteFrameToPng } from './exportNoteImage'
 import MilkdownEditorWrapper from './MilkdownEditorWrapper.vue'
 
 const COLLAPSE_BREAKPOINT = 850
@@ -310,27 +311,7 @@ async function exportNote() {
   if (!source || exporting.value) return
   exporting.value = true
   try {
-    const { default: html2canvas } = await import('html2canvas')
-    // 只渲染便签；整页裁剪仍会解析其他 UI 中 html2canvas 不支持的 oklch 颜色。
-    const canvas = await html2canvas(source, {
-      backgroundColor: '#fefcf7',
-      logging: false,
-      scale: Math.min(window.devicePixelRatio || 1, 2),
-      useCORS: true,
-      onclone(_document, frame) {
-        // 在副本中展开完整正文，避免 flex 收缩和滚动容器截断长便签。
-        frame.style.flex = 'none'
-        frame.style.height = 'auto'
-        frame.style.overflow = 'visible'
-        frame.querySelector<HTMLElement>('.editor')!.style.minHeight = `${source.clientHeight}px`
-      },
-    })
-    const blob = await new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob(
-        (value) => (value ? resolve(value) : reject(new Error('Canvas export failed'))),
-        'image/png',
-      ),
-    )
+    const blob = await exportNoteFrameToPng(source)
     downloadBlob(blob, exportFileName())
     ElMessage.success(t('note.exported'))
   } catch (e) {
