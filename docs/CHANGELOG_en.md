@@ -36,6 +36,8 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - Improved the wording in sync conflict management.
 - Improved new tab startup, settings saves, and frequent interactions.
 - Improved WebDAV sync, conflict handling, and data recovery performance and reliability.
+- Removed several dependencies and optimized media assets to reduce bundle size.
+- Added a tip for WebDAV users of gateways such as AList and OpenList to enable Native Proxy.
 
 ### Bug Fixes🐛
 
