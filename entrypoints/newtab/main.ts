@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { applyStoredMonetColors, getMonetColors } from '@/shared/theme'
 
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
+import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 
 import App from './App.vue'
@@ -57,7 +58,7 @@ export const main = async (hasSettings: boolean) => {
 
   setupAutoSaveSettings(settings)
 
-  // 与首屏挂载并行加载当前实际生效壁纸的分包，避免动态壁纸首帧再等待模块下载。
+  // 与首屏挂载并行预热当前实际生效壁纸的资源或存储读取，减少首帧出图等待。
   const activeBgType = useDynamicSelection().current.value
   if (isDynamicBgType(activeBgType)) {
     // 动态壁纸各自是独立分包，只预热当前选中的那一份，其余保持按需加载。
@@ -69,6 +70,16 @@ export const main = async (hasSettings: boolean) => {
     }
     void dynamicWallpaperLoaders[activeBgType]?.().catch((error) => {
       console.error('[newtab] Failed to preload dynamic wallpaper:', error)
+    })
+  } else if (activeBgType === BgType.Local) {
+    void useLocalWallpaperStore()
+      .init()
+      .catch((error) => {
+        console.error('[newtab] Failed to preload local wallpaper library:', error)
+      })
+  } else if (activeBgType === BgType.Bing) {
+    void bingWallpaperURLGetter.init().catch((error) => {
+      console.error('[newtab] Failed to preload Bing wallpaper:', error)
     })
   }
 

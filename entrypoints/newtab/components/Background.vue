@@ -252,8 +252,11 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
     const tryLoad = async (item: (typeof items)[number]): Promise<BackgroundSource | undefined> => {
       try {
         const url = await localLibrary.getUrl(variant, item)
-        if (localLibrary.displayed?.url !== url)
-          await prepareWallpaper(url, item.mediaType === 'video')
+        const isVideo = item.mediaType === 'video'
+        // 首次启动尚无旧壁纸需要防闪烁，视频直接交给页面 <video> 解码，避免离屏重复解码首帧。
+        if (localLibrary.displayed?.url !== url && (hasDisplayedBackground || !isVideo)) {
+          await prepareWallpaper(url, isVideo)
+        }
         return {
           url,
           sourceKey: `local:${variant}:${item.id}:${item.sha256 ?? ''}`,

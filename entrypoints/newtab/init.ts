@@ -8,6 +8,9 @@ function renderStartupError(error: unknown) {
 }
 
 async function bootstrapNewtab() {
+  // 提前并行预加载主入口与日期模块（仅加载和编译，不提前执行），避免等存储就绪后再串行拉取大 chunk。
+  const mainModuleTask = import('./main')
+  const dayjsModuleTask = import('./shared/dayjs')
   const syncStartupTask = import('@/shared/webdavSync/notifications').then(
     async ({ prepareSyncBeforeNewTabStartup, setupOnlineSyncTrigger }) => {
       await prepareSyncBeforeNewTabStartup()
@@ -24,18 +27,21 @@ async function bootstrapNewtab() {
       syncStartupTask,
     ])
   const preferences = getUiPreferences()
+  const i18nReady = preferences.then(initI18n)
+  const dayjsReady = Promise.all([i18nReady, dayjsModuleTask]).then(([, { initDayjs }]) =>
+    initDayjs(),
+  )
   const [, startup] = await Promise.all([
-    preferences.then(initI18n),
+    dayjsReady,
     shouldStartApp(),
     preferences.then(initColorModePreference),
   ])
   if (!startup.canStart) {
+    void mainModuleTask.catch(() => {})
     return
   }
 
-  const dayjsTask = import('./shared/dayjs').then(({ initDayjs }) => initDayjs())
-  const mainModuleTask = import('./main')
-  const [, { main }] = await Promise.all([dayjsTask, mainModuleTask])
+  const { main } = await mainModuleTask
   await main(startup.hasSettings)
 }
 

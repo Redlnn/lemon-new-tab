@@ -64,7 +64,7 @@ export function applyStoredMonetColors(colors: MonetColors | null) {
   if (!colors) {
     // 如果没有颜色数据，移除 monet 样式
     const styleTag = document.getElementById(STYLE_ID)
-    if (styleTag) styleTag.textContent = ''
+    if (styleTag && styleTag.textContent) styleTag.textContent = ''
     return
   }
 
@@ -78,5 +78,8 @@ export function applyStoredMonetColors(colors: MonetColors | null) {
     return result
   }
 
-  styleTag.textContent = `html.monet,html.light.monet{${toCssText(colors.cssLight)}}html.dark.monet{${toCssText(colors.cssDark)}}`
+  const cssText = `html.monet,html.light.monet{${toCssText(colors.cssLight)}}html.dark.monet{${toCssText(colors.cssDark)}}`
+  if (styleTag.textContent !== cssText) {
+    styleTag.textContent = cssText
+  }
 }
