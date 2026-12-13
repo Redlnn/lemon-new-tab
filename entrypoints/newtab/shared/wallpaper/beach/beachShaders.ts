@@ -1,9 +1,5 @@
 import { beachGullShader } from '../dynamic/gullShader'
-import {
-  glslCommonHelpers,
-  glslDoubleRingRipple,
-  glslFieldSampling,
-} from '../dynamic/shaderChunks'
+import { glslCommonHelpers, glslDoubleRingRipple, glslFieldSampling } from '../dynamic/shaderChunks'
 import { waterCausticsShader } from '../dynamic/waterCaustics'
 
 const beachField = `

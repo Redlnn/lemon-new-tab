@@ -9,12 +9,7 @@ import {
   meadowResizeEntry,
   meadowRunFrame,
 } from './meadowMotion'
-import type {
-  MeadowAssets,
-  MeadowCharacterKind,
-  MeadowProgram,
-  MeadowRegion,
-} from './meadowScene'
+import type { MeadowAssets, MeadowCharacterKind, MeadowProgram, MeadowRegion } from './meadowScene'
 
 type Point = { x: number; y: number }
 type Vec2 = [number, number]

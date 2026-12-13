@@ -9,11 +9,7 @@ import {
 } from '@/shared/theme/monetStorage'
 
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
-import {
-  disposeMonetWorker,
-  extractMonetColors,
-  generateMonetColors,
-} from '@newtab/shared/theme'
+import { disposeMonetWorker, extractMonetColors, generateMonetColors } from '@newtab/shared/theme'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 
 // 动态壁纸使用各场景的代表种子色按当前 2025 配色方案生成莫奈色板，
@@ -54,10 +50,7 @@ export function useBackgroundMonet(options: {
     const cacheKey = `${sourceKey}:${scheme}`
     pending = { cacheKey, request: currentRequest }
     try {
-      const { cssLight, cssDark, sourceColor } = await generateMonetColors(
-        sourceColorInput,
-        scheme,
-      )
+      const { cssLight, cssDark, sourceColor } = await generateMonetColors(sourceColorInput, scheme)
       if (!isCurrent()) return
       const meta = {
         sourceKey,
@@ -191,12 +184,12 @@ export function useBackgroundMonet(options: {
         if (!isCurrent() || image !== options.image.value) return
         cachedSource = { sourceKey, sourceColor }
         const meta = {
-        sourceKey,
-        sourceColor,
-        scheme,
-        specVersion: MONET_SPEC_VERSION,
-        paletteVersion: MONET_PALETTE_VERSION,
-      }
+          sourceKey,
+          sourceColor,
+          scheme,
+          specVersion: MONET_SPEC_VERSION,
+          paletteVersion: MONET_PALETTE_VERSION,
+        }
         await saveMonetColors(cssLight, cssDark, meta)
         if (!isCurrent() || image !== options.image.value) return
         applyStoredMonetColors({ cssLight, cssDark, ...meta, timestamp: Date.now() })

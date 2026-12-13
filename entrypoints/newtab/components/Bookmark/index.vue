@@ -583,22 +583,14 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
             </el-dropdown-item>
           </template>
           <template v-if="!menuIsTopLevel">
-            <el-dropdown-item
-              :icon="EditOutlined"
-              :divided="!menuIsFolder"
-              @click="editMenuTarget"
-            >
+            <el-dropdown-item :icon="EditOutlined" :divided="!menuIsFolder" @click="editMenuTarget">
               <span>{{ t('common.edit') }}</span>
             </el-dropdown-item>
             <el-dropdown-item :icon="DeleteOutlineRound" @click="deleteMenuTarget">
               <span>{{ t('common.delete') }}</span>
             </el-dropdown-item>
           </template>
-          <li
-            v-if="!menuIsTopLevel"
-            role="separator"
-            class="el-dropdown-menu__item--divided"
-          ></li>
+          <li v-if="!menuIsTopLevel" role="separator" class="el-dropdown-menu__item--divided"></li>
           <el-dropdown-item
             v-if="menuCanCollapseOther"
             :icon="ContentCopyRound"

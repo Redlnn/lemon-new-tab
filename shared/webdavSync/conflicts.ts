@@ -294,10 +294,7 @@ export function applyConflictCandidate(
   if (!orderTracker) flushConflictOrders(target, localTracker)
 }
 
-function getItemIndexMap(
-  tracker: ConflictOrderTracker,
-  items: EntityValue[],
-): Map<string, number> {
+function getItemIndexMap(tracker: ConflictOrderTracker, items: EntityValue[]): Map<string, number> {
   let indexMap = tracker.itemIndices.get(items)
   if (!indexMap) {
     indexMap = new Map(items.map((item, index) => [item.id, index]))
@@ -415,9 +412,7 @@ function removeEntity(
   const index = indexMap.get(id)
   const links = descriptor.kind === 'quick-link-group' ? quickLinks(snapshot) : undefined
   const removedGroup =
-    descriptor.kind === 'quick-link-group' && index !== undefined
-      ? links?.groups[index]
-      : undefined
+    descriptor.kind === 'quick-link-group' && index !== undefined ? links?.groups[index] : undefined
   if (index !== undefined) {
     target.items.splice(index, 1)
     orderTracker.itemIndices.delete(target.items)
@@ -441,10 +436,7 @@ function filterInPlace(items: string[], keep: (id: string) => boolean): void {
   if (filtered.length !== items.length) items.splice(0, items.length, ...filtered)
 }
 
-export function flushConflictOrders(
-  snapshot: SyncSnapshotV1,
-  tracker: ConflictOrderTracker,
-): void {
+export function flushConflictOrders(snapshot: SyncSnapshotV1, tracker: ConflictOrderTracker): void {
   if (
     !tracker.deferred.length &&
     !tracker.removedOrderIds.size &&
@@ -515,9 +507,7 @@ export function flushConflictOrders(
     return existing.has(id)
   }
 
-  const resolveExplicitQuickLinkOrder = (
-    choice: QuickLinkLocationChoice,
-  ): OrderReinsertionSpec => {
+  const resolveExplicitQuickLinkOrder = (choice: QuickLinkLocationChoice): OrderReinsertionSpec => {
     const links = quickLinks(snapshot)
     if (choice.location !== 'root') {
       const targetGroup = targetGroupsById.get(choice.location)

@@ -47,7 +47,10 @@ export async function getAllFaviconCacheEntries(
 
 /** 将缓存条目写入（或覆盖）指定 origin。`entry.fetchedAt` 应为 `Date.now()`。
  * 存储失败时会静默忽略错误。 */
-export async function setFaviconCacheEntry(origin: string, entry: FaviconCacheEntry): Promise<void> {
+export async function setFaviconCacheEntry(
+  origin: string,
+  entry: FaviconCacheEntry,
+): Promise<void> {
   try {
     await idbSet('favicon', origin, entry)
   } catch {
