@@ -6,12 +6,25 @@
 
 Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
 
-## 4.3.1 (Unreleased)
+## 4.3.1 (Dec 13, 2026)
 
 ### New Features✨
 
 - **Navigation:** Added an option to hide custom links in Quick Links when grouping and folder mode are disabled
   ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
+- **Clock:** Added a slider to adjust the spacing between the time and date.
+- **Languages:** Added Japanese UI translation and localized date formatting for Japanese and Turkish.
+
+### Improvements⚡️
+
+- **Settings:** Added hover tooltips explaining why disabled switches are locked and converted several inline notes into compact hover tooltips.
+- **Clock:** Updated the clock transparency slider to support direct numeric input.
+- Refined multilingual translations across locales.
+
+### Bug Fixes🐛
+
+- **Wallpaper:** Fixed misaligned wallpaper source card heights in the wallpaper picker for certain languages.
+- Fixed placeholder formatting issues in several translations.
 
 ## 4.3.0 (Dec 13, 2026)
 
