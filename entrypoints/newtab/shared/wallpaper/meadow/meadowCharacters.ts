@@ -2,7 +2,7 @@ import { smoothstep01 } from '../dynamic/math'
 import { loadWebGLImageTexture } from '../dynamic/webgl'
 
 import { chooseMeadowCats } from './meadowCats'
-import { RUN_ATLAS, RUN_ATLAS_GRID, RUN_FRAME_COUNT } from './meadowFrameAtlas'
+import { RUN_ATLAS, RUN_FRAME_COUNT } from './meadowFrameAtlas'
 import {
   meadowClickTarget,
   meadowMoveFacing,
@@ -621,9 +621,7 @@ void main() {
       path: string,
       unit: number,
       targetTexture: WebGLTexture | null,
-      size: number,
       onLoad: () => void,
-      heightRatio = 1,
     ) => {
       loadWebGLImageTexture(gl, {
         url: path,
@@ -631,14 +629,11 @@ void main() {
         pendingImages,
         isDisposed,
         unit,
-        size: { width: size, height: size * heightRatio },
         minFilter: gl.LINEAR,
         onLoad,
         onError: () => console.warn('草地人物素材加载失败：' + path),
       })
     }
-    const runAtlasWidth = RUN_ATLAS_GRID.cell[0] * RUN_ATLAS_GRID.cols
-    const runAtlasRatio = (RUN_ATLAS_GRID.cell[1] * RUN_ATLAS_GRID.rows) / runAtlasWidth
     const ensureSpriteSet = (kind: MeadowCharacterKind): CharacterTextures => {
       const existing = spriteSets[kind]
       if (existing) return existing
@@ -654,41 +649,20 @@ void main() {
         backReady: false,
       }
       spriteSets[kind] = set
-      loadSprite(source.standing, gl.TEXTURE4, set.standing, 384, () => {
+      loadSprite(source.standing, gl.TEXTURE4, set.standing, () => {
         set.standingReady = true
       })
       if (source.run && set.run) {
-        loadSprite(
-          source.run,
-          gl.TEXTURE7,
-          set.run,
-          RUN_ATLAS.cell[0] * 2,
-          () => {
-            set.runReady = true
-          },
-          RUN_ATLAS.cell[1] / RUN_ATLAS.cell[0],
-        )
+        loadSprite(source.run, gl.TEXTURE7, set.run, () => {
+          set.runReady = true
+        })
       }
-      loadSprite(
-        source.frontFrames,
-        gl.TEXTURE10,
-        set.frontFrames,
-        runAtlasWidth,
-        () => {
-          set.frontReady = true
-        },
-        runAtlasRatio,
-      )
-      loadSprite(
-        source.backFrames,
-        gl.TEXTURE11,
-        set.backFrames,
-        runAtlasWidth,
-        () => {
-          set.backReady = true
-        },
-        runAtlasRatio,
-      )
+      loadSprite(source.frontFrames, gl.TEXTURE10, set.frontFrames, () => {
+        set.frontReady = true
+      })
+      loadSprite(source.backFrames, gl.TEXTURE11, set.backFrames, () => {
+        set.backReady = true
+      })
       return set
     }
     const choosePosition = (s: number, preferredPosition: Point | null = position) => {
@@ -1173,7 +1147,6 @@ void main() {
         pendingImages,
         isDisposed,
         unit: gl.TEXTURE8,
-        size: { width: 384, height: 384 },
         minFilter: gl.LINEAR_MIPMAP_LINEAR,
         onLoad: () => {
           cat.ready = true

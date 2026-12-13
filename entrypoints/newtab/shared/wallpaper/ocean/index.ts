@@ -1,4 +1,4 @@
-import whale from '@newtab/assets/ocean/whale.webp'
+import whale from '@newtab/assets/ocean/whale.avif'
 
 import { createDynamicScene } from '../meadow/meadowScene'
 

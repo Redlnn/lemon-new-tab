@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/shared/settings'
 
-import palm1 from '@newtab/assets/beach/palm-1.webp'
-import palm2 from '@newtab/assets/beach/palm-2.webp'
-import palm3 from '@newtab/assets/beach/palm-3.webp'
+import palm1 from '@newtab/assets/beach/palm-1.avif'
+import palm2 from '@newtab/assets/beach/palm-2.avif'
+import palm3 from '@newtab/assets/beach/palm-3.avif'
 import { createBeachScene } from '@newtab/shared/wallpaper/beach/beachScene'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 
