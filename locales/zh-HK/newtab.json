@@ -1,27 +1,27 @@
 {
   "a11y": {
     "actions": "頁面操作",
-    "addQuickLinksGroup": "新增快速連結分組",
+    "addQuickLinksGroup": "新增快速連結群組",
     "copyYiyan": "複製一言",
-    "deleteGroup": "刪除分組 {{name}}",
+    "deleteGroup": "刪除群組 {{name}}",
     "downloadBackground": "下載背景",
     "goToPage": "前往第 {{page}} 頁",
     "main": "新分頁內容",
-    "moveGroupDown": "下移分組 {{name}}",
-    "moveGroupUp": "上移分組 {{name}}",
+    "moveGroupDown": "下移群組 {{name}}",
+    "moveGroupUp": "上移群組 {{name}}",
     "nextPage": "下一頁",
     "openActionsMenu": "開啟頁面操作選單",
     "openBookmarks": "開啟書籤",
     "previousPage": "上一頁",
-    "quickLinksGroups": "快速連結分組",
+    "quickLinksGroups": "快速連結群組",
     "quickLinksPagination": "快速連結分頁",
     "refreshBackground": "重新整理背景",
-    "renameGroup": "重新命名分組 {{name}}",
+    "renameGroup": "重新命名群組 {{name}}",
     "searchInput": "搜尋關鍵字",
     "searchSuggestions": "搜尋建議"
   },
   "bookmark": {
-    "404": "乜都搵唔到",
+    "404": "暫時找不到相關書籤",
     "addToQuickLinks": "新增至快速連結",
     "added": "已新增至快速連結",
     "collapse": {
@@ -29,23 +29,23 @@
       "other": "摺疊同層其他"
     },
     "delete": {
-      "confirm": "你確定要刪除「{{name}}」嗎？",
-      "confirmFolder": "「{{name}}」係一個資料夾，刪除佢會將其中所有書籤一齊刪除，確定嗎？",
+      "confirm": "確定要刪除「{{name}}」嗎？",
+      "confirmFolder": "「{{name}}」是一個資料夾，刪除它會一併移除裡面的所有書籤，確定繼續嗎？",
       "error": "刪除書籤失敗",
-      "success": "已刪除「 {{title}}」"
+      "success": "已刪除「{{title}}」"
     },
     "expandHint": "請展開側欄以查看書籤",
-    "moveError": "書籤移動失敗",
+    "moveError": "移動書籤失敗",
     "sortBy": "排序方式",
     "sortMode": {
       "createdAsc": "由新到舊",
       "createdDesc": "由舊到新",
-      "nameAsc": "名稱由A到Z",
-      "nameDesc": "名稱由Z到A",
+      "nameAsc": "名稱由 A 到 Z",
+      "nameDesc": "名稱由 Z 到 A",
       "origin": "原始順序"
     },
     "title": "書籤",
-    "tooSmall": "側欄寬度過細"
+    "tooSmall": "側欄寬度太窄"
   },
   "bootstrap": {
     "invalidVer": {
@@ -64,9 +64,9 @@
   },
   "changelog": {
     "hideMajor": "版本升級時不彈出",
-    "newVersionMsg": "你嘅起始頁更新着啦~",
+    "newVersionMsg": "你的起始頁已更新啦～",
     "otherVersions": {
-      "description": "僅包含5個版本的更新日誌，其餘內容請點擊下方連結查看：",
+      "description": "僅顯示最近 5 個版本的更新日誌，其餘內容請點選下方連結查看：",
       "linkEn": "English",
       "linkZhCN": "中文（簡體）",
       "title": "其他版本？"
@@ -84,7 +84,7 @@
     "name": "名稱",
     "no": "算啦",
     "save": "儲存",
-    "tooLargeImageConfirm": "圖片較大（{{size}}），可能會影響效能同反應速度，是否繼續使用？",
+    "tooLargeImageConfirm": "圖片檔案較大（{{size}}），可能會影響效能及反應速度，確定繼續使用嗎？",
     "undo": "復原",
     "url": "網址",
     "warning": "警告"
@@ -102,7 +102,7 @@
   },
   "dock": {
     "launchpad": {
-      "add": "添加",
+      "add": "新增",
       "empty": "無結果",
       "search": "搜尋...",
       "title": "啟動台"
@@ -126,9 +126,9 @@
     "listEmpty": "暫時未有便簽",
     "pin": "置頂",
     "time": {
-      "dayBeforeYesterday": "前日{{time}}",
-      "today": "今日{{time}}",
-      "yesterday": "琴日{{time}}"
+      "dayBeforeYesterday": "前日 {{time}}",
+      "today": "今日 {{time}}",
+      "yesterday": "昨日 {{time}}"
     },
     "title": "便簽",
     "toggleSource": "切換原始碼編輯",
@@ -139,14 +139,14 @@
   "menu": {
     "about": "關於",
     "backgroundPreference": "背景偏好設定",
-    "help": "幫助與反饋",
+    "help": "幫助與意見反饋",
     "searchEnginePreference": "搜尋引擎偏好",
     "sponsor": "支持我們"
   },
   "notification": {
     "bing": {
-      "message": "請查看開發者工具中的主控台提示。",
-      "title": "無法取得 Bing 壁紙"
+      "message": "請查看開發者工具的主控台訊息。",
+      "title": "無法取得 Bing 牆紙"
     },
     "extensionUpdate": {
       "message": "擴充功能已有新版本可用，請重新啟動瀏覽器以完成更新。",
@@ -160,64 +160,64 @@
     "greeting": {
       "afternoon": [
         "下午好，祝你接下來一切順利",
-        "下午好，飲啖水，讓忙碌的節奏慢一點",
-        "願這個下午，有件小事令你會心一笑",
-        "忙了一陣，記得伸伸懶腰，照顧一下自己",
-        "下午好，按自己的步伐來就好",
+        "下午好，飲啖水，放慢節奏抖一抖",
+        "願這個下午，有件小事令你會心微笑",
+        "忙了一陣，記得伸個懶腰，照顧一下自己",
+        "下午好，按自己的步伐慢慢來就好",
         "願接下來的時間，多一點輕鬆，少一點匆忙"
       ],
       "dawn": [
         "已經凌晨了，記得照顧好自己",
         "凌晨四周很安靜，願你此刻亦能安心",
-        "如果還在忙，記得留一點時間讓自己休息",
+        "如果還在忙，記得留點時間給自己休息",
         "無論剛醒還是未睡，都願你被溫柔以待",
         "天還未亮，先好好照顧自己",
-        "願你在這安靜的時刻，享受一點屬於自己的自在"
+        "願你在這安靜時刻，享受一點屬於自己的自在"
       ],
       "dusk": [
-        "傍晚了，辛苦一天，休息一下吧",
-        "傍晚好，給自己留一點放鬆的時間吧",
-        "一天漸漸過去，未做完的事可以慢慢來",
-        "願這個傍晚，有餐好飯，亦有好心情",
+        "傍晚了，辛苦晒今日，先抖一抖吧",
+        "傍晚好，留一點時間給自己放鬆一下",
+        "一天漸漸步入尾聲，未做完的事可以慢慢來",
+        "願這個傍晚，有頓好飯，亦有好心情",
         "忙到現在辛苦了，讓肩膀和心情都放鬆一點",
-        "天色漸暗，記得亦要對自己溫柔一點"
+        "天色漸暗，記得也要對自己溫柔一點"
       ],
       "evening": [
-        "晚上好，祝你有個輕鬆的夜晚",
-        "晚上好，做點自己喜歡的事吧",
-        "願今晚的你，能安心享受一點自己的時間",
-        "今晚不妨慢一點，一杯暖飲亦能暖暖心",
-        "晚上好，今日的小煩惱，先放低一陣吧",
-        "願今晚有傾得來的人，亦有讓你開心的小事"
+        "晚上好，祝你有個輕鬆愉快的夜晚",
+        "晚上好，做點自己喜歡的事放鬆一下吧",
+        "願今晚的你，能安心享受屬於自己的時間",
+        "今晚不妨放慢腳步，一杯暖飲也能暖暖心",
+        "晚上好，今日的小煩惱，先放一邊吧",
+        "願今晚有聊得來的人，亦有令你開心的小事"
       ],
       "lateNight": [
-        "夜深了，記得早點休息",
-        "夜深了，願你放下疲累，好好睡一覺",
+        "夜深了，記得早點休息，早抖",
+        "夜深了，放下疲累，好好睡一覺吧",
         "如果還在忙，記得讓眼睛休息一下，飲啖水",
-        "今日已經做了不少，剩下的留一點給明天吧",
+        "今日已經做了不少，剩下的留給明天吧",
         "願今晚少一點煩心事，多一點好夢",
         "晚安，照顧好自己，明天再慢慢來"
       ],
       "morning": [
         "早晨，祝你今日有個好心情",
-        "早晨，記得食早餐，讓自己舒服地開始一天",
-        "新的一天，不用太趕，按自己的步伐出發吧",
+        "早晨，記得食早餐，舒舒服服開始新一天",
+        "新的一天不用太趕，按自己的步伐出發吧",
         "願今日有一點小驚喜，亦有值得開心的小事",
         "早晨，給自己一個微笑，慢慢開始今日",
-        "今日也要好好照顧自己，祝你一切順心"
+        "今日都要好好照顧自己，祝你事事順心"
       ],
       "noon": [
-        "中午好，忙碌之餘都要記得休息",
+        "午安，忙碌之餘都要記得休息",
         "到中午了，先好好食餐飯，再繼續忙吧",
-        "願今日的午餐合你胃口，下午亦要輕鬆一點",
-        "中午好，讓眼睛休息一下，自己亦要食飽一點",
-        "忙了一個上午，留一點時間給自己吧",
-        "午安，食飽一點，煩惱少一滴"
+        "願今日的午餐合你胃口，下午亦輕輕鬆鬆",
+        "午安，讓眼睛休息一下，也要記得食飽飯",
+        "忙了一個上午，留點時間給自己喘口氣吧",
+        "午安，食飽有力氣，煩惱自然少一點"
       ]
     },
     "wallpaperCache": {
-      "message": "無法快取線上壁紙：{error}",
-      "title": "快取線上壁紙失敗"
+      "message": "無法快取線上牆紙：{{error}}",
+      "title": "快取線上牆紙失敗"
     },
     "welcome": {
       "message": "感謝安裝檸檬起始頁！你可以在右下角的設定中自訂你的新分頁。",
@@ -232,7 +232,7 @@
     "textHint": "建議使用 1–2 個字元",
     "autoIcon": "自動取得圖示",
     "textIcon": "文字圖示",
-    "uploadIcon": "上傳圖片",
+    "uploadIcon": "上載圖片",
     "textColor": "文字顏色",
     "batchEdit": "編輯模式",
     "done": "完成",
@@ -241,7 +241,7 @@
       "extensionIconTip": "你亦可以透過點擊瀏覽器擴充功能選單中的圖示，將目前頁面加入快速連結。",
       "invalidUrlError": "網址無效，請重新輸入",
       "nameRequiredError": "名稱不能為空~",
-      "uploadFaviconAlert": "冇上載圖示時，建議開啟「設定-其他-圖示快取」以自動取得圖示"
+      "uploadFaviconAlert": "如未上載圖示，建議開啟「設定 - 其他 - 圖示快取」以自動取得圖示"
     },
     "addLink": "新增連結",
     "bookmark": {
@@ -262,18 +262,18 @@
     "groups": {
       "addFolder": "新增資料夾",
       "default": "預設",
-      "defaultDeleteBlocked": "預設分組不可刪除",
-      "deleteConfirm": "確定要刪除分組「{{name}}」及其中所有連結？",
+      "defaultDeleteBlocked": "預設群組不可刪除",
+      "deleteConfirm": "確定要刪除群組「{{name}}」及其中所有連結？",
       "moveDown": "下移",
-      "moveTo": "移動到分組",
+      "moveTo": "移動到群組",
       "moveUp": "上移",
       "rename": "重新命名",
-      "selectAddTarget": "選擇要新增到哪個分組",
-      "selectMoveTarget": "選擇要移動到哪個分組",
-      "selectPinTarget": "選擇要儲存到哪個分組",
-      "selectTitle": "選擇分組",
+      "selectAddTarget": "選擇要新增到哪個群組",
+      "selectMoveTarget": "選擇要移動到哪個群組",
+      "selectPinTarget": "選擇要儲存到哪個群組",
+      "selectTitle": "選擇群組",
       "topSites": "最常瀏覽",
-      "untitled": "分組 {{index}}"
+      "untitled": "群組 {{index}}"
     },
     "hide": "隱藏",
     "hideTopMessage": {
@@ -288,7 +288,7 @@
     "pinnedByDrag": "已釘選至快速連結",
     "remove": "移除",
     "removeMessage": "已移除此連結",
-    "fetchingFavicon": "正在後台獲取圖示..."
+    "fetchingFavicon": "正在背景取得圖示..."
   },
   "search": {
     "browserHistory": "瀏覽",
@@ -296,13 +296,13 @@
     "calculator": "計算",
     "clickToCopy": "複製",
     "engineMenu": {
-      "current": "當前",
+      "current": "目前",
       "tipPrefix": "Tip：按",
       "tipSuffix": "可切換搜尋引擎"
     },
     "engines": {
       "baidu": "百度",
-      "bing": "必應",
+      "bing": "Bing",
       "duckduckgo": "DuckDuckGo",
       "google": "Google",
       "yandex": "Yandex"
@@ -316,7 +316,7 @@
     "searchEngineNotFound": "找不到搜尋引擎",
     "searchFor": "搜尋"
   },
-  "sponsor": "呢個擴充功能是我利用業餘時間開發的小工具，好開心能幫到你！如果你鍾意佢嘅話，唔妨俾個 Star ⭐ 來支持一下，咁對我嚟講意義重大。如果有任何想法或建議，都歡迎透過郵箱聯繫我：redlnn@outlook.com。多謝你嘅信任！",
+  "sponsor": "這個擴充功能是我利用工餘時間開發的小工具，好開心可以幫到你！如果你喜歡的話，不妨給個 Star ⭐ 支持一下，這對我意義重大。如有任何想法或建議，都歡迎透過電郵聯絡我：redlnn@outlook.com。多謝你的支持與信任！",
   "time": {
     "afternoon": "下午",
     "dawn": "凌晨",
@@ -328,6 +328,6 @@
   },
   "title": "新分頁",
   "yiyan": {
-    "copied": "已複製至剪貼板"
+    "copied": "已複製至剪貼簿"
   }
 }

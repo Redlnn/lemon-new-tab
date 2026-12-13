@@ -5,10 +5,10 @@
   "background": {
     "apply": "Uygula",
     "beach": {
-      "birds": "Martılar sayısı",
+      "birds": "Martı sayısı",
       "error": "Sahil arka planı başlatılamadı; düz renge geçildi",
       "fishSchools": "Balık sürüsü sayısı",
-      "kayaks": "Kanolar sayısı",
+      "kayaks": "Kano sayısı",
       "name": "Sahil",
       "palms": "Palmiye ağaçları",
       "restKayaksAtNight": "Kanolar geceleri dinlensin",
@@ -41,29 +41,30 @@
     "drawerSubtitle": "Alanınızın havasını değiştirin",
     "dynamic": "Canlı duvar kağıtları",
     "dynamicAutoNightTheme": "Otomatik gece",
-    "dynamicDisabledNote": "Dinamik arka plan kullanılırken bazı özellikler devre dışı bırakılır",
+    "dynamicDisabledNote": "Canlı duvar kağıdı kullanılırken bazı özellikler devre dışı bırakılır",
     "dynamicNightByDarkMode": "Koyu mod",
     "dynamicNightByTime": "Zaman",
     "dynamicNightMode": "Gece teması",
     "dynamicPerformanceHint": "Canlı duvar kağıdı kullanırken kaynak tüketimini azaltmak için Ayarlar > Performans ve Efektler bölümündeki bulanıklık efektlerini kapatın.",
     "dynamicRandom": "Yeni sekmede rastgele değiştir",
+    "dynamicUnsupportedTip": "Canlı duvar kağıtlarında desteklenmez.",
     "fasterBgAnim": "Başlangıçta daha hızlı arka plan gösterimi",
     "library": {
       "add": "Ekle",
       "clearPreviews": "Önizleme önbelleğini temizle",
       "collapse": "Daralt",
-      "confirmRemove": "Seçilen {{count}} duvar kâğıdı kaldırılsın mı?",
-      "dark": "Koyu tema",
+      "confirmRemove": "Seçilen {{count}} duvar kağıdı kaldırılsın mı?",
+      "dark": "Koyu mod",
       "done": "Bitti",
       "download": "İndir",
       "dragAddHint": "Eklemek için resimleri ve videoları buraya sürükleyin. Koyu mod listesi boşsa açık mod listesi kullanılır.",
       "empty": "Resim veya video ekleyin. Birden fazla dosya seçin ya da buraya sürükleyin.",
       "expand": "Tümünü göster",
-      "group": "Duvar kâğıdı grubu",
+      "group": "Duvar kağıdı grubu",
       "image": "Resim",
       "importFailed": "{{count}} dosya eklenemedi. Diğer dosyalar korundu.",
-      "inherit": "Koyu tema duvar kâğıdı ayarlanmadığında açık tema duvar kâğıtları otomatik olarak kullanılır.",
-      "light": "Açık tema",
+      "inherit": "Koyu mod duvar kağıdı ayarlanmadığında açık mod duvar kağıtları otomatik olarak kullanılır.",
+      "light": "Açık mod",
       "loading": "Bilgiler okunuyor",
       "manage": "Yönet",
       "order": "Değiştirme sırası",
@@ -71,7 +72,7 @@
       "random": "Rastgele",
       "remove": "Kaldır",
       "reset": "Sıfırla",
-      "rotation": "Duvar kâğıdı değişimi",
+      "rotation": "Duvar kağıdı değişimi",
       "solid": "Düz renk",
       "sortHint": "Sıralamak için sürükleyin",
       "unavailable": "Kullanılamıyor",
@@ -112,15 +113,15 @@
       "showNavigationCloud": "Gezinme bulutu"
     },
     "ocean": {
-      "birds": "Deniz kuşları sayısı",
+      "birds": "Deniz kuşu sayısı",
       "error": "Okyanus duvar kağıdı başlatılamadı; düz renge geçildi.",
       "glintDensity": "Parıltı kümelerinin yoğunluğu",
       "glints": "Deniz parıltıları",
       "name": "Okyanus",
-      "sailboats": "Yelkenliler sayısı",
+      "sailboats": "Yelkenli sayısı",
       "showNavigationCloud": "Gezinme bulutu",
-      "whales": "Balinalar sayısı",
-      "yachts": "Yatlar sayısı"
+      "whales": "Balina sayısı",
+      "yachts": "Yat sayısı"
     },
     "onlineTips": {
       "a": "Adresi göndermek için Uygula’ya tıklayın veya Enter’a basın.",
@@ -135,7 +136,7 @@
       "allowCurrent": "Yalnızca bu API URL'sine izin ver",
       "deny": "Reddet",
       "request": {
-        "faviconCacheMessage": "Favicon önbelleğini etkinleştirmek için uzantının \"Tüm sitelere erişim\" iznine ihtiyacı vardır.",
+        "faviconCacheMessage": "Simge önbelleğini etkinleştirmek için uzantının \"Tüm sitelere erişim\" iznine ihtiyacı vardır.",
         "message": "Çevrimiçi duvar kağıtlarına erişmek için uzantının uygun izinleri talep etmesi gerekir:",
         "monetColorMessage": "Dinamik Tema Renklerini (Monet Renk Çıkarma) etkinleştirmek için uzantının \"Tüm sitelere erişim\" iznine ihtiyacı vardır.",
         "subA": {
@@ -168,10 +169,10 @@
     },
     "vignette": "Vinyet efektini etkinleştir",
     "warning": {
-      "bingResolutionCacheFailed": "Seçilen çözünürlük önbelleğe alınamadı. Mevcut önbellek kullanılmaya devam edecek ve indirme daha sonra tekrar denenicektir.",
-      "cacheDisabled": "Çevrimiçi duvar kağıdı önbelleği, \"Tüm web sitelerine erişim\" izni verilmediği için devre dışı bırakıldı.",
+      "bingResolutionCacheFailed": "Seçilen çözünürlük önbelleğe alınamadı. Mevcut önbellek kullanılmaya devam edecek ve indirme daha sonra tekrar denenecektir.",
+      "cacheDisabled": "Çevrimiçi duvar kağıdı önbelleği, \"Tüm sitelere erişim\" izni verilmediği için devre dışı bırakıldı.",
       "fileIsNotImage": "Seçilen dosya bir resim değil!",
-      "invalidUrl": "Geçerli bir HTTP(S) duvar kâğıdı URL'si girin.",
+      "invalidUrl": "Geçerli bir HTTP(S) duvar kağıdı URL'si girin.",
       "monetDisabled": "Dinamik Tema Renkleri (Monet Çıkarma), \"Tüm sitelere erişim\" izni verilmediği için devre dışı bırakıldı.",
       "notGranted": "İzin verilmedi, bu ana bilgisayara erişilemiyor.",
       "title": "Uyarı",
@@ -200,16 +201,17 @@
     "gradient": "Gradyan saat",
     "hour12": "12 saatlik saat",
     "invertColor": {
-      "dark": "Karanlık modda koyu metin kullan",
-      "light": "Aydınlık modda koyu metin kullan"
+      "dark": "Koyu modda koyu metin kullan",
+      "light": "Açık modda koyu metin kullan"
     },
     "meridiem": {
       "followSize": "Büyük ÖÖ/ÖS Etiketi",
       "show": "ÖÖ/ÖS göster"
     },
     "newStyle": "Yeni stil",
-    "newStyleDesc": "Etkinleştirildiğinde, \"ÖÖ/ÖS Göster\" ve \"Saniyeleri Göster\" seçeneklerini aynı anda etkinleştirir ve devre dışı bırakılamaz",
-    "secondsTip": "Bu, performans kullanımını artırır.",
+    "newStyleDesc": "Etkinleştirildiğinde, \"ÖÖ/ÖS göster\" ve \"Saniyeleri göster\" seçeneklerini otomatik olarak açar ve etkinken kapatılamaz",
+    "newStyleDisabledTip": "“Yeni stil” etkinken değiştirilemez.",
+    "secondsTip": "Kaynak kullanımını artırabilir.",
     "shadow": "Gölge göster",
     "showDate": "Tarihi göster",
     "showLunar": "Çin ay takvimini göster",
@@ -223,15 +225,17 @@
       "black": "En kalın",
       "bold": "Kalın",
       "dateTitle": "Tarih kalınlığı",
-      "extraBold": "Çok Kalın",
-      "heavy": "Ekstra Kalın",
-      "medium": "Hafif Kalın",
+      "extraBold": "Ekstra kalın",
+      "heavy": "Çok kalın",
+      "medium": "Orta",
       "normal": "Normal",
       "title": "Saat kalınlığı"
     }
   },
   "common": {
     "copyLink": "Bağlantı Adresini Kopyala",
+    "disableOptionFirstTip": "Önce “{{option}}” seçeneğini kapatın.",
+    "enableOptionFirstTip": "Önce “{{option}}” seçeneğini açın.",
     "hour": "Saat",
     "incognitoPermission": {
       "message": "Gizli pencere açmak için Firefox Eklenti Yöneticisi'nde bu uzantının özel pencerelerde çalışmasına izin verin ve tekrar deneyin.",
@@ -264,7 +268,7 @@
         "source": "Sağlayıcılar ve özel içerik"
       }
     },
-    "touchDeviceDisabledNote": "Bu seçenek yalnızca dokunmatik cihazlarda devre dışıdır."
+    "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır."
   },
   "dock": {
     "actionBtnNote": "Dock etkinleştirildiğinde, düğme çubuğu yalnızca üste yerleştirilebilir (Düzen ayarlarında sol/sağ seçin)",
@@ -285,6 +289,7 @@
     "replaceQuickLinksLayoutTip": "Sayfaya biraz daha alan kazandırmak için Düzen ayarlarında üstten uzaklığı da biraz artırabilirsiniz.",
     "replaceQuickLinksTip": "Daha ferah bir düzen için Arama ayarlarında “{{option}}” seçeneğini açmayı deneyebilirsiniz.",
     "showOtherGroups": "Diğer grupları klasör olarak göster",
+    "showOtherGroupsDisabledTip": "Genişletilmiş grup seçilmediğinde diğer gruplar her zaman klasör olarak gösterilir.",
     "title": "Dock"
   },
   "layout": {
@@ -324,9 +329,9 @@
     },
     "disableSettingsScrollRestore": "Ayarlar penceresinin kaydırma konumunu kaydetme",
     "faviconCache": {
-      "description": "Favicon'ları daha hızlı yükleme için yerel olarak önbelleğe alır; \"Tüm sitelere erişim\" izni gerektirir",
-      "label": "Favicon Önbelleği",
-      "permissionDenied": "\"Tüm sitelere erişim\" izni verilmedi; favicon önbelleği devre dışı kaldı"
+      "description": "Site simgelerini daha hızlı yükleme için yerel olarak önbelleğe alır; \"Tüm sitelere erişim\" izni gerektirir",
+      "label": "Simge Önbelleği",
+      "permissionDenied": "\"Tüm sitelere erişim\" izni verilmedi; simge önbelleği devre dışı kaldı"
     },
     "greeting": {
       "description": "Tarayıcı her açıldığında bir kez gösterilir.",
@@ -370,7 +375,7 @@
           "deleteRemote": "Uzak verileri sil, bağlantıyı kes ve ardından sıfırla",
           "deleteRemotePrompt": "Uzak eşitleme kasasını silmek için “{{text}}” yazın",
           "deleteRemoteTitle": "Uzak eşitleme verileri silinsin mi?",
-          "includeSync": "Bulut senkronizasyon verilerini de temizle",
+          "includeSync": "Eski tarayıcı eşitleme verilerini de temizle",
           "keepRemote": "Uzak verileri koru, bağlantıyı kes ve ardından sıfırla",
           "message": "Bu işlem uzantı ayarlarını, göz ardı edilen en çok ziyaret edilen siteleri, sabitlenmiş veya favorilere eklenmiş siteleri, seçilen arka plan resimlerini veya videolarını vb. sıfırlayacaktır.",
           "purging": "Uzantı verileri temizleniyor...",
@@ -379,8 +384,8 @@
         },
         "icon": {
           "message": "Bu işlem, önbelleğe alınmış tüm site simgelerini silecektir.",
-          "purging": "Favicon önbelleği temizleniyor...",
-          "title": "Favicon önbelleğini temizlemek istediğinizden emin misiniz?"
+          "purging": "Simge önbelleği temizleniyor...",
+          "title": "Simge önbelleğini temizlemek istediğinizden emin misiniz?"
         },
         "wallpaper": {
           "message": "Bu işlem, seçilen arka plan resimlerini veya videolarını silecektir.",
@@ -393,7 +398,7 @@
         "refresh": "Sayfayı yenile",
         "title": "Veriler temizlenemiyor"
       },
-      "icon": "Favicon önbelleğini temizle",
+      "icon": "Simge önbelleğini temizle",
       "wallpaper": "Duvar kağıdı önbelleğini temizle"
     },
     "syncRetirement": {
@@ -406,11 +411,11 @@
       "downloadFailed": "Bulut verileri okunamadı veya indirilemedi. Lütfen daha sonra tekrar deneyin.",
       "downloadNote": "Mevcut bulut verilerini indirebilirsiniz, ancak bu dosya uzantıya geri aktarılamaz.",
       "downloadStarted": "Bulut veri dosyası indirilmeye başladı",
-      "message": "Bulut Senkronizasyonu bazen mevcut ayarları eski verilerle değiştirebiliyordu. Verilerinizi korumak için bu özellik kaldırıldı ve otomatik olarak kapatıldı. Bu cihazdaki ayarlar etkilenmedi.",
+      "message": "Bulut Eşitleme bazen mevcut ayarları eski verilerle değiştirebiliyordu. Verilerinizi korumak için bu özellik kaldırıldı ve otomatik olarak kapatıldı. Bu cihazdaki ayarlar etkilenmedi.",
       "noCloudData": "İndirilecek bulut verisi bulunamadı",
       "residualMessage": "Eski bulut verileri bulundu. Mevcut cihazdaki ayarları etkilemeden silebilirsiniz.",
       "residualTitle": "Eski bulut verileri bulundu",
-      "title": "Bulut Senkronizasyonu artık desteklenmiyor"
+      "title": "Bulut Eşitleme artık desteklenmiyor"
     },
     "title": "Diğer"
   },
@@ -422,6 +427,7 @@
     },
     "bgSwitchAnim": "Duvar kağıdı geçiş animasyonu",
     "blurIntensity": "Arka plan bulanıklığı",
+    "blurRequiresTransparencyTip": "Bulanıklığı açmak için arka plan saydamlığını %0'ın üzerine çıkarın.",
     "bookmark": {
       "blur": "Yer imleri yan çubuğu bulanıklığı",
       "transparent": "Yer imleri yan çubuğu saydamlığı"
@@ -469,14 +475,14 @@
   "quickLinks": {
     "border": "Simge kenarlığını göster",
     "fallbackToTitleInitial": "Simge kullanılamadığında başlığın ilk harfini göster",
-    "fallbackToTitleInitialChromeTip": "Chrome'da bunun çalışması için Simge önbelleğinin etkinleştirilmesi gerekir.",
+    "fallbackToTitleInitialChromeTip": "Chrome'da bunun çalışması için Simge Önbelleği seçeneğinin etkinleştirilmesi gerekir.",
     "folders": "Klasörler",
     "groupDisplay": "Grup görünümü",
     "grouping": "Gruplar ve klasörler",
     "groupingDisableConfirm": "Gruplar ve klasörler kapatılsın mı? Klasörler birleştirilir ve yinelenen adresler kaldırılır.",
     "hideAddButton": "Bağlantı ekleme düğmesini gizle",
     "iconBorderRadius": "Simge arka planı köşe yarıçapı",
-    "iconCacheTip": "Daha yüksek çözünürlüklü simgeleri almaya çalışmak için Ayarlar → Diğer → Simge önbelleği seçeneğini etkinleştirmeyi düşünün.",
+    "iconCacheTip": "Daha yüksek çözünürlüklü simgeleri almaya çalışmak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün.",
     "iconRatio": "Simge oranı",
     "iconSize": "Simge boyutu",
     "marginTop": "Üstteki içerikle aralık",
@@ -494,7 +500,7 @@
     "scrollModeTip": "Dikey ekranlı cihazlarda daha iyi bir gezinti deneyimi için kaydırma modu önerilir.",
     "shadow": "Simge gölgesini göster",
     "showCustomLinks": "Özel bağlantıları göster",
-    "showCustomLinksDisabledTip": "Bunu kapatmak için önce gruplama ve klasör modunu devre dışı bırakın.",
+    "showCustomLinksDisabledTip": "Bunu kapatmak için önce “Gruplar ve klasörler” seçeneğini kapatın.",
     "showOnSearchFocus": "Arama odağında göster",
     "showTitle": "Bağlantı başlığını göster",
     "spacing": {
@@ -506,7 +512,7 @@
     "tip": "Hızlı Bağlantılar alanındaki değişiklikleri önizlemek için ayarlar penceresini sürükleyin.",
     "title": "Hızlı Bağlantılar",
     "titleExtraWidth": "Başlık genişletme genişliği",
-    "titleWhiteInLight": "Aydınlık modda beyaz metin kullan",
+    "titleWhiteInLight": "Açık modda beyaz metin kullan",
     "topSites": "En çok ziyaret edilenleri göster",
     "topSitesFolder": "En çok ziyaret edilenleri grupla"
   },
@@ -543,7 +549,7 @@
     "searchSuggestions": "Arama önerileri",
     "shadow": "Arama kutusu gölgesini göster",
     "suggestionProviders": "Öneri sağlayıcıları",
-    "tip": "Yeni bir sekme açarken arama girişini etkinleştirmek mi istiyorsunuz? Sayfanın sağ alt kısmındaki düğme menüsündeki \"Yardım ve Geri Bildirim\" bölümüne bakın.",
+    "tip": "Yeni bir sekme açarken arama girişini etkinleştirmek mi istiyorsunuz? Sayfanın sağ alt kısmındaki düğme menüsündeki \"Yardım / Geri Bildirim\" bölümüne bakın.",
     "title": "Arama"
   },
   "sync": {
@@ -552,7 +558,7 @@
       "bookmarksBrowserManaged": "Yer imleri tarayıcı tarafından yönetilir ve WebDAV üzerinden eşitlenmez.",
       "faviconCacheLocal": "Site simgesi önbelleği yeniden oluşturulabilir ve yüklenmez. Önbelleği etkinleştirme tercihi eşitlenir.",
       "onlineWallpaperCacheLocal": "Önbellek dosyaları yalnızca bu cihazda tutulur; etkinleştirme tercihi eşitlenir.",
-      "onlineWallpaperUrlScopeDisabled": "Çevrimiçi/API duvar kâğıdı adresi yalnızca bu cihazda tutulur. Gelişmiş eşitleme kapsamına ekleyebilirsiniz.",
+      "onlineWallpaperUrlScopeDisabled": "Çevrimiçi/API duvar kağıdı adresi yalnızca bu cihazda tutulur. Gelişmiş eşitleme kapsamına ekleyebilirsiniz.",
       "pendingPermission": "Ayar eşitlendi ancak bu cihaz izin vermedi. İlgili özellik izin bekliyor.",
       "quickLinksScopeDisabled": "Hızlı Bağlantılar eşitlemesi kapalı olduğundan veriler yalnızca bu cihazda tutulur.",
       "searchEnginesScopeDisabled": "Özel arama motoru eşitlemesi kapalı olduğundan veriler yalnızca bu cihazda tutulur.",
@@ -560,11 +566,11 @@
       "settingsScopeDisabled": "Ayar eşitlemesi kapalı olduğundan uzantı ayarları yalnızca bu cihazda tutulur.",
       "uiScopeDisabled": "Dil ve renk modu eşitlemesi kapalı olduğundan yalnızca bu cihazda tutulur.",
       "userIconsScopeDisabled": "Kullanıcının seçtiği simgeler yalnızca bu cihazda tutulur. Gelişmiş eşitleme kapsamına ekleyebilirsiniz.",
-      "wallpaperFailed": "Duvar kâğıdı yükleme veya bütünlük denetimini geçemedi. Diğer veriler eşitlenmeye devam eder.",
+      "wallpaperFailed": "Duvar kağıdı yükleme veya bütünlük denetimini geçemedi. Diğer veriler eşitlenmeye devam eder.",
       "wallpaperPartial": "Yalnızca 20 MiB sınırındaki kullanılabilir sabit görseller eşitlenir. Videolar, animasyonlar ve atlanan dosyalar bu cihazda kalır.",
-      "wallpaperScopeDisabled": "Yerel resim duvar kâğıtları yalnızca bu cihazda tutulur. WebDAV eşitleme kapsamına ekleyebilirsiniz.",
-      "wallpaperTooLarge": "Resim 20 MB sınırını aştığından duvar kâğıdı eşitlenmedi. Diğer veriler eşitlenmeye devam eder.",
-      "wallpaperVideo": "Video duvar kâğıtları WebDAV üzerinden eşitlenmez."
+      "wallpaperScopeDisabled": "Yerel resim duvar kağıtları yalnızca bu cihazda tutulur. WebDAV eşitleme kapsamına ekleyebilirsiniz.",
+      "wallpaperTooLarge": "Resim 20 MB sınırını aştığından duvar kağıdı eşitlenmedi. Diğer veriler eşitlenmeye devam eder.",
+      "wallpaperVideo": "Video duvar kağıtları WebDAV üzerinden eşitlenmez."
     }
   },
   "theme": {
@@ -595,21 +601,22 @@
       "desc": "Tema rengini daha fazla öğeye uygula",
       "label": "Küresel Renk Modu"
     },
-    "idleHide": "Sayfa öğeleri boştayken soldur",
+    "idleHide": "Boştayken sayfa öğelerini soldur",
     "keepClockVisibleOnIdle": "Boştayken saat ve tarihi görünür tut",
     "mode": {
       "alwaysOff": "Her zaman Kapalı",
       "alwaysOn": "Her zaman Açık",
-      "dark": "Karanlık Mod",
-      "light": "Aydınlık Mod",
+      "dark": "Koyu Mod",
+      "light": "Açık Mod",
       "system": "Sistemi Takip Et"
     },
     "monet": {
       "askEnableCache": {
-        "message": "Dinamik tema renklerini kullanmak için çevrimiçi duvar kağıdı önbelleğinin etkinleştirilmesi gerekir. Önbelleği etkinleştirmek, bu alan adlarındaki görselleri depolar. Etkinleştirmek istiyor musunuz?",
+        "message": "Dinamik tema renklerini kullanmak için çevrimiçi duvar kağıdı önbelleğinin etkinleştirilmesi gerekir. Önbelleği etkinleştirmek, bu alan adındaki görselleri depolar. Etkinleştirmek istiyor musunuz?",
         "title": "Duvar kağıdı önbelleği etkinleştirilsin mi?"
       },
       "desc": "Material Design 3'ten ilham alır, duvar kağıdınızdan tema renkleri çıkarır. Video duvar kağıtları desteklenmez. En iyi görsel efekt için \"Küresel Renk Modu\" seçeneğiyle birlikte kullanın.",
+      "disabledTip": "Düz renk arka planda dinamik tema rengi kullanılamaz. Önce başka bir duvar kağıdı seçin.",
       "label": "Dinamik Tema Renkleri (Monet Çıkarma)",
       "scheme": {
         "expressive": "İfadeci (Expressive)",
@@ -655,10 +662,10 @@
         "searchEngineName": "Arama motoru adı",
         "searchEngineOrder": "Arama motoru sırası",
         "searchEngineUrl": "Arama motoru adresi",
-        "wallpaper": "Duvar kâğıdı",
-        "wallpaperDark": "Koyu duvar kâğıdı",
+        "wallpaper": "Duvar kağıdı",
+        "wallpaperDark": "Koyu duvar kağıdı",
         "wallpaperFixed": "Sabit duvar kağıdı",
-        "wallpaperLight": "Açık duvar kâğıdı",
+        "wallpaperLight": "Açık duvar kağıdı",
         "wallpaperOrder": "Duvar kağıdı liste sırası"
       },
       "finish": "Birleştirme sürümü oluştur",
@@ -691,7 +698,7 @@
         "settingCount": "{{count}} ayar",
         "unknownGroup": "Diğer grup",
         "untitled": "Adsız",
-        "wallpaperCount": "{{count}} duvar kâğıdı seçildi"
+        "wallpaperCount": "{{count}} duvar kağıdı seçildi"
       }
     },
     "connectionActions": {
@@ -779,7 +786,7 @@
       "target": "Geçmiş sürümü",
       "title": "Sürüm geçmişi",
       "truncated": "Yalnızca ilk 200 fark gösterilir. Geri yüklemeden önce sürümün tamamı yine doğrulanır.",
-      "wallpaperMissing": "Bu geçmiş duvar kâğıdı artık saklanmıyor; geçerli duvar kâğıdı korunacak"
+      "wallpaperMissing": "Bu geçmiş duvar kağıdı artık saklanmıyor; geçerli duvar kağıdı korunacak"
     },
     "lastSuccess": "Son başarılı eşitleme: {{time}}",
     "later": "Şimdi değil",
@@ -803,7 +810,7 @@
     "omissions": {
       "aggregate-too-large": "Seçilen simgelerin toplam boyutu 8 MB sınırını aşıyor",
       "item-too-large": "Seçilen bir simge 2 MB sınırını aşıyor",
-      "too-large": "Bir duvar kâğıdı 20 MB sınırını aşıyor",
+      "too-large": "Bir duvar kağıdı 20 MB sınırını aşıyor",
       "unavailable": "Seçilen yerel resim kullanılamıyor",
       "unsupported": "Animasyonlu resimler ve videolar eşitlenmez"
     },
@@ -827,10 +834,10 @@
       "local": "Geçerli yerel verileri kullan",
       "missingPayload": "Hasarlı sürümün içeriği eksik ve indirilemiyor. Yerel verileri veya önceki eksiksiz sürümü kullanarak yine de onarabilirsiniz.",
       "previous": "Önceki eksiksiz bulut sürümünü kullan",
-      "removeWallpapersAction": "Duvar kâğıdı eşitlemesini durdur ve bulut resimlerini temizle",
-      "removeWallpapersCompleted": "Duvar kâğıdı eşitlemesi durduruldu ve kullanılmayan bulut resimleri temizlendi",
-      "removeWallpapersDescription": "Duvar kâğıdı içermeyen yeni bir sürüm yayımlanır, ardından korunan sürümlerin artık başvurmadığı bulut resimleri silinir. Yerel duvar kâğıtları korunur.",
-      "removeWallpapersTitle": "Duvar kâğıdı eşitlemesi durdurulup bulut resimleri temizlensin mi?",
+      "removeWallpapersAction": "Duvar kağıdı eşitlemesini durdur ve bulut resimlerini temizle",
+      "removeWallpapersCompleted": "Duvar kağıdı eşitlemesi durduruldu ve kullanılmayan bulut resimleri temizlendi",
+      "removeWallpapersDescription": "Duvar kağıdı içermeyen yeni bir sürüm yayımlanır, ardından korunan sürümlerin artık başvurmadığı bulut resimleri silinir. Yerel duvar kağıtları korunur.",
+      "removeWallpapersTitle": "Duvar kağıdı eşitlemesi durdurulup bulut resimleri temizlensin mi?",
       "retry": "Yeniden denetle",
       "revision": "Hasarlı sürüm: {{id}}",
       "same": "Yerel veriler önceki eksiksiz sürümle aynı; onarım sürümü oluşturmak için otomatik olarak bu sürüm kullanılacak.",
@@ -843,16 +850,16 @@
       "blockedTopSites": "Gizlenen sık ziyaret edilen siteler",
       "customSearchEngines": "Özel arama motorları",
       "notes": "Notlar",
-      "onlineWallpaperUrl": "Çevrimiçi duvar kâğıdı adresi",
+      "onlineWallpaperUrl": "Çevrimiçi duvar kağıdı adresi",
       "onlineWallpaperUrlNote": "Adres bir erişim belirteci içerebilir.",
       "settings": "Temel ayarlar",
       "summary": "Yalnızca bu cihazı etkiler. Kapalı kategorilerin uzak verileri korunur ve yeniden açıldığında karşılaştırma sürdürülür.",
       "title": "Eşitleme kapsamı",
       "uiPreferences": "Dil ve koyu mod",
       "userIcons": "Özel bağlantı simgeleri",
-      "userIconsNote": "Özel Hızlı Erişim ve özel arama motoru simgeleri gibi. Her simge en fazla 2 MB, tüm simgeler toplam en fazla 8 MB olabilir.",
-      "wallpapers": "Yerel resim duvar kâğıtları",
-      "wallpapersNote": "Video duvar kâğıtları hariçtir. Her resim en fazla 20 MB olabilir; sınırı aşan resimler atlanır."
+      "userIconsNote": "Özel Hızlı Bağlantılar ve özel arama motoru simgeleri gibi. Her simge en fazla 2 MB, tüm simgeler toplam en fazla 8 MB olabilir.",
+      "wallpapers": "Yerel resim duvar kağıtları",
+      "wallpapersNote": "Video duvar kağıtları hariçtir. Her resim en fazla 20 MB olabilir; sınırı aşan resimler atlanır."
     },
     "setup": {
       "advanced": "Gelişmiş ayarlar",
@@ -941,8 +948,8 @@
       },
       "title": "WebDAV eşitlemesini ayarla",
       "wallpaper": {
-        "oversized": "{{count}} duvar kâğıdı 20 MB sınırını aşıyor ve atlanacak",
-        "summary": "Video duvar kâğıtları hariç, toplam {{size}} boyutunda {{count}} resim. Her resim en fazla 20 MB olabilir; sınırı aşanlar atlanır."
+        "oversized": "{{count}} duvar kağıdı 20 MB sınırını aşıyor ve atlanacak",
+        "summary": "Video duvar kağıtları hariç, toplam {{size}} boyutunda {{count}} resim. Her resim en fazla 20 MB olabilir; sınırı aşanlar atlanır."
       }
     },
     "status": {
@@ -961,7 +968,7 @@
       "storageFull": "WebDAV depolama alanı dolu",
       "synced": "Eşitlendi",
       "unconfigured": "Yapılandırılmadı",
-      "wallpaperSkipped": "Temel veriler eşitlendi; duvar kâğıdı eşitlenmedi"
+      "wallpaperSkipped": "Temel veriler eşitlendi; duvar kağıdı eşitlenmedi"
     },
     "storage": {
       "cleanMessage": "Uzak sunucuda temizlenebilir artık dosya bulunamadı.",
@@ -972,13 +979,13 @@
       "cleanupOneConfirm": "Bu artık dosya kalıcı olarak silinecek ve yaklaşık {{size}} alan açılacak. Geçerli ve geçmiş sürümler etkilenmez. Temizlemeden önce başka bir cihazın yükleme yapmadığından emin olun.",
       "cleanupSuccess": "{{count}} artık dosya temizlendi, {{size}} alan açıldı",
       "current": "Geçerli veriler",
-      "currentBreakdown": "Veri {{data}} · Duvar kâğıtları {{wallpapers}}",
+      "currentBreakdown": "Veri {{data}} · Duvar kağıtları {{wallpapers}}",
       "deleteItem": "Bu artık dosyayı sil",
       "fileCount": "Toplam {{count}} dosya",
       "history": "Geçmiş sürümler",
-      "historyBreakdown": "Veri {{data}} · Yalnızca geçmiş duvar kâğıtları {{wallpapers}}",
+      "historyBreakdown": "Veri {{data}} · Yalnızca geçmiş duvar kağıtları {{wallpapers}}",
       "kinds": {
-        "asset": "Duvar kâğıdı",
+        "asset": "Duvar kağıdı",
         "device": "Süresi dolmuş cihaz kaydı",
         "generation": "Eski nesil klasörü",
         "probe": "Geçici test klasörü",

@@ -154,8 +154,8 @@
       "toast": "Restart your browser to finish the extension update"
     },
     "faviconCacheHint": {
-      "message": "Enable favicon cache in \"Other\" settings for faster icon loading",
-      "title": "Tip: Favicon cache is disabled"
+      "message": "Enable Icon Cache in “Other” settings for faster icon loading",
+      "title": "Tip: Icon cache is disabled"
     },
     "greeting": {
       "afternoon": [
@@ -216,7 +216,7 @@
       ]
     },
     "wallpaperCache": {
-      "message": "Unable to cache online wallpaper: {error}",
+      "message": "Unable to cache online wallpaper: {{error}}",
       "title": "Failed to cache online wallpaper"
     },
     "welcome": {
@@ -239,9 +239,9 @@
     "chooseImage": "Choose an image",
     "addDialog": {
       "extensionIconTip": "You can also add the current page to Quick Links by clicking the icon in the browser extensions menu.",
-      "invalidUrlError": "Invalid URL. Please input a new one",
+      "invalidUrlError": "Invalid URL. Please enter a valid one.",
       "nameRequiredError": "Name cannot be empty",
-      "uploadFaviconAlert": "If you don't upload an icon, consider enabling Settings → Other → Icon cache to automatically fetch icons."
+      "uploadFaviconAlert": "If you don't upload an icon, consider enabling Settings → Other → Icon Cache to automatically fetch icons."
     },
     "addLink": "Add Link",
     "bookmark": {

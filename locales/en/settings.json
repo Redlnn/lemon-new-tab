@@ -5,10 +5,10 @@
   "background": {
     "apply": "Apply",
     "beach": {
-      "birds": "Seagulls count",
+      "birds": "Seagulls",
       "error": "Beach wallpaper could not start; switched to solid color",
       "fishSchools": "Fish schools",
-      "kayaks": "Kayaks count",
+      "kayaks": "Kayaks",
       "name": "Beach",
       "palms": "Palm trees",
       "restKayaksAtNight": "Let kayaks rest at night",
@@ -41,12 +41,13 @@
     "drawerSubtitle": "Change the mood of your space",
     "dynamic": "Live wallpapers",
     "dynamicAutoNightTheme": "Auto night theme",
-    "dynamicDisabledNote": "Some features will be disabled when using a dynamic background",
+    "dynamicDisabledNote": "Some features are disabled when using a live wallpaper",
     "dynamicNightByDarkMode": "Dark mode",
     "dynamicNightByTime": "Time",
     "dynamicNightMode": "Night theme",
     "dynamicPerformanceHint": "When using a live wallpaper, disable blur effects in Settings > Performance & Effects to reduce resource usage.",
     "dynamicRandom": "Randomize on new tab",
+    "dynamicUnsupportedTip": "Not supported with live wallpapers.",
     "fasterBgAnim": "Faster background display on startup",
     "library": {
       "add": "Add",
@@ -92,7 +93,7 @@
       "enable": "Enable mask"
     },
     "meadow": {
-      "catCount": "Cat count",
+      "catCount": "Cats",
       "character": "Meadow character",
       "characterOptions": {
         "boy": "Boy",
@@ -112,15 +113,15 @@
       "showNavigationCloud": "Navigation cloud"
     },
     "ocean": {
-      "birds": "Seabirds count",
+      "birds": "Seabirds",
       "error": "The ocean wallpaper could not start. Switched to a solid background.",
       "glintDensity": "Glint patch density",
       "glints": "Surface glints",
       "name": "Ocean",
-      "sailboats": "Sailboats count",
+      "sailboats": "Sailboats",
       "showNavigationCloud": "Navigation cloud",
-      "whales": "Whales count",
-      "yachts": "Yachts count"
+      "whales": "Whales",
+      "yachts": "Yachts"
     },
     "onlineTips": {
       "a": "Click Apply or press Enter to submit the URL.",
@@ -169,10 +170,10 @@
     "vignette": "Enable vignetting",
     "warning": {
       "bingResolutionCacheFailed": "Couldn’t cache the selected resolution. The existing cache will remain in use, and the download will be retried later.",
-      "cacheDisabled": "Online wallpaper caching has been disabled because the “Access all websites” permission was not granted.",
+      "cacheDisabled": "Online wallpaper caching has been disabled because the “Access all sites” permission was not granted.",
       "fileIsNotImage": "The selected file is not an image!",
       "invalidUrl": "Enter a valid HTTP(S) wallpaper URL.",
-      "monetDisabled": "Dynamic Theme Colors (Monet Extraction) has been disabled because “Access all sites” permission was not granted.",
+      "monetDisabled": "Dynamic Theme Colors (Monet Extraction) has been disabled because the “Access all sites” permission was not granted.",
       "notGranted": "Permission not granted, cannot access this host.",
       "title": "Warning",
       "unknownSource": "Using images from unknown sources as backgrounds may expose your device to attacks. Do you want to continue?"
@@ -208,8 +209,9 @@
       "show": "Show AM/PM"
     },
     "newStyle": "New style",
-    "newStyleDesc": "When enabled, will simultaneously enable “Show AM/PM” and “Show seconds” and cannot be disabled",
-    "secondsTip": "This increases performance usage.",
+    "newStyleDesc": "Automatically enables “Show AM/PM” and “Show seconds” and locks them on while active.",
+    "newStyleDisabledTip": "Locked while “New style” is enabled.",
+    "secondsTip": "May increase resource usage.",
     "shadow": "Show shadow",
     "showDate": "Show date",
     "showLunar": "Show Chinese lunar calendar",
@@ -220,18 +222,20 @@
     "title": "Clock",
     "transparency": "Clock transparency",
     "weight": {
-      "black": "Heaviest",
+      "black": "Black",
       "bold": "Bold",
       "dateTitle": "Date weight",
-      "extraBold": "Very Bold",
-      "heavy": "Extra Bold",
-      "medium": "Slightly Bold",
+      "extraBold": "Extra Bold",
+      "heavy": "Heavy",
+      "medium": "Medium",
       "normal": "Normal",
       "title": "Clock weight"
     }
   },
   "common": {
     "copyLink": "Copy Link Address",
+    "disableOptionFirstTip": "Disable “{{option}}” first.",
+    "enableOptionFirstTip": "Enable “{{option}}” first.",
     "hour": "Hour",
     "incognitoPermission": {
       "message": "To open a private window, allow this extension to run in private windows in Firefox Add-ons Manager, then try again.",
@@ -285,6 +289,7 @@
     "replaceQuickLinksLayoutTip": "You can also slightly increase the distance from the top in Layout settings to give the page more breathing room.",
     "replaceQuickLinksTip": "For a more spacious layout, you might like to enable “{{option}}” in Search settings.",
     "showOtherGroups": "Show other groups as folders",
+    "showOtherGroupsDisabledTip": "Other groups are always shown as folders when no expanded group is selected.",
     "title": "Dock"
   },
   "layout": {
@@ -324,9 +329,9 @@
     },
     "disableSettingsScrollRestore": "Don't save settings window scroll position",
     "faviconCache": {
-      "description": "Cache favicons locally for faster loading; requires the \"Access all sites\" permission",
-      "label": "Favicon Cache",
-      "permissionDenied": "Permission \"Access all sites\" was not granted; favicon cache remains disabled"
+      "description": "Cache site icons locally for faster loading; requires the “Access all sites” permission",
+      "label": "Icon Cache",
+      "permissionDenied": "Permission “Access all sites” was not granted; icon cache remains disabled"
     },
     "greeting": {
       "description": "Shown once each time the browser starts.",
@@ -373,14 +378,14 @@
           "includeSync": "Also clear retired browser-sync data",
           "keepRemote": "Keep remote data, disconnect, then reset",
           "message": "This operation will reset the extension settings, ignored most visited sites, pinned or favorited sites, selected background images or videos, etc.",
-          "purging": "Clearing extension data..",
+          "purging": "Clearing extension data...",
           "syncQuestion": "Sync is enabled. How should this reset be handled?",
           "title": "Are you sure you want to purge all data of this extension?"
         },
         "icon": {
           "message": "This operation will delete all cached site icons.",
-          "purging": "Clearing favicon cache...",
-          "title": "Are you sure you want to purge the favicon cache?"
+          "purging": "Clearing icon cache...",
+          "title": "Are you sure you want to purge the icon cache?"
         },
         "wallpaper": {
           "message": "This operation will delete the selected background images or videos.",
@@ -393,7 +398,7 @@
         "refresh": "Refresh page",
         "title": "Unable to clear data"
       },
-      "icon": "Purge favicon cache",
+      "icon": "Purge icon cache",
       "wallpaper": "Purge wallpaper cache"
     },
     "syncRetirement": {
@@ -422,6 +427,7 @@
     },
     "bgSwitchAnim": "Wallpaper switch animation",
     "blurIntensity": "Background blur",
+    "blurRequiresTransparencyTip": "Set background transparency above 0% to enable blur.",
     "bookmark": {
       "blur": "Bookmarks sidebar blur",
       "transparent": "Bookmarks sidebar transparency"
@@ -469,14 +475,14 @@
   "quickLinks": {
     "border": "Show icon border",
     "fallbackToTitleInitial": "Show title initial when icon is unavailable",
-    "fallbackToTitleInitialChromeTip": "In Chrome, this requires Icon cache to be enabled.",
+    "fallbackToTitleInitialChromeTip": "In Chrome, this requires Icon Cache to be enabled.",
     "folders": "Folders",
     "groupDisplay": "Group display",
     "grouping": "Groups and folders",
     "groupingDisableConfirm": "Turn off groups and folders? All folders will be merged and duplicate URLs removed.",
     "hideAddButton": "Hide add link button",
     "iconBorderRadius": "Icon background radius",
-    "iconCacheTip": "Consider enabling Settings → Other → Icon cache to attempt fetching higher-resolution icons.",
+    "iconCacheTip": "Consider enabling Settings → Other → Icon Cache to attempt fetching higher-resolution icons.",
     "iconRatio": "Icon ratio",
     "iconSize": "Icon size",
     "marginTop": "Spacing from content above",
@@ -494,7 +500,7 @@
     "scrollModeTip": "Scroll mode is recommended on portrait devices for a better browsing experience.",
     "shadow": "Show icon shadow",
     "showCustomLinks": "Show custom links",
-    "showCustomLinksDisabledTip": "Disable grouping and folder mode first to turn this off.",
+    "showCustomLinksDisabledTip": "Disable “Groups and folders” first to turn this off.",
     "showOnSearchFocus": "Show on search focus",
     "showTitle": "Show link title",
     "spacing": {
@@ -543,7 +549,7 @@
     "searchSuggestions": "Search suggestions",
     "shadow": "Show search box shadow",
     "suggestionProviders": "Suggestion providers",
-    "tip": "Want to activate the search input when opening a new tab? Check the “Help and Feedback” in the button menu at the bottom right of the page.",
+    "tip": "Want to activate the search input when opening a new tab? Check “Help / Feedback” in the button menu at the bottom right of the page.",
     "title": "Search"
   },
   "sync": {
@@ -606,10 +612,11 @@
     },
     "monet": {
       "askEnableCache": {
-        "message": "To use dynamic theme colors, online wallpaper cache must be enabled. Enabling cache will store images from this domains. Do you want to enable it?",
+        "message": "To use dynamic theme colors, online wallpaper cache must be enabled. Enabling cache will store images from this domain. Do you want to enable it?",
         "title": "Enable wallpaper cache?"
       },
       "desc": "Inspired by Material Design 3, extracts theme colors from your wallpaper. Video wallpapers are not supported. For the best visual effect, use it together with the “Global Color Mode” option.",
+      "disabledTip": "Dynamic theme color is unavailable with a solid background. Choose another wallpaper first.",
       "label": "Dynamic Theme Colors (Monet Extraction)",
       "scheme": {
         "expressive": "Expressive",
@@ -844,13 +851,13 @@
       "customSearchEngines": "Custom search engines",
       "notes": "Notes",
       "onlineWallpaperUrl": "Online wallpaper address",
-      "onlineWallpaperUrlNote": "The address may contain a access token.",
-      "settings": "Baisc Settings",
+      "onlineWallpaperUrlNote": "The address may contain an access token.",
+      "settings": "Basic settings",
       "summary": "Only affects this device. Disabled categories retain their remote data and resume comparison when enabled.",
       "title": "Sync scope",
       "uiPreferences": "Language and Dark Mode",
       "userIcons": "Custom Link Icons",
-      "userIconsNote": "Such as custom Quick Access and custom search engine icons. Each icon is limited to 2 MB and all icons to 8 MB.",
+      "userIconsNote": "Such as custom Quick Links and custom search engine icons. Each icon is limited to 2 MB and all icons to 8 MB.",
       "wallpapers": "Local image wallpapers",
       "wallpapersNote": "Excluding video wallpapers. Each image can be up to 20 MB; images exceeding this limit will be skipped."
     },
@@ -1005,7 +1012,7 @@
     "customLinesNote": "Each line represents one quote. Use \"\\n\" within a line to indicate a line break.",
     "customLinesPlaceholder": "One quote per line; use \\n within a line for line breaks",
     "description": "Display a random Chinese quote below the search bar. Give it a try — you can always turn it off later!",
-    "normalyShowTip": "When disabled, only show when the search box is focused.",
+    "normalyShowTip": "When turned off, only shown when the search box is focused.",
     "provider": "Provider",
     "providers": {
       "custom": {

@@ -24,12 +24,12 @@
     "blur": "模糊程度",
     "cache": {
       "askEnable": {
-        "message": "使用後會快取線上壁紙，減少重複載入，並可在離線時繼續顯示已快取的壁紙。是否使用？",
-        "title": "使用壁紙快取？"
+        "message": "啟用後會快取線上牆紙，減少重複載入，並可在離線時繼續顯示已快取的牆紙。確定啟用嗎？",
+        "title": "啟用牆紙快取？"
       },
-      "disabledTip": "僅在壁紙類型為「線上圖片」時可開啟（Bing 壁紙預設已快取）",
+      "disabledTip": "僅在牆紙類型為「線上圖片」時可開啟（Bing 牆紙預設已快取）",
       "duration": "快取有效期",
-      "label": "線上壁紙快取",
+      "label": "線上牆紙快取",
       "nextStartup": "將於下次啟動時生效",
       "noExpires": "快取永不過期"
     },
@@ -39,41 +39,42 @@
     "dailyRecommendation": "每日推薦",
     "disableEntrance": "停用入場動效",
     "drawerSubtitle": "為你的空間換一種氛圍",
-    "dynamic": "動態桌布",
+    "dynamic": "動態牆紙",
     "dynamicAutoNightTheme": "自動夜間主題",
     "dynamicDisabledNote": "使用動態背景時部分功能將被停用",
     "dynamicNightByDarkMode": "跟隨深色",
     "dynamicNightByTime": "隨時間",
     "dynamicNightMode": "夜間切換",
-    "dynamicPerformanceHint": "使用動態桌布時，建議在「設定－效能與效果」中停用所有模糊效果，以降低效能消耗。",
+    "dynamicPerformanceHint": "使用動態牆紙時，建議在「設定 - 效能與效果」中停用所有模糊效果，以降低效能消耗。",
     "dynamicRandom": "新分頁隨機切換",
+    "dynamicUnsupportedTip": "動態牆紙不支援此項",
     "fasterBgAnim": "啟動時更快地顯示背景",
     "library": {
       "add": "新增",
       "clearPreviews": "清除預覽快取",
       "collapse": "收起",
-      "confirmRemove": "移除選取的 {{count}} 個桌布？",
+      "confirmRemove": "移除已選取的 {{count}} 張牆紙？",
       "dark": "深色模式",
       "done": "完成",
       "download": "下載",
-      "dragAddHint": "拖入圖片和影片以新增，深色模式清單為空時使用淺色模式清單",
-      "empty": "新增圖片或影片，支援一次選取多個檔案或拖入。",
+      "dragAddHint": "拖放圖片和影片即可新增；深色模式清單為空時會自動沿用淺色模式清單",
+      "empty": "新增圖片或影片，支援一次選取多個檔案或直接拖放。",
       "expand": "展開全部",
-      "group": "桌布分組",
+      "group": "牆紙群組",
       "image": "圖片",
       "importFailed": "有 {{count}} 個檔案無法新增，其餘檔案已保留。",
-      "inherit": "未設定深色模式桌布時，將自動使用淺色模式桌布。",
+      "inherit": "未設定深色模式牆紙時，將自動沿用淺色模式牆紙。",
       "light": "淺色模式",
       "loading": "正在讀取資訊",
       "manage": "管理",
       "order": "輪播順序",
-      "ordered": "依清單順序",
+      "ordered": "按清單順序",
       "random": "隨機",
       "remove": "移除",
       "reset": "恢復預設",
-      "rotation": "桌布輪播",
+      "rotation": "牆紙輪播",
       "solid": "純色背景",
-      "sortHint": "拖曳排序",
+      "sortHint": "拖拉排序",
       "unavailable": "無法讀取",
       "video": "影片"
     },
@@ -125,54 +126,54 @@
     "onlineTips": {
       "a": "點擊套用或按 Enter 提交網址。",
       "b": "圖片快取策略取決於瀏覽器，離線時可能無法展示",
-      "c": "背景圖片載入前會短暫白屏，時間長短視乎你的網速"
+      "c": "背景圖片載入前會短暫出現白畫面，時間長短視乎你的網絡速度"
     },
-    "parallax": "壁紙視差效果",
+    "parallax": "牆紙視差效果",
     "pauseWhenBlur": "頁面失焦時暫停背景",
     "pauseWhenHidden": "頁面不可見時暫停背景",
     "permission": {
-      "allowAll": "允許所有網址",
-      "allowCurrent": "僅允許這個API網址",
+      "allowAll": "允許所有網站",
+      "allowCurrent": "僅允許這個 API 網址",
       "deny": "拒絕",
       "request": {
-        "faviconCacheMessage": "為了啟用圖示快取，擴充功能需要「訪問所有網址」權限。",
-        "message": "為了取得線上圖片，擴充功能需要請求相應的訪問權限：",
-        "monetColorMessage": "為了啟用動態主題色（莫奈取色），擴充功能需要「訪問所有網址」權限。",
+        "faviconCacheMessage": "為了啟用圖示快取，擴充功能需要「存取所有網站」權限。",
+        "message": "為了取得線上圖片，擴充功能需要請求相應的存取權限：",
+        "monetColorMessage": "為了啟用動態主題色（莫奈取色），擴充功能需要「存取所有網站」權限。",
         "subA": {
-          "content": "需要「訪問這個API網址」",
-          "label": "普通模式："
+          "content": "需要「存取這個 API 網址」",
+          "label": "一般模式："
         },
         "subB": {
-          "content": "需要「訪問所有網站」",
-          "label": "動態主題色 / 壁紙快取："
+          "content": "需要「存取所有網站」",
+          "label": "動態主題色 / 牆紙快取："
         },
         "title": "權限請求",
-        "wallpaperCacheMessage": "為了啟用線上壁紙快取，擴充功能需要「訪問所有網址」權限。"
+        "wallpaperCacheMessage": "為了啟用線上牆紙快取，擴充功能需要「存取所有網站」權限。"
       }
     },
-    "preferenceTitle": "壁紙偏好",
-    "resetCurrentDynamicHint": "僅還原目前的動態桌布設定",
+    "preferenceTitle": "牆紙偏好",
+    "resetCurrentDynamicHint": "僅還原目前的動態牆紙設定",
     "resetDefaults": "還原預設值",
     "resolution": "清晰度",
     "showDownloadBtn": "顯示下載按鈕",
-    "showDownloadBtnNote": "可下載目前顯示的必應、線上或本機桌布",
-    "source": "選擇桌布來源",
+    "showDownloadBtnNote": "可下載目前顯示的 Bing、線上或本機牆紙",
+    "source": "選擇牆紙來源",
     "title": "背景",
     "type": {
       "local": "本機圖片/影片",
       "online": "線上圖片"
     },
-    "unsaved": "要儲存壁紙設定的變更嗎？",
+    "unsaved": "要儲存牆紙設定的變更嗎？",
     "video": {
       "blurTip": "開啟暫停背景後可減輕效能負擔"
     },
     "vignette": "暗角效果",
     "warning": {
       "bingResolutionCacheFailed": "未能快取所選清晰度，將繼續使用現有快取，稍後會重試。",
-      "cacheDisabled": "由於未授予「訪問所有網站」權限，無法安全快取線上壁紙，因此已停用「線上壁紙快取」。",
+      "cacheDisabled": "由於未授予「存取所有網站」權限，無法安全快取線上牆紙，因此已停用「線上牆紙快取」。",
       "fileIsNotImage": "所選檔案並非圖片！",
-      "invalidUrl": "請輸入有效的 HTTP(S) 桌布網址。",
-      "monetDisabled": "由於未授予「訪問所有網站」權限，動態主題色（莫奈取色）已被關閉",
+      "invalidUrl": "請輸入有效的 HTTP(S) 牆紙網址。",
+      "monetDisabled": "由於未授予「存取所有網站」權限，動態主題色（莫奈取色）已被關閉",
       "notGranted": "尚未授權，無法載入背景圖片",
       "title": "警告",
       "unknownSource": "使用來自不明來源的圖片作背景可能會危及你的裝置安全，是否繼續？"
@@ -184,17 +185,17 @@
     "direction": {
       "ltr": "從左到右",
       "rtl": "從右到左",
-      "title": "打開方向"
+      "title": "開啟方向"
     },
-    "rightClickDisabledNote": "已啟用右鍵背景打開啟動台，請先將其關閉。",
-    "rightClickToOpen": "右鍵背景打開",
+    "rightClickDisabledNote": "已啟用右鍵背景開啟啟動台，請先關閉。",
+    "rightClickToOpen": "右鍵背景開啟",
     "showBtn": "顯示右下角按鈕",
     "syncNote": "瀏覽器書籤由瀏覽器管理，不透過 WebDAV 同步。",
     "title": "書籤欄"
   },
   "clock": {
     "blink": "閃爍時間分隔符",
-    "blinkingTip": "關閉可減輕持續嘅 GPU 使用",
+    "blinkingTip": "關閉可減輕持續的 GPU 佔用",
     "colorful": "多彩時鐘",
     "dateSize": "日期大小",
     "gradient": "漸變時鐘",
@@ -204,12 +205,13 @@
       "light": "淺色模式下使用深色文字"
     },
     "meridiem": {
-      "followSize": "「上午 / 下午」大字顯示",
+      "followSize": "「上午／下午」大字顯示",
       "show": "顯示「上午／下午」"
     },
     "newStyle": "新風格",
-    "newStyleDesc": "若開啟將同時開啟「顯示「上午／下午」”以及「顯示秒數」且不可關閉",
-    "secondsTip": "開啟會增加性能消耗",
+    "newStyleDesc": "若開啟，將同時開啟「顯示『上午／下午』」及「顯示秒數」，且不可關閉",
+    "newStyleDisabledTip": "已開啟「新風格」，無法修改",
+    "secondsTip": "開啟會增加效能消耗",
     "shadow": "顯示陰影",
     "showDate": "顯示日期",
     "showLunar": "顯示農曆",
@@ -227,12 +229,14 @@
       "heavy": "非常粗",
       "medium": "稍粗",
       "normal": "標準",
-      "title": "時鐘字重"
+      "title": "時鐘粗細"
     }
   },
   "common": {
     "copyLink": "複製連結網址",
-    "hour": "個鈡",
+    "disableOptionFirstTip": "已開啟「{{option}}」，請先將其關閉",
+    "enableOptionFirstTip": "需先開啟「{{option}}」",
+    "hour": "小時",
     "incognitoPermission": {
       "message": "請在 Firefox 附加元件管理員中允許此擴充功能在隱私視窗中執行，然後再試一次。",
       "title": "需要無痕模式權限"
@@ -274,17 +278,18 @@
     "folderCount": "顯示的資料夾數量",
     "launchpad": {
       "requiredTip": "關閉自訂連結和最常瀏覽時，啟動台會保持啟用。",
-      "rightClickDisabledNote": "已啟用右鍵背景打開書籤欄，請先將其關閉。",
+      "rightClickDisabledNote": "已啟用右鍵背景開啟書籤欄，請先關閉。",
       "show": "在 Dock 中啟用啟動台",
       "title": "啟動台"
     },
     "limitCount": "限制最大數量",
     "maxCount": "最大數量",
     "noExpandedGroup": "無",
-    "replaceQuickLinks": "使用 Dock 取代快速導航",
+    "replaceQuickLinks": "使用 Dock 取代快速連結",
     "replaceQuickLinksLayoutTip": "也可以在版面設定中適度增加距頂部距離，讓頁面配置更寬鬆。",
     "replaceQuickLinksTip": "不妨試試在搜尋設定中開啟「{{option}}」，讓版面更舒展。",
     "showOtherGroups": "以資料夾形式顯示其他群組",
+    "showOtherGroupsDisabledTip": "未選擇展開群組時，其餘群組會預設以資料夾顯示",
     "title": "Dock"
   },
   "layout": {
@@ -305,13 +310,13 @@
       "bottomNote": "距底部定位時，搜尋建議將向上彈出。建議關閉快速連結，改用 Dock。",
       "bottomPx": "距底部（px）",
       "bottomPxValue": "距底部距離（px）",
-      "center": "居中",
+      "center": "置中",
       "dvh": "距頂部（%）",
       "dvhValue": "距頂部距離（dvh）",
       "label": "主區域位置",
       "px": "距頂部（px）",
       "pxValue": "距頂部距離（px）",
-      "quickLinksScrollNote": "快速導航使用滾動時不能使用居中定位。"
+      "quickLinksScrollNote": "快速連結使用捲動模式時不能使用置中定位。"
     },
     "minimalModeOnDoubleClick": "雙擊空白背景切換極簡模式",
     "quickLinksIconBorderRadius": "快速連結圖示背景圓角",
@@ -324,7 +329,7 @@
     },
     "disableSettingsScrollRestore": "不儲存設定視窗捲動位置",
     "faviconCache": {
-      "description": "開啟後將圖示快取至本地，加快載入速度；需要「存取所有網站」權限",
+      "description": "開啟後將圖示快取至本機，加快載入速度；需要「存取所有網站」權限",
       "label": "圖示快取",
       "permissionDenied": "未獲得「存取所有網站」權限，圖示快取已保持關閉"
     },
@@ -341,7 +346,7 @@
       "importSuccess": "匯入成功",
       "importing": "正在安全套用匯入資料...",
       "noFileSelected": "未選擇檔案",
-      "omittedIcons": "今次備份已略過 {{count}} 個過大的使用者圖示",
+      "omittedIcons": "今次備份已略過 {{count}} 個過大的用戶圖示",
       "syncMode": {
         "confirmMismatch": "輸入的確認文字不符",
         "deletePrompt": "請輸入「{{text}}」以刪除 WebDAV 資料",
@@ -384,8 +389,8 @@
         },
         "wallpaper": {
           "message": "此操作將會刪除已選擇的背景圖片/影片。",
-          "purging": "正在清除壁紙快取...",
-          "title": "確定要清除壁紙快取？"
+          "purging": "正在清除牆紙快取...",
+          "title": "確定要清除牆紙快取？"
         }
       },
       "data": "清除本擴充功能的資料",
@@ -394,7 +399,7 @@
         "title": "清除失敗"
       },
       "icon": "清除圖示快取",
-      "wallpaper": "清除壁紙快取"
+      "wallpaper": "清除牆紙快取"
     },
     "syncRetirement": {
       "acknowledge": "好的",
@@ -420,8 +425,9 @@
       "title": "功能按鈕",
       "transparent": "功能按鈕透明"
     },
-    "bgSwitchAnim": "壁紙切換動效",
+    "bgSwitchAnim": "牆紙切換動效",
     "blurIntensity": "背景模糊度",
+    "blurRequiresTransparencyTip": "背景透明度大於 0% 時才可開啟模糊",
     "bookmark": {
       "blur": "書籤欄背景模糊",
       "transparent": "書籤欄背景透明"
@@ -459,7 +465,7 @@
       "transparent": "透明效果"
     },
     "transparency": "背景透明度",
-    "wallpaper": "壁紙",
+    "wallpaper": "牆紙",
     "yiyan": {
       "blur": "一言背景模糊",
       "ripple": "一言水波紋動效",
@@ -472,11 +478,11 @@
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",
     "folders": "資料夾",
     "groupDisplay": "群組顯示方式",
-    "grouping": "分組與資料夾",
-    "groupingDisableConfirm": "關閉分組與資料夾？所有分組和資料夾中的連結將合併，相同網址只保留一份。",
+    "grouping": "群組與資料夾",
+    "groupingDisableConfirm": "確定關閉群組與資料夾？所有群組和資料夾中的連結將會合併，相同網址只保留一份。",
     "hideAddButton": "隱藏新增連結按鈕",
     "iconBorderRadius": "圖示背景圓角",
-    "iconCacheTip": "建議開啟「設定-其他-圖示快取」以嘗試獲取更高清晰度的圖示。",
+    "iconCacheTip": "建議開啟「設定 - 其他 - 圖示快取」以嘗試取得更高清晰度的圖示。",
     "iconRatio": "圖示填充比例",
     "iconSize": "圖示大小",
     "marginTop": "與上方內容的間距",
@@ -490,11 +496,11 @@
     "pinnedIcon": "顯示釘選圖示",
     "restoreDefault": "還原隱藏的連結",
     "restoreDefaultTitle": "確定還原預設快速連結？",
-    "scrollMode": "滾動模式",
-    "scrollModeTip": "建議直向螢幕裝置選擇滾動模式，以獲得更好的瀏覽體驗。",
+    "scrollMode": "捲動模式",
+    "scrollModeTip": "建議直向螢幕裝置選擇捲動模式，以獲得更好的瀏覽體驗。",
     "shadow": "顯示圖示陰影",
     "showCustomLinks": "顯示自訂連結",
-    "showCustomLinksDisabledTip": "如需關閉，請先關閉分組同資料夾模式",
+    "showCustomLinksDisabledTip": "如需關閉，請先關閉群組與資料夾模式",
     "showOnSearchFocus": "搜尋框聚焦時顯示",
     "showTitle": "顯示標題",
     "spacing": {
@@ -503,12 +509,12 @@
       "itemGapY": "連結上下間距"
     },
     "tabs": "標籤",
-    "tip": "可以拖動設定視窗來觀察快速連結區域的變化",
+    "tip": "可以拖拉設定視窗，即時觀察快速連結區域的變化",
     "title": "快速連結",
     "titleExtraWidth": "標題擴展寬度",
     "titleWhiteInLight": "淺色模式下使用白色文字",
     "topSites": "顯示最常瀏覽網站",
-    "topSitesFolder": "將最常造訪的網站放入資料夾"
+    "topSitesFolder": "將最常瀏覽的網站放入資料夾"
   },
   "search": {
     "alwaysExpandSearchBar": "始終展開搜尋框",
@@ -523,10 +529,10 @@
     "historyPermissionDenied": "未獲得歷史記錄權限，其他建議提供器仍可使用。",
     "historyPermissionDescription": "瀏覽器歷史建議需要授權，按標題或 URL 配對",
     "historyPermissionPending": "已選擇瀏覽器歷史記錄，但此裝置尚未授權。",
-    "launchAnim": "啟動時搜索框展開動效",
+    "launchAnim": "啟動時搜尋框展開動效",
     "leftAlignInput": "搜尋框輸入內容靠左對齊",
     "noSuggestionProviders": "未選擇",
-    "placeholder": "搜尋框占位文字",
+    "placeholder": "搜尋框提示文字",
     "providers": {
       "browser-history": "瀏覽器歷史記錄",
       "calculator": "計算機",
@@ -543,28 +549,28 @@
     "searchSuggestions": "搜尋建議",
     "shadow": "顯示搜尋框陰影",
     "suggestionProviders": "建議提供器",
-    "tip": "想要打開新分頁就將焦點移至搜尋框？請查看頁面右下角按鈕菜單的「幫助和反饋」",
+    "tip": "想一打開新分頁就聚焦到搜尋框？請查看頁面右下角按鈕選單的「幫助與意見反饋」",
     "title": "搜尋"
   },
   "sync": {
     "availability": {
-      "blockedTopSitesScopeDisabled": "隱藏記錄只保存在此裝置，可在 WebDAV 同步範圍中開啟。",
-      "bookmarksBrowserManaged": "書籤由瀏覽器管理，不透過 WebDAV 同步。",
-      "faviconCacheLocal": "網站圖示快取可重新產生，不會上傳；啟用偏好會同步。",
-      "onlineWallpaperCacheLocal": "快取檔案只保存在本機；啟用偏好會同步。",
-      "onlineWallpaperUrlScopeDisabled": "線上/API 桌布網址只保存在此裝置，可在進階同步範圍中開啟。",
-      "pendingPermission": "設定已同步，但此裝置尚未授權；功能正在等待授權。",
-      "quickLinksScopeDisabled": "快速連結同步已關閉，資料只保存在此裝置。",
-      "searchEnginesScopeDisabled": "自訂搜尋引擎同步已關閉，資料只保存在此裝置。",
-      "searchHistoryLocal": "搜尋記錄只會保留在此裝置，不會上載。",
-      "settingsScopeDisabled": "設定同步已關閉，資料只保存在此裝置。",
-      "uiScopeDisabled": "語言與色彩模式同步已關閉，只保存在此裝置。",
-      "userIconsScopeDisabled": "使用者選擇的圖示只保存在此裝置，可在進階同步範圍中開啟。",
-      "wallpaperFailed": "桌布未通過上傳或完整性驗證，其他資料仍會同步。",
-      "wallpaperPartial": "僅同步 20 MiB 以內的可用靜態圖片；影片、動態圖片及其他略過項目保留在本機。",
-      "wallpaperScopeDisabled": "本機圖片桌布只保存在此裝置，可在 WebDAV 同步範圍中開啟。",
-      "wallpaperTooLarge": "圖片超過 20 MB，桌布未同步；其他資料仍會同步。",
-      "wallpaperVideo": "影片桌布不會透過 WebDAV 同步。"
+      "blockedTopSitesScopeDisabled": "隱藏記錄只保存在此裝置，可在 WebDAV 同步範圍中開啟",
+      "bookmarksBrowserManaged": "書籤由瀏覽器管理，不透過 WebDAV 同步",
+      "faviconCacheLocal": "網站圖示快取可重新產生，不會上載；啟用偏好會同步",
+      "onlineWallpaperCacheLocal": "快取檔案只保存在本機；啟用偏好會同步",
+      "onlineWallpaperUrlScopeDisabled": "線上/API 牆紙網址只保存在此裝置，可在進階同步範圍中開啟",
+      "pendingPermission": "設定已同步，但此裝置尚未授權；功能正在等待授權",
+      "quickLinksScopeDisabled": "快速連結同步已關閉，資料只保存在此裝置",
+      "searchEnginesScopeDisabled": "自訂搜尋引擎同步已關閉，資料只保存在此裝置",
+      "searchHistoryLocal": "搜尋記錄只會保留在此裝置，不會上載",
+      "settingsScopeDisabled": "設定同步已關閉，資料只保存在此裝置",
+      "uiScopeDisabled": "語言與色彩模式同步已關閉，只保存在此裝置",
+      "userIconsScopeDisabled": "用戶選擇的圖示只保存在此裝置，可在進階同步範圍中開啟",
+      "wallpaperFailed": "牆紙未通過上載或完整性驗證，其他資料仍會同步",
+      "wallpaperPartial": "僅同步 20 MiB 以內的可用靜態圖片；影片、動態圖片及其他略過項目保留在本機",
+      "wallpaperScopeDisabled": "本機圖片牆紙只保存在此裝置，可在 WebDAV 同步範圍中開啟",
+      "wallpaperTooLarge": "圖片超過 20 MB，牆紙未同步；其他資料仍會同步",
+      "wallpaperVideo": "影片牆紙不會透過 WebDAV 同步"
     }
   },
   "theme": {
@@ -579,16 +585,16 @@
         "togeari": "TOGENASHI TOGEARI"
       },
       "classic": {
-        "antBlue": "Ant 蓝",
+        "antBlue": "Ant 藍",
         "bellflower": "紺桔梗",
         "crimson": "深緋",
         "ink": "墨",
         "lapisBlue": "瑠璃",
         "ochre": "赭",
-        "orangeRed": "黄赤",
+        "orangeRed": "黃赤",
         "teal": "納戸",
         "yamabuki": "山吹",
-        "yellowGreen": "萌黄"
+        "yellowGreen": "萌黃"
       }
     },
     "colorful": {
@@ -606,10 +612,11 @@
     },
     "monet": {
       "askEnableCache": {
-        "message": "要使用動態主題色，需啟用線上壁紙快取。啟用快取將儲存來自這個網址的圖片。是否啟用？",
-        "title": "啟用壁紙快取？"
+        "message": "要使用動態主題色，需啟用線上牆紙快取。啟用快取將儲存來自這個網址的圖片。是否啟用？",
+        "title": "啟用牆紙快取？"
       },
-      "desc": "源自 Material Design 3，從背景提取主題色。不支援影片桌布，配合「全局色彩」可獲得最佳視覺效果。",
+      "desc": "源自 Material Design 3，從背景提取主題色。不支援影片牆紙，配合「全局色彩」可獲得最佳視覺效果。",
+      "disabledTip": "純色背景不支援動態主題色，請先選擇其他牆紙",
       "label": "動態主題色（莫奈取色）",
       "scheme": {
         "expressive": "表現（Expressive）",
@@ -642,24 +649,24 @@
         "colorMode": "色彩模式",
         "customSearchEngine": "自訂搜尋引擎",
         "folderViewOrder": "連結與資料夾排序",
-        "groupName": "分組名稱",
-        "groupOrder": "分組排序",
-        "linkGroup": "所屬分組",
+        "groupName": "群組名稱",
+        "groupOrder": "群組排序",
+        "linkGroup": "所屬群組",
         "linkIcon": "連結圖示",
         "linkOrder": "快速連結排序",
         "linkTitle": "連結標題",
         "linkUrl": "連結網址",
         "quickLink": "快速連結",
-        "quickLinkGroup": "快速連結分組",
+        "quickLinkGroup": "快速連結群組",
         "searchEngineIcon": "搜尋引擎圖示",
         "searchEngineName": "搜尋引擎名稱",
         "searchEngineOrder": "搜尋引擎排序",
         "searchEngineUrl": "搜尋引擎網址",
-        "wallpaper": "桌布",
-        "wallpaperDark": "深色桌布",
-        "wallpaperFixed": "固定桌布",
-        "wallpaperLight": "淺色桌布",
-        "wallpaperOrder": "桌布排列順序"
+        "wallpaper": "牆紙",
+        "wallpaperDark": "深色牆紙",
+        "wallpaperFixed": "固定牆紙",
+        "wallpaperLight": "淺色牆紙",
+        "wallpaperOrder": "牆紙排列順序"
       },
       "finish": "建立合併版本",
       "local": "保留本機資料",
@@ -679,19 +686,19 @@
         "disabled": "已關閉",
         "enabled": "已開啟",
         "enabledScopeCount": "已啟用 {{count}} 個同步項目",
-        "group": "分組：{{name}}",
+        "group": "群組：{{name}}",
         "groupSummary": "{{name}} · {{count}} 個連結",
         "itemCount": "{{count}} 項",
         "noBaseline": "共同基線中沒有此項",
         "noCustomIcon": "未使用自訂圖示",
         "orderChanged": "已調整排序",
-        "quickLinksSummary": "{{items}} 個連結 · {{groups}} 個分組",
-        "rootGroup": "未分組",
+        "quickLinksSummary": "{{items}} 個連結 · {{groups}} 個群組",
+        "rootGroup": "未分類",
         "searchEnginesSummary": "{{count}} 個搜尋引擎",
         "settingCount": "{{count}} 項設定",
-        "unknownGroup": "其他分組",
+        "unknownGroup": "其他群組",
         "untitled": "未命名",
-        "wallpaperCount": "已選擇 {{count}} 張桌布"
+        "wallpaperCount": "已選擇 {{count}} 張牆紙"
       }
     },
     "connectionActions": {
@@ -701,7 +708,7 @@
     "credentials": {
       "save": "驗證並儲存",
       "title": "更新登入憑證",
-      "username": "使用者名稱（留空保留目前名稱）"
+      "username": "用戶名稱（留空則保留目前名稱）"
     },
     "deviceName": "目前裝置：{{name}}",
     "devices": {
@@ -735,7 +742,7 @@
       "disabled": "加密預設關閉",
       "enabled": "此同步庫已加密",
       "fixedMode": "同步庫建立後不能更改加密狀態或加密密碼。",
-      "keyNote": "成功後只保存不可匯出的衍生金鑰；密碼不會上傳、匯出或寫入記錄。",
+      "keyNote": "成功後只保存不可匯出的衍生金鑰；密碼不會上載、匯出或寫入記錄。",
       "password": "獨立同步加密密碼",
       "title": "用戶端加密",
       "unlock": "解鎖同步庫"
@@ -744,7 +751,7 @@
       "authentication": "密碼不正確或服務商拒絕存取",
       "conflict": "遠端資料發生衝突",
       "corrupted": "遠端資料損壞",
-      "data-too-large": "資料超出容量限制：單張便箋限 1 MiB，所有便箋限 8 MiB，完整快照限 10 MiB。請在本機或遠端縮減資料後重試。",
+      "data-too-large": "資料超出容量限制：單條便簽限 1 MiB，全部便簽限 8 MiB，完整快照限 10 MiB。請在本機或遠端縮減資料後重試。",
       "network": "暫時無法連線伺服器",
       "permission-required": "需要授權此 WebDAV 伺服器的存取權限",
       "redirect-cross-origin": "伺服器嘗試重新導向至其他來源，已停止同步",
@@ -756,7 +763,7 @@
       "unknown": "同步操作失敗，請檢查狀態後再試"
     },
     "experimental": {
-      "description": "此功能仍在測試同完善中。開啟前，建議先喺「其他設定」匯出現有設定，以免覆蓋原有設定。",
+      "description": "此功能仍在測試及完善階段，啟用前建議先到「其他設定」匯出現有設定，以免覆蓋原有資料。",
       "title": "實驗性功能"
     },
     "history": {
@@ -779,13 +786,13 @@
       "target": "歷史版本",
       "title": "歷史版本",
       "truncated": "僅顯示前 200 項差異；還原前仍會完整驗證整個版本。",
-      "wallpaperMissing": "此歷史桌布未保留，將繼續使用目前桌布"
+      "wallpaperMissing": "此歷史牆紙未保留，將繼續使用目前牆紙"
     },
     "lastSuccess": "最近成功：{{time}}",
     "later": "稍後處理",
     "legacy": {
       "clearConfirm": "只會清除已停止支援的瀏覽器雲端同步殘留，不影響目前設定或新的 WebDAV 同步。要繼續嗎？",
-      "description": "這是舊版瀏覽器 storage.sync 的殘留資料，不會上傳到 WebDAV。",
+      "description": "這是舊版瀏覽器 storage.sync 的殘留資料，不會上載到 WebDAV。",
       "found": "發現殘留",
       "title": "舊版瀏覽器雲端同步資料"
     },
@@ -803,7 +810,7 @@
     "omissions": {
       "aggregate-too-large": "所選圖示總大小超過 8 MB",
       "item-too-large": "單個所選圖示超過 2 MB",
-      "too-large": "單張桌布超過 20 MB",
+      "too-large": "單張牆紙超過 20 MB",
       "unavailable": "無法讀取所選本機圖片",
       "unsupported": "不同步動畫圖片和影片"
     },
@@ -820,17 +827,17 @@
       "corrupted": "最新版本損壞，自動同步已停止",
       "corruptedDescription": "先下載原始檔案保存，再選擇本機資料或雲端上一份完整版本。",
       "corruptionTitle": "損壞修復",
-      "deleteEvidenceDescription": "系統會先上傳並驗證新的修復版本；只有成功後才刪除你已下載保存的雲端損壞版本。",
+      "deleteEvidenceDescription": "系統會先上載並驗證新的修復版本；只有成功後才刪除你已下載保存的雲端損壞版本。",
       "deleteEvidenceTitle": "修復成功後刪除雲端損壞版本？",
       "download": "下載損壞的原始檔案",
       "downloaded": "原始檔案已下載",
       "local": "使用目前本機資料",
       "missingPayload": "損壞版本的正文已經遺失，無法下載原始檔案。你仍可使用本機資料或上一份完整版本修復。",
       "previous": "使用雲端上一份完整版本",
-      "removeWallpapersAction": "停止同步桌布並清理雲端圖片",
-      "removeWallpapersCompleted": "已停止同步桌布並清理不再使用的雲端圖片",
-      "removeWallpapersDescription": "系統會發佈一個不含桌布的新版本，再清理不再被保留版本引用的雲端圖片。本機桌布不會被刪除。",
-      "removeWallpapersTitle": "停止同步桌布並清理雲端圖片？",
+      "removeWallpapersAction": "停止同步牆紙並清理雲端圖片",
+      "removeWallpapersCompleted": "已停止同步牆紙並清理不再使用的雲端圖片",
+      "removeWallpapersDescription": "系統會發佈一個不含牆紙的新版本，再清理不再被保留版本引用的雲端圖片。本機牆紙不會被刪除。",
+      "removeWallpapersTitle": "停止同步牆紙並清理雲端圖片？",
       "retry": "重新檢查",
       "revision": "損壞版本：{{id}}",
       "same": "本機資料與上一完整版本相同，將自動使用上一版本建立修復版本。",
@@ -843,7 +850,7 @@
       "blockedTopSites": "隱藏的常用網站",
       "customSearchEngines": "自訂搜尋引擎",
       "notes": "便簽",
-      "onlineWallpaperUrl": "線上桌布網址",
+      "onlineWallpaperUrl": "線上牆紙網址",
       "onlineWallpaperUrlNote": "網址可能包含存取 Token。",
       "settings": "基本設定",
       "summary": "只影響此裝置；關閉的類別會保留遠端資料，重新開啟後繼續比較。",
@@ -851,8 +858,8 @@
       "uiPreferences": "語言與深色模式",
       "userIcons": "自訂連結圖示",
       "userIconsNote": "例如自訂的快速存取與自訂搜尋引擎圖示。單個最多 2 MB，總計最多 8 MB。",
-      "wallpapers": "本機圖片桌布",
-      "wallpapersNote": "唔包括影片桌布，每張最多 20 MB，超出限制嘅圖片會略過。"
+      "wallpapers": "本機圖片牆紙",
+      "wallpapersNote": "不包括影片牆紙，每張上限 20 MB，超出上限的圖片會自動略過。"
     },
     "setup": {
       "advanced": "進階設定",
@@ -863,8 +870,8 @@
         "existingTitle": "比較本機與雲端",
         "firstConnectionNote": "本機與雲端都有資料，尚未有共同同步版本。開啟後可在設定中逐項處理，或批量優先選擇本機或雲端；確認後將建立共同基線。",
         "firstConnectionTitle": "首次接入：選擇要保留的資料",
-        "initialTitle": "確認初始上傳內容",
-        "safe": "本機同遠端資料冇衝突，可以直接安全開啟同步。"
+        "initialTitle": "確認初始上載內容",
+        "safe": "本機與遠端資料沒有衝突，可以直接安全開啟同步。"
       },
       "confirm": {
         "autoDevice": "將產生不含精確系統版本的匿名裝置名稱",
@@ -879,20 +886,20 @@
         "deviceNamePlaceholder": "例如：辦公室電腦",
         "directory": "擴充功能專屬目錄",
         "password": "密碼或應用程式密碼",
-        "proxyNote": "若使用 AList / OpenList 等網盤閘道，請將對應儲存的 WebDAV 策略設為「本地代理」（不支援跨來源 302 下載重定向）。",
+        "proxyNote": "若使用 AList / OpenList 等雲端硬碟閘道，請將對應儲存空間的 WebDAV 策略設為「本地代理」（不支援跨來源 302 下載重新導向）。",
         "remember": "保存在目前瀏覽器設定檔並允許背景自動同步",
-        "rememberNote": "密碼不會上傳、匯出或寫入記錄。",
+        "rememberNote": "密碼不會上載、匯出或寫入記錄。",
         "sessionNote": "僅限本次使用；關閉瀏覽器後清除，背景自動同步不可用。",
-        "title": "連線你嘅網路儲存",
+        "title": "連接你的網絡儲存空間",
         "url": "伺服器位址",
-        "username": "使用者名稱"
+        "username": "用戶名稱"
       },
       "encryption": {
         "enable": "使用獨立密碼加密同步內容",
         "password": "獨立同步加密密碼（至少 8 個字元）"
       },
       "errors": {
-        "authentication": "密碼不正確，或服務商拒絕此帳號存取。請檢查使用者名稱、密碼或應用程式密碼。",
+        "authentication": "密碼不正確，或服務商拒絕此帳號存取。請檢查用戶名稱、密碼或應用程式密碼。",
         "encryption": "同步庫已加密，請在進階設定輸入正確的獨立同步加密密碼。",
         "foreign": "此目錄包含不屬於 Lemon New Tab 的資料。請使用空目錄或正確的專屬目錄。",
         "format": "同步格式由較新版本的擴充功能建立，請先更新擴充功能。",
@@ -902,9 +909,9 @@
       },
       "finish": "確認開啟同步",
       "http": {
-        "accept": "我了解區域網路 HTTP 也可能被同一網路中的人竊聽",
-        "localWarning": "這是區域網路 HTTP 位址。登入資訊與未加密內容仍可能被同一網路中的其他人看到。",
-        "publicUnsupported": "不支援外部公網 HTTP WebDAV 位址。請使用 HTTPS 或區域網路位址。"
+        "accept": "我明白區域網絡 HTTP 亦可能被同一網絡中的人竊聽",
+        "localWarning": "這是區域網絡 HTTP 位址。登入資訊與未加密內容仍可能被同一網絡中的其他人看到。",
+        "publicUnsupported": "不支援外部公網 HTTP WebDAV 位址。請使用 HTTPS 或區域網絡位址。"
       },
       "next": "下一步",
       "scan": {
@@ -941,8 +948,8 @@
       },
       "title": "設定 WebDAV 同步",
       "wallpaper": {
-        "oversized": "{{count}} 張桌布超過 20 MB，將被略過",
-        "summary": "唔包括影片桌布，{{count}} 張共 {{size}}，每張最多 20 MB，超出限制嘅圖片會略過。"
+        "oversized": "{{count}} 張牆紙超過 20 MB，將被略過",
+        "summary": "不包括影片牆紙，共 {{count}} 張（{{size}}），每張上限 20 MB，超出上限的圖片會自動略過。"
       }
     },
     "status": {
@@ -954,31 +961,31 @@
       "formatTooNew": "同步格式較新，請更新擴充功能",
       "noSelection": "未選擇同步項目",
       "paused": "同步已暫停",
-      "pending": "有待上傳修改",
+      "pending": "有待上載修改",
       "permission": "需要重新授權伺服器存取",
       "ready": "已連線，等待首次檢查",
       "remoteDeleted": "雲端同步資料已被刪除",
       "storageFull": "WebDAV 空間不足",
       "synced": "已同步",
       "unconfigured": "未設定",
-      "wallpaperSkipped": "核心資料已同步，桌布未同步"
+      "wallpaperSkipped": "核心資料已同步，牆紙未同步"
     },
     "storage": {
       "cleanMessage": "雲端沒有可清理的孤立檔案，儲存狀態良好。",
       "cleanupAll": "清理全部（{{size}}）",
-      "cleanupAllConfirm": "將永久刪除 {{count}} 個孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上傳同步。",
+      "cleanupAllConfirm": "將永久刪除 {{count}} 個孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上載同步。",
       "cleanupConfirmTitle": "清理孤立資源？",
       "cleanupNothing": "沒有需要清理的孤立檔案",
-      "cleanupOneConfirm": "將永久刪除該孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上傳同步。",
+      "cleanupOneConfirm": "將永久刪除該孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上載同步。",
       "cleanupSuccess": "已清理 {{count}} 個孤立檔案，釋放 {{size}}",
       "current": "目前資料",
-      "currentBreakdown": "資料 {{data}} · 桌布 {{wallpapers}}",
+      "currentBreakdown": "資料 {{data}} · 牆紙 {{wallpapers}}",
       "deleteItem": "刪除此孤立檔案",
       "fileCount": "共 {{count}} 個檔案",
       "history": "歷史版本",
-      "historyBreakdown": "資料 {{data}} · 獨有桌布 {{wallpapers}}",
+      "historyBreakdown": "資料 {{data}} · 獨有牆紙 {{wallpapers}}",
       "kinds": {
-        "asset": "桌布資源",
+        "asset": "牆紙資源",
         "device": "過期裝置記錄",
         "generation": "舊版代際目錄",
         "probe": "暫存探測目錄",
@@ -986,7 +993,7 @@
       },
       "loadFailed": "無法讀取雲端資料佔用",
       "noOrphansShort": "無需清理",
-      "note": "孤立資源通常來自中斷的上傳、舊代際目錄或歷史清理殘留；系統會在 24 小時後自動清理部分殘留，也可在此手動立即釋放空間，不影響目前與歷史版本。",
+      "note": "孤立資源通常來自中斷的上載、舊代際目錄或歷史清理殘留；系統會在 24 小時後自動清理部分殘留，也可在此手動立即釋放空間，不影響目前與歷史版本。",
       "orphanCount": "{{count}} 個可清理檔案",
       "orphanSectionTitle": "可清理的孤立資源",
       "orphans": "孤立資源",
@@ -1001,7 +1008,7 @@
   "yiyan": {
     "alwaysShow": "總是顯示",
     "borderRadius": "一言背景圓角",
-    "customLinesLabel": "自定義內容",
+    "customLinesLabel": "自訂內容",
     "customLinesNote": "每一行為一條，行內使用「\\n」表示換行",
     "customLinesPlaceholder": "每行一條，行內使用 \\n 表示換行",
     "description": "",
@@ -1009,11 +1016,11 @@
     "provider": "一言來源",
     "providers": {
       "custom": {
-        "name": "自定義"
+        "name": "自訂"
       },
       "hitokoto": {
         "name": "一言（Hitokoto）",
-        "note": "請注意，Hitokoto.cn 的 QPS（每秒請求數）非常嚴格，本擴充功能已做快取，但短時間內來自不同站點請求仍會導致你的 IP 短時間被 Ban"
+        "note": "請注意，Hitokoto.cn 的 QPS（每秒請求數）限制非常嚴格，本擴充功能已設快取，但短時間內來自不同網站的請求仍可能導致你的 IP 短時間被封鎖"
       },
       "jinrishici": {
         "name": "今日詩詞"

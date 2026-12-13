@@ -1,22 +1,22 @@
 {
   "a11y": {
     "actions": "頁面操作",
-    "addQuickLinksGroup": "新增快速連結分組",
+    "addQuickLinksGroup": "新增快速連結群組",
     "copyYiyan": "複製一言",
-    "deleteGroup": "刪除分組 {{name}}",
+    "deleteGroup": "刪除群組 {{name}}",
     "downloadBackground": "下載背景",
     "goToPage": "前往第 {{page}} 頁",
     "main": "新分頁內容",
-    "moveGroupDown": "下移分組 {{name}}",
-    "moveGroupUp": "上移分組 {{name}}",
+    "moveGroupDown": "下移群組 {{name}}",
+    "moveGroupUp": "上移群組 {{name}}",
     "nextPage": "下一頁",
     "openActionsMenu": "開啟頁面操作選單",
     "openBookmarks": "開啟書籤",
     "previousPage": "上一頁",
-    "quickLinksGroups": "快速連結分組",
+    "quickLinksGroups": "快速連結群組",
     "quickLinksPagination": "快速連結分頁",
     "refreshBackground": "重新整理背景",
-    "renameGroup": "重新命名分組 {{name}}",
+    "renameGroup": "重新命名群組 {{name}}",
     "searchInput": "搜尋關鍵字",
     "searchSuggestions": "搜尋建議"
   },
@@ -32,7 +32,7 @@
       "confirm": "你確定要刪除「{{name}}」嗎？",
       "confirmFolder": "「{{name}}」是一個資料夾，刪除它會將其中所有書籤一起刪除，確定嗎？",
       "error": "刪除書籤失敗",
-      "success": "已刪除「 {{title}}」"
+      "success": "已刪除「{{title}}」"
     },
     "expandHint": "請展開側欄以查看書籤",
     "moveError": "書籤移動失敗",
@@ -66,7 +66,7 @@
     "hideMajor": "版本升級時不彈出",
     "newVersionMsg": "你的起始頁更新啦~",
     "otherVersions": {
-      "description": "僅包含5個版本的更新日誌，剩餘內容請點擊下方連結跳轉檢視：",
+      "description": "僅包含 5 個版本的更新日誌，其餘內容請點選下方連結前往檢視：",
       "linkEn": "English",
       "linkZhCN": "中文（簡體）",
       "title": "其他版本？"
@@ -102,7 +102,7 @@
   },
   "dock": {
     "launchpad": {
-      "add": "添加",
+      "add": "新增",
       "empty": "無結果",
       "search": "搜尋...",
       "title": "啟動台"
@@ -114,12 +114,12 @@
     "conflict": "此便箋已在其他頁面或裝置修改。草稿已保留，請複製草稿後重新開啟便箋。",
     "deleted": "此便箋已在其他頁面或裝置刪除。草稿已保留，請複製到新便箋。",
     "tooLarge": "無法儲存：單則便箋限 1 MiB，全部便箋限 8 MiB。請縮短內容或刪除不需要的便箋。",
-    "backToList": "返回便箋列表",
+    "backToList": "返回便箋清單",
     "create": "建立便箋",
     "deleteConfirm": "確定刪除「{{title}}」嗎？",
     "discard": "放棄修改",
     "edit": "編輯便箋",
-    "empty": "從列表選擇便箋，或建立一則新便箋。",
+    "empty": "從清單選擇便箋，或建立一則新便箋。",
     "export": "匯出圖片",
     "exportFailed": "無法匯出便箋圖片",
     "exported": "便箋圖片已匯出",
@@ -139,7 +139,7 @@
   "menu": {
     "about": "關於",
     "backgroundPreference": "背景偏好設定",
-    "help": "幫助與回饋",
+    "help": "說明與意見回饋",
     "searchEnginePreference": "搜尋引擎偏好",
     "sponsor": "支持我們"
   },
@@ -159,7 +159,7 @@
     },
     "greeting": {
       "afternoon": [
-        "下午好，祝接下來的時間一切順利",
+        "午安，祝接下來的時間一切順利",
         "午安，喝口水，讓忙碌的步調慢一點",
         "願這個下午，有件小事讓你會心一笑",
         "忙了一陣子，記得伸個懶腰，照顧一下自己",
@@ -176,18 +176,18 @@
       ],
       "dusk": [
         "傍晚了，辛苦一天，稍微休息一下吧",
-        "傍晚好，留一點時間讓自己放鬆吧",
+        "傍晚了，留一點時間讓自己放鬆吧",
         "一天漸漸接近尾聲，沒做完的事可以慢慢來",
         "願這個傍晚，有一頓可口的飯，也有好心情",
         "忙到現在辛苦了，讓肩膀和心情都放鬆一點",
         "天色漸暗，記得也對自己溫柔一點"
       ],
       "evening": [
-        "晚上好，祝你有個輕鬆的夜晚",
-        "晚上好，做點自己喜歡的事吧",
+        "辛苦了一天，祝你有個輕鬆的夜晚",
+        "晚上了，做點自己喜歡的事吧",
         "願今晚的你，能安心享受一點自己的時間",
         "今晚不妨慢一點，一杯熱飲也能暖暖心",
-        "晚上好，今天的小煩惱，先放一邊吧",
+        "晚安，今天的小煩惱，先放一邊吧",
         "願今晚有人可以聊聊，也有讓你開心的小事"
       ],
       "lateNight": [
@@ -216,7 +216,7 @@
       ]
     },
     "wallpaperCache": {
-      "message": "無法快取線上桌布：{error}",
+      "message": "無法快取線上桌布：{{error}}",
       "title": "快取線上桌布失敗"
     },
     "welcome": {
@@ -262,18 +262,18 @@
     "groups": {
       "addFolder": "新增資料夾",
       "default": "預設",
-      "defaultDeleteBlocked": "預設分組不可刪除",
-      "deleteConfirm": "確定要刪除分組「{{name}}」及其中所有連結嗎？",
+      "defaultDeleteBlocked": "預設群組不可刪除",
+      "deleteConfirm": "確定要刪除群組「{{name}}」及其中所有連結嗎？",
       "moveDown": "下移",
-      "moveTo": "移動到分組",
+      "moveTo": "移動到群組",
       "moveUp": "上移",
       "rename": "重新命名",
-      "selectAddTarget": "選擇要新增到哪個分組",
-      "selectMoveTarget": "選擇要移動到哪個分組",
-      "selectPinTarget": "選擇要儲存到哪個分組",
-      "selectTitle": "選擇分組",
+      "selectAddTarget": "選擇要新增到哪個群組",
+      "selectMoveTarget": "選擇要移動到哪個群組",
+      "selectPinTarget": "選擇要儲存到哪個群組",
+      "selectTitle": "選擇群組",
       "topSites": "最常造訪",
-      "untitled": "分組 {{index}}"
+      "untitled": "群組 {{index}}"
     },
     "hide": "隱藏",
     "hideTopMessage": {
@@ -288,7 +288,7 @@
     "pinnedByDrag": "已釘選至快速連結",
     "remove": "移除",
     "removeMessage": "已移除該連結",
-    "fetchingFavicon": "正在後台獲取圖示..."
+    "fetchingFavicon": "正在背景取得圖示..."
   },
   "search": {
     "browserHistory": "瀏覽",
@@ -296,7 +296,7 @@
     "calculator": "計算",
     "clickToCopy": "複製",
     "engineMenu": {
-      "current": "當前",
+      "current": "目前",
       "tipPrefix": "Tip：按下",
       "tipSuffix": "切換搜尋引擎"
     },
@@ -316,7 +316,7 @@
     "searchEngineNotFound": "找不到搜尋引擎",
     "searchFor": "搜尋"
   },
-  "sponsor": "這個擴充功能是我利用業餘時間開發的小工具，很高興能幫助到你！如果你喜歡它，不妨給個 Star ⭐ 來支持一下，這對我意義重大。如果有任何想法或建議，也歡迎透過郵箱聯繫我：redlnn@outlook.com。謝謝你的信任！",
+  "sponsor": "這個擴充功能是我利用業餘時間開發的小工具，很高興能幫助到你！如果你喜歡它，不妨給個 Star ⭐ 來支持一下，這對我意義重大。如果有任何想法或建議，也歡迎透過電子郵件聯絡我：redlnn@outlook.com。謝謝你的信任！",
   "time": {
     "afternoon": "下午",
     "dawn": "凌晨",
@@ -328,6 +328,6 @@
   },
   "title": "新分頁",
   "yiyan": {
-    "copied": "已複製到剪貼板"
+    "copied": "已複製到剪貼簿"
   }
 }

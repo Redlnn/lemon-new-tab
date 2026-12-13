@@ -66,12 +66,12 @@
     "hideMajor": "Sürüm yükseltmelerinde değişiklik günlüğünü açma",
     "newVersionMsg": "Başlangıç sayfanız güncellendi!",
     "otherVersions": {
-      "description": "Yalnızca son 5 sürüm dahildir. Tam sürüm bildirimini görüntülemek için aşağıdaki bağlantılara tıklayın:",
+      "description": "Yalnızca son 5 sürüm dahildir. Tam değişiklik günlüğünü görüntülemek için aşağıdaki bağlantılara tıklayın:",
       "linkEn": "İngilizce",
       "linkZhCN": "Çince (Basitleştirilmiş)",
       "title": "Diğer Sürümler?"
     },
-    "title": "Sürüm Bildirimi"
+    "title": "Değişiklik Günlüğü"
   },
   "common": {
     "cancel": "İptal",
@@ -154,8 +154,8 @@
       "toast": "Uzantı güncellemesini tamamlamak için tarayıcınızı yeniden başlatın"
     },
     "faviconCacheHint": {
-      "message": "Daha hızlı simge yüklemesi için \"Diğer\" ayarlarında favicon önbelleğini etkinleştirin",
-      "title": "İpucu: Favicon önbelleği devre dışı"
+      "message": "Daha hızlı simge yüklemesi için “Diğer” ayarlarında Simge Önbelleği seçeneğini etkinleştirin",
+      "title": "İpucu: Simge önbelleği devre dışı"
     },
     "greeting": {
       "afternoon": [
@@ -216,7 +216,7 @@
       ]
     },
     "wallpaperCache": {
-      "message": "Çevrimiçi duvar kağıdı önbelleğe alınamadı: {error}",
+      "message": "Çevrimiçi duvar kağıdı önbelleğe alınamadı: {{error}}",
       "title": "Çevrimiçi duvar kağıdı önbelleğe alınamadı"
     },
     "welcome": {
@@ -241,7 +241,7 @@
       "extensionIconTip": "Geçerli sayfayı Hızlı Bağlantılara eklemek için tarayıcı uzantıları menüsündeki simgeye de tıklayabilirsiniz.",
       "invalidUrlError": "Geçersiz URL. Lütfen yeni bir tane girin",
       "nameRequiredError": "Ad boş olamaz",
-      "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge önbelleği seçeneğini etkinleştirmeyi düşünün."
+      "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün."
     },
     "addLink": "Bağlantı Ekle",
     "bookmark": {
@@ -256,14 +256,14 @@
       "selectMoveTarget": "Taşımak için bir klasör seçin",
       "selectPinTarget": "Kaydetmek için bir klasör seçin",
       "selectAddTarget": "Yeni bağlantı için bir klasör seçin",
-      "deleteConfirm": "“{{name}}” klasörünü ve içindeki tüm bağlantıları sil?",
+      "deleteConfirm": "“{{name}}” klasörü ve içindeki tüm bağlantılar silinsin mi?",
       "selectTitle": "Klasör Seçin"
     },
     "groups": {
       "addFolder": "Klasör ekle",
       "default": "Varsayılan",
       "defaultDeleteBlocked": "Varsayılan grup silinemez.",
-      "deleteConfirm": "“{{name}}” grubunu ve içindeki tüm bağlantıları sil?",
+      "deleteConfirm": "“{{name}}” grubu ve içindeki tüm bağlantılar silinsin mi?",
       "moveDown": "Aşağı taşı",
       "moveTo": "Gruba Taşı",
       "moveUp": "Yukarı taşı",
@@ -293,7 +293,7 @@
   "search": {
     "browserHistory": "Ziyaretler",
     "calculationResult": "Sonuç",
-    "calculator": "Hesaplamak",
+    "calculator": "Hesapla",
     "clickToCopy": "Kopyala",
     "engineMenu": {
       "current": "Mevcut",
@@ -316,7 +316,7 @@
     "searchEngineNotFound": "Arama motoru bulunamadı",
     "searchFor": "Ara"
   },
-  "sponsor": "Bu uzantı, kendi ihtiyaçlarımı çözmek için boş zamanlarımda tarafımdan oluşturuldu ve size de yardımcı olmasına çok sevindim! Beğendiyseniz, lütfen GitHub'da ⭐ vermeyi düşünün—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: redlnn@outlook.com. Teşekkür ederim!",
+  "sponsor": "Bu uzantıyı kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub'da ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: redlnn@outlook.com. Teşekkür ederim!",
   "time": {
     "afternoon": "",
     "dawn": "",

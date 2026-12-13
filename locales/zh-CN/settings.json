@@ -47,6 +47,7 @@
     "dynamicNightMode": "夜间切换",
     "dynamicPerformanceHint": "使用动态壁纸时建议在“设置-性能与效果”中禁用所有模糊效果以减少性能消耗。",
     "dynamicRandom": "新标签页随机切换",
+    "dynamicUnsupportedTip": "动态壁纸不支持此项",
     "fasterBgAnim": "启动时更快地显示背景",
     "library": {
       "add": "添加",
@@ -209,6 +210,7 @@
     },
     "newStyle": "新风格",
     "newStyleDesc": "若开启将同时开启“显示「上午 / 下午」以及「显示秒钟」且不可关闭",
+    "newStyleDisabledTip": "已开启“新风格”，无法修改",
     "secondsTip": "开启会增加性能消耗",
     "shadow": "显示阴影",
     "showDate": "显示日期",
@@ -232,6 +234,8 @@
   },
   "common": {
     "copyLink": "复制链接地址",
+    "disableOptionFirstTip": "已开启“{{option}}”，请先将其关闭",
+    "enableOptionFirstTip": "需先开启“{{option}}”",
     "hour": "小时",
     "incognitoPermission": {
       "message": "请在 Firefox 附加组件管理器中允许此扩展在隐私窗口中运行，然后重试。",
@@ -285,6 +289,7 @@
     "replaceQuickLinksLayoutTip": "也可以在布局设置中适当增大距顶部距离，让页面布局更从容。",
     "replaceQuickLinksTip": "可以试试在搜索设置中开启“{{option}}”，让布局更舒展。",
     "showOtherGroups": "以文件夹形式展示其余分组",
+    "showOtherGroupsDisabledTip": "未选择展开展示的分组时，其余分组将始终以文件夹形式展示",
     "title": "Dock"
   },
   "layout": {
@@ -422,6 +427,7 @@
     },
     "bgSwitchAnim": "壁纸切换动画",
     "blurIntensity": "背景模糊度",
+    "blurRequiresTransparencyTip": "背景透明度大于 0% 时才可开启模糊",
     "bookmark": {
       "blur": "书签栏背景模糊",
       "transparent": "书签栏背景透明"
@@ -548,23 +554,23 @@
   },
   "sync": {
     "availability": {
-      "blockedTopSitesScopeDisabled": "隐藏记录仅保存在此设备。可在 WebDAV 同步范围中开启。",
-      "bookmarksBrowserManaged": "书签由浏览器管理，不通过 WebDAV 同步。",
-      "faviconCacheLocal": "网站图标缓存可重新生成，不会上传。图标缓存开关本身会同步。",
-      "onlineWallpaperCacheLocal": "缓存文件只保存在本机；启用偏好会同步。",
-      "onlineWallpaperUrlScopeDisabled": "在线/API 壁纸地址仅保存在此设备。可在高级同步范围中开启。",
-      "pendingPermission": "设置已同步，但此设备尚未授权；对应功能等待授权。",
-      "quickLinksScopeDisabled": "快速导航同步已关闭，数据仅保存在此设备。",
-      "searchEnginesScopeDisabled": "自定义搜索引擎同步已关闭，数据仅保存在此设备。",
-      "searchHistoryLocal": "搜索记录始终只保存在此设备，不会上传。",
-      "settingsScopeDisabled": "设置同步已关闭，数据仅保存在此设备。",
-      "uiScopeDisabled": "语言和颜色模式同步已关闭，仅保存在此设备。",
-      "userIconsScopeDisabled": "用户选择的图标仅保存在此设备。可在高级同步范围中开启。",
-      "wallpaperFailed": "壁纸文件未通过上传或完整性校验，其他数据仍会同步。",
-      "wallpaperPartial": "仅同步 20 MiB 以内的可用静态图片；视频、动态图及其他跳过项保留在本机。",
-      "wallpaperScopeDisabled": "本地图片壁纸仅保存在此设备。可在 WebDAV 同步范围中开启。",
-      "wallpaperTooLarge": "图片超过 20 MB，壁纸未同步；其他数据仍会同步。",
-      "wallpaperVideo": "视频壁纸不会通过 WebDAV 同步。"
+      "blockedTopSitesScopeDisabled": "隐藏记录仅保存在此设备。可在 WebDAV 同步范围中开启",
+      "bookmarksBrowserManaged": "书签由浏览器管理，不通过 WebDAV 同步",
+      "faviconCacheLocal": "网站图标缓存可重新生成，不会上传。图标缓存开关本身会同步",
+      "onlineWallpaperCacheLocal": "缓存文件只保存在本机；启用偏好会同步",
+      "onlineWallpaperUrlScopeDisabled": "在线/API 壁纸地址仅保存在此设备。可在高级同步范围中开启",
+      "pendingPermission": "设置已同步，但此设备尚未授权；对应功能等待授权",
+      "quickLinksScopeDisabled": "快速导航同步已关闭，数据仅保存在此设备",
+      "searchEnginesScopeDisabled": "自定义搜索引擎同步已关闭，数据仅保存在此设备",
+      "searchHistoryLocal": "搜索记录始终只保存在此设备，不会上传",
+      "settingsScopeDisabled": "设置同步已关闭，数据仅保存在此设备",
+      "uiScopeDisabled": "语言和颜色模式同步已关闭，仅保存在此设备",
+      "userIconsScopeDisabled": "用户选择的图标仅保存在此设备。可在高级同步范围中开启",
+      "wallpaperFailed": "壁纸文件未通过上传或完整性校验，其他数据仍会同步",
+      "wallpaperPartial": "仅同步 20 MiB 以内的可用静态图片；视频、动态图及其他跳过项保留在本机",
+      "wallpaperScopeDisabled": "本地图片壁纸仅保存在此设备。可在 WebDAV 同步范围中开启",
+      "wallpaperTooLarge": "图片超过 20 MB，壁纸未同步；其他数据仍会同步",
+      "wallpaperVideo": "视频壁纸不会通过 WebDAV 同步"
     }
   },
   "theme": {
@@ -610,6 +616,7 @@
         "title": "启用壁纸缓存？"
       },
       "desc": "源自 Material Design 3，从壁纸中提取主题色。不支持视频壁纸，搭配「全局色彩」可获得最佳视觉效果。",
+      "disabledTip": "纯色背景不支持动态主题色，请先选择其他壁纸",
       "label": "动态主题色（莫奈取色）",
       "scheme": {
         "expressive": "表现（Expressive）",

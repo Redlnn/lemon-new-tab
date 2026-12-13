@@ -3,57 +3,57 @@
     "email": "Email",
     "emailCopied": "已複製電郵地址",
     "github": "GitHub",
-    "title": "獲取幫助 · 提供反饋與建議"
+    "title": "取得協助 · 意見反饋與建議"
   },
   "items": {
     "activateSearch": {
       "content": {
-        "chrome": "對於 Chrome 或其他 Chromium 系瀏覽器用戶，打開新標籤頁後按一下 {key} 鍵即可自動激活本擴充功能的搜尋框",
-        "firefox": "對於 FireFox 用戶也是，但由於 FireFox 會先激活其視窗其他按鈕，因此需要比 Chrome 用戶多按幾次 {key} 鍵",
-        "intro": "由於瀏覽器的安全策略限制，無法在新建立的標籤頁自動取得焦點，瀏覽器會自動聚焦其網址列，因此無法實現。"
+        "chrome": "Chrome 或其他 Chromium 核心瀏覽器用戶，打開新分頁後按一下 {key} 鍵，即可將焦點切換至本擴充功能的搜尋框。",
+        "firefox": "Firefox 用戶亦一樣，不過 Firefox 會先將焦點移到視窗內其他按鈕，所以可能需要比 Chrome 用戶多按幾次 {key} 鍵。",
+        "intro": "受瀏覽器安全政策所限，新分頁無法自動取得焦點，瀏覽器會優先聚焦於網址列，因此暫時無法實現此功能。"
       },
-      "title": "是否可以一打開新標籤頁或瀏覽器，就自動將焦點移至搜尋框？"
+      "title": "可否一打開新分頁或瀏覽器，就自動聚焦到搜尋框？"
     },
     "browserFreeze": {
       "content": {
-        "intro": "部分 Intel 核顯的 Windows 裝置上，Chromium 核心瀏覽器可能會在啟動時死機，可以嘗試以下方法解決此問題：",
-        "step1": "更新顯示卡驅動程式：確保你的顯示卡驅動程式是最新的。",
+        "intro": "在部分配備 Intel 內置顯示卡的 Windows 裝置上，Chromium 核心瀏覽器有機會在啟動時無回應，可以試試以下方法解決：",
+        "step1": "更新顯示卡驅動程式：確保顯示卡驅動程式為最新版本。",
         "step2": {
-          "note": "Google 不推薦使用 OpenGL API 繪製，改成其他也可能不會卡",
-          "text": "在 Experiments (chrome://flags) 頁面將 {{code1}} 更改為 {{code2}}"
+          "note": "Google 不建議使用 OpenGL API 繪製，改選其他選項亦可能改善流暢度",
+          "text": "在 Experiments (chrome://flags) 頁面中，將 {code1} 改為 {code2}"
         },
-        "step3": "（不推薦）停用瀏覽器的硬體加速（又叫「GPU 加速」或「圖形加速」）。"
+        "step3": "（不建議）停用瀏覽器的硬件加速功能（又稱「GPU 加速」或「圖形加速」）。"
       },
-      "title": "瀏覽器在啟動時死機"
+      "title": "瀏覽器啟動時無回應或當機"
     },
     "chromeFooter": {
       "content": {
         "githubIssue": "GitHub Issue",
-        "reason": "這是因為 Google 把「自訂 Chrome」相關功能全部放在了側邊欄，而這個側邊欄的入口只在新分頁的原因。",
+        "reason": "這是因為 Google 將「自訂 Chrome」相關功能全數整合至側邊欄，而該入口只設於新分頁上。",
         "reference": "圖文參考 👉",
-        "step": "你可以先點擊右下角的「自訂 Chrome」按鈕打開側邊欄，然後捲動到頁面最下方，在頁尾一欄中關閉「在『新分頁』頁面上顯示頁尾」就可以了。"
+        "step": "可先按一下右下角的「自訂 Chrome」按鈕打開側邊欄，再捲動至頁面最底，在頁尾一欄關閉「在『新分頁』頁面上顯示頁尾」即可。"
       },
       "title": "Chrome 上如何關閉新分頁底部的頁尾？"
     },
     "performance": {
       "content": {
-        "item1": "在效能設定介面中停用不必要效果（使用影片桌布時請勿開啟模糊效果）",
-        "item2": "開啟瀏覽器的硬體加速功能"
+        "item1": "在效能設定中停用不必要的效果（使用影片牆紙時請勿開啟模糊效果）",
+        "item2": "開啟瀏覽器的硬件加速功能"
       },
-      "title": "介面掉幀或卡頓、CPU/GPU 佔用高"
+      "title": "畫面掉幀、卡頓或 CPU/GPU 佔用偏高"
     },
     "restoreQuickLinks": {
-      "content": "移除任意快速連結後，在彈出的通知中操作即可還原。",
-      "title": "如何還原已刪除/預設快速連結"
+      "content": "移除任何快速連結後，直接在彈出的通知中點選還原即可。",
+      "title": "如何還原已刪除／預設快速連結"
     },
     "webdavProxy": {
       "content": {
-        "reason": "出於安全策略，本擴充功能會拒絕 WebDAV 下載時的跨來源 302 重定向。若使用 AList / OpenList 等網盤閘道並啟用了「302 重定向」，可能會出現測試連線同列舉目錄成功，但拉取同步檔案失敗的情況。",
-        "solution": "請在 AList / OpenList 對應儲存的設定中，將「WebDAV 策略」切換為「本地代理（Native Proxy）」，讓檔案經同一個 WebDAV 域名轉發即可正常同步。"
+        "reason": "基於安全政策，本擴充功能會拒絕 WebDAV 下載時的跨來源 302 重新導向。若使用 AList / OpenList 等雲端硬碟閘道並啟用了「302 重新導向」，便可能出現測試連線及列舉目錄成功，但下載同步檔案失敗的情況。",
+        "solution": "請在 AList / OpenList 對應儲存空間的設定中，將「WebDAV 策略」改為「本地代理（Native Proxy）」，讓檔案經同一個 WebDAV 網域轉發即可正常同步。"
       },
       "title": "使用 AList / OpenList 等設定 WebDAV 同步時，連線成功但同步或下載失敗？"
     }
   },
-  "subtitle": "希望能幫到你",
-  "title": "常見問題解答"
+  "subtitle": "希望幫到你～",
+  "title": "常見問題"
 }

@@ -8,7 +8,7 @@
   "items": {
     "activateSearch": {
       "content": {
-        "chrome": "Chrome ve diğer Chromium tabanlı tarayıcı kullanıcıları, uzantımızın arama kutusunu otomatik olarak etkinleştirmek için yeni bir sekme açtıktan sonra {key} tuşuna basmanız yeterlidir.",
+        "chrome": "Chrome ve diğer Chromium tabanlı tarayıcılarda, uzantımızın arama kutusunu etkinleştirmek için yeni bir sekme açtıktan sonra {key} tuşuna basmanız yeterlidir.",
         "firefox": "Aynı durum Firefox kullanıcıları için de geçerlidir, ancak Firefox penceredeki diğer düğmeleri önce etkinleştireceğinden, {key} tuşuna Chrome kullanıcılarından birkaç kez daha fazla basmanız gerekebilir.",
         "intro": "Tarayıcı güvenlik politikası kısıtlamaları nedeniyle, yeni oluşturulan bir sekmede arama kutusuna otomatik olarak odaklanamıyoruz. Tarayıcı bunun yerine otomatik olarak adres çubuğuna odaklanacağından bu mümkün değildir."
       },
