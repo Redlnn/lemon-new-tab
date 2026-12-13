@@ -1,64 +1,78 @@
 import { MeadowCharacter } from '../../enums.ts'
+import { isPlainRecord } from '../../json.ts'
 import { defaultSettings } from '../default.ts'
 import type { SettingsSchemaV12, SettingsSchemaV13 } from '../types'
 
 import type { PartialSettings } from './partial.ts'
 
-export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13
-export function migrateFromVer12To13(
-  old: PartialSettings<SettingsSchemaV12>,
-): PartialSettings<SettingsSchemaV13>
-export function migrateFromVer12To13(
+const MEADOW_CHARACTERS = new Set<unknown>(Object.values(MeadowCharacter))
+
+function transformVer12Meadow(
+  meadow: NonNullable<NonNullable<PartialSettings<SettingsSchemaV12>['background']>['meadow']>,
+): NonNullable<NonNullable<PartialSettings<SettingsSchemaV13>['background']>['meadow']> {
+  const { showBoy, ...restMeadow } = meadow
+  if (showBoy === undefined) return { ...restMeadow }
+  const character =
+    typeof showBoy === 'boolean'
+      ? showBoy
+        ? MeadowCharacter.Boy
+        : MeadowCharacter.None
+      : (showBoy as unknown as MeadowCharacter)
+  return { ...restMeadow, character }
+}
+
+/** 同步迁移仅转换实际存在的旧字段，不向缺失字段补入默认值，避免覆盖基线配置。 */
+export function migrateSyncFromVer12To13(
   old: PartialSettings<SettingsSchemaV12>,
 ): PartialSettings<SettingsSchemaV13> {
-  const next: PartialSettings<SettingsSchemaV13> = {
+  const next = {
     ...old,
     version: 13,
   } as PartialSettings<SettingsSchemaV13>
 
-  if (old.quickLinks) {
-    next.quickLinks = {
-      folderView: defaultSettings.quickLinks.folderView,
-      topSitesFolder: defaultSettings.quickLinks.topSitesFolder,
-      ...old.quickLinks,
-    }
-  }
-
-  if (old.dock) {
-    next.dock = {
-      showCustomLinks: defaultSettings.dock.showCustomLinks,
-      ...old.dock,
-    }
-  }
-
-  if (old.background) {
-    const { dynamic, beach, meadow, ...background } = old.background
-    const nextBackground: NonNullable<PartialSettings<SettingsSchemaV13>['background']> = {
-      ...background,
-    }
-    if (dynamic) {
-      nextBackground.dynamic = {
-        random: defaultSettings.background.dynamic.random,
-        ...dynamic,
-      }
-    }
-    if (beach) {
-      nextBackground.beach = {
-        restKayaksAtNight: defaultSettings.background.beach.restKayaksAtNight,
-        ...beach,
-      }
-    }
-    if (meadow) {
-      const { showBoy, ...restMeadow } = meadow
-      nextBackground.meadow = {
-        ...restMeadow,
-        ...(showBoy !== undefined
-          ? { character: showBoy ? MeadowCharacter.Boy : MeadowCharacter.None }
-          : {}),
-      }
-    }
-    next.background = nextBackground
+  if (isPlainRecord(old.background) && isPlainRecord(old.background.meadow)) {
+    next.background = {
+      ...old.background,
+      meadow: transformVer12Meadow(old.background.meadow),
+    } as PartialSettings<SettingsSchemaV13>['background']
   }
 
   return next
+}
+
+export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 {
+  const migrated = migrateSyncFromVer12To13(old)
+  const meadow = migrated.background?.meadow
+  const character = MEADOW_CHARACTERS.has(meadow?.character)
+    ? (meadow!.character as MeadowCharacter)
+    : defaultSettings.background.meadow.character
+
+  return {
+    ...(migrated as unknown as SettingsSchemaV13),
+    version: 13,
+    quickLinks: {
+      folderView: defaultSettings.quickLinks.folderView,
+      topSitesFolder: defaultSettings.quickLinks.topSitesFolder,
+      ...old.quickLinks,
+    },
+    dock: {
+      showCustomLinks: defaultSettings.dock.showCustomLinks,
+      ...old.dock,
+    },
+    background: {
+      ...old.background,
+      dynamic: {
+        random: defaultSettings.background.dynamic.random,
+        ...old.background.dynamic,
+      },
+      beach: {
+        restKayaksAtNight: defaultSettings.background.beach.restKayaksAtNight,
+        ...old.background.beach,
+      },
+      meadow: {
+        ...meadow,
+        character,
+      } as SettingsSchemaV13['background']['meadow'],
+    },
+  }
 }

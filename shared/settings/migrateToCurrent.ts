@@ -1,7 +1,12 @@
 import { migrateWallpaperLibrary } from '../wallpaperLibrary'
 
 import { CURRENT_CONFIG_VERSION, type CURRENT_CONFIG_SCHEMA } from './current'
-import { migrateFromVer7To8, migrateFromVer8To9, migrateFromVer9To10 } from './migrate'
+import {
+  migrateFromVer7To8,
+  migrateFromVer8To9,
+  migrateFromVer9To10,
+  migrateFromVer12To13,
+} from './migrate'
 import { SYNC_SETTINGS_MIGRATIONS } from './migrate/sync.ts'
 import { normalizeCurrentSettings } from './normalize'
 import type {
@@ -30,6 +35,8 @@ export function migrateSettingsOneVersion(settings: MigratableSettings): Migrata
       return migrateFromVer8To9(settings)
     case 9:
       return migrateFromVer9To10(settings)
+    case 12:
+      return migrateFromVer12To13(settings)
     default: {
       const migrate = SYNC_SETTINGS_MIGRATIONS[settings.version]
       if (!migrate) throw new Error(`Unsupported config version: ${settings.version}`)
