@@ -163,7 +163,9 @@ const blurDisabled = computed(
   () => isDynamicBgType(settings.background.bgType) || settings.background.bgType === BgType.None,
 )
 const local = useLocalWallpaperStore()
-const variant = ref<WallpaperVariant>(isDark.value ? 'dark' : 'light')
+const defaultVariant = (): WallpaperVariant =>
+  isDark.value && local.library.dark.items.length ? 'dark' : 'light'
+const variant = ref<WallpaperVariant>(defaultVariant())
 type Source = 'bing' | 'local' | 'online' | 'solid' | 'dynamic'
 const source = ref<Source>('bing')
 const sources = [
@@ -258,6 +260,8 @@ watch(
     initialDraft = snapshotDraft()
     source.value = currentSource()
     await local.init()
+    if (!opened.value) return
+    variant.value = defaultVariant()
     void bingWallpaperURLGetter.init().catch(console.error)
   },
   { immediate: true },
