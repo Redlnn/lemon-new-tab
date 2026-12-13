@@ -2,6 +2,7 @@
 // bit 0..3: 闰月月份（0 表示无闰月，1–12 表示闰正月至闰腊月）
 // bit 4..15: 十二月至正月大小月（0x8000 >> (month - 1)，1 为 30 天，0 为 29 天）
 // bit 16: 闰月大小（1 为 30 天，0 为 29 天）
+// oxfmt-ignore
 const LUNAR_INFO = [
   0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2, // 1900
   0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977, // 1910
@@ -118,7 +119,8 @@ export function formatLunarDate(date: Date | number): string {
   const d = date instanceof Date ? date : new Date(date)
   if (Number.isNaN(d.getTime())) return ''
 
-  let offset = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) - BASE_UTC_DAYS
+  let offset =
+    Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000) - BASE_UTC_DAYS
   if (offset < 0) return formatLunarFallback(d)
 
   let yearIdx = 0

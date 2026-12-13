@@ -252,8 +252,7 @@ function davChildren(parent: XmlElement, localName: string): XmlElement[] {
 
 function firstDavChild(parent: XmlElement, localName: string): XmlElement | undefined {
   return (
-    findFirstDirectChild(parent, localName, 'DAV:') ??
-    findFirstDirectChild(parent, localName, '')
+    findFirstDirectChild(parent, localName, 'DAV:') ?? findFirstDirectChild(parent, localName, '')
   )
 }
 
@@ -274,7 +273,8 @@ function decodeXmlBytes(bytes: Uint8Array, contentType: string | null): string {
     const charsetMatch = contentType?.match(/;\s*charset\s*=\s*(?:"([^"]+)"|([^;\s]+))/i)
     const declared = (charsetMatch?.[1] ?? charsetMatch?.[2])?.trim().toLowerCase()
     if (declared === 'utf-16') {
-      encoding = bytes.length >= 2 && bytes[0] === 0x00 && bytes[1] === 0x3c ? 'utf-16be' : 'utf-16le'
+      encoding =
+        bytes.length >= 2 && bytes[0] === 0x00 && bytes[1] === 0x3c ? 'utf-16be' : 'utf-16le'
     } else if (declared) {
       encoding = declared
     } else if (bytes.length >= 2 && bytes[0] === 0x3c && bytes[1] === 0x00) {
