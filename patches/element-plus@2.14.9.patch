@@ -1,0 +1,13 @@
+diff --git a/theme-chalk/src/color/index.scss b/theme-chalk/src/color/index.scss
+index b73ca809954d27e4d2809b613265734696293dc7..3d1792de838c30502737400800ef8bcb0ed55416 100644
+--- a/theme-chalk/src/color/index.scss
++++ b/theme-chalk/src/color/index.scss
+@@ -7,7 +7,7 @@
+ 
+ // rgba color above solid color
+ @function mix-overlay-color($upper, $lower) {
+-  $opacity: color.alpha($upper);
++  $opacity: color.channel($upper, 'alpha');
+ 
+   $red: color.channel($upper, 'red', $space: rgb) * $opacity +
+     color.channel($lower, 'red', $space: rgb) * (1 - $opacity);
