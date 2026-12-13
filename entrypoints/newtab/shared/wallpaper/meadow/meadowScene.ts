@@ -1015,7 +1015,9 @@ void main() {
     const drawScene = (now: number, dt: number) => {
       // 隐藏人物时只保留路线状态，小猫仍能独立显示并避开人物再次出现的路线。
       const character =
-        P.showCharacter || P.showCat ? characters?.prepareBoy(now, P.showCharacter === 1) : null
+        P.showCharacter || P.showCat
+          ? characters?.prepareCharacter(now, P.showCharacter === 1)
+          : null
       const actor = P.showCharacter === 1 && character?.rect ? character : null
       const cats = P.showCat === 1 ? (characters?.prepareCat(character ?? null, now) ?? []) : []
       // 小猫的局部绘制共享本帧云数据，不额外重算、上传云团。
@@ -1335,8 +1337,8 @@ void main() {
       resize,
       resizeViewport,
       draw,
-      moveBoy(x: number, y: number) {
-        characters?.moveBoy(x, y)
+      moveCharacter(x: number, y: number) {
+        characters?.moveCharacter(x, y)
       },
       ripple(x: number, y: number) {
         if (!ocean || x < 0 || y < 0 || x >= W || y >= H || cloudClearance(x, y) < 0) return

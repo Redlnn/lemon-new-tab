@@ -578,14 +578,14 @@ const beachRef =
   useTemplateRef<InstanceType<typeof import('./BeachBackground.vue').default>>('beach')
 const oceanRef =
   useTemplateRef<InstanceType<typeof import('./OceanBackground.vue').default>>('ocean')
-function moveMeadowBoy(x: number, y: number) {
-  meadowRef.value?.moveBoy(x, y)
+function moveMeadowCharacter(x: number, y: number) {
+  meadowRef.value?.moveCharacter(x, y)
 }
 function rippleBeach(x: number, y: number) {
   beachRef.value?.ripple(x, y)
   oceanRef.value?.ripple(x, y)
 }
-defineExpose({ refreshBackground, moveMeadowBoy, rippleBeach })
+defineExpose({ refreshBackground, moveMeadowCharacter, rippleBeach })
 
 useEventListener('pageshow', async (e) => {
   if (e.persisted) {

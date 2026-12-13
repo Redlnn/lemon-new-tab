@@ -28,16 +28,16 @@ const { running, night, loseContext, restoreContext, getRenderer } = useDynamicW
   fps: () => settings.background.dynamic.fps,
   onError: () => emit('error'),
 })
-function moveBoy(x: number, y: number) {
+function moveCharacter(x: number, y: number) {
   if (
     running.value &&
     !night.value &&
     settings.background.meadow.clickToMove &&
     settings.background.meadow.character !== MeadowCharacter.None
   )
-    getRenderer()?.moveBoy(x, y)
+    getRenderer()?.moveCharacter(x, y)
 }
-defineExpose({ moveBoy })
+defineExpose({ moveCharacter })
 </script>
 
 <template>

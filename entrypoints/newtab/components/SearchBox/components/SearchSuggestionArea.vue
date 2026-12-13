@@ -398,7 +398,7 @@ defineExpose({
   &--shadow {
     box-shadow: var(--el-box-shadow);
 
-    html.dark & {
+    .dark & {
       box-shadow: var(--el-box-shadow-light);
     }
   }

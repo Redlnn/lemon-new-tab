@@ -118,7 +118,7 @@ function handleBackgroundClick(event: MouseEvent) {
     event.button === 0 &&
     event.detail === 1
   ) {
-    BackgroundRef.value?.moveMeadowBoy(event.clientX, event.clientY)
+    BackgroundRef.value?.moveMeadowCharacter(event.clientX, event.clientY)
     BackgroundRef.value?.rippleBeach(event.clientX, event.clientY)
   }
 }

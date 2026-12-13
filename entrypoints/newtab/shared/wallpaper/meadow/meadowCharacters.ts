@@ -579,7 +579,6 @@ void main() {
       runReady: boolean
       frontReady: boolean
       backReady: boolean
-      hasRun: boolean
     }
     const spriteSets: Partial<Record<MeadowCharacterKind, CharacterTextures>> = {}
     const framebuffer = gl.createFramebuffer(),
@@ -658,7 +657,6 @@ void main() {
         runReady: false,
         frontReady: false,
         backReady: false,
-        hasRun: !!source.run,
       }
       spriteSets[kind] = set
       loadSprite(source.standing, gl.TEXTURE4, set.standing, 384, () => {
@@ -1250,12 +1248,12 @@ void main() {
     setCatCount(count: number) {
       catCount = Math.max(0, Math.round(count))
     },
-    moveBoy(x: number, y: number) {
+    moveCharacter(x: number, y: number) {
       syncScene()
       if (!meadowBoyScene) meadowBoyScene = createMeadowBoyScene()
       meadowBoyScene.moveTo(x, y)
     },
-    prepareBoy(now: number, visible: boolean) {
+    prepareCharacter(now: number, visible: boolean) {
       syncScene()
       return prepareMeadowBoy(now, visible)
     },
