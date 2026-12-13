@@ -44,31 +44,37 @@ export function linkSceneProgram(
   const program = gl.createProgram()
   if (!program) throw new Error('Could not create program')
 
-  const attach = (type: number, source: string) => {
+  const compile = (type: number, source: string) => {
     const shader = gl.createShader(type)
     if (!shader) throw new Error('Could not create shader')
-    try {
-      gl.shaderSource(shader, source)
-      gl.compileShader(shader)
-      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS))
-        throw new Error(gl.getShaderInfoLog(shader) || 'Shader error')
-      gl.attachShader(program, shader)
-      return shader
-    } finally {
-      // Attached shaders remain live until detached or their program is deleted.
-      gl.deleteShader(shader)
-    }
+    gl.shaderSource(shader, source)
+    gl.compileShader(shader)
+    gl.attachShader(program, shader)
+    return shader
   }
+  let vertex: WebGLShader | null = null
+  let fragment: WebGLShader | null = null
   try {
-    const vertex = attach(gl.VERTEX_SHADER, vertexSource)
-    const fragment = attach(gl.FRAGMENT_SHADER, fragmentSource)
+    vertex = compile(gl.VERTEX_SHADER, vertexSource)
+    fragment = compile(gl.FRAGMENT_SHADER, fragmentSource)
     gl.linkProgram(program)
+    // 延迟到 linkProgram 之后再统一检查状态，避免每次 compileShader 都触发同步驱动阻塞。
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const reason =
+        (!gl.getShaderParameter(vertex, gl.COMPILE_STATUS) && gl.getShaderInfoLog(vertex)) ||
+        (!gl.getShaderParameter(fragment, gl.COMPILE_STATUS) && gl.getShaderInfoLog(fragment)) ||
+        gl.getProgramInfoLog(program) ||
+        'Shader linking failed'
+      throw new Error(reason)
+    }
     gl.detachShader(program, vertex)
     gl.detachShader(program, fragment)
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS))
-      throw new Error(gl.getProgramInfoLog(program) || 'Shader linking failed')
+    gl.deleteShader(vertex)
+    gl.deleteShader(fragment)
     return program
   } catch (error) {
+    if (vertex) gl.deleteShader(vertex)
+    if (fragment) gl.deleteShader(fragment)
     gl.deleteProgram(program)
     throw error
   }

@@ -47,6 +47,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   let elapsed = 0
   let lastTick = 0
   let nextFrame = 0
+  let frameInterval = 1000 / options.fps()
+  let drawActive = false
   let viewportWidth = window.innerWidth
   let viewportHeight = window.innerHeight
   let pixelRatio = window.devicePixelRatio
@@ -57,6 +59,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   const fail = () => {
     if (disposed || failed) return
     failed = true
+    drawActive = false
     pauseFrames()
     options.onError()
   }
@@ -81,8 +84,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   }
   const { pause: pauseFrames, resume: resumeFrames } = useRafFn(
     ({ timestamp: now }) => {
-      if (!canDraw.value || !renderer || failed) return
-      const interval = 1000 / options.fps()
+      if (!drawActive || !renderer || failed) return
       const due = now + 0.1 >= nextFrame
       try {
         // A display scale change can occur without a window resize event.
@@ -94,7 +96,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
           // Keep the fractional deadline across display refreshes and drop missed frames.
           const deadline = nextFrame || now
           nextFrame =
-            deadline + Math.max(1, Math.floor((now + 0.1 - deadline) / interval) + 1) * interval
+            deadline +
+            Math.max(1, Math.floor((now + 0.1 - deadline) / frameInterval) + 1) * frameInterval
         }
         if (lastTick) elapsed += Math.min((now - lastTick) / 1000, 0.1)
         lastTick = now
@@ -129,7 +132,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
     pauseFrames()
     lastTick = 0
     nextFrame = 0
-    if (canDraw.value && renderer && !failed) {
+    drawActive = Boolean(canDraw.value && renderer && !failed)
+    if (drawActive) {
       resize()
       resumeFrames()
     }
@@ -167,7 +171,10 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       scheduleLayout()
   })
   watch(canDraw, updateRunning, { flush: 'post' })
-  watch(options.fps, () => (nextFrame = 0))
+  watch(options.fps, (fps) => {
+    frameInterval = 1000 / fps
+    nextFrame = 0
+  })
   watch(() => [settings.quickLinks, settings.layout, settings.dock], scheduleLayout, {
     deep: true,
     flush: 'post',
@@ -206,6 +213,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
     loseContext() {
       if (disposed || failed || contextLost.value) return
       contextLost.value = true
+      drawActive = false
       pauseFrames()
       renderer?.dispose(true)
       renderer = undefined
