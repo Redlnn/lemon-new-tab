@@ -54,6 +54,10 @@ export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 
       monetScheme: defaultSettings.theme.monetScheme,
       ...old.theme,
     },
+    clock: {
+      dateGap: defaultSettings.clock.dateGap,
+      ...old.clock,
+    },
     quickLinks: {
       showCustomLinks: defaultSettings.quickLinks.showCustomLinks,
       folderView: defaultSettings.quickLinks.folderView,

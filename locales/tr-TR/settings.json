@@ -197,6 +197,7 @@
     "blink": "Yanıp sönen iki nokta üst üste",
     "blinkingTip": "Bunu kapatmak sürekli GPU kullanımını azaltabilir.",
     "colorful": "Renkli saat rakamları",
+    "dateGap": "Saat ve tarih aralığı",
     "dateSize": "Tarih boyutu",
     "gradient": "Gradyan saat",
     "hour12": "12 saatlik saat",

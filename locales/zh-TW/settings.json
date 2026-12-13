@@ -197,6 +197,7 @@
     "blink": "閃爍時間分隔符",
     "blinkingTip": "關閉可減輕持續性的 GPU 使用",
     "colorful": "多彩時鐘",
+    "dateGap": "時間與日期間距",
     "dateSize": "日期大小",
     "gradient": "漸層時鐘",
     "hour12": "使用 12 小時制",

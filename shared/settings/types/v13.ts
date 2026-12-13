@@ -4,11 +4,14 @@ import type { SettingsSchemaV12 } from './v12'
 
 export interface SettingsSchemaV13 extends Omit<
   SettingsSchemaV12,
-  'version' | 'theme' | 'quickLinks' | 'dock' | 'background'
+  'version' | 'theme' | 'clock' | 'quickLinks' | 'dock' | 'background'
 > {
   version: 13
   theme: SettingsSchemaV12['theme'] & {
     monetScheme: MonetScheme
+  }
+  clock: SettingsSchemaV12['clock'] & {
+    dateGap: number
   }
   quickLinks: SettingsSchemaV12['quickLinks'] & {
     showCustomLinks: boolean

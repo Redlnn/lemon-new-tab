@@ -197,6 +197,7 @@
     "blink": "Blinking colon",
     "blinkingTip": "Turning this off can reduce sustained GPU usage.",
     "colorful": "Colorful clock numbers",
+    "dateGap": "Time and date spacing",
     "dateSize": "Date size",
     "gradient": "Gradient clock",
     "hour12": "12-hour clock",

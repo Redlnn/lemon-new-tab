@@ -40,6 +40,7 @@ export const defaultSettings = {
 
     size: 50,
     dateSize: 14,
+    dateGap: 0,
     weight: {
       time: ClockWeight.Black,
       date: ClockWeight.Medium,

@@ -5,8 +5,6 @@ import { CLOCK_WEIGHT_VALUES, ClockWeight } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
-import { formatPercent } from '@newtab/shared/utils'
-
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
@@ -97,6 +95,20 @@ function handleNewStyleChange(val: string | number | boolean) {
         :max="50"
         :label="t('clock.dateSize')"
       />
+      <SettingsNumberSlider
+        class="settings-control-wide"
+        v-model="settings.clock.dateGap"
+        :min="-30"
+        :max="30"
+        :label="t('clock.dateGap')"
+      />
+      <SettingsNumberSlider
+        class="settings-control-wide"
+        v-model="settings.clock.style.transparency"
+        :min="0"
+        :max="95"
+        :label="t('clock.transparency')"
+      />
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('clock.weight.title') }}</div>
         <el-select
@@ -154,15 +166,6 @@ function handleNewStyleChange(val: string | number | boolean) {
         :label="t('clock.blink')"
         :tip="t('clock.blinkingTip')"
       />
-      <div class="settings__item settings__item--vertical">
-        <div class="settings__label">{{ t('clock.transparency') }}</div>
-        <el-slider
-          v-model="settings.clock.style.transparency"
-          :max="95"
-          :step="1"
-          :format-tooltip="formatPercent"
-        />
-      </div>
     </SettingsSection>
   </div>
 </template>
