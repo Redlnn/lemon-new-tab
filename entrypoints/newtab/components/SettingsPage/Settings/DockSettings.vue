@@ -10,6 +10,7 @@ import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
 import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
+import ShowCustomLinksSwitch from '../components/ShowCustomLinksSwitch.vue'
 import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
@@ -63,12 +64,7 @@ const dockGroupId = computed({
           v-model="settings.dock.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
-        <SettingsSwitch
-          v-model="settings.dock.showCustomLinks"
-          :disabled="settings.quickLinks.grouping"
-          :aria-label="t('quickLinks.showCustomLinks')"
-          :label="t('quickLinks.showCustomLinks')"
-        />
+        <ShowCustomLinksSwitch v-model="settings.dock.showCustomLinks" />
         <SettingsSwitch v-model="settings.dock.topSites" :label="t('quickLinks.topSites')" />
         <FallbackIconSwitch />
         <div class="settings__item settings__item--horizontal settings-control-wide">

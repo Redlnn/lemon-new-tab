@@ -10,6 +10,7 @@ import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
 import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
+import ShowCustomLinksSwitch from '../components/ShowCustomLinksSwitch.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
@@ -44,6 +45,7 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
           v-model="settings.quickLinks.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
+        <ShowCustomLinksSwitch v-model="settings.quickLinks.showCustomLinks" />
         <SettingsSwitch v-model="settings.quickLinks.topSites" :label="t('quickLinks.topSites')" />
         <QuickLinksGroupingSettings />
       </template>

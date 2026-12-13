@@ -11,6 +11,7 @@ export interface SettingsSchemaV13 extends Omit<
     monetScheme: MonetScheme
   }
   quickLinks: SettingsSchemaV12['quickLinks'] & {
+    showCustomLinks: boolean
     folderView: boolean
     topSitesFolder: boolean
   }

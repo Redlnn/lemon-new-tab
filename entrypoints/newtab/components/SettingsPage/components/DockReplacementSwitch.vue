@@ -8,9 +8,7 @@ const settings = useSettingsStore()
 </script>
 
 <template>
-  <div
-    class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
-  >
+  <div class="settings__item settings__item--horizontal settings__item--with-note">
     <div class="settings__label">{{ t('dock.replaceQuickLinks') }}</div>
     <el-switch
       :model-value="settings.dock.replaceQuickLinks"

@@ -3,76 +3,22 @@
     "back": "返回上一層設定"
   },
   "background": {
-    "dailyRecommendation": "每日推薦",
-    "localMedia": "本機媒體",
-    "drawerSubtitle": "為你的空間換一種氛圍",
-    "changesApplyImmediately": "變更會立即生效",
     "apply": "套用",
-    "source": "選擇桌布來源",
-    "dynamic": "動態桌布",
-    "dynamicNightMode": "夜間切換",
-    "dynamicAutoNightTheme": "自動夜間主題",
-    "dynamicNightByTime": "隨時間",
-    "dynamicNightByDarkMode": "跟隨深色",
-    "dynamicRandom": "新分頁隨機切換",
-    "dynamicPerformanceHint": "使用動態桌布時，建議在「設定－效能與效果」中停用所有模糊效果，以降低效能消耗。",
-    "dynamicDisabledNote": "使用動態背景時部分功能將被停用",
-    "waterCaustics": "水面波光",
-    "map": {
-      "name": "老地圖",
-      "showNavigationLake": "導航大湖",
-      "navigationLakeSize": "導航大湖大小",
-      "trains": "火車數量",
-      "ships": "船數量",
-      "islands": "島嶼數量",
-      "error": "地圖背景無法啟動，已切換至純色背景。"
-    },
-    "ocean": {
-      "glintDensity": "波光區塊密度",
-      "glints": "海面波光",
-      "sailboats": "帆船數量",
-      "yachts": "遊艇數量",
-      "whales": "鯨魚數量",
-      "birds": "海鳥數量",
-      "name": "海洋",
-      "error": "海洋背景無法啟動，已切換至純色背景。",
-      "showNavigationCloud": "導航雲團"
-    },
     "beach": {
-      "waterDensity": "水波紋密度",
-      "waterTransparency": "水波紋透明度",
+      "birds": "海鳥數量",
+      "error": "沙灘背景無法啟動，已切換至純色背景",
       "fishSchools": "魚群數量",
-      "sigma": "海島大小",
-      "warp": "海岸曲折",
-      "shoal": "透明淺灘",
-      "shallow": "淺海寬度",
+      "kayaks": "獨木舟數量",
+      "name": "沙灘",
       "palms": "椰子樹數量",
       "restKayaksAtNight": "夜間讓獨木舟回家休息",
-      "kayaks": "獨木舟數量",
-      "birds": "海鳥數量",
-      "name": "沙灘",
+      "shallow": "淺海寬度",
+      "shoal": "透明淺灘",
       "showMainIsland": "導航主島",
-      "error": "沙灘背景無法啟動，已切換至純色背景"
-    },
-    "meadow": {
-      "name": "草地",
-      "fps": "畫面更新率上限",
-      "navigationCloudSize": "導航雲團大小",
-      "cloudCover": "隨機雲數量",
-      "flow": "雲流動速度",
-      "showNavigationCloud": "導航雲團",
-      "character": "草地人物",
-      "characterOptions": {
-        "none": "不顯示",
-        "random": "隨機出場",
-        "boy": "小男孩",
-        "girl": "小女孩"
-      },
-      "clickToMove": "點擊背景讓人物跑動",
-      "catCount": "小貓數量",
-      "showCat": "顯示小貓",
-      "error": "草地背景無法啟動，已切換至純色背景。",
-      "cloudSize": "隨機雲團大小"
+      "sigma": "海島大小",
+      "warp": "海岸曲折",
+      "waterDensity": "水波紋密度",
+      "waterTransparency": "水波紋透明度"
     },
     "bingFrom": "Bing 每日圖片",
     "blur": "模糊強度",
@@ -88,7 +34,19 @@
       "noExpires": "快取永不過期"
     },
     "change": "更改背景",
+    "changesApplyImmediately": "變更會立即生效",
     "custom": "自訂",
+    "dailyRecommendation": "每日推薦",
+    "disableEntrance": "停用入場動畫",
+    "drawerSubtitle": "為你的空間換一種氛圍",
+    "dynamic": "動態桌布",
+    "dynamicAutoNightTheme": "自動夜間主題",
+    "dynamicDisabledNote": "使用動態背景時部分功能將被停用",
+    "dynamicNightByDarkMode": "跟隨深色",
+    "dynamicNightByTime": "隨時間",
+    "dynamicNightMode": "夜間切換",
+    "dynamicPerformanceHint": "使用動態桌布時，建議在「設定－效能與效果」中停用所有模糊效果，以降低效能消耗。",
+    "dynamicRandom": "新分頁隨機切換",
     "fasterBgAnim": "啟動時更快地顯示背景",
     "library": {
       "add": "新增",
@@ -119,9 +77,50 @@
       "unavailable": "無法讀取",
       "video": "影片"
     },
+    "localMedia": "本機媒體",
+    "map": {
+      "error": "地圖背景無法啟動，已切換至純色背景。",
+      "islands": "島嶼數量",
+      "name": "老地圖",
+      "navigationLakeSize": "導航大湖大小",
+      "ships": "船數量",
+      "showNavigationLake": "導航大湖",
+      "trains": "火車數量"
+    },
     "mask": {
       "color": "遮罩顏色",
       "enable": "啟用遮罩"
+    },
+    "meadow": {
+      "catCount": "小貓數量",
+      "character": "草地人物",
+      "characterOptions": {
+        "boy": "小男孩",
+        "girl": "小女孩",
+        "none": "不顯示",
+        "random": "隨機出場"
+      },
+      "clickToMove": "點擊背景讓人物跑動",
+      "cloudCover": "隨機雲數量",
+      "cloudSize": "隨機雲團大小",
+      "error": "草地背景無法啟動，已切換至純色背景。",
+      "flow": "雲流動速度",
+      "fps": "畫面更新率上限",
+      "name": "草地",
+      "navigationCloudSize": "導航雲團大小",
+      "showCat": "顯示小貓",
+      "showNavigationCloud": "導航雲團"
+    },
+    "ocean": {
+      "birds": "海鳥數量",
+      "error": "海洋背景無法啟動，已切換至純色背景。",
+      "glintDensity": "波光區塊密度",
+      "glints": "海面波光",
+      "name": "海洋",
+      "sailboats": "帆船數量",
+      "showNavigationCloud": "導航雲團",
+      "whales": "鯨魚數量",
+      "yachts": "遊艇數量"
     },
     "onlineTips": {
       "a": "點擊套用或按 Enter 提交網址。",
@@ -152,14 +151,18 @@
       }
     },
     "preferenceTitle": "壁紙偏好",
+    "resetCurrentDynamicHint": "僅還原目前的動態桌布設定",
+    "resetDefaults": "還原預設值",
     "resolution": "清晰度",
     "showDownloadBtn": "顯示下載按鈕",
     "showDownloadBtnNote": "可下載目前顯示的必應、線上或本機桌布",
+    "source": "選擇桌布來源",
     "title": "背景",
     "type": {
       "local": "本機圖片/影片",
       "online": "線上圖片"
     },
+    "unsaved": "要儲存桌布設定的變更嗎？",
     "video": {
       "blurTip": "開啟暫停背景後可減輕效能負擔"
     },
@@ -174,10 +177,7 @@
       "title": "警告",
       "unknownSource": "使用來源不明的圖片作為背景可能會使裝置遭到攻擊，是否繼續？"
     },
-    "resetDefaults": "還原預設值",
-    "resetCurrentDynamicHint": "僅還原目前的動態桌布設定",
-    "disableEntrance": "停用入場動畫",
-    "unsaved": "要儲存桌布設定的變更嗎？"
+    "waterCaustics": "水面波光"
   },
   "bookmark": {
     "defaultSort": "預設排序方式",
@@ -196,8 +196,8 @@
     "blink": "閃爍時間分隔符",
     "blinkingTip": "關閉可減輕持續性的 GPU 使用",
     "colorful": "多彩時鐘",
-    "gradient": "漸層時鐘",
     "dateSize": "日期大小",
+    "gradient": "漸層時鐘",
     "hour12": "使用 12 小時制",
     "invertColor": {
       "dark": "深色模式下使用深色文字",
@@ -267,16 +267,11 @@
     "touchDeviceDisabledNote": "觸控裝置已停用此項。"
   },
   "dock": {
-    "displayGroup": "展開顯示的群組",
-    "noExpandedGroup": "無",
-    "showOtherGroups": "以資料夾形式顯示其他群組",
-    "folderCount": "顯示的資料夾數量",
-    "emptyGroup": "此群組尚無連結",
-    "replaceQuickLinks": "使用 Dock 取代快速連結",
-    "replaceQuickLinksTip": "不妨試試在搜尋設定中開啟「{{option}}」，讓版面更舒展。",
-    "replaceQuickLinksLayoutTip": "也可以在版面設定中適度增加距頂部距離，讓頁面配置更寬鬆。",
     "actionBtnNote": "開啟 Dock 後，功能按鈕只能放在頂部（可在「佈局」中選擇左/右）",
     "borderRadius": "圓角",
+    "displayGroup": "展開顯示的群組",
+    "emptyGroup": "此群組尚無連結",
+    "folderCount": "顯示的資料夾數量",
     "launchpad": {
       "requiredTip": "關閉自訂連結和最常造訪時，啟動台會保持啟用。",
       "rightClickDisabledNote": "已啟用右鍵背景打開書籤欄，請先將其關閉。",
@@ -285,6 +280,11 @@
     },
     "limitCount": "限制最大數量",
     "maxCount": "最大數量",
+    "noExpandedGroup": "無",
+    "replaceQuickLinks": "使用 Dock 取代快速連結",
+    "replaceQuickLinksLayoutTip": "也可以在版面設定中適度增加距頂部距離，讓頁面配置更寬鬆。",
+    "replaceQuickLinksTip": "不妨試試在搜尋設定中開啟「{{option}}」，讓版面更舒展。",
+    "showOtherGroups": "以資料夾形式顯示其他群組",
     "title": "Dock"
   },
   "layout": {
@@ -318,19 +318,19 @@
     "title": "佈局"
   },
   "other": {
-    "disableSettingsScrollRestore": "不儲存設定視窗捲動位置",
     "changelog": {
       "description": "重大升級時仍會彈出",
       "label": "版本升級時不彈出更新日誌"
     },
-    "greeting": {
-      "description": "每次啟動瀏覽器後顯示一次。",
-      "label": "啟動問候"
-    },
+    "disableSettingsScrollRestore": "不儲存設定視窗捲動位置",
     "faviconCache": {
       "description": "開啟後將圖示快取至本地，加快載入速度；需要「存取所有網站」權限",
       "label": "圖示快取",
       "permissionDenied": "未獲得「存取所有網站」權限，圖示快取已保持關閉"
+    },
+    "greeting": {
+      "description": "每次啟動瀏覽器後顯示一次。",
+      "label": "啟動問候"
     },
     "importExport": {
       "backup": "備份擴充功能設定",
@@ -468,15 +468,13 @@
   },
   "quickLinks": {
     "border": "顯示圖示邊框",
-    "showCustomLinks": "顯示自訂連結",
     "fallbackToTitleInitial": "圖示不可用時顯示標題首字元",
     "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",
-    "tabs": "標籤",
     "folders": "資料夾",
-    "topSitesFolder": "將最常造訪的網站放入資料夾",
+    "groupDisplay": "群組顯示方式",
     "grouping": "分組與資料夾",
     "groupingDisableConfirm": "關閉分組與資料夾？所有分組和資料夾中的連結將合併，相同網址只保留一份。",
-    "groupDisplay": "群組顯示方式",
+    "hideAddButton": "隱藏新增連結按鈕",
     "iconBorderRadius": "圖示背景圓角",
     "iconCacheTip": "建議開啟「設定-其他-圖示快取」以嘗試取得更高清晰度的圖示。",
     "iconRatio": "圖示填充比例",
@@ -486,13 +484,17 @@
     "maxItemsTipForChrome": "最常造訪最多只有 10 個喔～",
     "maxRows": "最大列數",
     "navigationMode": "瀏覽模式",
-    "pagingMode": "翻頁模式",
-    "hideAddButton": "隱藏新增連結按鈕",
     "pagingLoop": "翻頁循環",
+    "pagingMode": "翻頁模式",
+    "pagingModeTip": "建議寬螢幕裝置選擇翻頁模式，以獲得更好的瀏覽體驗。",
     "pinnedIcon": "顯示釘選圖示",
     "restoreDefault": "還原隱藏的連結",
     "restoreDefaultTitle": "確定要還原為預設快速連結嗎？",
+    "scrollMode": "捲動模式",
+    "scrollModeTip": "建議直向螢幕裝置選擇捲動模式，以獲得更好的瀏覽體驗。",
     "shadow": "顯示圖示陰影",
+    "showCustomLinks": "顯示自訂連結",
+    "showCustomLinksDisabledTip": "如需關閉，請先關閉分組與資料夾模式",
     "showOnSearchFocus": "搜尋框聚焦時顯示",
     "showTitle": "顯示標題",
     "spacing": {
@@ -500,14 +502,13 @@
       "itemGapX": "連結左右間距",
       "itemGapY": "連結上下間距"
     },
+    "tabs": "標籤",
     "tip": "可以拖曳設定視窗以觀察快速連結區域的變化。",
     "title": "快速連結",
     "titleExtraWidth": "標題擴展寬度",
     "titleWhiteInLight": "淺色模式下使用白色文字",
     "topSites": "顯示最常造訪",
-    "scrollMode": "捲動模式",
-    "scrollModeTip": "建議直向螢幕裝置選擇捲動模式，以獲得更好的瀏覽體驗。",
-    "pagingModeTip": "建議寬螢幕裝置選擇翻頁模式，以獲得更好的瀏覽體驗。"
+    "topSitesFolder": "將最常造訪的網站放入資料夾"
   },
   "search": {
     "alwaysExpandSearchBar": "始終展開搜尋框",
@@ -515,6 +516,7 @@
     "authorizeHistory": "授權讀取歷史紀錄",
     "border": "顯示搜尋框邊框",
     "borderRadius": "搜尋框圓角",
+    "browserHistoryLimit": "瀏覽器歷史建議數量",
     "clickToChange": "點擊更改",
     "defaultSearchEngine": "預設搜尋引擎",
     "expandWidth": "展開後寬度",
@@ -526,13 +528,13 @@
     "noSuggestionProviders": "未選取",
     "placeholder": "搜尋框占位文字",
     "providers": {
-      "calculator": "計算機",
-      "url": "URL 辨識",
-      "quick-links": "快速連結",
-      "top-sites": "常用網站",
       "browser-history": "瀏覽器歷史紀錄",
+      "calculator": "計算機",
+      "quick-links": "快速連結",
+      "remote": "搜尋引擎建議",
       "search-history": "擴充功能搜尋紀錄",
-      "remote": "搜尋引擎建議"
+      "top-sites": "常用網站",
+      "url": "URL 辨識"
     },
     "recordSearchHistory": "記錄搜尋歷史",
     "restoreHiddenEngines": "還原已隱藏的內建搜尋引擎",
@@ -542,8 +544,7 @@
     "shadow": "顯示搜尋框陰影",
     "suggestionProviders": "建議提供器",
     "tip": "想要打開新分頁就讓搜尋框取得焦點？請查看頁面右下角按鈕菜單的「幫助和反饋」",
-    "title": "搜尋",
-    "browserHistoryLimit": "瀏覽器歷史建議數量"
+    "title": "搜尋"
   },
   "sync": {
     "availability": {
@@ -640,11 +641,11 @@
       "fields": {
         "colorMode": "色彩模式",
         "customSearchEngine": "自訂搜尋引擎",
+        "folderViewOrder": "連結與資料夾排序",
         "groupName": "分組名稱",
         "groupOrder": "分組排序",
         "linkGroup": "所屬分組",
         "linkIcon": "連結圖示",
-        "folderViewOrder": "連結與資料夾排序",
         "linkOrder": "快速連結排序",
         "linkTitle": "連結標題",
         "linkUrl": "連結網址",
@@ -697,6 +698,11 @@
       "open": "管理連線",
       "title": "中斷或刪除"
     },
+    "credentials": {
+      "save": "驗證並儲存",
+      "title": "更新登入憑證",
+      "username": "使用者名稱（留空保留目前名稱）"
+    },
     "deviceName": "目前裝置：{{name}}",
     "devices": {
       "firstSeen": "首次同步：{{time}}",
@@ -722,6 +728,7 @@
     "empty": {
       "title": "尚未設定 WebDAV 同步"
     },
+    "enabled": "啟用此裝置同步",
     "encrypted": "已使用用戶端加密",
     "encryption": {
       "description": "加密密碼與 WebDAV 登入密碼分開；忘記後只能刪除同步庫，無法復原。",
@@ -735,15 +742,15 @@
     },
     "errors": {
       "authentication": "密碼不正確或服務商拒絕存取",
-      "permission-required": "需要授權此 WebDAV 伺服器的存取權限",
       "conflict": "遠端資料發生衝突",
       "corrupted": "遠端資料損壞",
+      "data-too-large": "資料超出容量限制：單張便箋限 1 MiB，所有便箋限 8 MiB，完整快照限 10 MiB。請在本機或遠端縮減資料後重試。",
       "network": "暫時無法連線伺服器",
+      "permission-required": "需要授權此 WebDAV 伺服器的存取權限",
       "redirect-cross-origin": "伺服器嘗試重新導向至其他來源，已停止同步",
       "redirect-insecure": "伺服器嘗試由 HTTPS 降級至 HTTP，已停止同步",
       "redirect-required": "伺服器重新導向不安全或無法驗證。僅支援同源重新導向及同一主機由 HTTP 升級至 HTTPS；也可填寫最終的 WebDAV 位址。",
       "server": "WebDAV 服務暫時發生錯誤",
-      "data-too-large": "資料超出容量限制：單張便箋限 1 MiB，所有便箋限 8 MiB，完整快照限 10 MiB。請在本機或遠端縮減資料後重試。",
       "storage-full": "WebDAV 空間不足",
       "timeout": "連線逾時",
       "unknown": "同步操作失敗，請檢查狀態後再試"
@@ -940,21 +947,21 @@
     },
     "status": {
       "authentication": "需要重新登入",
-      "permission": "需要重新授權伺服器存取",
       "conflict": "有衝突需要處理",
       "corrupted": "遠端最新版本損壞",
+      "dataTooLarge": "資料超出容量限制，請縮減資料後重試",
       "encryptionPassword": "需要同步加密密碼",
       "formatTooNew": "同步格式較新，請更新擴充功能",
+      "noSelection": "未選擇同步項目",
       "paused": "同步已暫停",
       "pending": "有待上傳修改",
+      "permission": "需要重新授權伺服器存取",
       "ready": "已連線，等待首次檢查",
       "remoteDeleted": "雲端同步資料已被刪除",
-      "dataTooLarge": "資料超出容量限制，請縮減資料後重試",
       "storageFull": "WebDAV 空間不足",
       "synced": "已同步",
       "unconfigured": "未設定",
-      "wallpaperSkipped": "核心資料已同步，桌布未同步",
-      "noSelection": "未選擇同步項目"
+      "wallpaperSkipped": "核心資料已同步，桌布未同步"
     },
     "storage": {
       "cleanMessage": "雲端沒有可清理的孤立檔案，儲存狀態良好。",
@@ -989,13 +996,7 @@
       "versionFileSummary": "{{versions}} 個版本 · {{files}} 個檔案"
     },
     "syncNow": "立即同步",
-    "title": "WebDAV 同步",
-    "enabled": "啟用此裝置同步",
-    "credentials": {
-      "title": "更新登入憑證",
-      "username": "使用者名稱（留空保留目前名稱）",
-      "save": "驗證並儲存"
-    }
+    "title": "WebDAV 同步"
   },
   "yiyan": {
     "alwaysShow": "總是顯示",

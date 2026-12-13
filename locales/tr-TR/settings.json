@@ -3,76 +3,22 @@
     "back": "Önceki ayarlar görünümüne dön"
   },
   "background": {
-    "dailyRecommendation": "Günlük öneri",
-    "localMedia": "Yerel medya",
-    "drawerSubtitle": "Alanınızın havasını değiştirin",
-    "changesApplyImmediately": "Değişiklikler hemen uygulanır",
     "apply": "Uygula",
-    "source": "Duvar kağıdı kaynağı",
-    "dynamic": "Canlı duvar kağıtları",
-    "dynamicNightMode": "Gece teması",
-    "dynamicAutoNightTheme": "Otomatik gece",
-    "dynamicNightByTime": "Zaman",
-    "dynamicNightByDarkMode": "Koyu mod",
-    "dynamicRandom": "Yeni sekmede rastgele değiştir",
-    "dynamicPerformanceHint": "Canlı duvar kağıdı kullanırken kaynak tüketimini azaltmak için Ayarlar > Performans ve Efektler bölümündeki bulanıklık efektlerini kapatın.",
-    "dynamicDisabledNote": "Dinamik arka plan kullanılırken bazı özellikler devre dışı bırakılır",
-    "waterCaustics": "Su ışık yansımaları",
-    "map": {
-      "name": "Eski Harita",
-      "showNavigationLake": "Gezinme gölü",
-      "navigationLakeSize": "Gezinme gölü boyutu",
-      "trains": "Tren sayısı",
-      "ships": "Gemi sayısı",
-      "islands": "Ada sayısı",
-      "error": "Harita arka planı başlatılamadı. Düz renge geçildi."
-    },
-    "ocean": {
-      "glintDensity": "Parıltı kümelerinin yoğunluğu",
-      "glints": "Deniz parıltıları",
-      "sailboats": "Yelkenliler sayısı",
-      "yachts": "Yatlar sayısı",
-      "whales": "Balinalar sayısı",
-      "birds": "Deniz kuşları sayısı",
-      "name": "Okyanus",
-      "error": "Okyanus duvar kağıdı başlatılamadı; düz renge geçildi.",
-      "showNavigationCloud": "Gezinme bulutu"
-    },
     "beach": {
-      "waterDensity": "Su dalgacığı yoğunluğu",
-      "waterTransparency": "Su dalgacığı saydamlığı",
+      "birds": "Martılar sayısı",
+      "error": "Sahil arka planı başlatılamadı; düz renge geçildi",
       "fishSchools": "Balık sürüsü sayısı",
-      "sigma": "Ada boyutu",
-      "warp": "Kıyı girintileri",
-      "shoal": "Berrak sığlık",
-      "shallow": "Sığ deniz genişliği",
+      "kayaks": "Kanolar sayısı",
+      "name": "Sahil",
       "palms": "Palmiye ağaçları",
       "restKayaksAtNight": "Kanolar geceleri dinlensin",
-      "kayaks": "Kanolar sayısı",
-      "birds": "Martılar sayısı",
-      "name": "Sahil",
-      "error": "Sahil arka planı başlatılamadı; düz renge geçildi",
-      "showMainIsland": "Ana ada"
-    },
-    "meadow": {
-      "name": "Çayır",
-      "fps": "Kare hızı sınırı",
-      "navigationCloudSize": "Gezinme bulutu boyutu",
-      "cloudCover": "Bulut yoğunluğu",
-      "flow": "Bulut hızı",
-      "showNavigationCloud": "Gezinme bulutu",
-      "character": "Çayır karakteri",
-      "characterOptions": {
-        "none": "Yok",
-        "random": "Rastgele",
-        "boy": "Erkek çocuk",
-        "girl": "Kız çocuk"
-      },
-      "clickToMove": "Koşmak için arka plana tıkla",
-      "catCount": "Kedi sayısı",
-      "showCat": "Kediyi göster",
-      "error": "Çayır arka planı başlatılamadı. Düz renge geçildi.",
-      "cloudSize": "Rastgele bulut boyutu"
+      "shallow": "Sığ deniz genişliği",
+      "shoal": "Berrak sığlık",
+      "showMainIsland": "Ana ada",
+      "sigma": "Ada boyutu",
+      "warp": "Kıyı girintileri",
+      "waterDensity": "Su dalgacığı yoğunluğu",
+      "waterTransparency": "Su dalgacığı saydamlığı"
     },
     "bingFrom": "Bing günlük görseli",
     "blur": "Bulanıklık yoğunluğu",
@@ -88,7 +34,19 @@
       "noExpires": "Önbellek asla sona ermez"
     },
     "change": "Arka planı değiştir",
+    "changesApplyImmediately": "Değişiklikler hemen uygulanır",
     "custom": "Özel",
+    "dailyRecommendation": "Günlük öneri",
+    "disableEntrance": "Giriş animasyonunu devre dışı bırak",
+    "drawerSubtitle": "Alanınızın havasını değiştirin",
+    "dynamic": "Canlı duvar kağıtları",
+    "dynamicAutoNightTheme": "Otomatik gece",
+    "dynamicDisabledNote": "Dinamik arka plan kullanılırken bazı özellikler devre dışı bırakılır",
+    "dynamicNightByDarkMode": "Koyu mod",
+    "dynamicNightByTime": "Zaman",
+    "dynamicNightMode": "Gece teması",
+    "dynamicPerformanceHint": "Canlı duvar kağıdı kullanırken kaynak tüketimini azaltmak için Ayarlar > Performans ve Efektler bölümündeki bulanıklık efektlerini kapatın.",
+    "dynamicRandom": "Yeni sekmede rastgele değiştir",
     "fasterBgAnim": "Başlangıçta daha hızlı arka plan gösterimi",
     "library": {
       "add": "Ekle",
@@ -119,9 +77,50 @@
       "unavailable": "Kullanılamıyor",
       "video": "Video"
     },
+    "localMedia": "Yerel medya",
+    "map": {
+      "error": "Harita arka planı başlatılamadı. Düz renge geçildi.",
+      "islands": "Ada sayısı",
+      "name": "Eski Harita",
+      "navigationLakeSize": "Gezinme gölü boyutu",
+      "ships": "Gemi sayısı",
+      "showNavigationLake": "Gezinme gölü",
+      "trains": "Tren sayısı"
+    },
     "mask": {
       "color": "Maske rengi",
       "enable": "Maskeyi etkinleştir"
+    },
+    "meadow": {
+      "catCount": "Kedi sayısı",
+      "character": "Çayır karakteri",
+      "characterOptions": {
+        "boy": "Erkek çocuk",
+        "girl": "Kız çocuk",
+        "none": "Yok",
+        "random": "Rastgele"
+      },
+      "clickToMove": "Koşmak için arka plana tıkla",
+      "cloudCover": "Bulut yoğunluğu",
+      "cloudSize": "Rastgele bulut boyutu",
+      "error": "Çayır arka planı başlatılamadı. Düz renge geçildi.",
+      "flow": "Bulut hızı",
+      "fps": "Kare hızı sınırı",
+      "name": "Çayır",
+      "navigationCloudSize": "Gezinme bulutu boyutu",
+      "showCat": "Kediyi göster",
+      "showNavigationCloud": "Gezinme bulutu"
+    },
+    "ocean": {
+      "birds": "Deniz kuşları sayısı",
+      "error": "Okyanus duvar kağıdı başlatılamadı; düz renge geçildi.",
+      "glintDensity": "Parıltı kümelerinin yoğunluğu",
+      "glints": "Deniz parıltıları",
+      "name": "Okyanus",
+      "sailboats": "Yelkenliler sayısı",
+      "showNavigationCloud": "Gezinme bulutu",
+      "whales": "Balinalar sayısı",
+      "yachts": "Yatlar sayısı"
     },
     "onlineTips": {
       "a": "Adresi göndermek için Uygula’ya tıklayın veya Enter’a basın.",
@@ -152,14 +151,18 @@
       }
     },
     "preferenceTitle": "Duvar kağıdı tercihleri",
+    "resetCurrentDynamicHint": "Yalnızca mevcut canlı duvar kağıdının ayarlarını geri yükle",
+    "resetDefaults": "Varsayılanları geri yükle",
     "resolution": "Çözünürlük",
     "showDownloadBtn": "İndirme düğmesini göster",
     "showDownloadBtnNote": "Görüntülenen Bing, çevrimiçi veya yerel duvar kağıdını indirin",
+    "source": "Duvar kağıdı kaynağı",
     "title": "Arka Plan",
     "type": {
       "local": "Yerel dosya",
       "online": "Çevrimiçi URL"
     },
+    "unsaved": "Duvar kağıdı ayarlarındaki değişiklikler kaydedilsin mi?",
     "video": {
       "blurTip": "Arka planı duraklatmak kaynak kullanımını azaltabilir"
     },
@@ -174,10 +177,7 @@
       "title": "Uyarı",
       "unknownSource": "Bilinmeyen kaynaklardan alınan görselleri arka plan olarak kullanmak cihazınızı saldırılara maruz bırakabilir. Devam etmek istiyor musunuz?"
     },
-    "resetDefaults": "Varsayılanları geri yükle",
-    "resetCurrentDynamicHint": "Yalnızca mevcut canlı duvar kağıdının ayarlarını geri yükle",
-    "disableEntrance": "Giriş animasyonunu devre dışı bırak",
-    "unsaved": "Duvar kağıdı ayarlarındaki değişiklikler kaydedilsin mi?"
+    "waterCaustics": "Su ışık yansımaları"
   },
   "bookmark": {
     "defaultSort": "Varsayılan sıralama",
@@ -196,8 +196,8 @@
     "blink": "Yanıp sönen iki nokta üst üste",
     "blinkingTip": "Bunu kapatmak sürekli GPU kullanımını azaltabilir.",
     "colorful": "Renkli saat rakamları",
-    "gradient": "Gradyan saat",
     "dateSize": "Tarih boyutu",
+    "gradient": "Gradyan saat",
     "hour12": "12 saatlik saat",
     "invertColor": {
       "dark": "Karanlık modda koyu metin kullan",
@@ -267,16 +267,11 @@
     "touchDeviceDisabledNote": "Bu seçenek yalnızca dokunmatik cihazlarda devre dışıdır."
   },
   "dock": {
-    "displayGroup": "Açık gösterilen grup",
-    "noExpandedGroup": "Yok",
-    "showOtherGroups": "Diğer grupları klasör olarak göster",
-    "folderCount": "Gösterilen klasör sayısı",
-    "emptyGroup": "Bu grupta henüz bağlantı yok",
-    "replaceQuickLinks": "Hızlı Bağlantılar yerine Dock kullan",
-    "replaceQuickLinksTip": "Daha ferah bir düzen için Arama ayarlarında “{{option}}” seçeneğini açmayı deneyebilirsiniz.",
-    "replaceQuickLinksLayoutTip": "Sayfaya biraz daha alan kazandırmak için Düzen ayarlarında üstten uzaklığı da biraz artırabilirsiniz.",
     "actionBtnNote": "Dock etkinleştirildiğinde, düğme çubuğu yalnızca üste yerleştirilebilir (Düzen ayarlarında sol/sağ seçin)",
     "borderRadius": "Köşe yarıçapı",
+    "displayGroup": "Açık gösterilen grup",
+    "emptyGroup": "Bu grupta henüz bağlantı yok",
+    "folderCount": "Gösterilen klasör sayısı",
     "launchpad": {
       "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
       "rightClickDisabledNote": "Yer imlerini açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
@@ -285,6 +280,11 @@
     },
     "limitCount": "Maksimum sayıyı sınırla",
     "maxCount": "Maksimum sayı",
+    "noExpandedGroup": "Yok",
+    "replaceQuickLinks": "Hızlı Bağlantılar yerine Dock kullan",
+    "replaceQuickLinksLayoutTip": "Sayfaya biraz daha alan kazandırmak için Düzen ayarlarında üstten uzaklığı da biraz artırabilirsiniz.",
+    "replaceQuickLinksTip": "Daha ferah bir düzen için Arama ayarlarında “{{option}}” seçeneğini açmayı deneyebilirsiniz.",
+    "showOtherGroups": "Diğer grupları klasör olarak göster",
     "title": "Dock"
   },
   "layout": {
@@ -318,19 +318,19 @@
     "title": "Düzen"
   },
   "other": {
-    "disableSettingsScrollRestore": "Ayarlar penceresinin kaydırma konumunu kaydetme",
     "changelog": {
       "description": "Büyük güncellemelerde yine açılır",
       "label": "Sürüm yükseltmelerinde değişiklik günlüğünü açma"
     },
-    "greeting": {
-      "description": "Tarayıcı her açıldığında bir kez gösterilir.",
-      "label": "Başlangıç selamlaması"
-    },
+    "disableSettingsScrollRestore": "Ayarlar penceresinin kaydırma konumunu kaydetme",
     "faviconCache": {
       "description": "Favicon'ları daha hızlı yükleme için yerel olarak önbelleğe alır; \"Tüm sitelere erişim\" izni gerektirir",
       "label": "Favicon Önbelleği",
       "permissionDenied": "\"Tüm sitelere erişim\" izni verilmedi; favicon önbelleği devre dışı kaldı"
+    },
+    "greeting": {
+      "description": "Tarayıcı her açıldığında bir kez gösterilir.",
+      "label": "Başlangıç selamlaması"
     },
     "importExport": {
       "backup": "Uzantı ayarlarını yedekle",
@@ -468,15 +468,13 @@
   },
   "quickLinks": {
     "border": "Simge kenarlığını göster",
-    "showCustomLinks": "Özel bağlantıları göster",
     "fallbackToTitleInitial": "Simge kullanılamadığında başlığın ilk harfini göster",
     "fallbackToTitleInitialChromeTip": "Chrome'da bunun çalışması için Simge önbelleğinin etkinleştirilmesi gerekir.",
-    "tabs": "Sekmeler",
     "folders": "Klasörler",
-    "topSitesFolder": "En çok ziyaret edilenleri grupla",
+    "groupDisplay": "Grup görünümü",
     "grouping": "Gruplar ve klasörler",
     "groupingDisableConfirm": "Gruplar ve klasörler kapatılsın mı? Klasörler birleştirilir ve yinelenen adresler kaldırılır.",
-    "groupDisplay": "Grup görünümü",
+    "hideAddButton": "Bağlantı ekleme düğmesini gizle",
     "iconBorderRadius": "Simge arka planı köşe yarıçapı",
     "iconCacheTip": "Daha yüksek çözünürlüklü simgeleri almaya çalışmak için Ayarlar → Diğer → Simge önbelleği seçeneğini etkinleştirmeyi düşünün.",
     "iconRatio": "Simge oranı",
@@ -486,13 +484,17 @@
     "maxItemsTipForChrome": "İpucu: En fazla 10 en çok ziyaret edilen bağlantınız olabilir.",
     "maxRows": "Maksimum satır",
     "navigationMode": "Gezinme modu",
-    "pagingMode": "Sayfalama modu",
-    "hideAddButton": "Bağlantı ekleme düğmesini gizle",
     "pagingLoop": "Sayfalar arasında döngü",
+    "pagingMode": "Sayfalama modu",
+    "pagingModeTip": "Geniş ekranlı cihazlarda daha iyi bir gezinti deneyimi için sayfalama modu önerilir.",
     "pinnedIcon": "Sabitlenmiş simgeyi göster",
     "restoreDefault": "Gizli bağlantıları kurtar",
     "restoreDefaultTitle": "Varsayılan Hızlı Bağlantıları geri yüklemek istediğinizden emin misiniz?",
+    "scrollMode": "Kaydırma modu",
+    "scrollModeTip": "Dikey ekranlı cihazlarda daha iyi bir gezinti deneyimi için kaydırma modu önerilir.",
     "shadow": "Simge gölgesini göster",
+    "showCustomLinks": "Özel bağlantıları göster",
+    "showCustomLinksDisabledTip": "Bunu kapatmak için önce gruplama ve klasör modunu devre dışı bırakın.",
     "showOnSearchFocus": "Arama odağında göster",
     "showTitle": "Bağlantı başlığını göster",
     "spacing": {
@@ -500,14 +502,13 @@
       "itemGapX": "Yatay bağlantı aralığı",
       "itemGapY": "Dikey bağlantı aralığı"
     },
+    "tabs": "Sekmeler",
     "tip": "Hızlı Bağlantılar alanındaki değişiklikleri önizlemek için ayarlar penceresini sürükleyin.",
     "title": "Hızlı Bağlantılar",
     "titleExtraWidth": "Başlık genişletme genişliği",
     "titleWhiteInLight": "Aydınlık modda beyaz metin kullan",
     "topSites": "En çok ziyaret edilenleri göster",
-    "scrollMode": "Kaydırma modu",
-    "scrollModeTip": "Dikey ekranlı cihazlarda daha iyi bir gezinti deneyimi için kaydırma modu önerilir.",
-    "pagingModeTip": "Geniş ekranlı cihazlarda daha iyi bir gezinti deneyimi için sayfalama modu önerilir."
+    "topSitesFolder": "En çok ziyaret edilenleri grupla"
   },
   "search": {
     "alwaysExpandSearchBar": "Arama çubuğunu her zaman genişlet",
@@ -515,6 +516,7 @@
     "authorizeHistory": "Geçmiş erişimine izin ver",
     "border": "Arama kutusu kenarlığını göster",
     "borderRadius": "Arama kutusu köşe yarıçapı",
+    "browserHistoryLimit": "Tarayıcı geçmişi öneri sayısı",
     "clickToChange": "Değiştirmek için tıklayın",
     "defaultSearchEngine": "Arama motoru",
     "expandWidth": "Genişletilmiş genişlik",
@@ -526,13 +528,13 @@
     "noSuggestionProviders": "Hiçbiri",
     "placeholder": "Arama yer tutucusu",
     "providers": {
-      "calculator": "Hesap makinesi",
-      "url": "URL algılama",
-      "quick-links": "Hızlı bağlantılar",
-      "top-sites": "En çok ziyaret edilen siteler",
       "browser-history": "Tarayıcı geçmişi",
+      "calculator": "Hesap makinesi",
+      "quick-links": "Hızlı bağlantılar",
+      "remote": "Arama motoru önerileri",
       "search-history": "Uzantı arama geçmişi",
-      "remote": "Arama motoru önerileri"
+      "top-sites": "En çok ziyaret edilen siteler",
+      "url": "URL algılama"
     },
     "recordSearchHistory": "Arama geçmişini kaydet",
     "restoreHiddenEngines": "Gizli yerleşik arama motorlarını geri yükle",
@@ -542,8 +544,7 @@
     "shadow": "Arama kutusu gölgesini göster",
     "suggestionProviders": "Öneri sağlayıcıları",
     "tip": "Yeni bir sekme açarken arama girişini etkinleştirmek mi istiyorsunuz? Sayfanın sağ alt kısmındaki düğme menüsündeki \"Yardım ve Geri Bildirim\" bölümüne bakın.",
-    "title": "Arama",
-    "browserHistoryLimit": "Tarayıcı geçmişi öneri sayısı"
+    "title": "Arama"
   },
   "sync": {
     "availability": {
@@ -640,11 +641,11 @@
       "fields": {
         "colorMode": "Renk modu",
         "customSearchEngine": "Özel arama motoru",
+        "folderViewOrder": "Bağlantı ve klasör sırası",
         "groupName": "Grup adı",
         "groupOrder": "Grup sırası",
         "linkGroup": "Bağlantı grubu",
         "linkIcon": "Bağlantı simgesi",
-        "folderViewOrder": "Bağlantı ve klasör sırası",
         "linkOrder": "Hızlı Bağlantılar sırası",
         "linkTitle": "Bağlantı başlığı",
         "linkUrl": "Bağlantı adresi",
@@ -697,6 +698,11 @@
       "open": "Bağlantıyı yönet",
       "title": "Bağlantıyı kes veya sil"
     },
+    "credentials": {
+      "save": "Doğrula ve kaydet",
+      "title": "Giriş bilgilerini güncelle",
+      "username": "Kullanıcı adı (mevcut adı korumak için boş bırakın)"
+    },
     "deviceName": "Geçerli cihaz: {{name}}",
     "devices": {
       "firstSeen": "İlk eşitleme: {{time}}",
@@ -722,6 +728,7 @@
     "empty": {
       "title": "WebDAV eşitlemesi yapılandırılmadı"
     },
+    "enabled": "Bu cihazda eşitlemeyi etkinleştir",
     "encrypted": "İstemci tarafında şifreli",
     "encryption": {
       "description": "Bu parola WebDAV oturum açma parolanızdan ayrıdır. Unutulursa kasa yalnızca silinebilir ve kurtarılamaz.",
@@ -735,15 +742,15 @@
     },
     "errors": {
       "authentication": "Parola yanlış veya sağlayıcı erişimi reddetti",
-      "permission-required": "Bu WebDAV sunucusuna erişim izni verilmelidir",
       "conflict": "Uzak verilerde çakışma var",
       "corrupted": "Uzak veriler bozuk",
+      "data-too-large": "Veriler boyut sınırlarını aşıyor: not başına 1 MiB, tüm notlar için 8 MiB ve tam anlık görüntü için 10 MiB. Yerel veya uzak verileri azaltıp yeniden deneyin.",
       "network": "Sunucuya geçici olarak ulaşılamıyor",
+      "permission-required": "Bu WebDAV sunucusuna erişim izni verilmelidir",
       "redirect-cross-origin": "Sunucu başka bir kaynağa yönlendirdiği için eşitleme durduruldu",
       "redirect-insecure": "Sunucu HTTPS bağlantısını HTTP bağlantısına düşürmeye çalıştığı için eşitleme durduruldu",
       "redirect-required": "Yönlendirme güvenli değil veya doğrulanamadı. Yalnızca aynı kaynaklı yönlendirmelere ve aynı ana bilgisayarda HTTP’den HTTPS’ye yükseltmelere izin verilir; son WebDAV adresini de girebilirsiniz.",
       "server": "WebDAV hizmeti hata döndürdü",
-      "data-too-large": "Veriler boyut sınırlarını aşıyor: not başına 1 MiB, tüm notlar için 8 MiB ve tam anlık görüntü için 10 MiB. Yerel veya uzak verileri azaltıp yeniden deneyin.",
       "storage-full": "WebDAV depolama alanı dolu",
       "timeout": "Bağlantı zaman aşımına uğradı",
       "unknown": "Eşitleme başarısız oldu. Durumu inceleyip yeniden deneyin."
@@ -940,21 +947,21 @@
     },
     "status": {
       "authentication": "Yeniden oturum açılması gerekiyor",
-      "permission": "Sunucu erişim izni gerekiyor",
       "conflict": "Çakışmaların çözülmesi gerekiyor",
       "corrupted": "En son uzak sürüm hasarlı",
+      "dataTooLarge": "Veriler boyut sınırlarını aşıyor. Azaltıp yeniden deneyin",
       "encryptionPassword": "Eşitleme şifreleme parolası gerekiyor",
       "formatTooNew": "Eşitleme biçimi daha yeni; uzantıyı güncelleyin",
+      "noSelection": "Eşitleme kategorisi seçilmedi",
       "paused": "Eşitleme duraklatıldı",
       "pending": "Yüklenmeyi bekleyen değişiklikler var",
+      "permission": "Sunucu erişim izni gerekiyor",
       "ready": "Bağlandı; ilk denetim bekleniyor",
       "remoteDeleted": "Uzak eşitleme verileri silindi",
-      "dataTooLarge": "Veriler boyut sınırlarını aşıyor. Azaltıp yeniden deneyin",
       "storageFull": "WebDAV depolama alanı dolu",
       "synced": "Eşitlendi",
       "unconfigured": "Yapılandırılmadı",
-      "wallpaperSkipped": "Temel veriler eşitlendi; duvar kâğıdı eşitlenmedi",
-      "noSelection": "Eşitleme kategorisi seçilmedi"
+      "wallpaperSkipped": "Temel veriler eşitlendi; duvar kâğıdı eşitlenmedi"
     },
     "storage": {
       "cleanMessage": "Uzak sunucuda temizlenebilir artık dosya bulunamadı.",
@@ -989,13 +996,7 @@
       "versionFileSummary": "{{versions}} sürüm · {{files}} dosya"
     },
     "syncNow": "Şimdi eşitle",
-    "title": "WebDAV Eşitlemesi",
-    "enabled": "Bu cihazda eşitlemeyi etkinleştir",
-    "credentials": {
-      "title": "Giriş bilgilerini güncelle",
-      "username": "Kullanıcı adı (mevcut adı korumak için boş bırakın)",
-      "save": "Doğrula ve kaydet"
-    }
+    "title": "WebDAV Eşitlemesi"
   },
   "yiyan": {
     "alwaysShow": "Her zaman göster",

@@ -36,7 +36,7 @@ import QuickLinksPaginationDots from './components/QuickLinksPaginationDots.vue'
 import QuickLinksSlidePager from './components/QuickLinksSlidePager.vue'
 import QuickLinkVirtualGrid from './components/QuickLinkVirtualGrid.vue'
 import {
-  buildQuickLinkDisplayItems,
+  buildPinnedDisplayItems,
   buildQuickLinkGroupItems,
   buildTopSiteDisplayItems,
   type QuickLinkItemPresentation,
@@ -109,7 +109,10 @@ const {
   remove: removeBatchLink,
 } = useQuickLinkBatchEdit(closeOpenedMenu)
 const quickLinks = computed(() => quickLinksStore.items)
-const topSites = useQuickLinkTopSites(() => settings.quickLinks.topSites)
+const topSites = useQuickLinkTopSites(
+  () => settings.quickLinks.topSites,
+  () => settings.quickLinks.showCustomLinks,
+)
 
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
@@ -120,7 +123,16 @@ const userGroups = computed(() => {
   return quickLinksStore.groups
 })
 
-const legacyItems = computed(() => buildQuickLinkDisplayItems(quickLinks.value, topSites.value))
+const hideAddButton = computed(
+  () =>
+    settings.quickLinks.hideAddButton ||
+    (!settings.quickLinks.grouping && !settings.quickLinks.showCustomLinks),
+)
+
+const legacyItems = computed(() => [
+  ...buildPinnedDisplayItems(quickLinks.value, settings.quickLinks.showCustomLinks),
+  ...buildTopSiteDisplayItems(topSites.value),
+])
 const topSiteDisplayItems = computed(() =>
   buildTopSiteDisplayItems(topSites.value, topSitesGroupId),
 )
@@ -150,9 +162,7 @@ const slotsPerPage = computed(() => maxFitCols.value * maxFitRows.value)
 const folderPaging = computed(
   () => folderView.value && !settings.quickLinks.useScroll && settings.quickLinks.paging,
 )
-const folderItemCount = computed(
-  () => rootItemCount.value + Number(!settings.quickLinks.hideAddButton),
-)
+const folderItemCount = computed(() => rootItemCount.value + Number(!hideAddButton.value))
 const folderPageCount = computed(() =>
   folderPaging.value ? Math.max(1, Math.ceil(folderItemCount.value / slotsPerPage.value)) : 1,
 )
@@ -165,7 +175,7 @@ const pages = computed<QuickLinkPage[]>(() => {
   return buildQuickLinkPages({
     ...viewItems.value,
     slotsPerPage: slotsPerPage.value,
-    hideAddButton: settings.quickLinks.hideAddButton,
+    hideAddButton: hideAddButton.value,
     defaultGroupId: DEFAULT_QUICK_LINK_GROUP_ID,
     flatGroupId: legacyDndGroupId,
     topSitesGroupId,
@@ -445,7 +455,7 @@ const folderEntries = computed(() => {
       kind: 'link' as const,
       item,
     })),
-    ...(!settings.quickLinks.hideAddButton ? [{ kind: 'add' as const }] : []),
+    ...(!hideAddButton.value ? [{ kind: 'add' as const }] : []),
   ]
 })
 function folderPageEntries(page: number) {
@@ -478,7 +488,7 @@ function getPage(pageIndex: number): QuickLinkPage | null {
 
 function showAddButtonForPage(pageIndex: number) {
   const page = getPage(pageIndex)
-  if (!page || page.isTopSites || settings.quickLinks.hideAddButton) return false
+  if (!page || page.isTopSites || hideAddButton.value) return false
   return page.pageInGroup === page.totalPagesInGroup - 1
 }
 
@@ -621,7 +631,7 @@ const grid = computed(() => {
     const section = scrollSections.value[0]
     const count =
       (section?.items.length ?? 0) +
-      Number(Boolean(section && !section.isTopSites && !settings.quickLinks.hideAddButton))
+      Number(Boolean(section && !section.isTopSites && !hideAddButton.value))
     return solveGridColumnFirst(count, maxFitCols.value, maxFitRows.value)
   }
   if (pages.value.length > 1) {
@@ -857,9 +867,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                       : undefined
                   "
                   :add="
-                    (!folder || section.groupId !== folder) &&
-                    !section.isTopSites &&
-                    !settings.quickLinks.hideAddButton
+                    (!folder || section.groupId !== folder) && !section.isTopSites && !hideAddButton
                   "
                   class="quick-links__container quick-links__scroll-grid"
                   :style="[
@@ -930,7 +938,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                   /></template>
                   <template #add>
                     <add-quick-link
-                      v-if="!section.isTopSites && !settings.quickLinks.hideAddButton"
+                      v-if="!section.isTopSites && !hideAddButton"
                       :presentation="quickLinkItemPresentation"
                       :show-button="true"
                       :on-open="() => openAddQuickLinkForSection(section)"

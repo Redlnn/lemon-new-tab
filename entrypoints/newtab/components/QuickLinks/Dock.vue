@@ -30,6 +30,7 @@ import FaviconImage from './components/FaviconImage.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
 import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
 import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
+import { filterDisplayedQuickLinks } from './composables/quickLinkDisplayItems'
 import type { CtxQuickLinkItem } from './composables/useQuickLinkContextMenu'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
 import { useDockLayout } from './composables/useQuickLinksLayout'
@@ -106,9 +107,10 @@ const linkSlots = computed(() =>
   folderCount.value === maxFitCols.value ? 0 : maxFitCols.value - visibleFolderGroups.value.length,
 )
 const displayedQuickLinks = computed(() =>
-  !settings.quickLinks.grouping && !settings.dock.showCustomLinks
-    ? quickLinks.value.filter((item) => item.appId)
-    : quickLinks.value,
+  filterDisplayedQuickLinks(
+    quickLinks.value,
+    settings.quickLinks.grouping || settings.dock.showCustomLinks,
+  ),
 )
 const visibleQuickLinksData = computed(() => displayedQuickLinks.value.slice(0, linkSlots.value))
 const visibleTopSites = computed(() => {

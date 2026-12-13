@@ -170,6 +170,7 @@ export const defaultSettings = {
   quickLinks: {
     enabled: true,
 
+    showCustomLinks: true,
     topSites: true,
     pinnedIcon: true,
     openInNewTab: false,

@@ -55,6 +55,7 @@ export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 
       ...old.theme,
     },
     quickLinks: {
+      showCustomLinks: defaultSettings.quickLinks.showCustomLinks,
       folderView: defaultSettings.quickLinks.folderView,
       topSitesFolder: defaultSettings.quickLinks.topSitesFolder,
       ...old.quickLinks,

@@ -6,6 +6,13 @@
 
 Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
 
+## 4.3.1 (Unreleased)
+
+### New Features✨
+
+- **Navigation:** Added an option to hide custom links in Quick Links when grouping and folder mode are disabled
+  ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
+
 ## 4.3.0 (Dec 13, 2026)
 
 ### New Features✨

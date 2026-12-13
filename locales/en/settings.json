@@ -3,76 +3,22 @@
     "back": "Back to previous settings view"
   },
   "background": {
-    "dailyRecommendation": "Daily picks",
-    "localMedia": "Local media",
-    "drawerSubtitle": "Change the mood of your space",
-    "changesApplyImmediately": "Changes apply immediately",
     "apply": "Apply",
-    "source": "Wallpaper source",
-    "dynamic": "Live wallpapers",
-    "dynamicNightMode": "Night theme",
-    "dynamicAutoNightTheme": "Auto night theme",
-    "dynamicNightByTime": "Time",
-    "dynamicNightByDarkMode": "Dark mode",
-    "dynamicRandom": "Randomize on new tab",
-    "dynamicPerformanceHint": "When using a live wallpaper, disable blur effects in Settings > Performance & Effects to reduce resource usage.",
-    "dynamicDisabledNote": "Some features will be disabled when using a dynamic background",
-    "waterCaustics": "Water caustics",
-    "map": {
-      "name": "Antique Map",
-      "showNavigationLake": "Navigation lake",
-      "navigationLakeSize": "Navigation lake size",
-      "trains": "Trains",
-      "ships": "Ships",
-      "islands": "Islands",
-      "error": "The map could not start. Switched to a solid background."
-    },
-    "ocean": {
-      "glintDensity": "Glint patch density",
-      "glints": "Surface glints",
-      "sailboats": "Sailboats count",
-      "yachts": "Yachts count",
-      "whales": "Whales count",
-      "birds": "Seabirds count",
-      "name": "Ocean",
-      "error": "The ocean wallpaper could not start. Switched to a solid background.",
-      "showNavigationCloud": "Navigation cloud"
-    },
     "beach": {
-      "waterDensity": "Water ripple density",
-      "waterTransparency": "Water ripple transparency",
+      "birds": "Seagulls count",
+      "error": "Beach wallpaper could not start; switched to solid color",
       "fishSchools": "Fish schools",
-      "sigma": "Island size",
-      "warp": "Coast irregularity",
-      "shoal": "Clear shallows",
-      "shallow": "Shallow water width",
+      "kayaks": "Kayaks count",
+      "name": "Beach",
       "palms": "Palm trees",
       "restKayaksAtNight": "Let kayaks rest at night",
-      "kayaks": "Kayaks count",
-      "birds": "Seagulls count",
-      "name": "Beach",
+      "shallow": "Shallow water width",
+      "shoal": "Clear shallows",
       "showMainIsland": "Main island",
-      "error": "Beach wallpaper could not start; switched to solid color"
-    },
-    "meadow": {
-      "name": "Meadow",
-      "fps": "Frame rate limit",
-      "navigationCloudSize": "Navigation cloud size",
-      "cloudCover": "Cloud coverage",
-      "flow": "Cloud speed",
-      "showNavigationCloud": "Navigation cloud",
-      "character": "Meadow character",
-      "characterOptions": {
-        "none": "None",
-        "random": "Random",
-        "boy": "Boy",
-        "girl": "Girl"
-      },
-      "clickToMove": "Click background to run",
-      "catCount": "Cat count",
-      "showCat": "Show cat",
-      "error": "The meadow background could not start. Switched to a solid background.",
-      "cloudSize": "Random cloud size"
+      "sigma": "Island size",
+      "warp": "Coast irregularity",
+      "waterDensity": "Water ripple density",
+      "waterTransparency": "Water ripple transparency"
     },
     "bingFrom": "Bing daily image",
     "blur": "Blur intensity",
@@ -88,7 +34,19 @@
       "noExpires": "Cache never expires"
     },
     "change": "Change background",
+    "changesApplyImmediately": "Changes apply immediately",
     "custom": "Custom",
+    "dailyRecommendation": "Daily picks",
+    "disableEntrance": "Disable entrance animation",
+    "drawerSubtitle": "Change the mood of your space",
+    "dynamic": "Live wallpapers",
+    "dynamicAutoNightTheme": "Auto night theme",
+    "dynamicDisabledNote": "Some features will be disabled when using a dynamic background",
+    "dynamicNightByDarkMode": "Dark mode",
+    "dynamicNightByTime": "Time",
+    "dynamicNightMode": "Night theme",
+    "dynamicPerformanceHint": "When using a live wallpaper, disable blur effects in Settings > Performance & Effects to reduce resource usage.",
+    "dynamicRandom": "Randomize on new tab",
     "fasterBgAnim": "Faster background display on startup",
     "library": {
       "add": "Add",
@@ -119,9 +77,50 @@
       "unavailable": "Unavailable",
       "video": "Video"
     },
+    "localMedia": "Local media",
+    "map": {
+      "error": "The map could not start. Switched to a solid background.",
+      "islands": "Islands",
+      "name": "Antique Map",
+      "navigationLakeSize": "Navigation lake size",
+      "ships": "Ships",
+      "showNavigationLake": "Navigation lake",
+      "trains": "Trains"
+    },
     "mask": {
       "color": "Mask color",
       "enable": "Enable mask"
+    },
+    "meadow": {
+      "catCount": "Cat count",
+      "character": "Meadow character",
+      "characterOptions": {
+        "boy": "Boy",
+        "girl": "Girl",
+        "none": "None",
+        "random": "Random"
+      },
+      "clickToMove": "Click background to run",
+      "cloudCover": "Cloud coverage",
+      "cloudSize": "Random cloud size",
+      "error": "The meadow background could not start. Switched to a solid background.",
+      "flow": "Cloud speed",
+      "fps": "Frame rate limit",
+      "name": "Meadow",
+      "navigationCloudSize": "Navigation cloud size",
+      "showCat": "Show cat",
+      "showNavigationCloud": "Navigation cloud"
+    },
+    "ocean": {
+      "birds": "Seabirds count",
+      "error": "The ocean wallpaper could not start. Switched to a solid background.",
+      "glintDensity": "Glint patch density",
+      "glints": "Surface glints",
+      "name": "Ocean",
+      "sailboats": "Sailboats count",
+      "showNavigationCloud": "Navigation cloud",
+      "whales": "Whales count",
+      "yachts": "Yachts count"
     },
     "onlineTips": {
       "a": "Click Apply or press Enter to submit the URL.",
@@ -152,14 +151,18 @@
       }
     },
     "preferenceTitle": "Wallpaper preferences",
+    "resetCurrentDynamicHint": "Only restore settings for the current live wallpaper",
+    "resetDefaults": "Restore defaults",
     "resolution": "Resolution",
     "showDownloadBtn": "Show download button",
     "showDownloadBtnNote": "Download the displayed Bing, online, or local wallpaper",
+    "source": "Wallpaper source",
     "title": "Background",
     "type": {
       "local": "Local file",
       "online": "Online URL"
     },
+    "unsaved": "Save changes to wallpaper settings?",
     "video": {
       "blurTip": "Pausing the background can reduce resource usage"
     },
@@ -174,10 +177,7 @@
       "title": "Warning",
       "unknownSource": "Using images from unknown sources as backgrounds may expose your device to attacks. Do you want to continue?"
     },
-    "resetDefaults": "Restore defaults",
-    "resetCurrentDynamicHint": "Only restore settings for the current live wallpaper",
-    "disableEntrance": "Disable entrance animation",
-    "unsaved": "Save changes to wallpaper settings?"
+    "waterCaustics": "Water caustics"
   },
   "bookmark": {
     "defaultSort": "Default sorting",
@@ -196,8 +196,8 @@
     "blink": "Blinking colon",
     "blinkingTip": "Turning this off can reduce sustained GPU usage.",
     "colorful": "Colorful clock numbers",
-    "gradient": "Gradient clock",
     "dateSize": "Date size",
+    "gradient": "Gradient clock",
     "hour12": "12-hour clock",
     "invertColor": {
       "dark": "Use dark text in dark mode",
@@ -267,16 +267,11 @@
     "touchDeviceDisabledNote": "This option is disabled on touch-only devices."
   },
   "dock": {
-    "displayGroup": "Group shown expanded",
-    "noExpandedGroup": "None",
-    "showOtherGroups": "Show other groups as folders",
-    "folderCount": "Number of displayed folders",
-    "emptyGroup": "No links in this group yet",
-    "replaceQuickLinks": "Use Dock instead of Quick Links",
-    "replaceQuickLinksTip": "For a more spacious layout, you might like to enable “{{option}}” in Search settings.",
-    "replaceQuickLinksLayoutTip": "You can also slightly increase the distance from the top in Layout settings to give the page more breathing room.",
     "actionBtnNote": "When Dock is enabled, the button bar can only be placed at the top (choose left/right in Layout settings)",
     "borderRadius": "Radius",
+    "displayGroup": "Group shown expanded",
+    "emptyGroup": "No links in this group yet",
+    "folderCount": "Number of displayed folders",
     "launchpad": {
       "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
       "rightClickDisabledNote": "Right-click to open bookmarks is enabled. Turn it off first.",
@@ -285,6 +280,11 @@
     },
     "limitCount": "Limit maximum count",
     "maxCount": "Maximum count",
+    "noExpandedGroup": "None",
+    "replaceQuickLinks": "Use Dock instead of Quick Links",
+    "replaceQuickLinksLayoutTip": "You can also slightly increase the distance from the top in Layout settings to give the page more breathing room.",
+    "replaceQuickLinksTip": "For a more spacious layout, you might like to enable “{{option}}” in Search settings.",
+    "showOtherGroups": "Show other groups as folders",
     "title": "Dock"
   },
   "layout": {
@@ -318,19 +318,19 @@
     "title": "Layout"
   },
   "other": {
-    "disableSettingsScrollRestore": "Don't save settings window scroll position",
     "changelog": {
       "description": "Still opens for major upgrades",
       "label": "Don't open the changelog on version upgrades"
     },
-    "greeting": {
-      "description": "Shown once each time the browser starts.",
-      "label": "Startup greeting"
-    },
+    "disableSettingsScrollRestore": "Don't save settings window scroll position",
     "faviconCache": {
       "description": "Cache favicons locally for faster loading; requires the \"Access all sites\" permission",
       "label": "Favicon Cache",
       "permissionDenied": "Permission \"Access all sites\" was not granted; favicon cache remains disabled"
+    },
+    "greeting": {
+      "description": "Shown once each time the browser starts.",
+      "label": "Startup greeting"
     },
     "importExport": {
       "backup": "Back up extension settings",
@@ -468,15 +468,13 @@
   },
   "quickLinks": {
     "border": "Show icon border",
-    "showCustomLinks": "Show custom links",
     "fallbackToTitleInitial": "Show title initial when icon is unavailable",
     "fallbackToTitleInitialChromeTip": "In Chrome, this requires Icon cache to be enabled.",
-    "tabs": "Tabs",
     "folders": "Folders",
-    "topSitesFolder": "Group most visited sites",
+    "groupDisplay": "Group display",
     "grouping": "Groups and folders",
     "groupingDisableConfirm": "Turn off groups and folders? All folders will be merged and duplicate URLs removed.",
-    "groupDisplay": "Group display",
+    "hideAddButton": "Hide add link button",
     "iconBorderRadius": "Icon background radius",
     "iconCacheTip": "Consider enabling Settings → Other → Icon cache to attempt fetching higher-resolution icons.",
     "iconRatio": "Icon ratio",
@@ -486,13 +484,17 @@
     "maxItemsTipForChrome": "Tip: You can only have up to 10 most visited links.",
     "maxRows": "Maximum rows",
     "navigationMode": "Navigation mode",
-    "pagingMode": "Paging mode",
-    "hideAddButton": "Hide add link button",
     "pagingLoop": "Loop pages",
+    "pagingMode": "Paging mode",
+    "pagingModeTip": "Paging mode is recommended on widescreen devices for a better browsing experience.",
     "pinnedIcon": "Show pinned icon",
     "restoreDefault": "Recover hidden links",
     "restoreDefaultTitle": "Are you sure you want to restore default Quick Links?",
+    "scrollMode": "Scroll mode",
+    "scrollModeTip": "Scroll mode is recommended on portrait devices for a better browsing experience.",
     "shadow": "Show icon shadow",
+    "showCustomLinks": "Show custom links",
+    "showCustomLinksDisabledTip": "Disable grouping and folder mode first to turn this off.",
     "showOnSearchFocus": "Show on search focus",
     "showTitle": "Show link title",
     "spacing": {
@@ -500,14 +502,13 @@
       "itemGapX": "Horizontal link spacing",
       "itemGapY": "Vertical link spacing"
     },
+    "tabs": "Tabs",
     "tip": "Drag the settings window to preview changes in the Quick Links area.",
     "title": "Quick Links",
     "titleExtraWidth": "Title expand width",
     "titleWhiteInLight": "Use white text in light mode",
     "topSites": "Show most visited",
-    "scrollMode": "Scroll mode",
-    "scrollModeTip": "Scroll mode is recommended on portrait devices for a better browsing experience.",
-    "pagingModeTip": "Paging mode is recommended on widescreen devices for a better browsing experience."
+    "topSitesFolder": "Group most visited sites"
   },
   "search": {
     "alwaysExpandSearchBar": "Always expand search bar",
@@ -515,6 +516,7 @@
     "authorizeHistory": "Grant history access",
     "border": "Show search box border",
     "borderRadius": "Search box radius",
+    "browserHistoryLimit": "Browser history suggestion count",
     "clickToChange": "Click to change",
     "defaultSearchEngine": "Search engine",
     "expandWidth": "Expanded width",
@@ -526,13 +528,13 @@
     "noSuggestionProviders": "None",
     "placeholder": "Search placeholder",
     "providers": {
-      "calculator": "Calculator",
-      "url": "URL recognition",
-      "quick-links": "Quick links",
-      "top-sites": "Most visited sites",
       "browser-history": "Browser history",
+      "calculator": "Calculator",
+      "quick-links": "Quick links",
+      "remote": "Search engine suggestions",
       "search-history": "Extension search history",
-      "remote": "Search engine suggestions"
+      "top-sites": "Most visited sites",
+      "url": "URL recognition"
     },
     "recordSearchHistory": "Record search history",
     "restoreHiddenEngines": "Restore hidden built-in search engines",
@@ -542,8 +544,7 @@
     "shadow": "Show search box shadow",
     "suggestionProviders": "Suggestion providers",
     "tip": "Want to activate the search input when opening a new tab? Check the “Help and Feedback” in the button menu at the bottom right of the page.",
-    "title": "Search",
-    "browserHistoryLimit": "Browser history suggestion count"
+    "title": "Search"
   },
   "sync": {
     "availability": {
@@ -640,11 +641,11 @@
       "fields": {
         "colorMode": "Color mode",
         "customSearchEngine": "Custom search engine",
+        "folderViewOrder": "Links and folders order",
         "groupName": "Group name",
         "groupOrder": "Group order",
         "linkGroup": "Link group",
         "linkIcon": "Link icon",
-        "folderViewOrder": "Links and folders order",
         "linkOrder": "Quick Links order",
         "linkTitle": "Link title",
         "linkUrl": "Link address",
@@ -697,6 +698,11 @@
       "open": "Manage connection",
       "title": "Disconnect or delete"
     },
+    "credentials": {
+      "save": "Verify and save",
+      "title": "Update login credentials",
+      "username": "Username (leave blank to keep current)"
+    },
     "deviceName": "Current device: {{name}}",
     "devices": {
       "firstSeen": "First synced: {{time}}",
@@ -722,6 +728,7 @@
     "empty": {
       "title": "WebDAV sync is not configured"
     },
+    "enabled": "Enable sync on this device",
     "encrypted": "Client-side encrypted",
     "encryption": {
       "description": "This password is separate from your WebDAV login. If forgotten, the vault can only be deleted and cannot be recovered.",
@@ -735,15 +742,15 @@
     },
     "errors": {
       "authentication": "The password is incorrect or the provider denied access",
-      "permission-required": "Access to this WebDAV server must be authorized",
       "conflict": "Remote data has a conflict",
       "corrupted": "Remote data is corrupted",
+      "data-too-large": "Data exceeds the size limits: 1 MiB per note, 8 MiB for all notes, and 10 MiB for the full snapshot. Reduce local or remote data and retry.",
       "network": "The server is temporarily unreachable",
+      "permission-required": "Access to this WebDAV server must be authorized",
       "redirect-cross-origin": "The server redirected to another origin, so sync was stopped",
       "redirect-insecure": "The server tried to downgrade HTTPS to HTTP, so sync was stopped",
       "redirect-required": "The redirect is unsafe or could not be verified. Only same-origin redirects and same-host HTTP-to-HTTPS upgrades are allowed; you can also enter the final WebDAV address.",
       "server": "The WebDAV service returned an error",
-      "data-too-large": "Data exceeds the size limits: 1 MiB per note, 8 MiB for all notes, and 10 MiB for the full snapshot. Reduce local or remote data and retry.",
       "storage-full": "The WebDAV storage is full",
       "timeout": "The connection timed out",
       "unknown": "Sync failed. Review its status and try again."
@@ -940,21 +947,21 @@
     },
     "status": {
       "authentication": "Sign-in required",
-      "permission": "Server access permission required",
       "conflict": "Conflicts need attention",
       "corrupted": "The latest remote version is damaged",
+      "dataTooLarge": "Data exceeds the size limits. Reduce it and retry",
       "encryptionPassword": "Sync encryption password required",
       "formatTooNew": "Sync format is newer; upgrade the extension",
+      "noSelection": "No sync categories selected",
       "paused": "Sync paused",
       "pending": "Changes waiting to upload",
+      "permission": "Server access permission required",
       "ready": "Connected; waiting for first check",
       "remoteDeleted": "Remote sync data was deleted",
-      "dataTooLarge": "Data exceeds the size limits. Reduce it and retry",
       "storageFull": "WebDAV storage is full",
       "synced": "Synced",
       "unconfigured": "Not configured",
-      "wallpaperSkipped": "Core data synced; wallpaper not synced",
-      "noSelection": "No sync categories selected"
+      "wallpaperSkipped": "Core data synced; wallpaper not synced"
     },
     "storage": {
       "cleanMessage": "No cleanable orphaned files found on the remote server.",
@@ -989,13 +996,7 @@
       "versionFileSummary": "{{versions}} versions · {{files}} files"
     },
     "syncNow": "Sync now",
-    "title": "WebDAV Sync",
-    "enabled": "Enable sync on this device",
-    "credentials": {
-      "title": "Update login credentials",
-      "username": "Username (leave blank to keep current)",
-      "save": "Verify and save"
-    }
+    "title": "WebDAV Sync"
   },
   "yiyan": {
     "alwaysShow": "Always show",

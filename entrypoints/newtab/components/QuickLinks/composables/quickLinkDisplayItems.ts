@@ -34,6 +34,32 @@ export function pinnedDisplayItem(
   return { id, url, title, favicon, icon, appId, isPinned: true, originalIndex, groupId }
 }
 
+function isDisplayedQuickLink(item: Pick<QuickLink, 'appId'>, showCustomLinks: boolean) {
+  return showCustomLinks || Boolean(item.appId)
+}
+
+export function filterDisplayedQuickLinks<T extends Pick<QuickLink, 'appId'>>(
+  items: readonly T[],
+  showCustomLinks: boolean,
+): readonly T[] {
+  return showCustomLinks
+    ? items
+    : items.filter((item) => isDisplayedQuickLink(item, showCustomLinks))
+}
+
+export function buildPinnedDisplayItems(
+  quickLinks: readonly QuickLink[],
+  showCustomLinks = true,
+): QuickLinkDisplayItem[] {
+  const result: QuickLinkDisplayItem[] = []
+  for (let i = 0; i < quickLinks.length; i++) {
+    const item = quickLinks[i]!
+    if (!isDisplayedQuickLink(item, showCustomLinks)) continue
+    result.push(pinnedDisplayItem(item, i))
+  }
+  return result
+}
+
 function topSiteDisplayItem(
   { url, title, favicon }: TopSites.MostVisitedURL,
   originalIndex: number,

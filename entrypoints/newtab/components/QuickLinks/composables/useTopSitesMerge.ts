@@ -6,6 +6,8 @@ import { normalizeUrlForDedup } from '@/shared/url'
 
 import { rawTopSites } from '../utils/topSites'
 
+import { filterDisplayedQuickLinks } from './quickLinkDisplayItems'
+
 export interface TopSitesMergeOptions {
   quickLinks: readonly { url: string }[]
   limit?: number
@@ -51,14 +53,18 @@ export function mergeTopSites(
   return dedup
 }
 
-export function useQuickLinkTopSites(enabled: () => boolean) {
+export function useQuickLinkTopSites(enabled: () => boolean, showCustomLinks?: () => boolean) {
   const settings = useSettingsStore()
   const links = useQuickLinksStore()
   return computed(() => {
     if (!enabled()) return []
     const { grouping, folderView, topSitesFolder } = settings.quickLinks
     return mergeTopSites(rawTopSites.value, {
-      quickLinks: !grouping || (folderView && !topSitesFolder) ? links.items : [],
+      quickLinks: !grouping
+        ? filterDisplayedQuickLinks(links.items, showCustomLinks?.() ?? true)
+        : folderView && !topSitesFolder
+          ? links.items
+          : [],
     })
   })
 }
