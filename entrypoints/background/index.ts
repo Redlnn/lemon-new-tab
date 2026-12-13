@@ -135,6 +135,14 @@ export default defineBackground(() => {
         const { listBrowserSyncDevices } = await import('@/shared/webdavSync/browserManagement')
         return coordinator.runExclusive(listBrowserSyncDevices, false)
       }
+      case 'webdav-sync:inspect-storage': {
+        const { inspectBrowserSyncStorage } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(inspectBrowserSyncStorage, false)
+      }
+      case 'webdav-sync:cleanup-orphans': {
+        const { cleanupBrowserSyncOrphans } = await import('@/shared/webdavSync/browserManagement')
+        return coordinator.runExclusive(() => cleanupBrowserSyncOrphans(message.paths))
+      }
       case 'webdav-sync:remove-remote-wallpapers': {
         const { removeBrowserRemoteWallpapers } =
           await import('@/shared/webdavSync/browserManagement')

@@ -785,7 +785,8 @@
     "management": {
       "devices": "裝置",
       "history": "歷史",
-      "summary": "歷史、裝置與加密",
+      "storage": "資料管理",
+      "summary": "歷史、裝置、資料管理與加密",
       "title": "同步管理"
     },
     "messages": {
@@ -953,6 +954,38 @@
       "unconfigured": "未設定",
       "wallpaperSkipped": "核心資料已同步，桌布未同步",
       "noSelection": "未選擇同步項目"
+    },
+    "storage": {
+      "cleanMessage": "雲端沒有可清理的孤立檔案，儲存狀態良好。",
+      "cleanupAll": "清理全部（{{size}}）",
+      "cleanupAllConfirm": "將永久刪除 {{count}} 個孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上傳同步。",
+      "cleanupConfirmTitle": "清理孤立資源？",
+      "cleanupNothing": "沒有需要清理的孤立檔案",
+      "cleanupOneConfirm": "將永久刪除該孤立檔案，釋放約 {{size}} 空間。目前版本和歷史版本不受影響。清理前請確認其他裝置未在上傳同步。",
+      "cleanupSuccess": "已清理 {{count}} 個孤立檔案，釋放 {{size}}",
+      "current": "目前資料",
+      "currentBreakdown": "資料 {{data}} · 桌布 {{wallpapers}}",
+      "deleteItem": "刪除此孤立檔案",
+      "fileCount": "共 {{count}} 個檔案",
+      "history": "歷史版本",
+      "historyBreakdown": "資料 {{data}} · 獨有桌布 {{wallpapers}}",
+      "kinds": {
+        "asset": "桌布資源",
+        "device": "過期裝置記錄",
+        "generation": "舊版代際目錄",
+        "probe": "暫存探測目錄",
+        "revision": "未完成版本"
+      },
+      "loadFailed": "無法讀取雲端資料佔用",
+      "noOrphansShort": "無需清理",
+      "note": "孤立資源通常來自中斷的上傳、舊代際目錄或歷史清理殘留；系統會在 24 小時後自動清理部分殘留，也可在此手動立即釋放空間，不影響目前與歷史版本。",
+      "orphanCount": "{{count}} 個可清理檔案",
+      "orphanSectionTitle": "可清理的孤立資源",
+      "orphans": "孤立資源",
+      "recentTag": "24 小時內",
+      "title": "資料管理",
+      "total": "雲端總佔用",
+      "versionFileSummary": "{{versions}} 個版本 · {{files}} 個檔案"
     },
     "syncNow": "立即同步",
     "title": "WebDAV 同步",

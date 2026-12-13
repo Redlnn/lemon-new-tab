@@ -9,6 +9,7 @@ import ErrorRound from '~icons/ic/round-error'
 import HistoryRound from '~icons/ic/round-history'
 import LockRound from '~icons/ic/round-lock'
 import RefreshRound from '~icons/ic/round-refresh'
+import StorageRound from '~icons/ic/round-storage'
 import SyncRound from '~icons/ic/round-sync'
 import WarningRound from '~icons/ic/round-warning'
 
@@ -335,6 +336,9 @@ onMounted(() => void refresh())
           </el-button>
           <el-button :icon="DevicesRound" @click="dialogMode = 'devices'">
             {{ t('webdavSync.management.devices') }}
+          </el-button>
+          <el-button :icon="StorageRound" @click="dialogMode = 'storage'">
+            {{ t('webdavSync.management.storage') }}
           </el-button>
           <el-button :icon="LockRound" @click="dialogMode = 'encryption'">
             {{ t('webdavSync.encryption.title') }}

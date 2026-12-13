@@ -79,6 +79,37 @@ export type WebDavVaultInspection =
   | { state: 'foreign' }
   | { state: 'ready'; metadata: VaultMetadataV1 }
 
+export type WebDavOrphanKind = 'asset' | 'device' | 'generation' | 'probe' | 'revision'
+
+export interface WebDavOrphanEntry {
+  kind: WebDavOrphanKind
+  lastModified?: string
+  name: string
+  path: string
+  recent: boolean
+  size: number
+}
+
+export interface WebDavStorageBucket {
+  assetBytes: number
+  bytes: number
+  fileCount: number
+  revisionBytes: number
+  revisionCount: number
+}
+
+export interface WebDavStorageInspection {
+  current: WebDavStorageBucket
+  history: WebDavStorageBucket
+  orphans: {
+    bytes: number
+    fileCount: number
+    items: WebDavOrphanEntry[]
+  }
+  totalBytes: number
+  totalFileCount: number
+}
+
 /** 将“库已删除”与“连接到了另一个库”保留为两个可恢复的状态。 */
 export function requireConfiguredVaultInspection(
   inspection: WebDavVaultInspection,
@@ -639,6 +670,8 @@ async function buildCommitRecord(
 }
 
 const UUID_ASSET_FILE_PATTERN = /^[0-9a-f-]{36}\.(?:blob|bin)$/i
+const LEGACY_ASSET_FILE_PATTERN = /^sha256-[a-f0-9]{64}\.blob$/i
+const UUID_REVISION_FILE_PATTERN = /^[0-9a-f-]{36}\.(?:json|bin)$/i
 
 export class WebDavVaultRepository {
   readonly directory: string
@@ -1118,6 +1151,310 @@ export class WebDavVaultRepository {
         await this.client.delete(`${deviceRoot}/${entry.name}`, true)
       }
     }
+  }
+
+  private async listOptional(path: string): Promise<WebDavEntry[]> {
+    try {
+      return await this.client.list(path)
+    } catch (error) {
+      if (error instanceof WebDavError && error.category === 'not-found') return []
+      throw error
+    }
+  }
+
+  private isDirectChild(parentPath: string, entry: WebDavEntry): boolean {
+    if (!entry.name || entry.name === '.' || entry.name === '..' || /[/\\]/.test(entry.name)) {
+      return false
+    }
+    const parentUrl = this.client.resolve(`${parentPath.replace(/\/$/, '')}/`)
+    const entryUrl = new URL(entry.url)
+    if (entryUrl.origin !== parentUrl.origin) return false
+    const parentPathname = decodeURIComponent(parentUrl.pathname).replace(/\/$/, '')
+    const entryPathname = decodeURIComponent(entryUrl.pathname).replace(/\/$/, '')
+    return entryPathname === `${parentPathname}/${entry.name}`
+  }
+
+  private async measureTree(dirPath: string, depth = 0): Promise<number> {
+    if (depth > 3) return 0
+    let total = 0
+    for (const entry of await this.listOptional(dirPath)) {
+      if (!this.isDirectChild(dirPath, entry)) continue
+      if (entry.isCollection) {
+        total += await this.measureTree(`${dirPath}/${entry.name}`, depth + 1)
+      } else {
+        total += entry.contentLength ?? 0
+      }
+    }
+    return total
+  }
+
+  async inspectStorage(
+    metadata: VaultMetadataV1,
+    revisions: readonly SyncRevisionV1[],
+    currentDeviceId?: string,
+  ): Promise<WebDavStorageInspection> {
+    const parentIds = new Set(revisions.flatMap((revision) => revision.parentRevisionIds))
+    const headRevisions = revisions.filter((revision) => !parentIds.has(revision.revisionId))
+    const headIds = new Set(headRevisions.map((revision) => revision.revisionId))
+    const committedIds = new Set(revisions.map((revision) => revision.revisionId))
+    const activeDeviceIds = new Set(revisions.map((revision) => revision.device.id))
+    if (currentDeviceId) activeDeviceIds.add(currentDeviceId)
+    const headAssetPaths = new Set<string>()
+    const historyAssetPaths = new Set<string>()
+    const assetFallbackSizes = new Map<string, number>()
+    for (const revision of revisions) {
+      const target = headIds.has(revision.revisionId) ? headAssetPaths : historyAssetPaths
+      for (const asset of revision.assets) {
+        target.add(asset.path)
+        assetFallbackSizes.set(asset.path, asset.size)
+      }
+    }
+
+    const generationsRoot = `${this.directory}/generations`
+    const root = this.generationPath(metadata)
+    const commitRoot = `${root}/commits`
+    const revisionRoot = `${root}/revisions`
+    const assetRoot = `${root}/assets`
+    const deviceRoot = `${root}/devices`
+    const [
+      rootEntries,
+      generationEntries,
+      commitEntries,
+      revisionEntries,
+      assetEntries,
+      deviceEntries,
+    ] = await Promise.all([
+      this.listOptional(this.directory),
+      this.listOptional(generationsRoot),
+      this.listOptional(commitRoot),
+      this.listOptional(revisionRoot),
+      this.listOptional(assetRoot),
+      this.listOptional(deviceRoot),
+    ])
+
+    const current: WebDavStorageBucket = {
+      assetBytes: 0,
+      bytes: 0,
+      fileCount: 0,
+      revisionBytes: 0,
+      revisionCount: headIds.size,
+    }
+    const history: WebDavStorageBucket = {
+      assetBytes: 0,
+      bytes: 0,
+      fileCount: 0,
+      revisionBytes: 0,
+      revisionCount: Math.max(0, committedIds.size - headIds.size),
+    }
+    const orphanItems: WebDavOrphanEntry[] = []
+    const now = Date.now()
+    const graceCutoff = now - ORPHAN_RESOURCE_GRACE_MS
+    const deviceCutoff = now - HISTORY_RETENTION_MS
+    const expectedExt = revisionExtension(metadata)
+
+    const isRecent = (lastModified?: string) => {
+      const modified = Date.parse(lastModified ?? '')
+      return Number.isFinite(modified) && modified >= graceCutoff
+    }
+
+    const addBucketFile = (
+      bucket: WebDavStorageBucket,
+      size: number,
+      kind: 'asset' | 'revision',
+    ) => {
+      bucket.bytes += size
+      bucket.fileCount += 1
+      if (kind === 'asset') bucket.assetBytes += size
+      else bucket.revisionBytes += size
+    }
+
+    for (const entry of rootEntries) {
+      if (!this.isDirectChild(this.directory, entry)) continue
+      if (!entry.isCollection && entry.name === 'vault.json') {
+        addBucketFile(current, entry.contentLength ?? 0, 'revision')
+      } else if (entry.isCollection && PROBE_DIRECTORY_PATTERN.test(entry.name)) {
+        const probePath = `${this.directory}/${entry.name}`
+        orphanItems.push({
+          kind: 'probe',
+          lastModified: entry.lastModified,
+          name: entry.name,
+          path: probePath,
+          recent: isRecent(entry.lastModified),
+          size: await this.measureTree(probePath),
+        })
+      }
+    }
+
+    for (const entry of generationEntries) {
+      if (
+        !entry.isCollection ||
+        !this.isDirectChild(generationsRoot, entry) ||
+        !isUuid(entry.name) ||
+        entry.name === metadata.generationId
+      ) {
+        continue
+      }
+      const staleGenPath = `${generationsRoot}/${entry.name}`
+      orphanItems.push({
+        kind: 'generation',
+        lastModified: entry.lastModified,
+        name: entry.name,
+        path: staleGenPath,
+        recent: isRecent(entry.lastModified),
+        size: await this.measureTree(staleGenPath),
+      })
+    }
+
+    const listedCommitIds = new Set<string>()
+    for (const entry of commitEntries) {
+      if (
+        entry.isCollection ||
+        !this.isDirectChild(commitRoot, entry) ||
+        !/\.json$/i.test(entry.name)
+      ) {
+        continue
+      }
+      const revisionId = entry.name.slice(0, -5)
+      listedCommitIds.add(revisionId)
+      if (!committedIds.has(revisionId)) continue
+      addBucketFile(
+        headIds.has(revisionId) ? current : history,
+        entry.contentLength ?? 0,
+        'revision',
+      )
+    }
+
+    for (const entry of revisionEntries) {
+      if (
+        entry.isCollection ||
+        !this.isDirectChild(revisionRoot, entry) ||
+        !UUID_REVISION_FILE_PATTERN.test(entry.name)
+      ) {
+        continue
+      }
+      const hasExpectedExt = entry.name.endsWith(`.${expectedExt}`)
+      const revisionId = entry.name.replace(/\.(?:json|bin)$/i, '')
+      const size = entry.contentLength ?? 0
+      if (hasExpectedExt && headIds.has(revisionId)) {
+        addBucketFile(current, size, 'revision')
+      } else if (hasExpectedExt && committedIds.has(revisionId)) {
+        addBucketFile(history, size, 'revision')
+      } else if (hasExpectedExt && listedCommitIds.has(revisionId)) {
+        // 并发刚提交的新版本不误判为孤立文件
+        addBucketFile(current, size, 'revision')
+      } else {
+        orphanItems.push({
+          kind: 'revision',
+          lastModified: entry.lastModified,
+          name: entry.name,
+          path: `${revisionRoot}/${entry.name}`,
+          recent: isRecent(entry.lastModified),
+          size,
+        })
+      }
+    }
+
+    for (const entry of assetEntries) {
+      if (entry.isCollection || !this.isDirectChild(assetRoot, entry)) continue
+      const relativePath = generationRelativePath(metadata.generationId, `assets/${entry.name}`)
+      const size = entry.contentLength ?? assetFallbackSizes.get(relativePath) ?? 0
+      if (headAssetPaths.has(relativePath)) {
+        addBucketFile(current, size, 'asset')
+      } else if (historyAssetPaths.has(relativePath)) {
+        addBucketFile(history, size, 'asset')
+      } else if (
+        UUID_ASSET_FILE_PATTERN.test(entry.name) ||
+        LEGACY_ASSET_FILE_PATTERN.test(entry.name)
+      ) {
+        orphanItems.push({
+          kind: 'asset',
+          lastModified: entry.lastModified,
+          name: entry.name,
+          path: `${assetRoot}/${entry.name}`,
+          recent: isRecent(entry.lastModified),
+          size,
+        })
+      }
+    }
+
+    for (const entry of deviceEntries) {
+      if (entry.isCollection || !this.isDirectChild(deviceRoot, entry)) continue
+      const size = entry.contentLength ?? 0
+      if (UUID_REVISION_FILE_PATTERN.test(entry.name)) {
+        const hasExpectedExt = entry.name.endsWith(`.${expectedExt}`)
+        const deviceId = entry.name.replace(/\.(?:json|bin)$/i, '')
+        const modified = Date.parse(entry.lastModified ?? '')
+        const expired =
+          Number.isFinite(modified) && modified < deviceCutoff && !activeDeviceIds.has(deviceId)
+        if (!hasExpectedExt || expired) {
+          orphanItems.push({
+            kind: 'device',
+            lastModified: entry.lastModified,
+            name: entry.name,
+            path: `${deviceRoot}/${entry.name}`,
+            recent: isRecent(entry.lastModified),
+            size,
+          })
+          continue
+        }
+      }
+      addBucketFile(current, size, 'revision')
+    }
+
+    orphanItems.sort((left, right) => right.size - left.size || left.name.localeCompare(right.name))
+    const orphanBytes = orphanItems.reduce((sum, item) => sum + item.size, 0)
+    return {
+      current,
+      history,
+      orphans: {
+        bytes: orphanBytes,
+        fileCount: orphanItems.length,
+        items: orphanItems,
+      },
+      totalBytes: current.bytes + history.bytes + orphanBytes,
+      totalFileCount: current.fileCount + history.fileCount + orphanItems.length,
+    }
+  }
+
+  async deleteOrphans(
+    metadata: VaultMetadataV1,
+    revisions: readonly SyncRevisionV1[],
+    paths: readonly string[],
+    currentDeviceId?: string,
+  ): Promise<{ deletedCount: number; freedBytes: number }> {
+    const requested = new Set(paths)
+    if (requested.size === 0) return { deletedCount: 0, freedBytes: 0 }
+
+    const inspection = await this.inspectStorage(metadata, revisions, currentDeviceId)
+    const targets = inspection.orphans.items.filter((item) => requested.has(item.path))
+    if (targets.length === 0) return { deletedCount: 0, freedBytes: 0 }
+
+    const expectedIds = new Set(revisions.map((revision) => revision.revisionId))
+    const currentCommitIds = await this.listCommitIds(metadata)
+    if (
+      currentCommitIds.size !== expectedIds.size ||
+      [...expectedIds].some((id) => !currentCommitIds.has(id))
+    ) {
+      throw new WebDavError(
+        'precondition',
+        'Committed revisions changed before orphaned resources were deleted',
+      )
+    }
+
+    let deletedCount = 0
+    let freedBytes = 0
+    for (const item of targets) {
+      if (item.kind === 'probe') {
+        await cleanupWebDavProbe(this.client, this.directory, item.path)
+      } else if (item.kind === 'generation') {
+        await this.client.delete(`${item.path}/`, true)
+      } else {
+        await this.client.delete(item.path, true)
+      }
+      deletedCount += 1
+      freedBytes += item.size
+    }
+    return { deletedCount, freedBytes }
   }
 
   private async putImmutable(

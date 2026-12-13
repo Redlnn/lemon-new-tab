@@ -785,7 +785,8 @@
     "management": {
       "devices": "设备",
       "history": "历史",
-      "summary": "历史、设备和加密",
+      "storage": "数据管理",
+      "summary": "历史、设备、数据管理与加密",
       "title": "同步管理"
     },
     "messages": {
@@ -953,6 +954,38 @@
       "unconfigured": "未配置",
       "wallpaperSkipped": "核心数据已同步，壁纸未同步",
       "noSelection": "未选择同步项"
+    },
+    "storage": {
+      "cleanMessage": "云端没有可清理的孤立文件，存储状态良好。",
+      "cleanupAll": "清理全部（{{size}}）",
+      "cleanupAllConfirm": "将永久删除 {{count}} 个孤立文件，释放约 {{size}} 空间。当前版本和历史版本不受影响。清理前请确认其他设备未在上传同步。",
+      "cleanupConfirmTitle": "清理孤立资源？",
+      "cleanupNothing": "没有需要清理的孤立文件",
+      "cleanupOneConfirm": "将永久删除该孤立文件，释放约 {{size}} 空间。当前版本和历史版本不受影响。清理前请确认其他设备未在上传同步。",
+      "cleanupSuccess": "已清理 {{count}} 个孤立文件，释放 {{size}}",
+      "current": "当前数据",
+      "currentBreakdown": "数据 {{data}} · 壁纸 {{wallpapers}}",
+      "deleteItem": "删除该孤立文件",
+      "fileCount": "共 {{count}} 个文件",
+      "history": "历史版本",
+      "historyBreakdown": "数据 {{data}} · 独有壁纸 {{wallpapers}}",
+      "kinds": {
+        "asset": "壁纸资源",
+        "device": "过期设备记录",
+        "generation": "旧版代际目录",
+        "probe": "临时探测目录",
+        "revision": "未完成版本"
+      },
+      "loadFailed": "无法读取云端数据占用",
+      "noOrphansShort": "无需清理",
+      "note": "孤立资源通常来自中断的上传、旧代际目录或历史清理残留；系统会在 24 小时后自动清理部分残留，也可在此手动立即释放空间，不影响当前与历史版本。",
+      "orphanCount": "{{count}} 个可清理文件",
+      "orphanSectionTitle": "可清理的孤立资源",
+      "orphans": "孤立资源",
+      "recentTag": "24 小时内",
+      "title": "数据管理",
+      "total": "云端总占用",
+      "versionFileSummary": "{{versions}} 个版本 · {{files}} 个文件"
     },
     "syncNow": "立即同步",
     "title": "WebDAV 同步",

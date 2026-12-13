@@ -785,7 +785,8 @@
     "management": {
       "devices": "Devices",
       "history": "History",
-      "summary": "History, devices, and encryption",
+      "storage": "Data management",
+      "summary": "History, devices, data management, and encryption",
       "title": "Sync management"
     },
     "messages": {
@@ -953,6 +954,38 @@
       "unconfigured": "Not configured",
       "wallpaperSkipped": "Core data synced; wallpaper not synced",
       "noSelection": "No sync categories selected"
+    },
+    "storage": {
+      "cleanMessage": "No cleanable orphaned files found on the remote server.",
+      "cleanupAll": "Clean all ({{size}})",
+      "cleanupAllConfirm": "Permanently delete {{count}} orphaned files and free about {{size}}. Current and history versions are unaffected. Make sure no other device is currently uploading.",
+      "cleanupConfirmTitle": "Clean orphaned resources?",
+      "cleanupNothing": "No orphaned files needed cleanup",
+      "cleanupOneConfirm": "Permanently delete this orphaned file and free about {{size}}. Current and history versions are unaffected. Make sure no other device is currently uploading.",
+      "cleanupSuccess": "Cleaned {{count}} orphaned files, freed {{size}}",
+      "current": "Current data",
+      "currentBreakdown": "Data {{data}} · Wallpapers {{wallpapers}}",
+      "deleteItem": "Delete this orphaned file",
+      "fileCount": "{{count}} files total",
+      "history": "History versions",
+      "historyBreakdown": "Data {{data}} · Unique wallpapers {{wallpapers}}",
+      "kinds": {
+        "asset": "Wallpaper asset",
+        "device": "Expired device record",
+        "generation": "Old generation folder",
+        "probe": "Probe folder",
+        "revision": "Unfinished version"
+      },
+      "loadFailed": "Could not inspect remote storage usage",
+      "noOrphansShort": "Nothing to clean",
+      "note": "Orphaned files usually come from interrupted uploads, old generations, or pruned history. Some are automatically cleaned after 24 hours, or you can remove them here immediately without affecting current or history versions.",
+      "orphanCount": "{{count}} cleanable files",
+      "orphanSectionTitle": "Cleanable orphaned resources",
+      "orphans": "Orphaned resources",
+      "recentTag": "Within 24h",
+      "title": "Data management",
+      "total": "Total remote usage",
+      "versionFileSummary": "{{versions}} versions · {{files}} files"
     },
     "syncNow": "Sync now",
     "title": "WebDAV Sync",

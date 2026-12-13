@@ -7,6 +7,8 @@ import type {
   BrowserSyncDeviceEntry,
   BrowserSyncHistoryEntry,
   BrowserSyncHistoryPreview,
+  BrowserSyncStorageCleanupResult,
+  WebDavStorageInspection,
 } from './browserManagement.ts'
 import type { BrowserWebDavSetupInput, BrowserWebDavSetupPreview } from './browserSetup.ts'
 import type { SyncConflictDisplayContext } from './conflictPresentation.ts'
@@ -142,6 +144,19 @@ export function getSyncHistory(): Promise<BrowserSyncHistoryEntry[]> {
 export function getSyncDevices(): Promise<BrowserSyncDeviceEntry[]> {
   return sendMessage({
     type: 'webdav-sync:list-devices',
+  })
+}
+
+export function getSyncStorage(): Promise<WebDavStorageInspection> {
+  return sendMessage({
+    type: 'webdav-sync:inspect-storage',
+  })
+}
+
+export function cleanupSyncOrphans(paths: string[]): Promise<BrowserSyncStorageCleanupResult> {
+  return sendMessage({
+    type: 'webdav-sync:cleanup-orphans',
+    paths,
   })
 }
 

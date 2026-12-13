@@ -40,6 +40,8 @@ export type WebDavSyncMessage =
   | { type: 'webdav-sync:list-history' }
   | { type: 'webdav-sync:preview-history'; revisionId: string }
   | { type: 'webdav-sync:list-devices' }
+  | { type: 'webdav-sync:inspect-storage' }
+  | { type: 'webdav-sync:cleanup-orphans'; paths: string[] }
   | { type: 'webdav-sync:remove-remote-wallpapers' }
   | { type: 'webdav-sync:natural' }
   | { type: 'webdav-sync:online' }
@@ -146,6 +148,8 @@ const validators: Record<WebDavSyncMessage['type'], (value: MessageRecord) => bo
   'webdav-sync:inspect-corruption': empty,
   'webdav-sync:list-history': empty,
   'webdav-sync:list-devices': empty,
+  'webdav-sync:inspect-storage': empty,
+  'webdav-sync:cleanup-orphans': (m) => Array.isArray(m.paths) && m.paths.every(string),
   'webdav-sync:remove-remote-wallpapers': empty,
   'webdav-sync:natural': empty,
   'webdav-sync:online': empty,

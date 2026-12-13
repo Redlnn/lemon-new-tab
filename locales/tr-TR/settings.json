@@ -785,7 +785,8 @@
     "management": {
       "devices": "Cihazlar",
       "history": "Geçmiş",
-      "summary": "Geçmiş, cihazlar ve şifreleme",
+      "storage": "Veri yönetimi",
+      "summary": "Geçmiş, cihazlar, veri yönetimi ve şifreleme",
       "title": "Eşitleme yönetimi"
     },
     "messages": {
@@ -953,6 +954,38 @@
       "unconfigured": "Yapılandırılmadı",
       "wallpaperSkipped": "Temel veriler eşitlendi; duvar kâğıdı eşitlenmedi",
       "noSelection": "Eşitleme kategorisi seçilmedi"
+    },
+    "storage": {
+      "cleanMessage": "Uzak sunucuda temizlenebilir artık dosya bulunamadı.",
+      "cleanupAll": "Tümünü temizle ({{size}})",
+      "cleanupAllConfirm": "{{count}} artık dosya kalıcı olarak silinecek ve yaklaşık {{size}} alan açılacak. Geçerli ve geçmiş sürümler etkilenmez. Temizlemeden önce başka bir cihazın yükleme yapmadığından emin olun.",
+      "cleanupConfirmTitle": "Artık kaynaklar temizlensin mi?",
+      "cleanupNothing": "Temizlenecek artık dosya yok",
+      "cleanupOneConfirm": "Bu artık dosya kalıcı olarak silinecek ve yaklaşık {{size}} alan açılacak. Geçerli ve geçmiş sürümler etkilenmez. Temizlemeden önce başka bir cihazın yükleme yapmadığından emin olun.",
+      "cleanupSuccess": "{{count}} artık dosya temizlendi, {{size}} alan açıldı",
+      "current": "Geçerli veriler",
+      "currentBreakdown": "Veri {{data}} · Duvar kâğıtları {{wallpapers}}",
+      "deleteItem": "Bu artık dosyayı sil",
+      "fileCount": "Toplam {{count}} dosya",
+      "history": "Geçmiş sürümler",
+      "historyBreakdown": "Veri {{data}} · Yalnızca geçmiş duvar kâğıtları {{wallpapers}}",
+      "kinds": {
+        "asset": "Duvar kâğıdı",
+        "device": "Süresi dolmuş cihaz kaydı",
+        "generation": "Eski nesil klasörü",
+        "probe": "Geçici test klasörü",
+        "revision": "Tamamlanmamış sürüm"
+      },
+      "loadFailed": "Uzak depolama kullanımı okunamadı",
+      "noOrphansShort": "Temizlenecek öğe yok",
+      "note": "Artık dosyalar genellikle kesintiye uğrayan yüklemelerden, eski nesil klasörlerinden veya geçmiş temizliğinden kalır. Bazıları 24 saat sonra otomatik temizlenir; geçerli ve geçmiş sürümleri etkilemeden buradan hemen silebilirsiniz.",
+      "orphanCount": "{{count}} temizlenebilir dosya",
+      "orphanSectionTitle": "Temizlenebilir artık kaynaklar",
+      "orphans": "Artık kaynaklar",
+      "recentTag": "Son 24 saat",
+      "title": "Veri yönetimi",
+      "total": "Toplam uzak kullanım",
+      "versionFileSummary": "{{versions}} sürüm · {{files}} dosya"
     },
     "syncNow": "Şimdi eşitle",
     "title": "WebDAV Eşitlemesi",

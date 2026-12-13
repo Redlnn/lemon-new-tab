@@ -7,6 +7,7 @@ export type DialogMode =
   | 'history'
   | 'remote-deleted'
   | 'repair'
+  | 'storage'
   | null
 </script>
 
@@ -59,6 +60,8 @@ import type {
   SyncConflict,
   SyncConflictResolution,
 } from '@/shared/webdavSync/types'
+
+import WebDavStorageDialog from './WebDavStorageDialog.vue'
 
 const props = defineProps<{ state: LocalSyncStateV1 }>()
 const emit = defineEmits<{ updated: [] }>()
@@ -116,6 +119,7 @@ const devicesVisible = dialogVisible('devices')
 const encryptionVisible = dialogVisible('encryption')
 const remoteDeletedVisible = dialogVisible('remote-deleted')
 const repairVisible = dialogVisible('repair')
+const storageVisible = dialogVisible('storage')
 const disconnectVisible = dialogVisible('disconnect')
 const repairTitle = computed(() =>
   props.state.pauseReason === 'corrupted-remote'
@@ -773,6 +777,13 @@ watch(
       <div class="dialog-actions">
         <el-button
           v-if="state.pauseReason === 'storage-full'"
+          :icon="StorageRound"
+          @click="model = 'storage'"
+        >
+          {{ t('webdavSync.management.storage') }}
+        </el-button>
+        <el-button
+          v-if="state.pauseReason === 'storage-full'"
           :loading="loading"
           @click="retryStorageCheck"
         >
@@ -847,6 +858,8 @@ watch(
       </el-collapse>
     </div>
   </el-dialog>
+
+  <WebDavStorageDialog v-if="storageVisible" v-model="storageVisible" @updated="emit('updated')" />
 </template>
 
 <style lang="scss">

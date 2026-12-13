@@ -43,7 +43,16 @@ import {
   parseJsonBytes,
   requireConfiguredVaultInspection,
   WebDavVaultRepository,
+  type WebDavStorageInspection,
 } from './webdav.ts'
+
+export type { WebDavOrphanEntry, WebDavOrphanKind, WebDavStorageInspection } from './webdav.ts'
+
+export interface BrowserSyncStorageCleanupResult {
+  deletedCount: number
+  freedBytes: number
+  storage: WebDavStorageInspection
+}
 
 export interface BrowserSyncHistoryEntry {
   createdAt: string
@@ -606,4 +615,27 @@ export async function restoreBrowserSyncHistory(
     encryptionKey: opened.encryptionKey,
   })
   return getOrCreateSyncState()
+}
+
+export async function inspectBrowserSyncStorage(): Promise<WebDavStorageInspection> {
+  const opened = await openConfiguredVault({ readRevisions: 'cached' })
+  return opened.repository.inspectStorage(opened.metadata, opened.revisions, opened.state.deviceId)
+}
+
+export async function cleanupBrowserSyncOrphans(
+  paths: readonly string[],
+): Promise<BrowserSyncStorageCleanupResult> {
+  const opened = await openConfiguredVault({ readRevisions: 'cached' })
+  const result = await opened.repository.deleteOrphans(
+    opened.metadata,
+    opened.revisions,
+    paths,
+    opened.state.deviceId,
+  )
+  const storage = await opened.repository.inspectStorage(
+    opened.metadata,
+    opened.revisions,
+    opened.state.deviceId,
+  )
+  return { ...result, storage }
 }
