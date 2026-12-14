@@ -175,18 +175,18 @@ function buildCssVars(scheme: DynamicScheme, mode: 'light' | 'dark') {
 export function buildMonetPalette(
   sourceColorArgb: number,
   scheme: MonetScheme = MonetScheme.TonalSpot,
+  darkSourceColorArgb = sourceColorArgb,
 ): MonetPalette {
-  const sourceColorHct = Hct.fromInt(sourceColorArgb)
   const variant = MONET_VARIANT_MAP[scheme] ?? Variant.TONAL_SPOT
   const light = new DynamicScheme({
-    sourceColorHct,
+    sourceColorHct: Hct.fromInt(sourceColorArgb),
     variant,
     contrastLevel: 0,
     isDark: false,
     specVersion: '2025',
   })
   const dark = new DynamicScheme({
-    sourceColorHct,
+    sourceColorHct: Hct.fromInt(darkSourceColorArgb),
     variant,
     contrastLevel: 0,
     isDark: true,

@@ -20,7 +20,7 @@ export function migrateFromVer11To12(
     version: 12,
     background: {
       ...background,
-      solid: { light: '', dark: '' },
+      solid: { ...defaultSettings.background.solid },
       rotation: { enabled: false, order: 'random' },
       map: { ...defaultSettings.background.map },
       dynamic,

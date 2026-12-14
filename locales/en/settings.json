@@ -618,7 +618,6 @@
         "title": "Enable wallpaper cache?"
       },
       "desc": "Inspired by Material Design 3, extracts theme colors from your wallpaper. Video wallpapers are not supported. For the best visual effect, use it together with the “Global Color Mode” option.",
-      "disabledTip": "Dynamic theme color is unavailable with a solid background. Choose another wallpaper first.",
       "label": "Dynamic Theme Colors (Monet Extraction)",
       "scheme": {
         "expressive": "Expressive",

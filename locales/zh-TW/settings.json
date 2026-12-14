@@ -618,7 +618,6 @@
         "title": "啟用桌布快取？"
       },
       "desc": "源自 Material Design 3，從背景中提取主題色。不支援影片桌布，搭配「全域色彩」可獲得最佳視覺效果。",
-      "disabledTip": "純色背景不支援動態主題色，請先選擇其他桌布",
       "label": "動態主題色（莫內取色）",
       "scheme": {
         "expressive": "表現（Expressive）",

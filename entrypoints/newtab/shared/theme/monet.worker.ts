@@ -19,17 +19,22 @@ type MonetWorkerMessage =
       id: number
       type: 'source'
       sourceColor: number | string
+      darkSourceColor?: number | string
       scheme: MonetScheme
     }
+
+const parseSourceColor = (value: number | string) =>
+  typeof value === 'string' ? argbFromHex(value) : value
 
 self.onmessage = (e: MessageEvent<MonetWorkerMessage>) => {
   const data = e.data
 
   try {
     if (data.type === 'source') {
-      const sourceColor =
-        typeof data.sourceColor === 'string' ? argbFromHex(data.sourceColor) : data.sourceColor
-      const { cssLight, cssDark } = buildMonetPalette(sourceColor, data.scheme)
+      const sourceColor = parseSourceColor(data.sourceColor)
+      const darkSourceColor =
+        data.darkSourceColor !== undefined ? parseSourceColor(data.darkSourceColor) : sourceColor
+      const { cssLight, cssDark } = buildMonetPalette(sourceColor, data.scheme, darkSourceColor)
       self.postMessage({ id: data.id, cssLight, cssDark, sourceColor })
       return
     }

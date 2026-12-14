@@ -618,7 +618,6 @@
         "title": "Duvar kağıdı önbelleği etkinleştirilsin mi?"
       },
       "desc": "Material Design 3'ten ilham alır, duvar kağıdınızdan tema renkleri çıkarır. Video duvar kağıtları desteklenmez. En iyi görsel efekt için \"Küresel Renk Modu\" seçeneğiyle birlikte kullanın.",
-      "disabledTip": "Düz renk arka planda dinamik tema rengi kullanılamaz. Önce başka bir duvar kağıdı seçin.",
       "label": "Dinamik Tema Renkleri (Monet Çıkarma)",
       "scheme": {
         "expressive": "İfadeci (Expressive)",

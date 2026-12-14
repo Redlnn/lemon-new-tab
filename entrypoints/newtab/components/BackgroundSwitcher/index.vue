@@ -703,31 +703,31 @@ function open(url: string) {
             <div v-for="group in groups" :key="group" class="bg-switcher-color-control">
               <div class="bg-switcher-color-heading">
                 <strong>{{ label(group) }}</strong>
-                <el-button text size="small" @click="settings.background.solid[group] = ''">
+                <el-button
+                  text
+                  size="small"
+                  @click="
+                    settings.background.solid[group] = defaultSettings.background.solid[group]
+                  "
+                >
                   {{ label('reset') }}
                 </el-button>
               </div>
               <div class="bg-switcher-color-value">
                 <span class="bg-switcher-color-picker">
                   <el-color-picker
-                    :model-value="
-                      settings.background.solid[group] ||
-                      (group === 'light' ? '#f2f3f5' : '#0a0a0a')
-                    "
+                    :model-value="settings.background.solid[group]"
                     color-format="hex"
                     :aria-label="label(group)"
                     @change="
-                      (value: string | null) => (settings.background.solid[group] = value || '')
+                      (value: string | null) =>
+                        (settings.background.solid[group] =
+                          value || defaultSettings.background.solid[group])
                     "
                   />
                 </span>
                 <span>
-                  {{
-                    (
-                      settings.background.solid[group] ||
-                      (group === 'light' ? '#f2f3f5' : '#0a0a0a')
-                    ).toUpperCase()
-                  }}
+                  {{ settings.background.solid[group].toUpperCase() }}
                 </span>
               </div>
             </div>

@@ -618,7 +618,6 @@
         "title": "啟用牆紙快取？"
       },
       "desc": "源自 Material Design 3，從背景提取主題色。不支援影片牆紙，配合「全局色彩」可獲得最佳視覺效果。",
-      "disabledTip": "純色背景不支援動態主題色，請先選擇其他牆紙",
       "label": "動態主題色（莫奈取色）",
       "scheme": {
         "expressive": "表現（Expressive）",

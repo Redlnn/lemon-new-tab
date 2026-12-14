@@ -86,10 +86,12 @@ watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMone
 const beforeMonetChange = async () => {
   // 已经开了就是想要关，所以允许关
   if (settings.theme.monetColor) return true
-  // 无背景不允许开
-  if (settings.background.bgType === BgType.None) return false
-  // 必应随便开，本地壁纸必须是图片才能开
-  if (settings.background.bgType === BgType.Bing || isDynamicBgType(settings.background.bgType))
+  // 纯色、必应和动态壁纸可直接开启
+  if (
+    settings.background.bgType === BgType.None ||
+    settings.background.bgType === BgType.Bing ||
+    isDynamicBgType(settings.background.bgType)
+  )
     return true
   // 本地壁纸必须是图片才能开
   if (settings.background.bgType === BgType.Local) {
@@ -175,21 +177,11 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
             pending-permission="monet"
           />
         </div>
-        <el-tooltip
-          :content="t('theme.monet.disabledTip')"
-          :disabled="settings.background.bgType !== BgType.None"
-          placement="top"
-          popper-class="settings-tip-popper"
-        >
-          <span class="settings__switch-tooltip-trigger">
-            <el-switch
-              v-model="settings.theme.monetColor"
-              :disabled="settings.background.bgType === BgType.None"
-              :before-change="beforeMonetChange"
-              @change="onMonetChange"
-            />
-          </span>
-        </el-tooltip>
+        <el-switch
+          v-model="settings.theme.monetColor"
+          :before-change="beforeMonetChange"
+          @change="onMonetChange"
+        />
         <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
       </div>
       <div v-if="settings.theme.monetColor" class="settings__item settings__item--horizontal">

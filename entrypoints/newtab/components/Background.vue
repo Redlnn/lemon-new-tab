@@ -60,9 +60,7 @@ const activeVariant = computed(() =>
 )
 const renderedVideo = ref(false)
 const renderedType = ref(effectiveBgType.value)
-const solidColor = computed(
-  () => settings.background.solid[isDark.value ? 'dark' : 'light'] || 'var(--el-bg-color-page)',
-)
+const solidColor = computed(() => settings.background.solid[isDark.value ? 'dark' : 'light'])
 const wallpaperColors: Partial<Record<BgType, { day: string; night: string }>> = {
   [BgType.Meadow]: { day: '#a3bf70', night: '#172321' },
   [BgType.Beach]: { day: '#008fb9', night: '#101d31' },
@@ -433,7 +431,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
   backgroundLoads++
   try {
     const requestVersion = ++backgroundRequestVersion
-    if (!isDynamicBgType(type)) invalidateMonet()
+    if (!isDynamicBgType(type) && type !== BgType.None) invalidateMonet()
 
     let source: BackgroundSource | undefined
     try {

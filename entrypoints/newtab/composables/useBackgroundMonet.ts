@@ -1,5 +1,5 @@
 import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
-import { useSettingsStore } from '@/shared/settings'
+import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import {
   applyStoredMonetColors,
   getMonetColors,
@@ -21,6 +21,16 @@ const DYNAMIC_WALLPAPER_SEED_COLORS: Record<DynamicBgType, string> = {
   [BgType.Map]: '#efdcae',
 }
 
+interface DirectSeedSource {
+  sourceKey: string
+  lightColor: string
+  darkColor: string
+}
+
+function normalizeSolidHex(value: string, fallback: string) {
+  return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback
+}
+
 export function useBackgroundMonet(options: {
   backgroundUrl: Ref<string>
   image: Ref<HTMLImageElement | null>
@@ -35,6 +45,31 @@ export function useBackgroundMonet(options: {
   let appliedCacheKey = ''
   let cachedSource: { sourceKey: string; sourceColor: number } | undefined
 
+  // 动态壁纸与纯色壁纸直接由种子色计算莫奈色板，不依赖图片解码。
+  const directSeedSource = computed<DirectSeedSource | null>(() => {
+    const type = dynamicSelection.current.value
+    if (isDynamicBgType(type)) {
+      const color = DYNAMIC_WALLPAPER_SEED_COLORS[type]
+      return { sourceKey: type, lightColor: color, darkColor: color }
+    }
+    if (type === BgType.None) {
+      const lightColor = normalizeSolidHex(
+        settings.background.solid.light,
+        defaultSettings.background.solid.light,
+      )
+      const darkColor = normalizeSolidHex(
+        settings.background.solid.dark,
+        defaultSettings.background.solid.dark,
+      )
+      return {
+        sourceKey: `solid:${lightColor}:${darkColor}`,
+        lightColor,
+        darkColor,
+      }
+    }
+    return null
+  })
+
   const invalidate = () => {
     requestVersion += 1
     pending = undefined
@@ -46,11 +81,16 @@ export function useBackgroundMonet(options: {
     scheme: typeof settings.theme.monetScheme,
     currentRequest: number,
     isCurrent: () => boolean,
+    darkSourceColorInput?: number | string,
   ) => {
     const cacheKey = `${sourceKey}:${scheme}`
     pending = { cacheKey, request: currentRequest }
     try {
-      const { cssLight, cssDark, sourceColor } = await generateMonetColors(sourceColorInput, scheme)
+      const { cssLight, cssDark, sourceColor } = await generateMonetColors(
+        sourceColorInput,
+        scheme,
+        darkSourceColorInput,
+      )
       if (!isCurrent()) return
       const meta = {
         sourceKey,
@@ -71,17 +111,17 @@ export function useBackgroundMonet(options: {
     }
   }
 
-  const ensureDynamic = async (type: DynamicBgType) => {
+  const ensureDirectSeed = async (seed: DirectSeedSource) => {
     if (!settings.theme.monetColor) return
     const scheme = settings.theme.monetScheme
-    const cacheKey = `${type}:${scheme}`
+    const cacheKey = `${seed.sourceKey}:${scheme}`
     if (pending?.cacheKey === cacheKey || appliedCacheKey === cacheKey) return
 
     const currentRequest = ++requestVersion
     const isCurrent = () =>
       currentRequest === requestVersion &&
       settings.theme.monetColor &&
-      dynamicSelection.current.value === type &&
+      directSeedSource.value?.sourceKey === seed.sourceKey &&
       settings.theme.monetScheme === scheme
 
     const storedColors = await getMonetColors().catch((error) => {
@@ -91,13 +131,13 @@ export function useBackgroundMonet(options: {
     if (!isCurrent()) return
 
     if (
-      storedColors?.sourceKey === type &&
+      storedColors?.sourceKey === seed.sourceKey &&
       storedColors.scheme === scheme &&
       storedColors.specVersion === MONET_SPEC_VERSION &&
       storedColors.paletteVersion === MONET_PALETTE_VERSION
     ) {
       if (typeof storedColors.sourceColor === 'number') {
-        cachedSource = { sourceKey: type, sourceColor: storedColors.sourceColor }
+        cachedSource = { sourceKey: seed.sourceKey, sourceColor: storedColors.sourceColor }
       }
       applyStoredMonetColors(storedColors)
       appliedCacheKey = cacheKey
@@ -105,11 +145,12 @@ export function useBackgroundMonet(options: {
     }
 
     await applyFromSource(
-      DYNAMIC_WALLPAPER_SEED_COLORS[type],
-      type,
+      seed.lightColor,
+      seed.sourceKey,
       scheme,
       currentRequest,
       isCurrent,
+      seed.darkColor,
     )
   }
 
@@ -216,7 +257,7 @@ export function useBackgroundMonet(options: {
       document.documentElement.classList.toggle('monet', enabled)
       if (
         !enabled ||
-        isDynamicBgType(dynamicSelection.current.value) ||
+        directSeedSource.value ||
         !options.backgroundUrl.value ||
         options.isVideo.value
       )
@@ -232,7 +273,7 @@ export function useBackgroundMonet(options: {
     async () => {
       if (
         !settings.theme.monetColor ||
-        isDynamicBgType(dynamicSelection.current.value) ||
+        directSeedSource.value ||
         !options.backgroundUrl.value ||
         options.isVideo.value
       )
@@ -246,12 +287,12 @@ export function useBackgroundMonet(options: {
       [
         settings.theme.monetColor,
         settings.theme.monetScheme,
-        dynamicSelection.current.value,
+        directSeedSource.value,
       ] as const,
-    ([enabled, , type]) => {
-      if (!enabled || !isDynamicBgType(type)) return
+    ([enabled, , seed]) => {
+      if (!enabled || !seed) return
       invalidate()
-      void ensureDynamic(type)
+      void ensureDirectSeed(seed)
     },
     { immediate: true },
   )
@@ -259,8 +300,8 @@ export function useBackgroundMonet(options: {
   watch(
     options.sourceKey,
     () => {
-      // 动态壁纸由上方 watcher 按 dynamicSelection 驱动，不受 Background.vue 的 sourceKey 异步回写打断。
-      if (!isDynamicBgType(dynamicSelection.current.value)) invalidate()
+      // 动态壁纸与纯色壁纸由上方 watcher 按 directSeedSource 驱动，不受 Background.vue 的 sourceKey 异步回写打断。
+      if (!directSeedSource.value) invalidate()
     },
     { flush: 'sync' },
   )

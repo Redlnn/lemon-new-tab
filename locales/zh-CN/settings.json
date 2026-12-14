@@ -618,7 +618,6 @@
         "title": "启用壁纸缓存？"
       },
       "desc": "源自 Material Design 3，从壁纸中提取主题色。不支持视频壁纸，搭配「全局色彩」可获得最佳视觉效果。",
-      "disabledTip": "纯色背景不支持动态主题色，请先选择其他壁纸",
       "label": "动态主题色（莫奈取色）",
       "scheme": {
         "expressive": "表现（Expressive）",

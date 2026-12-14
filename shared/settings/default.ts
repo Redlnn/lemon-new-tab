@@ -103,7 +103,7 @@ export const defaultSettings = {
     pauseWhenHidden: true,
     fastAnimation: false,
 
-    solid: { light: '', dark: '' },
+    solid: { light: '#f2f3f5', dark: '#0a0a0a' },
     rotation: { enabled: false, order: 'random' },
     dynamic: {
       random: false,

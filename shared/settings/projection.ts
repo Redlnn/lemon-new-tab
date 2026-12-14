@@ -130,7 +130,9 @@ function validLeaf(value: unknown, fallback: unknown, path: string): boolean {
   return typeof value !== 'number' || Number.isFinite(value)
 }
 
-function normalizeLeaf(value: unknown, path: string): unknown {
+const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i
+
+function normalizeLeaf(value: unknown, fallback: unknown, path: string): unknown {
   if (path === 'search.suggestionProviders') return normalizeSuggestionProviders(value as string[])
   const floatRange = FLOAT_RANGES[path]
   if (floatRange) return Math.min(floatRange[1], Math.max(floatRange[0], value as number))
@@ -138,7 +140,7 @@ function normalizeLeaf(value: unknown, path: string): unknown {
   if (integerRange)
     return Math.min(integerRange[1], Math.max(integerRange[0], Math.round(value as number)))
   if (path === 'background.solid.light' || path === 'background.solid.dark')
-    return /^#[0-9a-f]{6}$/i.test(value as string) ? value : ''
+    return HEX_COLOR_RE.test(value as string) ? (value as string).toLowerCase() : fallback
   if (path === 'search.builtInEngineOrder')
     return normalizeBuiltInSearchEngineOrder(value as string[])
   if (path === 'search.hiddenBuiltInEngines')
@@ -173,7 +175,7 @@ export function projectSettings(
         if (syncOnly && !isSyncedSetting(path)) continue
         const valid = present && validLeaf(source[key], fallback, path)
         if (present && !valid && strict) throw new TypeError(`Invalid setting: ${path}`)
-        if (valid) result[key] = normalizeLeaf(source[key], path)
+        if (valid) result[key] = normalizeLeaf(source[key], fallback, path)
         else if (defaults) result[key] = Array.isArray(fallback) ? fallback.slice() : fallback
       }
     }

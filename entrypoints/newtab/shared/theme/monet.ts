@@ -105,6 +105,7 @@ async function prepareBitmap(image: HTMLImageElement, cropCenter = false): Promi
 export function generateMonetColors(
   sourceColor: number | string,
   scheme: MonetScheme = MonetScheme.TonalSpot,
+  darkSourceColor?: number | string,
 ): Promise<MonetExtractionResult> {
   const id = msgId++
   return new Promise((resolve, reject) => {
@@ -114,7 +115,7 @@ export function generateMonetColors(
     )
     pending.set(id, { resolve, reject, timer })
     try {
-      getWorker().postMessage({ id, type: 'source', sourceColor, scheme })
+      getWorker().postMessage({ id, type: 'source', sourceColor, darkSourceColor, scheme })
     } catch (error) {
       takeRequest(id)?.reject(error instanceof Error ? error : new Error(String(error)))
     }
