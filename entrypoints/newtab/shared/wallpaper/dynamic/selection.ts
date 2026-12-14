@@ -3,62 +3,64 @@ import { computed, ref } from 'vue'
 import { BgType, DYNAMIC_BG_TYPES, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
+function pickRandomDynamicType(excluded?: ReadonlySet<DynamicBgType>): DynamicBgType | null {
+  const candidates = excluded?.size
+    ? DYNAMIC_BG_TYPES.filter((type) => !excluded.has(type))
+    : DYNAMIC_BG_TYPES
+  if (!candidates.length) return null
+  return candidates[Math.floor(Math.random() * candidates.length)]!
+}
+
 // 页面内状态不写入共享设置，每个新标签页各自选择场景。
-const randomType = ref<DynamicBgType>(
-  DYNAMIC_BG_TYPES[Math.floor(Math.random() * DYNAMIC_BG_TYPES.length)]!,
-)
-const override = ref<BgType | null>(null)
+const sessionScene = ref<DynamicBgType>(pickRandomDynamicType()!)
 const failed = new Set<DynamicBgType>()
+const fallbackNone = ref(false)
 
 export function useDynamicSelection() {
   const settings = useSettingsStore()
-  const current = computed(
-    () =>
-      override.value ??
-      (settings.background.dynamic.random && isDynamicBgType(settings.background.bgType)
-        ? randomType.value
-        : settings.background.bgType),
-  )
 
-  const choose = (excluded: ReadonlySet<DynamicBgType> = new Set()) => {
-    const candidates = DYNAMIC_BG_TYPES.filter((type) => !excluded.has(type))
-    if (!candidates.length) return false
-    randomType.value = candidates[Math.floor(Math.random() * candidates.length)]!
-    override.value = randomType.value
-    return true
-  }
+  // settings.background.bgType 始终作为是否启用动态壁纸的单一事实来源；
+  // 页面内状态仅在启用随机动态壁纸时决定本标签页展示的场景。
+  const current = computed<BgType>(() => {
+    const bgType = settings.background.bgType
+    if (!isDynamicBgType(bgType)) return bgType
+    if (!settings.background.dynamic.random) return bgType
+    if (fallbackNone.value) return BgType.None
+    return sessionScene.value
+  })
 
   const select = (type: DynamicBgType) => {
     failed.clear()
-    if (settings.background.dynamic.random) override.value = type
-    else {
-      override.value = null
+    fallbackNone.value = false
+    sessionScene.value = type
+    if (!settings.background.dynamic.random || !isDynamicBgType(settings.background.bgType)) {
       settings.background.bgType = type
     }
   }
 
-  const enableRandom = () => {
+  const setRandom = (enabled: boolean) => {
+    const activeType = current.value
     failed.clear()
-    if (isDynamicBgType(current.value)) override.value = current.value
-    else {
-      choose()
-      settings.background.bgType = randomType.value
+    fallbackNone.value = false
+    if (isDynamicBgType(activeType)) {
+      if (enabled) sessionScene.value = activeType
+      else settings.background.bgType = activeType
     }
-    settings.background.dynamic.random = true
+    settings.background.dynamic.random = enabled
   }
 
   const retry = (type: DynamicBgType) => {
     failed.add(type)
-    if (choose(failed)) return true
+    const next = pickRandomDynamicType(failed)
+    if (next) {
+      sessionScene.value = next
+      fallbackNone.value = false
+      return true
+    }
     failed.clear()
-    override.value = BgType.None
+    fallbackNone.value = true
     return false
   }
 
-  const clearOverride = () => {
-    failed.clear()
-    override.value = null
-  }
-
-  return { current, select, enableRandom, retry, clearOverride }
+  return { current, select, setRandom, retry }
 }

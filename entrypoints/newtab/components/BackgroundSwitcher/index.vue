@@ -13,7 +13,7 @@ import DownloadRound from '~icons/ic/round-download'
 import LaunchRound from '~icons/ic/round-launch'
 import MotionIcon from '~icons/ic/round-motion-photos-on'
 
-import { BgType, isDynamicBgType, MeadowCharacter } from '@/shared/enums'
+import { BgType, isDynamicBgType, MeadowCharacter, type DynamicBgType } from '@/shared/enums'
 import { jsonEquals, sha256Hex } from '@/shared/json'
 import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
 import {
@@ -64,16 +64,25 @@ const settings = useSettingsStore()
 const dynamicSelection = useDynamicSelection()
 const effectiveDynamicType = dynamicSelection.current
 const dynamicActive = computed(() => isDynamicBgType(effectiveDynamicType.value))
-function onDynamicRandomChange(enabled: boolean | string | number) {
-  const switchedFromOtherWallpaper = Boolean(enabled) && !dynamicActive.value
-  if (enabled) dynamicSelection.enableRandom()
-  else settings.background.dynamic.random = false
-  if (switchedFromOtherWallpaper) {
-    ;(initialDraft.dynamic as typeof settings.background.dynamic).random = true
-    void settings.save().catch((error: unknown) => {
-      console.error('[background] Failed to save random wallpaper setting:', error)
-    })
+function persistBackgroundSwitch(context: string) {
+  void settings.save().catch((error: unknown) => {
+    console.error(`[background] Failed to save ${context}:`, error)
+  })
+}
+function setBgType(type: BgType, context: string) {
+  if (settings.background.bgType === type) return
+  settings.background.bgType = type
+  persistBackgroundSwitch(context)
+}
+function selectDynamic(type: DynamicBgType) {
+  const previousBgType = settings.background.bgType
+  dynamicSelection.select(type)
+  if (settings.background.bgType !== previousBgType) {
+    persistBackgroundSwitch('dynamic wallpaper')
   }
+}
+function onDynamicRandomChange(enabled: boolean | string | number) {
+  dynamicSelection.setRandom(Boolean(enabled))
 }
 
 const draftKeys = [
@@ -102,6 +111,11 @@ async function beforeClose(done: () => void) {
   const current = snapshotDraft()
   const changed = JSON.stringify(current) !== JSON.stringify(initialDraft)
   if (!changed) {
+    if (settings.isDirty()) {
+      await settings.save().catch((error: unknown) => {
+        console.error('[background] Failed to flush background settings:', error)
+      })
+    }
     done()
     return
   }
@@ -160,7 +174,7 @@ function setMaskColor(group: 'light' | 'dark', value: string | null) {
   else settings.background.mask.night = value ?? '#000'
 }
 const blurDisabled = computed(
-  () => isDynamicBgType(settings.background.bgType) || settings.background.bgType === BgType.None,
+  () => isDynamicBgType(effectiveDynamicType.value) || effectiveDynamicType.value === BgType.None,
 )
 const local = useLocalWallpaperStore()
 const defaultVariant = (): WallpaperVariant =>
@@ -177,9 +191,8 @@ const sources = [
 ] as const
 function selectSource(value: Source) {
   source.value = value
-  if (value !== 'dynamic') dynamicSelection.clearOverride()
   if (value === 'bing') useBing()
-  else if (value === 'local') settings.background.bgType = BgType.Local
+  else if (value === 'local') setBgType(BgType.Local, 'local wallpaper')
   else if (value === 'solid') solid()
 }
 function currentSource(): Source {
@@ -466,7 +479,7 @@ function toggleManaging() {
   selected.clear()
 }
 function solid() {
-  settings.background.bgType = BgType.None
+  setBgType(BgType.None, 'solid wallpaper')
 }
 async function resolution(value: BingWallpaperResolution) {
   resolutionBusy.value = true
@@ -480,7 +493,7 @@ async function resolution(value: BingWallpaperResolution) {
   }
 }
 function useBing() {
-  settings.background.bgType = BgType.Bing
+  setBgType(BgType.Bing, 'Bing wallpaper')
 }
 function open(url: string) {
   if (url) window.open(url, '_blank', 'noopener')
@@ -732,7 +745,7 @@ function open(url: string) {
                 { active: effectiveDynamicType === item.type },
               ]"
               :aria-pressed="effectiveDynamicType === item.type"
-              @click="dynamicSelection.select(item.type)"
+              @click="selectDynamic(item.type)"
             >
               <span class="bg-switcher-dynamic-name">{{ t(`background.${item.name}.name`) }}</span>
               <span class="bg-switcher-dynamic-art" aria-hidden="true"></span>

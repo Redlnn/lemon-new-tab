@@ -544,7 +544,6 @@ function handleDynamicError(type: DynamicBgType) {
   if (settings.background.dynamic.random) {
     if (dynamicSelection.retry(type)) return
   } else {
-    dynamicSelection.clearOverride()
     settings.background.bgType = BgType.None
   }
   ElMessage.error(t(`settings:background.${type}.error`))
