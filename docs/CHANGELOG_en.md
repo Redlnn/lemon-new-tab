@@ -6,6 +6,17 @@
 
 Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
 
+## 4.3.2 (Dec 14, 2026)
+
+### New Features✨
+
+- **Themes:** Monet color extraction now works with solid-color wallpapers.
+- Add four new startup greetings.
+
+### Bug Fixes🐛
+
+- **Wallpaper:** Fixed an issue that prevented switching to an animated wallpaper from another wallpaper when random animated wallpapers were enabled.
+
 ## 4.3.1 (Dec 13, 2026)
 
 ### New Features✨

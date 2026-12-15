@@ -164,7 +164,11 @@
         "Hope something small makes you smile this afternoon.",
         "Been busy for a while? Give yourself a moment to stretch.",
         "Good afternoon! It's okay to go at your own pace.",
-        "Here's to a little less rush and a little more ease this afternoon."
+        "Here's to a little less rush and a little more ease this afternoon.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "dawn": [
         "The day is still quiet. Take good care of yourself.",
@@ -172,7 +176,11 @@
         "If you're still busy, leave a little room for rest.",
         "Just waking up or still awake? Be kind to yourself either way.",
         "Before the day gets going, take a moment to look after yourself.",
-        "Hope these quiet hours give you a little time that's just yours."
+        "Hope these quiet hours give you a little time that's just yours.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "dusk": [
         "The day is winding down. Take a moment for yourself.",
@@ -180,7 +188,11 @@
         "The day is nearly done. You don't have to finish everything at once.",
         "Hope there's a good meal and something to smile about waiting for you.",
         "It's been a long day. Relax your shoulders and take a breath.",
-        "As the light fades, save a little kindness for yourself."
+        "As the light fades, save a little kindness for yourself.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "evening": [
         "Good evening! Hope you have a relaxing night.",
@@ -188,7 +200,11 @@
         "Hope you have a bit of the evening all to yourself.",
         "Take it slow tonight. A warm drink might be a nice place to start.",
         "Good evening! It's okay to set today's worries aside for a while.",
-        "Hope tonight brings a good chat or a little moment of joy."
+        "Hope tonight brings a good chat or a little moment of joy.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "lateNight": [
         "It's getting late. Hope you can get some rest soon.",
@@ -196,7 +212,11 @@
         "Still busy? Give your eyes a break and have a sip of water.",
         "You've done plenty today. It's okay to leave a little for tomorrow.",
         "Wishing you fewer worries tonight and sweeter dreams.",
-        "Good night. Take care of yourself; tomorrow can wait."
+        "Good night. Take care of yourself; tomorrow can wait.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "morning": [
         "Good morning! Hope your day starts well.",
@@ -204,7 +224,11 @@
         "A new day is here. Take it at a pace that feels right for you.",
         "Hope today brings a pleasant surprise and a few little joys.",
         "Morning! Give yourself a smile and ease into the day.",
-        "Take good care of yourself today. Hope it's a kind one."
+        "Take good care of yourself today. Hope it's a kind one.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ],
       "noon": [
         "Hope your day is going well. Take a break when you can.",
@@ -212,7 +236,11 @@
         "Hope lunch hits the spot and the afternoon feels a little lighter.",
         "Time for a midday breather. Rest your eyes and take a moment for yourself.",
         "After a busy morning, a little time to recharge can feel good.",
-        "Hope your lunch is lovely and your worries feel a little smaller."
+        "Hope your lunch is lovely and your worries feel a little smaller.",
+        "Hope things are going well for you.",
+        "Take a moment to breathe and look after yourself.",
+        "Hope you find a little something to look forward to today.",
+        "Remember to be kind to yourself."
       ]
     },
     "wallpaperCache": {

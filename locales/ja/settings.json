@@ -14,7 +14,7 @@
       "restKayaksAtNight": "夜間はカヤックを岸に戻す",
       "shallow": "浅瀬の幅",
       "shoal": "透き通った浅瀬",
-      "showMainIsland": "メイン島を表示",
+      "showMainIsland": "クイックリンクのメイン島を表示",
       "sigma": "島の大きさ",
       "warp": "海岸線のうねり",
       "waterDensity": "波紋の密度",
@@ -46,7 +46,7 @@
     "dynamicNightByTime": "時間帯で切り替え",
     "dynamicNightMode": "夜間切り替え",
     "dynamicPerformanceHint": "ライブ壁紙を使用中は、「設定 ＞ パフォーマンスと効果」でぼかし効果をすべてオフにすると負荷を抑えられます。",
-    "dynamicRandom": "新しいタブごとにランダム切り替え",
+    "dynamicRandom": "ランダム切り替え",
     "dynamicUnsupportedTip": "ライブ壁紙では利用できません。",
     "fasterBgAnim": "起動時に背景を素早く表示",
     "library": {
@@ -83,9 +83,9 @@
       "error": "マップ壁紙を起動できなかったため、単色背景に切り替えました。",
       "islands": "島の数",
       "name": "古地図",
-      "navigationLakeSize": "ナビゲーション湖の大きさ",
+      "navigationLakeSize": "クイックリンクの湖の大きさ",
       "ships": "船の数",
-      "showNavigationLake": "ナビゲーション湖を表示",
+      "showNavigationLake": "クイックリンクの湖を表示",
       "trains": "列車の数"
     },
     "mask": {
@@ -108,9 +108,9 @@
       "flow": "雲の流れる速さ",
       "fps": "フレームレート上限",
       "name": "草原",
-      "navigationCloudSize": "ナビゲーション雲の大きさ",
+      "navigationCloudSize": "クイックリンクの雲の大きさ",
       "showCat": "猫を表示",
-      "showNavigationCloud": "ナビゲーション雲を表示"
+      "showNavigationCloud": "クイックリンクの雲を表示"
     },
     "ocean": {
       "birds": "海鳥の数",
@@ -119,7 +119,7 @@
       "glints": "海面のきらめき",
       "name": "海",
       "sailboats": "ヨット（帆船）の数",
-      "showNavigationCloud": "ナビゲーション雲を表示",
+      "showNavigationCloud": "クイックリンクの雲を表示",
       "whales": "クジラの数",
       "yachts": "クルーザーの数"
     },

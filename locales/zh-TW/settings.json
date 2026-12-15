@@ -14,7 +14,7 @@
       "restKayaksAtNight": "夜間讓獨木舟回家休息",
       "shallow": "淺海寬度",
       "shoal": "透明淺灘",
-      "showMainIsland": "導航主島",
+      "showMainIsland": "快速連結主島",
       "sigma": "海島大小",
       "warp": "海岸曲折",
       "waterDensity": "水波紋密度",
@@ -46,7 +46,7 @@
     "dynamicNightByTime": "隨時間",
     "dynamicNightMode": "夜間切換",
     "dynamicPerformanceHint": "使用動態桌布時，建議在「設定－效能與效果」中停用所有模糊效果，以降低效能消耗。",
-    "dynamicRandom": "新分頁隨機切換",
+    "dynamicRandom": "隨機切換",
     "dynamicUnsupportedTip": "動態桌布不支援此項",
     "fasterBgAnim": "啟動時更快地顯示背景",
     "library": {
@@ -83,9 +83,9 @@
       "error": "地圖背景無法啟動，已切換至純色背景。",
       "islands": "島嶼數量",
       "name": "老地圖",
-      "navigationLakeSize": "導航大湖大小",
+      "navigationLakeSize": "快速連結大湖大小",
       "ships": "船數量",
-      "showNavigationLake": "導航大湖",
+      "showNavigationLake": "快速連結大湖",
       "trains": "火車數量"
     },
     "mask": {
@@ -108,9 +108,9 @@
       "flow": "雲流動速度",
       "fps": "畫面更新率上限",
       "name": "草地",
-      "navigationCloudSize": "導航雲團大小",
+      "navigationCloudSize": "快速連結雲團大小",
       "showCat": "顯示小貓",
-      "showNavigationCloud": "導航雲團"
+      "showNavigationCloud": "快速連結雲團"
     },
     "ocean": {
       "birds": "海鳥數量",
@@ -119,7 +119,7 @@
       "glints": "海面波光",
       "name": "海洋",
       "sailboats": "帆船數量",
-      "showNavigationCloud": "導航雲團",
+      "showNavigationCloud": "快速連結雲團",
       "whales": "鯨魚數量",
       "yachts": "遊艇數量"
     },
