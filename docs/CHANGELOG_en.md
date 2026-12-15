@@ -11,6 +11,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 ### New Features✨
 
 - **Themes:** Monet color extraction now works with solid-color wallpapers.
+  （[#132](https://github.com/Redlnn/lemon-new-tab/issues/132)）
 - Add four new startup greetings.
 
 ### Bug Fixes🐛
@@ -22,7 +23,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 ### New Features✨
 
 - **Navigation:** Added an option to hide custom links in Quick Links when grouping and folder mode are disabled
-  ([#130](https://github.com/Redlnn/lemon-new-tab/issues/130)).
+  ([#131](https://github.com/Redlnn/lemon-new-tab/issues/131)).
 - **Clock:** Added a slider to adjust the spacing between the time and date.
 - **Languages:** Added Japanese UI translation and localized date formatting for Japanese and Turkish.
 

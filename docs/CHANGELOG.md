@@ -14,13 +14,14 @@
 ### 修复🐛
 
 - 【壁纸】修复开启随机动态壁纸后，无法从其他壁纸切换到动态壁纸的问题
+  （[#132](https://github.com/Redlnn/lemon-new-tab/issues/132)）
 
 ## 4.3.1 (2026-12-13)
 
 ### 新特性✨
 
 - 【导航】支持在快速导航中隐藏自定义链接（仅限未开启分组与文件夹模式时开启）
-  （[#130](https://github.com/Redlnn/lemon-new-tab/issues/130)）
+  （[#131](https://github.com/Redlnn/lemon-new-tab/issues/131)）
 - 【时钟】新增时间与日期间距调节滑块
 - 【语言】新增日语界面翻译，并完善日语与土耳其语的日期本地化显示
 
