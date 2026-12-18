@@ -10,9 +10,10 @@ import { defineAsyncComponent } from 'vue'
 
 import { useTranslation } from 'i18next-vue'
 
-import { browser } from '#imports'
+import { hasAllHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
+import { MANIFEST_VERSION } from '@/shared/env'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
@@ -295,8 +296,8 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
     }
 
     // MV3才需要检查全站权限，MV2的Firefox不需要
-    if (import.meta.env.MANIFEST_VERSION === 3) {
-      const allGranted = await browser.permissions.contains({ origins: [`*://*/*`] })
+    if (MANIFEST_VERSION === 3) {
+      const allGranted = await hasAllHostPermission()
       if (!allGranted) {
         return {
           url: rawUrl,
@@ -591,6 +592,7 @@ defineExpose({ refreshBackground, moveMeadowCharacter, rippleBeach })
 useEventListener('pageshow', async (e) => {
   if (e.persisted) {
     await requestBackgroundUpdate(true)
+    if (isVideoWallpaper.value) updateVideoPlayback()
   }
 })
 

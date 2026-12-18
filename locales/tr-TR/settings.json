@@ -178,7 +178,8 @@
       "title": "Uyarı",
       "unknownSource": "Bilinmeyen kaynaklardan alınan görselleri arka plan olarak kullanmak cihazınızı saldırılara maruz bırakabilir. Devam etmek istiyor musunuz?"
     },
-    "waterCaustics": "Su ışık yansımaları"
+    "waterCaustics": "Su ışık yansımaları",
+    "showDownloadBtnNoteWeb": "Görüntülenen çevrimiçi veya yerel duvar kağıdını indirin"
   },
   "bookmark": {
     "defaultSort": "Varsayılan sıralama",
@@ -269,7 +270,11 @@
         "source": "Sağlayıcılar ve özel içerik"
       }
     },
-    "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır."
+    "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır.",
+    "unavailable": {
+      "extensionLink": "uzantı sürümünü",
+      "useExtension": "Bu özellik web sürümünde kullanılamıyor. Lütfen {{extension}} kullanın."
+    }
   },
   "dock": {
     "actionBtnMovedToast": "Dock etkinleştirildi. Düğme çubuğu {{position}} konumuna taşındı.",
@@ -337,7 +342,8 @@
     },
     "greeting": {
       "description": "Tarayıcı her açıldığında bir kez gösterilir.",
-      "label": "Başlangıç selamlaması"
+      "label": "Başlangıç selamlaması",
+      "webDescription": "Sekme oturumu başına bir kez gösterilir; sayfayı yenilemek tekrar göstermez."
     },
     "importExport": {
       "backup": "Uzantı ayarlarını yedekle",
@@ -367,7 +373,8 @@
         "no": "Hayır",
         "title": "Dosyadan içe aktarmak istediğinizden emin misiniz?",
         "yes": "Evet"
-      }
+      },
+      "backupWeb": "Ayarları ve yerel verileri yedekle"
     },
     "language": "Dil",
     "purge": {
@@ -382,7 +389,10 @@
           "message": "Bu işlem uzantı ayarlarını, göz ardı edilen en çok ziyaret edilen siteleri, sabitlenmiş veya favorilere eklenmiş siteleri, seçilen arka plan resimlerini veya videolarını vb. sıfırlayacaktır.",
           "purging": "Uzantı verileri temizleniyor...",
           "syncQuestion": "Eşitleme açık. Bu sıfırlama nasıl işlenmeli?",
-          "title": "Bu uzantının tüm verilerini temizlemek istediğinizden emin misiniz?"
+          "title": "Bu uzantının tüm verilerini temizlemek istediğinizden emin misiniz?",
+          "webTitle": "Tüm yerel verileri temizlemek istediğinizden emin misiniz?",
+          "webMessage": "Bu işlem tüm yerel ayarları, hızlı bağlantıları, notları, özel arama motorlarını ve eklenen yerel duvar kağıtlarını sıfırlar; aynı kökendeki diğer uygulamaların verilerini etkilemez.",
+          "webPurging": "Yerel veriler temizleniyor..."
         },
         "icon": {
           "message": "Bu işlem, önbelleğe alınmış tüm site simgelerini silecektir.",
@@ -401,7 +411,8 @@
         "title": "Veriler temizlenemiyor"
       },
       "icon": "Simge önbelleğini temizle",
-      "wallpaper": "Duvar kağıdı önbelleğini temizle"
+      "wallpaper": "Duvar kağıdı önbelleğini temizle",
+      "webData": "Yerel verileri temizle"
     },
     "syncRetirement": {
       "acknowledge": "Tamam",
@@ -548,6 +559,7 @@
       "quick-links": "Hızlı bağlantılar",
       "remote": "Arama motoru önerileri",
       "search-history": "Uzantı arama geçmişi",
+      "searchHistoryWeb": "Arama geçmişi",
       "top-sites": "En çok ziyaret edilen siteler",
       "url": "URL algılama"
     },

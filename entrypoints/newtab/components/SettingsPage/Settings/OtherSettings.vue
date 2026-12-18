@@ -5,23 +5,28 @@ import DeleteForeverOutlined from '~icons/ic/outline-delete-forever'
 import DownloadRound from '~icons/ic/round-download'
 import FileUploadRound from '~icons/ic/round-file-upload'
 
-import { browser } from 'wxt/browser'
+import { hasAllHostPermission } from '@platform/features'
+import {
+  disconnectPlatformSync,
+  getPlatformSyncState,
+  notifySyncDataChanged,
+} from '@platform/sync'
 
 import { downloadBlob } from '@/shared/download'
+import { BgType } from '@/shared/enums'
 import { clearFaviconCache } from '@/shared/media'
 import { NoteSaveError } from '@/shared/notes'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { clearExtensionData, reloadNewtabTabs } from '@/shared/settings/legacySettingsRecovery'
 import { idbClearMany } from '@/shared/storage/idb'
 import { clearWallpaperLibrary } from '@/shared/wallpaperLibrary'
-import { disconnectSyncConnection, getSyncState } from '@/shared/webdavSync/bridge'
 import {
   applyPreparedBrowserImport,
   createBrowserJsonBackup,
   prepareBrowserImport,
 } from '@/shared/webdavSync/browserBackup'
 import { DELETE_REMOTE_CONFIRMATION } from '@/shared/webdavSync/messages'
-import { sendSyncDataChanged } from '@/shared/webdavSync/notifications'
 
 import {
   PermissionContext,
@@ -29,6 +34,7 @@ import {
   usePermission,
 } from '@newtab/composables/usePermission'
 
+import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
@@ -37,17 +43,22 @@ import SettingsSection from './SettingsSection.vue'
 const { t, i18next } = useTranslation('settings')
 
 const settings = useSettingsStore()
+const isWeb = platformCapabilities.platform === 'web'
 const { checkAndRequestPermission } = usePermission()
 const faviconPermissionPending = ref(false)
 
 async function refreshFaviconPermission() {
   faviconPermissionPending.value =
-    settings.faviconCacheEnabled && !(await browser.permissions.contains({ origins: ['*://*/*'] }))
+    platformCapabilities.remoteFavicons &&
+    platformCapabilities.permissions &&
+    settings.faviconCacheEnabled &&
+    !(await hasAllHostPermission())
 }
 
 watch(() => settings.faviconCacheEnabled, refreshFaviconPermission, { immediate: true })
 
 const beforeFaviconCacheChange = async (): Promise<boolean> => {
+  if (!platformCapabilities.remoteFavicons) return false
   // 正在关闭 → 直接允许（不撤销 *://*/* 权限）
   if (settings.faviconCacheEnabled) return true
 
@@ -86,22 +97,32 @@ async function confirmAndRun(
 async function confirmClearExtensionData() {
   const includeSync = ref(false)
   const deleteDirectory = ref(false)
-  const syncState = await getSyncState().catch(() => null)
+  const syncState = platformCapabilities.webdavSync
+    ? await getPlatformSyncState().catch(() => null)
+    : null
   const resetMode = ref<'delete' | 'keep'>('keep')
   try {
     await ElMessageBox.confirm(
       () =>
         h('div', null, [
-          h('p', { style: 'margin: 0 0 12px' }, t('other.purge.confirm.data.message')),
           h(
-            ElCheckbox,
-            {
-              modelValue: includeSync.value,
-              'onUpdate:modelValue': (value: CheckboxValueType) =>
-                (includeSync.value = value === true),
-            },
-            () => t('other.purge.confirm.data.includeSync'),
+            'p',
+            { style: 'margin: 0 0 12px' },
+            t(isWeb ? 'other.purge.confirm.data.webMessage' : 'other.purge.confirm.data.message'),
           ),
+          ...(platformCapabilities.retiredCloudSync
+            ? [
+                h(
+                  ElCheckbox,
+                  {
+                    modelValue: includeSync.value,
+                    'onUpdate:modelValue': (value: CheckboxValueType) =>
+                      (includeSync.value = value === true),
+                  },
+                  () => t('other.purge.confirm.data.includeSync'),
+                ),
+              ]
+            : []),
           ...(syncState?.configured
             ? [
                 h('p', { style: 'margin: 16px 0 8px' }, t('other.purge.confirm.data.syncQuestion')),
@@ -112,7 +133,7 @@ async function confirmClearExtensionData() {
               ]
             : []),
         ]),
-      t('other.purge.confirm.data.title'),
+      t(isWeb ? 'other.purge.confirm.data.webTitle' : 'other.purge.confirm.data.title'),
       {
         confirmButtonText: t('newtab:common.confirm'),
         cancelButtonText: t('newtab:common.no'),
@@ -185,6 +206,7 @@ async function confirmClearWallpaperData() {
 }
 
 async function confirmClearIconCache() {
+  if (!platformCapabilities.remoteFavicons) return
   await confirmAndRun(
     t('other.purge.confirm.icon.message'),
     t('other.purge.confirm.icon.title'),
@@ -231,7 +253,12 @@ async function runClearAndReload(text: string, task: () => Promise<void>) {
 
 async function clearWallpaperData() {
   const resetSettings = () => {
-    settings.background.bgType = defaultSettings.background.bgType
+    if (platformCapabilities.bingWallpaper) {
+      settings.background.bgType = defaultSettings.background.bgType
+    } else {
+      settings.background.bgType = BgType.Meadow
+      settings.background.dynamic.random = true
+    }
     settings.background.rotation = { ...defaultSettings.background.rotation }
     settings.background.bing = { ...defaultSettings.background.bing }
     settings.background.online = {
@@ -253,10 +280,14 @@ async function clearExtensionDataAndReload(
   resetMode: 'delete' | 'keep',
   deleteDirectory: boolean,
 ) {
-  await runClearAndReload(t('other.purge.confirm.data.purging'), async () => {
-    const state = await getSyncState().catch(() => null)
+  await runClearAndReload(
+    t(isWeb ? 'other.purge.confirm.data.webPurging' : 'other.purge.confirm.data.purging'),
+    async () => {
+    const state = platformCapabilities.webdavSync
+      ? await getPlatformSyncState().catch(() => null)
+      : null
     if (state?.configured) {
-      await disconnectSyncConnection(
+      await disconnectPlatformSync(
         resetMode === 'delete',
         resetMode === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
         deleteDirectory,
@@ -352,7 +383,7 @@ async function disconnectBeforeReplacement() {
     if (value !== DELETE_REMOTE_CONFIRMATION)
       throw new Error(t('other.importExport.syncMode.confirmMismatch'))
   }
-  await disconnectSyncConnection(
+  await disconnectPlatformSync(
     disposition.value === 'delete',
     disposition.value === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
     deleteDirectory.value,
@@ -373,17 +404,17 @@ async function handleFileChange(event: Event) {
   try {
     const prepared = await prepareBrowserImport(file)
     loading.close()
-    const state = await getSyncState()
-    const mode = await chooseImportMode(state.configured)
+    const state = platformCapabilities.webdavSync ? await getPlatformSyncState() : null
+    const mode = await chooseImportMode(Boolean(state?.configured))
     if (!mode) return
 
     applying = showLoading(t('other.importExport.importing'))
     if (mode === 'replace') {
-      if (state.configured) await disconnectBeforeReplacement()
+      if (state?.configured) await disconnectBeforeReplacement()
       await applyPreparedBrowserImport(prepared)
     } else {
       await applyPreparedBrowserImport(prepared, true)
-      sendSyncDataChanged()
+      notifySyncDataChanged()
     }
     ElMessage.success(t('other.importExport.importSuccess'))
     if (!(await reloadNewtabTabs())) location.reload()
@@ -469,7 +500,9 @@ function changeLanguage(lang: string) {
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.greeting.label') }}
-          <SettingsInfoTip :content="t('other.greeting.description')" />
+          <SettingsInfoTip
+            :content="t(isWeb ? 'other.greeting.webDescription' : 'other.greeting.description')"
+          />
           <SyncAvailabilityIcon catalog-key="settings" />
         </div>
         <el-switch v-model="settings.greetingEnabled" />
@@ -488,7 +521,7 @@ function changeLanguage(lang: string) {
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
         <div class="settings__label">
-          {{ t('other.importExport.backup') }}
+          {{ t(isWeb ? 'other.importExport.backupWeb' : 'other.importExport.backup') }}
         </div>
         <span class="button-group">
           <el-button type="primary" :icon="DownloadRound" @click="exportBackup">
@@ -511,10 +544,16 @@ function changeLanguage(lang: string) {
             pending-permission="favicon"
           />
         </div>
-        <el-switch
-          v-model="settings.faviconCacheEnabled"
-          :before-change="beforeFaviconCacheChange"
-        />
+        <FeatureUnavailableTrigger
+          feature="remoteFavicons"
+          :aria-label="t('other.faviconCache.label')"
+        >
+          <el-switch
+            v-model="settings.faviconCacheEnabled"
+            :disabled="!platformCapabilities.remoteFavicons"
+            :before-change="beforeFaviconCacheChange"
+          />
+        </FeatureUnavailableTrigger>
         <p class="settings__item-note">{{ t('other.faviconCache.description') }}</p>
       </div>
     </SettingsSection>
@@ -522,9 +561,16 @@ function changeLanguage(lang: string) {
     <SettingsSection section="danger" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
-        <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearIconCache">
-          {{ t('other.purge.btn') }}
-        </el-button>
+        <FeatureUnavailableTrigger feature="remoteFavicons">
+          <el-button
+            type="danger"
+            :icon="DeleteForeverOutlined"
+            :disabled="!platformCapabilities.remoteFavicons"
+            @click="confirmClearIconCache"
+          >
+            {{ t('other.purge.btn') }}
+          </el-button>
+        </FeatureUnavailableTrigger>
       </div>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('other.purge.wallpaper') }}</div>
@@ -533,7 +579,7 @@ function changeLanguage(lang: string) {
         </el-button>
       </div>
       <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t('other.purge.data') }}</div>
+        <div class="settings__label">{{ t(isWeb ? 'other.purge.webData' : 'other.purge.data') }}</div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearExtensionData">
           {{ t('other.purge.btn') }}
         </el-button>

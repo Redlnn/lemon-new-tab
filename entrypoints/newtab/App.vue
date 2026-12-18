@@ -6,7 +6,7 @@ import { useTranslation } from 'i18next-vue'
 
 import { BgType } from '@/shared/enums'
 import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
-import { defaultSettings, useSettingsStore } from '@/shared/settings'
+import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
@@ -40,6 +40,7 @@ provide(APP_DIALOGS, dialogs)
 
 const elLocale = useElementLang()
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const { quickLinksReady, quickLinksSettled } = useQuickLinksBootstrap()
 const minimalMode = ref(false)
 const retirement = useRetiredCloudSync()
@@ -88,7 +89,7 @@ function handleBackgroundContextMenu() {
     settings.dock.launchpad.rightClickToOpen
   ) {
     DockRef.value?.toggleLaunchpad()
-  } else if (settings.bookmark.rightClickToOpen) {
+  } else if (effective.bookmarkRightClickToOpen.value) {
     dialogs.open('bookmark')
   }
 }
@@ -251,7 +252,7 @@ function toggleMinimalMode() {
           @contextmenu.stop
         />
         <dock v-if="settings.dock.enabled" ref="DockRef" :ready="quickLinksReady" />
-        <yi-yan v-if="settings.yiyan.enabled" @contextmenu.stop />
+        <yi-yan v-if="effective.yiyanEnabled.value" @contextmenu.stop />
       </div>
     </main>
     <background ref="BackgroundRef" :quick-links-ready="quickLinksSettled" />
@@ -263,15 +264,12 @@ function toggleMinimalMode() {
     >
       <settings-btn />
       <bookmark-btn
-        v-if="settings.bookmark.showBtn"
+        v-if="effective.bookmarkShowBtn.value"
         v-show="!minimalMode"
         @open-bookmark-sidebar="dialogs.open('bookmark')"
       />
       <refresh-bg-btn
-        v-if="
-          settings.background.bgType === BgType.Online ||
-          settings.background.bgType === BgType.Local
-        "
+        v-if="effective.bgType.value === BgType.Online || effective.bgType.value === BgType.Local"
         v-show="!minimalMode"
         @refresh-background="BackgroundRef?.refreshBackground"
       >
@@ -279,9 +277,7 @@ function toggleMinimalMode() {
       <download-bg-btn
         v-if="
           settings.background.showDownloadBtn &&
-          ([BgType.Bing, BgType.Online, BgType.Local] as BgType[]).includes(
-            settings.background.bgType,
-          )
+          ([BgType.Bing, BgType.Online, BgType.Local] as BgType[]).includes(effective.bgType.value)
         "
         v-show="!minimalMode"
       >

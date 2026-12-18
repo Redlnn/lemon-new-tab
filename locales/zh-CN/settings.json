@@ -178,7 +178,8 @@
       "title": "警告",
       "unknownSource": "使用未知来源的图片作为背景可能会使你的设备遭到攻击，是否继续？"
     },
-    "waterCaustics": "水面波光"
+    "waterCaustics": "水面波光",
+    "showDownloadBtnNoteWeb": "可下载当前显示的在线或本地壁纸"
   },
   "bookmark": {
     "defaultSort": "默认排序方式",
@@ -269,7 +270,11 @@
         "source": "来源与自定义内容"
       }
     },
-    "touchDeviceDisabledNote": "触控设备已禁用此项。"
+    "touchDeviceDisabledNote": "触控设备已禁用此项。",
+    "unavailable": {
+      "extensionLink": "扩展版",
+      "useExtension": "网页版暂不支持此功能，请使用{{extension}}"
+    }
   },
   "dock": {
     "actionBtnMovedToast": "已开启 Dock，功能按钮已移至{{position}}角",
@@ -337,7 +342,8 @@
     },
     "greeting": {
       "description": "每次启动浏览器后显示一次。",
-      "label": "启动问候"
+      "label": "启动问候",
+      "webDescription": "每个标签页会话显示一次，刷新页面不重复显示。"
     },
     "importExport": {
       "backup": "备份扩展设置",
@@ -367,7 +373,8 @@
         "no": "不要啊",
         "title": "你确定要从文件导入吗？",
         "yes": "继续"
-      }
+      },
+      "backupWeb": "备份设置与本地数据"
     },
     "language": "语言",
     "purge": {
@@ -382,7 +389,10 @@
           "message": "该操作将会重置扩展设置、已忽略的最常访问网站、收藏/置顶的网站、已选择的背景图片/视频等。",
           "purging": "正在清除扩展数据...",
           "syncQuestion": "同步已开启。如何处理这次重置？",
-          "title": "确定要清除所有数据吗？"
+          "title": "确定要清除所有数据吗？",
+          "webTitle": "确定要清除所有本地数据吗？",
+          "webMessage": "该操作将会重置所有本地设置、快速导航、便签、自定义搜索引擎及已添加的本地壁纸，不会影响同源其他应用的数据。",
+          "webPurging": "正在清除本地数据..."
         },
         "icon": {
           "message": "该操作将会删除所有已缓存的网站图标。",
@@ -401,7 +411,8 @@
         "title": "清除失败"
       },
       "icon": "清除图标缓存",
-      "wallpaper": "清除壁纸缓存"
+      "wallpaper": "清除壁纸缓存",
+      "webData": "清除本地数据"
     },
     "syncRetirement": {
       "acknowledge": "好的",
@@ -548,6 +559,7 @@
       "quick-links": "快捷链接",
       "remote": "搜索引擎建议",
       "search-history": "扩展搜索历史",
+      "searchHistoryWeb": "搜索历史",
       "top-sites": "常用网站",
       "url": "URL 识别"
     },

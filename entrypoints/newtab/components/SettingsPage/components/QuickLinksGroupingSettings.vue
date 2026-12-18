@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
+
+import FeatureUnavailableTrigger from './FeatureUnavailableTrigger.vue'
 
 const { t } = useTranslation('settings')
 const settings = useSettingsStore()
@@ -35,10 +38,16 @@ const { handleGroupingChange } = useQuickLinksGroupingChange()
       </div>
       <div v-if="settings.quickLinks.folderView" class="settings__item settings__item--horizontal">
         <span>{{ t('quickLinks.topSitesFolder') }}</span>
-        <el-switch
-          v-model="settings.quickLinks.topSitesFolder"
+        <FeatureUnavailableTrigger
+          feature="topSites"
           :aria-label="t('quickLinks.topSitesFolder')"
-        />
+        >
+          <el-switch
+            v-model="settings.quickLinks.topSitesFolder"
+            :disabled="!platformCapabilities.topSites"
+            :aria-label="t('quickLinks.topSitesFolder')"
+          />
+        </FeatureUnavailableTrigger>
       </div>
     </div>
   </div>

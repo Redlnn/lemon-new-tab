@@ -2,6 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CloudOffRound from '~icons/ic/round-cloud-off'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import {
   getSyncAvailability,
   type SyncCatalogKey,
@@ -18,16 +19,19 @@ const props = defineProps<{
 }>()
 
 const { t } = useTranslation('settings')
-const syncState = useWebDavSyncState()
+const enabled = platformCapabilities.webdavSync
+const syncState = enabled ? useWebDavSyncState() : null
 const availability = computed(() =>
-  getSyncAvailability(props.catalogKey, {
-    scope: syncState.value.scope,
-    pendingPermissions: props.pendingPermission ? new Set([props.pendingPermission]) : undefined,
-    wallpapers:
-      props.wallpaper && props.wallpaperVariant
-        ? { [props.wallpaperVariant]: props.wallpaper }
-        : undefined,
-  }),
+  syncState
+    ? getSyncAvailability(props.catalogKey, {
+        scope: syncState.value.scope,
+        pendingPermissions: props.pendingPermission ? new Set([props.pendingPermission]) : undefined,
+        wallpapers:
+          props.wallpaper && props.wallpaperVariant
+            ? { [props.wallpaperVariant]: props.wallpaper }
+            : undefined,
+      })
+    : { state: 'included' as const },
 )
 const label = computed(() =>
   availability.value.state === 'included' ? '' : t(availability.value.reasonKey),

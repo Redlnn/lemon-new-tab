@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { DragOverlay } from '@dnd-kit/vue'
 
-import { getFaviconURL } from '@/shared/media'
+import { getFaviconURL, resolveDisplayImageUrl } from '@/shared/media'
 import type { QuickLinkGroup } from '@/shared/quickLinks'
 
 import type { QuickLinkDndData } from '../composables/useQuickLinkDnd'
@@ -21,7 +21,7 @@ const folder = computed(() =>
 
 const iconUrl = computed(() => {
   if (props.data?.kind !== 'quick-link') return ''
-  return props.data.favicon || getFaviconURL(props.data.url).value
+  return resolveDisplayImageUrl(props.data.favicon) || getFaviconURL(props.data.url).value
 })
 </script>
 

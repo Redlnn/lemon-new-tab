@@ -11,10 +11,26 @@ import CloudSyncRound from '~icons/ic/round-cloud-sync'
 import DashboardOutlined from '~icons/ic/round-dashboard'
 import FormatQuoteRound from '~icons/ic/round-format-quote'
 
+import { platformAsyncComponents } from '@platform/asyncComponents'
+
+import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+
 import ThemeSettings from '../Settings/ThemeSettings.vue'
 
-function page(icon: Component, titleKey: string, view: Component) {
-  return { icon, titleKey, view }
+interface SettingsPageDefinition {
+  icon: Component
+  titleKey: string
+  view: Component | null
+  feature?: PlatformFeatureKey
+}
+
+function page(
+  icon: Component,
+  titleKey: string,
+  view: Component | null,
+  feature?: PlatformFeatureKey,
+): SettingsPageDefinition {
+  return { icon, titleKey, view, feature }
 }
 
 export const SETTINGS_PAGES = {
@@ -52,13 +68,10 @@ export const SETTINGS_PAGES = {
   bookmarkSidebar: page(
     BookmarkBorderRound,
     'bookmark.title',
-    defineAsyncComponent(() => import('../Settings/BookmarkSidebarSettings.vue')),
+    platformAsyncComponents.bookmarkSidebarSettings,
+    'bookmarks',
   ),
-  yiyan: page(
-    FormatQuoteRound,
-    'yiyan.title',
-    defineAsyncComponent(() => import('../Settings/YiyanSettings.vue')),
-  ),
+  yiyan: page(FormatQuoteRound, 'yiyan.title', platformAsyncComponents.yiyanSettings, 'yiyan'),
   performance: page(
     ApiRound,
     'perf.title',
@@ -67,7 +80,8 @@ export const SETTINGS_PAGES = {
   webdavSync: page(
     CloudSyncRound,
     'webdavSync.title',
-    defineAsyncComponent(() => import('../Settings/WebDavSyncSettings.vue')),
+    platformAsyncComponents.webdavSyncSettings,
+    'webdavSync',
   ),
   other: page(
     ControlOutlined,
@@ -76,4 +90,16 @@ export const SETTINGS_PAGES = {
   ),
 }
 
-export type SettingsRoute = keyof typeof SETTINGS_PAGES | 'menu'
+export type SettingsPageKey = keyof typeof SETTINGS_PAGES
+export type SettingsRoute = SettingsPageKey | 'menu'
+
+export function isSettingsPageDisabled(route: SettingsRoute): boolean {
+  if (route === 'menu') return false
+  const def = SETTINGS_PAGES[route]
+  return Boolean((def.feature && !isFeatureAvailable(def.feature)) || !def.view)
+}
+
+export function getSettingsPageFeature(route: SettingsRoute): PlatformFeatureKey | undefined {
+  if (route === 'menu') return undefined
+  return SETTINGS_PAGES[route].feature
+}

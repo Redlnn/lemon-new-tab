@@ -27,7 +27,7 @@ import {
   type QuickLinkGroup,
 } from '@/shared/quickLinks'
 import { folderKey } from '@/shared/quickLinks/folderViewOrder'
-import { useSettingsStore } from '@/shared/settings'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 import { toggleDocumentClass } from '@/shared/theme'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -98,6 +98,7 @@ type GroupView = {
 const { t } = useTranslation()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 
 const quickLinksBlurEnabled = computed(
   () =>
@@ -127,7 +128,7 @@ watch(model, (visible) => {
   }
 })
 const quickLinks = computed(() => quickLinksStore.items)
-const topSites = useQuickLinkTopSites(() => settings.dock.launchpad.topSites)
+const topSites = useQuickLinkTopSites(() => effective.launchpadTopSites.value)
 const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const { isComposing: isImeComposing } = useImeAwareDialog()
@@ -237,7 +238,7 @@ const currentFlatContainerInsertIndex = computed(() => {
 async function refresh() {
   await quickLinksStore.init()
 
-  if (settings.dock.launchpad.topSites) {
+  if (effective.launchpadTopSites.value) {
     await getTopSites()
   }
 }
@@ -355,7 +356,7 @@ watch(pageCount, (count) => {
 })
 
 watch(
-  () => settings.dock.launchpad.topSites,
+  () => effective.launchpadTopSites.value,
   (enabled) => {
     if (enabled) {
       void getTopSites(true)
@@ -882,7 +883,7 @@ onBeforeUnmount(() => {
                     <section
                       v-if="
                         (!folderView || folder === topSitesGroupId) &&
-                        settings.dock.launchpad.topSites &&
+                        effective.launchpadTopSites.value &&
                         filteredTopSitesItems.length > 0
                       "
                       class="launchpad-group"
@@ -971,7 +972,7 @@ onBeforeUnmount(() => {
                     <launchpad-link
                       :item="item"
                       :open-in-new-tab="settings.quickLinks.openInNewTab"
-                      :show-pin="settings.dock.launchpad.topSites"
+                      :show-pin="effective.launchpadTopSites.value"
                       :editing="batchEditing"
                       @edit="editBatchLink"
                       @remove="removeBatchLink"
@@ -1036,7 +1037,7 @@ onBeforeUnmount(() => {
                     <launchpad-link
                       :item="item"
                       :open-in-new-tab="settings.quickLinks.openInNewTab"
-                      :show-pin="item.isPinned && settings.dock.launchpad.topSites"
+                      :show-pin="item.isPinned && effective.launchpadTopSites.value"
                       :editing="batchEditing"
                       @edit="editBatchLink"
                       @remove="removeBatchLink"

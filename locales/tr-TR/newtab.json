@@ -52,7 +52,8 @@
       "bak": "Önceki ayarlar sürümünün bir yedeğini indirmek için aşağıdaki düğmeye de tıklayabilirsiniz (bu yedek mevcut sürüme aktarılamaz).",
       "btn": "Temizle ve Yenile",
       "msg": "Üzgünüz, ancak desteklenmeyen eski bir ayarlar sürümü tespit edildi. Uzantının düzgün çalışmasını sağlamak için lütfen uzantı verilerini temizleyin ve yenileyin.",
-      "title": "Desteklenmeyen Ayarlar Sürümü"
+      "title": "Desteklenmeyen Ayarlar Sürümü",
+      "webMsg": "Üzgünüz, desteklenmeyen eski bir ayar sürümü algılandı. Sayfanın düzgün çalışması için yerel verileri temizleyip yenileyin."
     }
   },
   "builtinApps": {
@@ -134,10 +135,12 @@
     "toggleSource": "Kaynak düzenleyiciyi değiştir",
     "unpin": "Sabitlemeyi kaldır",
     "unsaved": "Ayrılmadan önce değişiklikler kaydedilsin mi?",
-    "untitled": "Başlıksız not"
+    "untitled": "Başlıksız not",
+    "remoteImagePlaceholder": "Web sürümünde uzak görseller yüklenmez"
   },
   "menu": {
     "about": "Hakkında",
+    "aboutWeb": "Hakkında",
     "backgroundPreference": "Arka Plan Tercihi",
     "help": "Yardım / Geri Bildirim",
     "searchEnginePreference": "Arama Motoru Tercihi",
@@ -249,7 +252,8 @@
     },
     "welcome": {
       "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
-      "title": "Lemon New Tab'e Hoş Geldiniz"
+      "title": "Lemon New Tab'e Hoş Geldiniz",
+      "webMessage": "Lemon New Tab Web sürümüne hoş geldiniz! Başlangıç sayfanızı ayarlardan (sağ alt köşe) özelleştirin."
     }
   },
   "quickLinks": {
@@ -269,7 +273,8 @@
       "extensionIconTip": "Geçerli sayfayı Hızlı Bağlantılara eklemek için tarayıcı uzantıları menüsündeki simgeye de tıklayabilirsiniz.",
       "invalidUrlError": "Geçersiz URL. Lütfen yeni bir tane girin",
       "nameRequiredError": "Ad boş olamaz",
-      "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün."
+      "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün.",
+      "uploadFaviconAlertWeb": "Özel simge görseli yüklemek için tıklayın; yerleşik veya varsayılan simgeye dönmek için \"Varsayılan\" seçeneğine geçin"
     },
     "addLink": "Bağlantı Ekle",
     "bookmark": {
@@ -316,7 +321,10 @@
     "pinnedByDrag": "Hızlı Bağlantılara sabitlendi.",
     "remove": "Kaldır",
     "removeMessage": "Bağlantı kaldırıldı.",
-    "fetchingFavicon": "Arka planda simge alınıyor..."
+    "fetchingFavicon": "Arka planda simge alınıyor...",
+    "defaultShort": "Varsayılan",
+    "defaultIcon": "Varsayılan simge",
+    "defaultHint": "Özel simgeyi temizler ve yerel olarak yerleşik simge, baş harf veya varsayılan simge kullanır"
   },
   "search": {
     "browserHistory": "Ziyaretler",
@@ -357,5 +365,9 @@
   "title": "Yeni Sekme",
   "yiyan": {
     "copied": "Panoya kopyalandı"
-  }
+  },
+  "app": {
+    "name": "Lemon New Tab"
+  },
+  "sponsorWeb": "Lemon New Tab projesini kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub üzerinde ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!"
 }

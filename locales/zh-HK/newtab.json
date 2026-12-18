@@ -52,7 +52,8 @@
       "bak": "你亦可點擊下方按鈕以下載舊版本的設定備份（無法匯入至目前版本）。",
       "btn": "清除並重新整理",
       "msg": "很抱歉，偵測到不支援的舊版設定。為確保擴充功能能正常運作，請清除擴充功能資料並重新整理。",
-      "title": "不支援的設定版本"
+      "title": "不支援的設定版本",
+      "webMsg": "非常抱歉，偵測到不支援的歷史設定版本。為確保頁面正常運作，請清除本機資料並重新整理。"
     }
   },
   "builtinApps": {
@@ -134,10 +135,12 @@
     "toggleSource": "切換原始碼編輯",
     "unpin": "取消置頂",
     "unsaved": "離開前儲存修改嗎？",
-    "untitled": "無標題便簽"
+    "untitled": "無標題便簽",
+    "remoteImagePlaceholder": "網頁版暫不載入遠端圖片"
   },
   "menu": {
     "about": "關於",
+    "aboutWeb": "關於",
     "backgroundPreference": "背景偏好設定",
     "help": "幫助與意見反饋",
     "searchEnginePreference": "搜尋引擎偏好",
@@ -249,7 +252,8 @@
     },
     "welcome": {
       "message": "感謝安裝檸檬起始頁！你可以在右下角的設定中自訂你的新分頁。",
-      "title": "歡迎使用檸檬起始頁"
+      "title": "歡迎使用檸檬起始頁",
+      "webMessage": "歡迎使用檸檬起始頁網頁版！你可以在右下角的設定中自訂你的起始頁。"
     }
   },
   "quickLinks": {
@@ -269,7 +273,8 @@
       "extensionIconTip": "你亦可以透過點擊瀏覽器擴充功能選單中的圖示，將目前頁面加入快速連結。",
       "invalidUrlError": "網址無效，請重新輸入",
       "nameRequiredError": "名稱不能為空~",
-      "uploadFaviconAlert": "如未上載圖示，建議開啟「設定 - 其他 - 圖示快取」以自動取得圖示"
+      "uploadFaviconAlert": "如未上載圖示，建議開啟「設定 - 其他 - 圖示快取」以自動取得圖示",
+      "uploadFaviconAlertWeb": "點擊上傳自訂圖示圖片；如需使用內建或預設圖示，請切換到「預設」"
     },
     "addLink": "新增連結",
     "bookmark": {
@@ -316,7 +321,10 @@
     "pinnedByDrag": "已釘選至快速連結",
     "remove": "移除",
     "removeMessage": "已移除此連結",
-    "fetchingFavicon": "正在背景取得圖示..."
+    "fetchingFavicon": "正在背景取得圖示...",
+    "defaultShort": "預設圖示",
+    "defaultIcon": "使用預設圖示",
+    "defaultHint": "清除自訂圖示，優先使用內置圖示、標題首字或預設圖示"
   },
   "search": {
     "browserHistory": "瀏覽",
@@ -357,5 +365,9 @@
   "title": "新分頁",
   "yiyan": {
     "copied": "已複製至剪貼簿"
-  }
+  },
+  "app": {
+    "name": "檸檬起始頁"
+  },
+  "sponsorWeb": "檸檬起始頁是我利用工餘時間開發的小工具，好開心可以幫到你！如果你喜歡的話，不妨給個 Star ⭐ 支持一下，這對我意義重大。如有任何想法或建議，都歡迎透過電郵聯絡我：lemon@redlnn.top。多謝你的支持與信任！"
 }

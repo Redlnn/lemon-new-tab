@@ -171,6 +171,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
       <SettingsNumberSlider
         v-model="settings.yiyan.borderRadius"
         :max="40"
+        unavailable-feature="yiyan"
         :label="`${t('yiyan.borderRadius')} (px)`"
       />
       <SettingsNumberSlider

@@ -178,7 +178,8 @@
       "title": "警告",
       "unknownSource": "信頼できない提供元の画像を背景に使用すると、セキュリティ上のリスクが生じる場合があります。続行しますか？"
     },
-    "waterCaustics": "水面の光のゆらぎ"
+    "waterCaustics": "水面の光のゆらぎ",
+    "showDownloadBtnNoteWeb": "表示中のオンライン・ローカル壁紙をダウンロードできます"
   },
   "bookmark": {
     "defaultSort": "デフォルトの並び順",
@@ -269,7 +270,11 @@
         "source": "提供元とカスタム内容"
       }
     },
-    "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。"
+    "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。",
+    "unavailable": {
+      "extensionLink": "拡張機能版",
+      "useExtension": "この機能は Web 版では利用できません。{{extension}}をご利用ください"
+    }
   },
   "dock": {
     "actionBtnMovedToast": "Dock を有効にしたため、操作ボタンを{{position}}に移動しました",
@@ -337,7 +342,8 @@
     },
     "greeting": {
       "description": "ブラウザ起動ごとに 1 回表示されます。",
-      "label": "起動時のあいさつ"
+      "label": "起動時のあいさつ",
+      "webDescription": "タブセッションごとに1回表示され、再読み込みでは再表示されません。"
     },
     "importExport": {
       "backup": "拡張機能の設定をバックアップ",
@@ -367,7 +373,8 @@
         "no": "やめる",
         "title": "ファイルからインポートしてもよろしいですか？",
         "yes": "続行"
-      }
+      },
+      "backupWeb": "設定とローカルデータをバックアップ"
     },
     "language": "言語",
     "purge": {
@@ -382,7 +389,10 @@
           "message": "拡張機能の設定、非表示にしたサイト、ピン留めしたリンク、選択した背景画像・動画などがすべてリセットされます。",
           "purging": "拡張機能データを消去中...",
           "syncQuestion": "同期が有効です。このリセットをどう処理しますか？",
-          "title": "すべてのデータを消去してもよろしいですか？"
+          "title": "すべてのデータを消去してもよろしいですか？",
+          "webTitle": "すべてのローカルデータを消去してもよろしいですか？",
+          "webMessage": "ローカル設定、クイックリンク、メモ、カスタム検索エンジン、追加したローカル壁紙をすべてリセットします。同一オリジンの他アプリのデータには影響しません。",
+          "webPurging": "ローカルデータを消去しています..."
         },
         "icon": {
           "message": "キャッシュされているサイトアイコンをすべて削除します。",
@@ -401,7 +411,8 @@
         "title": "データを消去できませんでした"
       },
       "icon": "アイコンキャッシュを消去",
-      "wallpaper": "壁紙キャッシュを消去"
+      "wallpaper": "壁紙キャッシュを消去",
+      "webData": "ローカルデータを消去"
     },
     "syncRetirement": {
       "acknowledge": "OK",
@@ -548,6 +559,7 @@
       "quick-links": "クイックリンク",
       "remote": "検索エンジンの候補",
       "search-history": "拡張機能の検索履歴",
+      "searchHistoryWeb": "検索履歴",
       "top-sites": "よくアクセスするサイト",
       "url": "URL 判定"
     },

@@ -1,4 +1,4 @@
-import type { SettingsRoute } from './SettingsAsyncViews'
+import { isSettingsPageDisabled, type SettingsRoute } from './SettingsAsyncViews'
 
 interface RouteState {
   current: SettingsRoute
@@ -20,6 +20,7 @@ export function useSettingsRouter() {
   const isForward = computed(() => state.value.isForward)
 
   const push = (route: SettingsRoute) => {
+    if (isSettingsPageDisabled(route)) return
     if (state.value.current !== route) {
       state.value.history.push(state.value.current)
       state.value.current = route
@@ -36,7 +37,7 @@ export function useSettingsRouter() {
   }
 
   const reset = (initialRoute: SettingsRoute = 'theme') => {
-    state.value.current = initialRoute
+    state.value.current = isSettingsPageDisabled(initialRoute) ? 'theme' : initialRoute
     state.value.history = []
   }
 

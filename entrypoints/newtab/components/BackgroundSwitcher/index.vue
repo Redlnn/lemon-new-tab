@@ -15,7 +15,13 @@ import MotionIcon from '~icons/ic/round-motion-photos-on'
 
 import { BgType, isDynamicBgType, MeadowCharacter, type DynamicBgType } from '@/shared/enums'
 import { jsonEquals, sha256Hex } from '@/shared/json'
-import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
+import { platformCapabilities } from '@/shared/platform/capabilities'
+import {
+  defaultSettings,
+  useEffectiveSettings,
+  useSettingsStore,
+  type BingWallpaperResolution,
+} from '@/shared/settings'
 import {
   BEACH_WATER_TRANSPARENCY_RANGE,
   OCEAN_GLINT_DENSITY_RANGE,
@@ -34,6 +40,7 @@ import {
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { isDark } from '@newtab/shared/colorMode'
+import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import { readWallpaperMetadata } from '@newtab/shared/wallpaper/thumbnail'
@@ -61,6 +68,7 @@ const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const { isComposing } = useImeAwareDialog()
 const { t } = useTranslation('settings')
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const dynamicSelection = useDynamicSelection()
 const effectiveDynamicType = dynamicSelection.current
 const dynamicActive = computed(() => isDynamicBgType(effectiveDynamicType.value))
@@ -181,22 +189,40 @@ const defaultVariant = (): WallpaperVariant =>
   isDark.value && local.library.dark.items.length ? 'dark' : 'light'
 const variant = ref<WallpaperVariant>(defaultVariant())
 type Source = 'bing' | 'local' | 'online' | 'solid' | 'dynamic'
-const source = ref<Source>('bing')
+const source = ref<Source>(platformCapabilities.bingWallpaper ? 'bing' : 'dynamic')
 const sources = [
-  { key: 'bing', icon: AutoAwesome, label: 'background.dailyRecommendation' },
-  { key: 'local', icon: AddImageIcon, label: 'background.localMedia' },
-  { key: 'online', icon: PublicIcon, label: 'background.type.online' },
-  { key: 'solid', icon: PaletteIcon, label: 'background.library.solid' },
-  { key: 'dynamic', icon: MotionIcon, label: 'background.dynamic' },
+  {
+    key: 'bing',
+    icon: AutoAwesome,
+    label: 'background.dailyRecommendation',
+    disabled: !platformCapabilities.bingWallpaper,
+  },
+  { key: 'local', icon: AddImageIcon, label: 'background.localMedia', disabled: false },
+  {
+    key: 'online',
+    icon: PublicIcon,
+    label: 'background.type.online',
+    disabled: !platformCapabilities.onlineWallpaper,
+  },
+  { key: 'solid', icon: PaletteIcon, label: 'background.library.solid', disabled: false },
+  { key: 'dynamic', icon: MotionIcon, label: 'background.dynamic', disabled: false },
 ] as const
 function selectSource(value: Source) {
+  if (value === 'bing' && !platformCapabilities.bingWallpaper) {
+    notifyFeatureUnavailable('bingWallpaper')
+    return
+  }
+  if (value === 'online' && !platformCapabilities.onlineWallpaper) {
+    notifyFeatureUnavailable('onlineWallpaper')
+    return
+  }
   source.value = value
   if (value === 'bing') useBing()
   else if (value === 'local') setBgType(BgType.Local, 'local wallpaper')
   else if (value === 'solid') solid()
 }
 function currentSource(): Source {
-  const type = settings.background.bgType
+  const type = effective.bgType.value
   if (isDynamicBgType(type)) return 'dynamic'
   if (type === BgType.Local) return 'local'
   if (type === BgType.Online) return 'online'
@@ -275,7 +301,9 @@ watch(
     await local.init()
     if (!opened.value) return
     variant.value = defaultVariant()
-    void bingWallpaperURLGetter.init().catch(console.error)
+    if (platformCapabilities.bingWallpaper) {
+      void bingWallpaperURLGetter.init().catch(console.error)
+    }
   },
   { immediate: true },
 )
@@ -493,6 +521,7 @@ async function resolution(value: BingWallpaperResolution) {
   }
 }
 function useBing() {
+  if (!platformCapabilities.bingWallpaper) return
   setBgType(BgType.Bing, 'Bing wallpaper')
 }
 function open(url: string) {
@@ -529,7 +558,8 @@ function open(url: string) {
             :key="item.key"
             type="button"
             class="bg-switcher-source"
-            :class="{ active: source === item.key }"
+            :class="{ active: source === item.key, 'is-disabled': item.disabled }"
+            :aria-disabled="item.disabled || undefined"
             :aria-pressed="source === item.key"
             @click="selectSource(item.key)"
           >
@@ -539,7 +569,7 @@ function open(url: string) {
         </div>
       </section>
       <section class="bg-switcher-section">
-        <template v-if="source === 'bing'">
+        <template v-if="source === 'bing' && platformCapabilities.bingWallpaper">
           <div class="bg-switcher-today">
             <button
               class="bg-switcher-bing-preview"
@@ -982,7 +1012,7 @@ function open(url: string) {
             </template>
           </div>
         </template>
-        <div v-if="source === 'online'" class="bg-switcher-online">
+        <div v-if="source === 'online' && platformCapabilities.onlineWallpaper" class="bg-switcher-online">
           <div class="bg-switcher-online-input">
             <el-input
               v-model="tempOnlineUrl"

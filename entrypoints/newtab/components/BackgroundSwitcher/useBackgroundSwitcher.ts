@@ -1,6 +1,8 @@
 import i18next from 'i18next'
 
 import { BgType } from '@/shared/enums'
+import { MANIFEST_VERSION } from '@/shared/env'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import {
@@ -30,7 +32,7 @@ export default function useBackgroundSwitcher() {
       return
     }
 
-    if (import.meta.env.MANIFEST_VERSION === 2) {
+    if (!platformCapabilities.permissions || MANIFEST_VERSION === 2) {
       settings.background.online.cache.enabled = true
       return
     }
@@ -75,7 +77,7 @@ export default function useBackgroundSwitcher() {
   }
 
   const changeOnlineBg = async () => {
-    if (isShowingPermissionDialog) return
+    if (!platformCapabilities.onlineWallpaper || isShowingPermissionDialog) return
     const _url = tempOnlineUrl.value.trim()
     if (!_url) {
       settings.background.bgType = BgType.None
@@ -114,9 +116,10 @@ export default function useBackgroundSwitcher() {
         }
       }
 
-      // MV2的Firefox不需要检查权限。MV3及莫奈取色需要检查权限。
+      // 网页版无扩展主机权限模型；MV2 Firefox 非莫奈场景无需申请权限；MV3 及莫奈取色需检查扩展权限。
       if (
-        (import.meta.env.MANIFEST_VERSION === 2 && !settings.theme.monetColor) ||
+        !platformCapabilities.permissions ||
+        (MANIFEST_VERSION === 2 && !settings.theme.monetColor) ||
         (await handlePermissions(_url, hostname))
       ) {
         await clearAllOnlineWallpaperCache()

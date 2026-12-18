@@ -1,16 +1,24 @@
 <script setup lang="ts">
+import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+
+import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 
-defineProps<{
+const props = defineProps<{
   label: string
   disabled?: boolean
   disabledTip?: string
+  unavailableFeature?: PlatformFeatureKey
   tip?: string
   ariaLabel?: string
   note?: string
 }>()
 const model = defineModel<boolean>({ required: true })
 const emit = defineEmits<{ change: [value: string | number | boolean] }>()
+
+const isFeatureUnavailable = computed(() =>
+  Boolean(props.unavailableFeature && !isFeatureAvailable(props.unavailableFeature)),
+)
 </script>
 
 <template>
@@ -19,8 +27,15 @@ const emit = defineEmits<{ change: [value: string | number | boolean] }>()
       {{ label }}
       <SettingsInfoTip v-if="tip" :content="tip" />
     </div>
+    <FeatureUnavailableTrigger
+      v-if="isFeatureUnavailable"
+      :feature="unavailableFeature"
+      :aria-label="ariaLabel ?? label"
+    >
+      <el-switch v-model="model" disabled :aria-label="ariaLabel" />
+    </FeatureUnavailableTrigger>
     <el-tooltip
-      v-if="disabledTip"
+      v-else-if="disabledTip"
       :content="disabledTip"
       :disabled="!disabled"
       placement="top"

@@ -3,18 +3,20 @@ import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import RestoreRound from '~icons/ic/round-restore'
 
+import { platformCapabilities, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 import {
   SEARCH_SUGGESTION_PROVIDER_IDS,
   normalizeSuggestionProviders,
   suggestionProviderNameKey,
   type SearchSuggestionProviderId,
 } from '@/shared/searchSuggestionProviders'
-import { useSettingsStore } from '@/shared/settings'
+import { isSuggestionProviderAvailable, useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useBrowserHistoryPermission } from '@newtab/composables/useBrowserHistoryPermission'
 import { BUILT_IN_SEARCH_ENGINE_KEYS, searchSuggestAPIs } from '@newtab/shared/search'
 
+import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
@@ -60,7 +62,18 @@ async function authorizeHistory() {
   }
 }
 
+function getProviderFeature(id: SearchSuggestionProviderId): PlatformFeatureKey | undefined {
+  if (id === 'browser-history') return 'browserHistory'
+  if (id === 'top-sites') return 'topSites'
+  if (id === 'remote') return 'remoteSearchSuggestions'
+  return undefined
+}
+
 async function changeProvider(id: SearchSuggestionProviderId, checked: boolean) {
+  if (!isSuggestionProviderAvailable(id)) {
+    providerSelection[id] = settings.search.suggestionProviders.includes(id)
+    return
+  }
   if (id === 'browser-history' && checked && !(await authorizeHistory())) {
     providerSelection[id] = settings.search.suggestionProviders.includes(id)
     return
@@ -90,7 +103,13 @@ function restoreBuiltInSearchEngines() {
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="general" mobile-open>
-      <el-alert :title="t('search.tip')" type="info" show-icon :closable="false" />
+      <el-alert
+        v-if="platformCapabilities.platform !== 'web'"
+        :title="t('search.tip')"
+        type="info"
+        show-icon
+        :closable="false"
+      />
       <SettingsSwitch v-model="settings.search.enabled" :label="t('newtab:common.enable')" />
       <div v-if="settings.search.enabled" class="settings__item settings__item--horizontal">
         <div class="settings__label">
@@ -123,22 +142,37 @@ function restoreBuiltInSearchEngines() {
             role="group"
             :aria-label="t('search.suggestionProviders')"
           >
-            <el-checkbox
+            <FeatureUnavailableTrigger
               v-for="id in SEARCH_SUGGESTION_PROVIDER_IDS"
               :key="id"
-              v-model="providerSelection[id]"
-              :disabled="
-                !settings.search.suggestionsEnabled ||
-                (id === 'browser-history' && historyPermissionPending)
-              "
-              @change="changeProvider(id, $event === true)"
-              >{{ t(suggestionProviderNameKey(id)) }}</el-checkbox
+              :feature="getProviderFeature(id)"
             >
+              <el-checkbox
+                v-model="providerSelection[id]"
+                :disabled="
+                  !isSuggestionProviderAvailable(id) ||
+                  !settings.search.suggestionsEnabled ||
+                  (id === 'browser-history' && historyPermissionPending)
+                "
+                @change="changeProvider(id, $event === true)"
+                >{{
+                  t(
+                    platformCapabilities.platform === 'web' && id === 'search-history'
+                      ? 'search.providers.searchHistoryWeb'
+                      : suggestionProviderNameKey(id),
+                  )
+                }}</el-checkbox
+              >
+            </FeatureUnavailableTrigger>
           </div>
-          <div class="search-settings__hint">{{ t('search.historyPermissionDescription') }}</div>
+          <div v-if="platformCapabilities.browserHistory" class="search-settings__hint">
+            {{ t('search.historyPermissionDescription') }}
+          </div>
           <div
             v-if="
-              settings.search.suggestionProviders.includes('browser-history') && !historyGranted
+              platformCapabilities.browserHistory &&
+              settings.search.suggestionProviders.includes('browser-history') &&
+              !historyGranted
             "
             class="search-settings__permission"
           >
@@ -153,38 +187,50 @@ function restoreBuiltInSearchEngines() {
         </div>
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.browserHistoryLimit') }}</div>
-          <el-input-number
-            v-model="settings.search.browserHistoryLimit"
+          <FeatureUnavailableTrigger
+            feature="browserHistory"
             :aria-label="t('search.browserHistoryLimit')"
-            :min="1"
-            :max="5"
-            controls-position="right"
-            style="width: 80px"
-            :disabled="
-              !settings.search.suggestionsEnabled ||
-              !settings.search.suggestionProviders.includes('browser-history')
-            "
-          />
+          >
+            <el-input-number
+              v-model="settings.search.browserHistoryLimit"
+              :aria-label="t('search.browserHistoryLimit')"
+              :min="1"
+              :max="5"
+              controls-position="right"
+              style="width: 80px"
+              :disabled="
+                !platformCapabilities.browserHistory ||
+                !settings.search.suggestionsEnabled ||
+                !settings.search.suggestionProviders.includes('browser-history')
+              "
+            />
+          </FeatureUnavailableTrigger>
         </div>
         <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.searchSuggestionProvider') }}</div>
-          <el-select
-            v-model="settings.search.suggestionAPI"
-            :disabled="
-              !settings.search.suggestionsEnabled ||
-              !settings.search.suggestionProviders.includes('remote')
-            "
-            style="width: 100px"
-            fit-input-width
-            :show-arrow="false"
+          <FeatureUnavailableTrigger
+            feature="remoteSearchSuggestions"
+            :aria-label="t('search.searchSuggestionProvider')"
           >
-            <el-option
-              v-for="name in Object.keys(searchSuggestAPIs)"
-              :key="name"
-              :label="t(searchSuggestAPIs[name as keyof typeof searchSuggestAPIs].nameKey)"
-              :value="name"
-            />
-          </el-select>
+            <el-select
+              v-model="settings.search.suggestionAPI"
+              :disabled="
+                !platformCapabilities.remoteSearchSuggestions ||
+                !settings.search.suggestionsEnabled ||
+                !settings.search.suggestionProviders.includes('remote')
+              "
+              style="width: 100px"
+              fit-input-width
+              :show-arrow="false"
+            >
+              <el-option
+                v-for="name in Object.keys(searchSuggestAPIs)"
+                :key="name"
+                :label="t(searchSuggestAPIs[name as keyof typeof searchSuggestAPIs].nameKey)"
+                :value="name"
+              />
+            </el-select>
+          </FeatureUnavailableTrigger>
         </div>
       </SettingsSection>
 

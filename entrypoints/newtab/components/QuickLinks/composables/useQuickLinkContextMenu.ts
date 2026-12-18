@@ -1,8 +1,9 @@
 import { useTranslation } from 'i18next-vue'
 
-import { browser } from '#imports'
+import { createBrowserBookmark } from '@platform/features'
 
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { isSafeUrl } from '@/shared/url'
 
@@ -61,19 +62,17 @@ export function useQuickLinkContextMenu(options: {
   }
 
   const ctxCreateBookmark = async (): Promise<void> => {
-    if (!ctxItem.value || resolveBuiltInAppId(ctxItem.value)) return
+    if (!platformCapabilities.bookmarks || !ctxItem.value || resolveBuiltInAppId(ctxItem.value))
+      return
     const { url, title } = ctxItem.value
     if (!isSafeUrl(url)) return
-    const res = await browser.bookmarks.search({ url })
-    if (res.length !== 0) {
+    const result = await createBrowserBookmark(title, url)
+    if (result.status === 'unavailable') return
+    if (result.status === 'existing') {
       ElMessage.info(t('quickLinks.bookmark.existing'))
       return
     }
-    const created = await browser.bookmarks.create({ title, url })
-    if (!created.parentId) return
-    const nodes = await browser.bookmarks.get(created.parentId)
-    const folderTitle = nodes[0]?.title ?? null
-    ElMessage.success(t('quickLinks.bookmark.success', { folder: folderTitle }))
+    ElMessage.success(t('quickLinks.bookmark.success', { folder: result.folderTitle }))
   }
 
   const ctxUnpin = async (): Promise<void> => {

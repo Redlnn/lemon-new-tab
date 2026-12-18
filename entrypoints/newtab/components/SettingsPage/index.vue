@@ -9,6 +9,7 @@ import { useTranslation } from 'i18next-vue'
 import CloseRound from '~icons/ic/round-close'
 import KeyboardArrowLeftRound from '~icons/ic/round-keyboard-arrow-left'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
@@ -66,7 +67,7 @@ async function restoreScrollPositions() {
 
 async function handleClose() {
   rememberScrollPositions()
-  if (settings.yiyan.provider === 'custom') {
+  if (platformCapabilities.yiyan && settings.yiyan.provider === 'custom') {
     settings.yiyan.customLines = settings.yiyan.customLines
       .split('\n')
       .filter((line) => line.trim().length > 0)

@@ -1,16 +1,23 @@
 <script setup lang="ts">
+import { useTranslation } from 'i18next-vue'
 import Chrome from '~icons/fa7-brands/chrome'
 import Edge from '~icons/fa7-brands/edge'
 import Firefox from '~icons/fa7-brands/firefox-browser'
 import Github from '~icons/fa7-brands/github'
 
-import { browser } from 'wxt/browser'
+import { getAppName } from '@platform/runtime'
 
 import { version } from '@/package.json'
+
+import { platformCapabilities } from '@/shared/platform/capabilities'
 
 import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
+const { t } = useTranslation()
+const appName = computed(() =>
+  platformCapabilities.platform === 'web' ? t('app.name') : getAppName(),
+)
 const year = new Date().getFullYear()
 
 const opened = defineModel<boolean>({ required: true })
@@ -24,7 +31,7 @@ const opened = defineModel<boolean>({ required: true })
           <div class="ext-icon__container"></div>
         </a>
       </div>
-      <h1 class="ext-name">{{ browser.i18n.getMessage('extension_name') }}</h1>
+      <h1 class="ext-name">{{ appName }}</h1>
       <div class="ext-version">{{ version }}</div>
       <div class="copyright">
         ©&nbsp;{{ year }}&nbsp;

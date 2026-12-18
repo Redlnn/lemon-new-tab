@@ -11,9 +11,11 @@ import Star12Regular from '~icons/fluent/star-12-regular'
 import BlockRound from '~icons/ic/round-block'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
+import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
 import type { CtxQuickLinkItem } from '../composables/useQuickLinkContextMenu'
@@ -69,6 +71,13 @@ const {
   onMove: (item) => props.onMove?.(item),
 })
 const isBuiltInApp = computed(() => Boolean(ctxItem.value && resolveBuiltInAppId(ctxItem.value)))
+const bookmarksDisabled = !platformCapabilities.bookmarks
+
+function handleDisabledBookmarkClick() {
+  if (bookmarksDisabled) {
+    notifyFeatureUnavailable('bookmarks')
+  }
+}
 
 function open(
   event: MouseEvent | PointerEvent | TouchEvent,
@@ -137,6 +146,8 @@ defineExpose({ open, close })
         <el-dropdown-item
           v-if="ctxItem && !isBuiltInApp"
           :icon="Star12Regular"
+          :disabled="bookmarksDisabled"
+          @click.capture="handleDisabledBookmarkClick"
           @click="ctxCreateBookmark"
         >
           <span>{{ t('quickLinks.bookmark.add') }}</span>
