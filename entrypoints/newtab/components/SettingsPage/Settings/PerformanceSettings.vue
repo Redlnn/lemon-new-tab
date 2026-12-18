@@ -54,6 +54,16 @@ function handleDisabledEffectActivate(feature?: PlatformFeatureKey) {
   }
 }
 
+function handleDisabledEffectKeydown(
+  item: { disabled: boolean; feature?: PlatformFeatureKey },
+  event: KeyboardEvent,
+) {
+  if (!item.disabled || event.target !== event.currentTarget) return
+  if (event.key !== 'Enter' && event.key !== ' ') return
+  event.preventDefault()
+  handleDisabledEffectActivate(item.feature)
+}
+
 function formatBackdropBlur(value: number) {
   return `${value}px`
 }
@@ -216,9 +226,8 @@ const animationGroups = computed(() => [
           :tabindex="item.disabled ? 0 : undefined"
           :aria-disabled="item.disabled || undefined"
           :aria-label="item.disabled ? item.title : undefined"
-          @click="handleDisabledEffectActivate(item.feature)"
-          @keydown.enter.prevent="handleDisabledEffectActivate(item.feature)"
-          @keydown.space.prevent="handleDisabledEffectActivate(item.feature)"
+          @click="item.disabled && handleDisabledEffectActivate(item.feature)"
+          @keydown="handleDisabledEffectKeydown(item, $event)"
         >
           <div class="perf-effect-header">{{ item.title }}</div>
 

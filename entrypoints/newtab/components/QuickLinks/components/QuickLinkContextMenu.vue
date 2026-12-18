@@ -71,12 +71,13 @@ const {
   onMove: (item) => props.onMove?.(item),
 })
 const isBuiltInApp = computed(() => Boolean(ctxItem.value && resolveBuiltInAppId(ctxItem.value)))
-const bookmarksDisabled = !platformCapabilities.bookmarks
 
-function handleDisabledBookmarkClick() {
-  if (bookmarksDisabled) {
+function handleCreateBookmark() {
+  if (!platformCapabilities.bookmarks) {
     notifyFeatureUnavailable('bookmarks')
+    return
   }
+  void ctxCreateBookmark()
 }
 
 function open(
@@ -146,9 +147,8 @@ defineExpose({ open, close })
         <el-dropdown-item
           v-if="ctxItem && !isBuiltInApp"
           :icon="Star12Regular"
-          :disabled="bookmarksDisabled"
-          @click.capture="handleDisabledBookmarkClick"
-          @click="ctxCreateBookmark"
+          :class="{ 'is-disabled': !platformCapabilities.bookmarks }"
+          @click="handleCreateBookmark"
         >
           <span>{{ t('quickLinks.bookmark.add') }}</span>
         </el-dropdown-item>

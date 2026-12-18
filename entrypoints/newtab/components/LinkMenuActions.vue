@@ -16,26 +16,21 @@ const props = defineProps<{ url?: string; divideCopy?: boolean }>()
 const emit = defineEmits<{ openTab: [url: string] }>()
 const { t } = useTranslation()
 
-const newWindowDisabled = !platformCapabilities.openInNewWindow
-const incognitoDisabled = !platformCapabilities.openInIncognito
-
 function openWindow(incognito: boolean) {
+  if (incognito && !platformCapabilities.openInIncognito) {
+    notifyFeatureUnavailable('openInIncognito')
+    return
+  }
+  if (!incognito && !platformCapabilities.openInNewWindow) {
+    notifyFeatureUnavailable('openInNewWindow')
+    return
+  }
   const url = props.url
   if (!url || !isSafeUrl(url)) return
   if (incognito) {
-    if (incognitoDisabled) return
     return openUrlInIncognitoWindow(url)
   }
-  if (newWindowDisabled) return
   void openUrlInNewWindow(url)
-}
-
-function handleDisabledWindowClick(incognito: boolean) {
-  if (incognito && incognitoDisabled) {
-    notifyFeatureUnavailable('openInIncognito')
-  } else if (!incognito && newWindowDisabled) {
-    notifyFeatureUnavailable('openInNewWindow')
-  }
 }
 
 function copyLink() {
@@ -49,16 +44,14 @@ function copyLink() {
   </el-dropdown-item>
   <el-dropdown-item
     :icon="OpenInNewRound"
-    :disabled="newWindowDisabled"
-    @click.capture="handleDisabledWindowClick(false)"
+    :class="{ 'is-disabled': !platformCapabilities.openInNewWindow }"
     @click="openWindow(false)"
   >
     <span>{{ t('settings:common.openInNewWindow') }}</span>
   </el-dropdown-item>
   <el-dropdown-item
     :icon="Incognito16Regular"
-    :disabled="incognitoDisabled"
-    @click.capture="handleDisabledWindowClick(true)"
+    :class="{ 'is-disabled': !platformCapabilities.openInIncognito }"
     @click="openWindow(true)"
   >
     <span>{{ t('settings:common.openInIncognitoWindow') }}</span>
