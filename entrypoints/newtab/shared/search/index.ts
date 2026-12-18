@@ -1,3 +1,4 @@
+import { registerBundledAssetUrl } from '@/shared/media/imageSource'
 import type { BuiltInSearchEngineKey } from '@/shared/searchEngines'
 
 import baiduIconUrl from '@newtab/assets/baidu.svg?url&no-inline'
@@ -8,6 +9,10 @@ import yandexIconUrl from '@newtab/assets/yandex.svg?url&no-inline'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 
 import { baiduSuggestParser, bingSuggestParser, googleSuggestParser } from './suggestParser'
+
+for (const url of [googleIconUrl, baiduIconUrl, bingIconUrl, yandexIconUrl, duckDuckGoIconUrl]) {
+  registerBundledAssetUrl(url)
+}
 
 export * from './suggestCache'
 export * from './suggestParser'
