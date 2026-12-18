@@ -1,3 +1,5 @@
+import { resolveDisplayImageUrl } from '@/shared/media'
+
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
 const NOTE_BACKGROUND = '#fefcf7'
@@ -40,8 +42,21 @@ async function inlineImages(root: HTMLElement): Promise<void> {
   await Promise.all(
     images.map(async (img) => {
       const src = img.getAttribute('src')
-      if (!src || src.startsWith('data:')) return
-      const absoluteUrl = new URL(src, window.location.href).href
+      if (!src) {
+        img.removeAttribute('srcset')
+        return
+      }
+      const safeSrc = resolveDisplayImageUrl(src)
+      if (!safeSrc) {
+        img.removeAttribute('src')
+        img.removeAttribute('srcset')
+        return
+      }
+      if (safeSrc.startsWith('data:')) {
+        img.removeAttribute('srcset')
+        return
+      }
+      const absoluteUrl = new URL(safeSrc, window.location.href).href
       const dataUrl = await toDataUrl(absoluteUrl)
       if (dataUrl) {
         img.setAttribute('src', dataUrl)

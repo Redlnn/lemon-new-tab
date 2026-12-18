@@ -8,6 +8,9 @@ import { topBar } from '@milkdown/crepe/feature/top-bar'
 import { editorViewCtx } from '@milkdown/kit/core'
 import { EditorViewReady } from '@milkdown/kit/core'
 import type { MilkdownPlugin } from '@milkdown/kit/ctx'
+import type { Node as ProseNode } from '@milkdown/kit/prose/model'
+import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
+import type { NodeView } from '@milkdown/kit/prose/view'
 import '@milkdown/crepe/theme/common/prosemirror.css'
 import '@milkdown/crepe/theme/common/reset.css'
 import '@milkdown/crepe/theme/common/cursor.css'
@@ -17,8 +20,12 @@ import '@milkdown/crepe/theme/common/table.css'
 import '@milkdown/crepe/theme/common/top-bar.css'
 import '@milkdown/crepe/theme/frame.css'
 
-import { replaceAll } from '@milkdown/kit/utils'
+import { $prose, replaceAll } from '@milkdown/kit/utils'
 import { Milkdown, useEditor } from '@milkdown/vue'
+import i18next from 'i18next'
+
+import { NOTE_FOOTER_ICON_URL, resolveDisplayImageUrl } from '@/shared/media'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 
 const content = defineModel<string>('content', { default: '' })
 const readonly = defineModel<boolean>('readonly', { default: false })
@@ -45,7 +52,7 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     footer.className = 'note-editor-footer'
 
     const footerIcon = document.createElement('img')
-    footerIcon.src = '/note-icon.png'
+    footerIcon.src = NOTE_FOOTER_ICON_URL
     footer.appendChild(footerIcon)
 
     const footerTitle = document.createElement('span')
@@ -69,6 +76,63 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     frame.appendChild(footer)
   }
 }
+
+const localOnlyImagePlugin = $prose(
+  () =>
+    new Plugin({
+      key: new PluginKey('lemon-local-only-image'),
+      props: {
+        nodeViews: {
+          image(node: ProseNode): NodeView {
+            const createElement = (current: ProseNode) => {
+              const rawSrc = typeof current.attrs.src === 'string' ? current.attrs.src : ''
+              const alt = typeof current.attrs.alt === 'string' ? current.attrs.alt : ''
+              const title = typeof current.attrs.title === 'string' ? current.attrs.title : ''
+              const safeSrc = resolveDisplayImageUrl(rawSrc)
+              if (safeSrc) {
+                const img = document.createElement('img')
+                img.src = safeSrc
+                if (alt) img.alt = alt
+                if (title) img.title = title
+                return { dom: img, isSafe: true }
+              }
+              const placeholder = document.createElement('span')
+              placeholder.className = 'note-remote-image-placeholder'
+              placeholder.textContent = alt || i18next.t('newtab:note.remoteImagePlaceholder')
+              if (title || rawSrc) placeholder.title = title || rawSrc
+              return { dom: placeholder, isSafe: false }
+            }
+
+            const initial = createElement(node)
+            return {
+              dom: initial.dom,
+              update(updatedNode: ProseNode) {
+                if (updatedNode.type !== node.type) return false
+                const rawSrc =
+                  typeof updatedNode.attrs.src === 'string' ? updatedNode.attrs.src : ''
+                const safeSrc = resolveDisplayImageUrl(rawSrc)
+                if (Boolean(safeSrc) !== initial.isSafe) return false
+                const alt = typeof updatedNode.attrs.alt === 'string' ? updatedNode.attrs.alt : ''
+                const title =
+                  typeof updatedNode.attrs.title === 'string' ? updatedNode.attrs.title : ''
+                if (safeSrc && initial.dom instanceof HTMLImageElement) {
+                  if (initial.dom.getAttribute('src') !== safeSrc) initial.dom.src = safeSrc
+                  initial.dom.alt = alt
+                  if (title) initial.dom.title = title
+                  else initial.dom.removeAttribute('title')
+                } else {
+                  initial.dom.textContent = alt || i18next.t('newtab:note.remoteImagePlaceholder')
+                  if (title || rawSrc) initial.dom.title = title || rawSrc
+                  else initial.dom.removeAttribute('title')
+                }
+                return true
+              },
+            }
+          },
+        },
+      },
+    }),
+)
 
 const crepeRef = shallowRef<CrepeBuilder>()
 let editorMarkdown = content.value
@@ -104,6 +168,9 @@ useEditor((root) => {
   })
 
   crepe.editor.use(editorFramePlugin)
+  if (!platformCapabilities.remoteFavicons) {
+    crepe.editor.use(localOnlyImagePlugin)
+  }
   crepe.setReadonly(readonly.value)
   crepeRef.value = crepe
 
