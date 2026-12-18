@@ -20,7 +20,7 @@ export function useRetiredCloudSync() {
   const dialogLoaded = ref(false)
   const dialogVisible = ref(false)
 
-  if (!platformCapabilities.retiredCloudSync) {
+  if (__LEMON_IS_WEB__ || !platformCapabilities.retiredCloudSync) {
     return {
       closeDialog: () => {
         dialogVisible.value = false

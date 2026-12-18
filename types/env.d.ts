@@ -3,6 +3,8 @@
 /// <reference types="unplugin-icons/types/vue" />
 /// <reference types="chrome" />
 
+declare const __LEMON_IS_WEB__: boolean
+
 declare module 'virtual:*'
 
 declare module '*.md' {

@@ -42,7 +42,8 @@ export const yiyanProviders = {
     note: undefined,
     website: 'https://www.jinrishici.com',
     load: async (): Promise<YiyanResult> => {
-      if (!platformCapabilities.yiyan) return { yiyan: undefined, yiyanOrigin: undefined }
+      if (__LEMON_IS_WEB__ || !platformCapabilities.yiyan)
+        return { yiyan: undefined, yiyanOrigin: undefined }
       try {
         const token = localStorage.getItem(JINRISHICI_TOKEN_KEY)
         const url = token
@@ -67,7 +68,8 @@ export const yiyanProviders = {
     note: 'settings:yiyan.providers.hitokoto.note',
     website: 'https://hitokoto.cn',
     load: async (): Promise<YiyanResult> => {
-      if (!platformCapabilities.yiyan) return { yiyan: undefined, yiyanOrigin: undefined }
+      if (__LEMON_IS_WEB__ || !platformCapabilities.yiyan)
+        return { yiyan: undefined, yiyanOrigin: undefined }
       try {
         const { hitokoto, from } = await enhancedFetch<Hitokoto>('https://v1.hitokoto.cn')
         return { yiyan: hitokoto, yiyanOrigin: from }

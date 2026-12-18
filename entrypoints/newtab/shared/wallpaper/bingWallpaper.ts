@@ -139,7 +139,7 @@ class BingWallpaperURLGetter {
   }
 
   public async init() {
-    if (!platformCapabilities.bingWallpaper) return
+    if (__LEMON_IS_WEB__ || !platformCapabilities.bingWallpaper) return
     if (this.initialized) return
     if (this.initTask) return await this.initTask
 
@@ -354,7 +354,7 @@ class BingWallpaperURLGetter {
   }
 
   private async runRefresh(force: boolean, notifyOnFailure: boolean) {
-    if (!platformCapabilities.bingWallpaper) return false
+    if (__LEMON_IS_WEB__ || !platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const { resolution } = settings.background.bing
     const hasRequestedCache = () =>
@@ -439,7 +439,7 @@ class BingWallpaperURLGetter {
   }
 
   public async setResolution(resolution: BingWallpaperResolution) {
-    if (!platformCapabilities.bingWallpaper) return false
+    if (__LEMON_IS_WEB__ || !platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const previousResolution = settings.background.bing.resolution
 

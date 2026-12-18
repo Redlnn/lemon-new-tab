@@ -4,6 +4,7 @@ import ComputerRound from '~icons/ic/round-computer'
 import DarkModeRound from '~icons/ic/round-dark-mode'
 import LightModeRound from '~icons/ic/round-light-mode'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasAllHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
@@ -18,7 +19,6 @@ import {
 import { currentColorMode as currentMode, setColorMode } from '@newtab/shared/colorMode'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'

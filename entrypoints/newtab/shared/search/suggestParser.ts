@@ -1,7 +1,6 @@
 import { enhancedFetch } from '@/shared/network/fetch'
 import fetchJsonp from '@/shared/network/fetchJsonp'
 import { scriptJsonp } from '@/shared/network/scriptJsonp'
-import { platformCapabilities } from '@/shared/platform/capabilities'
 
 interface BingSuggestItem {
   Txt: string
@@ -27,10 +26,8 @@ interface BaiduSuggestPayload {
   s?: string[]
 }
 
-const USE_SCRIPT_JSONP = platformCapabilities.platform === 'web'
-
 async function bingSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
-  const resp: BingSuggest = USE_SCRIPT_JSONP
+  const resp: BingSuggest = __LEMON_IS_WEB__
     ? await scriptJsonp<BingSuggest>({
         url: `https://api.bing.com/qsonhs.aspx?type=cb&q=${encodeURIComponent(text)}`,
         callbackParam: 'cb',
@@ -57,7 +54,7 @@ function baiduJsonpParser(text: string): string[] {
 
 async function baiduSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
   let suggestions: string[]
-  if (USE_SCRIPT_JSONP) {
+  if (__LEMON_IS_WEB__) {
     const resp = await scriptJsonp<BaiduSuggestPayload>({
       url: `https://suggestion.baidu.com/su?wd=${encodeURIComponent(text)}`,
       callbackParam: 'cb',
@@ -104,7 +101,7 @@ interface GoogleSuggest {
 }
 
 async function googleSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
-  const resp: GoogleSuggest = USE_SCRIPT_JSONP
+  const resp: GoogleSuggest = __LEMON_IS_WEB__
     ? await scriptJsonp<GoogleSuggest>({
         url: `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(text)}`,
         callbackParam: 'callback',

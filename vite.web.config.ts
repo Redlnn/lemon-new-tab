@@ -5,6 +5,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, type Plugin } from 'vite'
 
 import {
+  createPlatformDefine,
   createSharedResolveAlias,
   createSharedVitePlugins,
   PROJECT_ROOT,
@@ -75,6 +76,7 @@ export default defineConfig({
     port: 4173,
   },
   plugins: [...createSharedVitePlugins({ dts: false }), webEntryAndPublicPlugin()],
+  define: createPlatformDefine('web'),
   build: {
     outDir: WEB_OUT_DIR,
     emptyOutDir: true,

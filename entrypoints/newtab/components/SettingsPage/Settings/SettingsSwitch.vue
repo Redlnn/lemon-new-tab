@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
+
 import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 
 const props = defineProps<{

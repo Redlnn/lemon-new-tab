@@ -81,7 +81,7 @@ export const main = async (hasSettings: boolean) => {
       .catch((error) => {
         console.error('[newtab] Failed to preload local wallpaper library:', error)
       })
-  } else if (activeBgType === BgType.Bing) {
+  } else if (!__LEMON_IS_WEB__ && activeBgType === BgType.Bing) {
     void bingWallpaperURLGetter.init().catch((error) => {
       console.error('[newtab] Failed to preload Bing wallpaper:', error)
     })
@@ -93,7 +93,7 @@ export const main = async (hasSettings: boolean) => {
   app.mount('body')
 
   // 在应用挂载后预热，避免把书签读取放到首屏关键路径。
-  if (platformCapabilities.bookmarks) {
+  if (!__LEMON_IS_WEB__ && platformCapabilities.bookmarks) {
     void warmBookmarkCache()
   }
 

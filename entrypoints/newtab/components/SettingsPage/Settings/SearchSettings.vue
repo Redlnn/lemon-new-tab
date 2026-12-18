@@ -3,6 +3,8 @@ import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import RestoreRound from '~icons/ic/round-restore'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
+
 import { platformCapabilities, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 import {
   SEARCH_SUGGESTION_PROVIDER_IDS,
@@ -16,7 +18,6 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useBrowserHistoryPermission } from '@newtab/composables/useBrowserHistoryPermission'
 import { BUILT_IN_SEARCH_ENGINE_KEYS, searchSuggestAPIs } from '@newtab/shared/search'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
@@ -146,6 +147,13 @@ function restoreBuiltInSearchEngines() {
               v-for="id in SEARCH_SUGGESTION_PROVIDER_IDS"
               :key="id"
               :feature="getProviderFeature(id)"
+              :aria-label="
+                t(
+                  platformCapabilities.platform === 'web' && id === 'search-history'
+                    ? 'search.providers.searchHistoryWeb'
+                    : suggestionProviderNameKey(id),
+                )
+              "
             >
               <el-checkbox
                 v-model="providerSelection[id]"

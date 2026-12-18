@@ -1,0 +1,19 @@
+.feature-unavailable-toast-link {
+  color: var(--el-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.note-remote-image-placeholder {
+  display: inline-block;
+  padding: 2px 8px;
+  font-size: 0.9em;
+  color: var(--el-text-color-secondary);
+  background-color: var(--el-fill-color-light);
+  border: 1px dashed var(--el-border-color);
+  border-radius: 6px;
+}

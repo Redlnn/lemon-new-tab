@@ -2,6 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType } from '@/shared/enums'
@@ -17,7 +18,6 @@ import {
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'

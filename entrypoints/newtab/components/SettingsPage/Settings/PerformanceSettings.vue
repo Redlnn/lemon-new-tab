@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
+
 import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
 import {
   isFeatureAvailable,
@@ -13,8 +15,6 @@ import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settin
 import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { formatPercent } from '@newtab/shared/utils'
-
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 
 const { t } = useTranslation('settings')
 

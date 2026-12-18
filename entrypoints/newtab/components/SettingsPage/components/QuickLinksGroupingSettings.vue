@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
+
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
-
-import FeatureUnavailableTrigger from './FeatureUnavailableTrigger.vue'
 
 const { t } = useTranslation('settings')
 const settings = useSettingsStore()

@@ -31,7 +31,9 @@ function handleActivate() {
     @keydown.enter.prevent="handleActivate"
     @keydown.space.prevent="handleActivate"
   >
-    <slot />
+    <span class="feature-unavailable-trigger__content" inert aria-hidden="true">
+      <slot />
+    </span>
   </div>
   <slot v-else />
 </template>
@@ -47,7 +49,12 @@ function handleActivate() {
   width: 100%;
 }
 
-.feature-unavailable-trigger > * {
+.feature-unavailable-trigger__content {
+  display: contents;
+  pointer-events: none;
+}
+
+.feature-unavailable-trigger__content > * {
   pointer-events: none;
 }
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
+import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 
 const props = defineProps<{
   label: string

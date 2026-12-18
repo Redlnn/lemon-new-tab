@@ -5,7 +5,7 @@ import { openUrlInIncognito } from '@platform/runtime'
 import { platformCapabilities } from '@/shared/platform/capabilities'
 
 export async function openUrlInIncognitoWindow(url: string): Promise<void> {
-  if (!platformCapabilities.openInIncognito) return
+  if (__LEMON_IS_WEB__ || !platformCapabilities.openInIncognito) return
   const result = await openUrlInIncognito(url)
   if (result === 'permission-denied') {
     await ElMessageBox.alert(

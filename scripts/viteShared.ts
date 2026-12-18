@@ -80,6 +80,12 @@ export function createSharedResolveAlias(platform: 'extension' | 'web') {
   }
 }
 
+export function createPlatformDefine(platform: 'extension' | 'web'): Record<string, string> {
+  return {
+    __LEMON_IS_WEB__: JSON.stringify(platform === 'web'),
+  }
+}
+
 export const sharedCssConfig = {
   postcss: {
     plugins: [elementPlusLayerPlugin],

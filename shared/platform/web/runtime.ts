@@ -1,3 +1,4 @@
+import './webOnly.css'
 import i18next from 'i18next'
 
 import { version } from '@/package.json'

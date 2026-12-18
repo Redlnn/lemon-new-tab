@@ -2,10 +2,11 @@
 import { useTranslation } from 'i18next-vue'
 import RestoreRound from '~icons/ic/round-restore'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
+
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
-import FeatureUnavailableTrigger from './FeatureUnavailableTrigger.vue'
 import SyncAvailabilityIcon from './SyncAvailabilityIcon.vue'
 
 defineProps<{ showSync?: boolean }>()

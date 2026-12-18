@@ -2,6 +2,7 @@ import { defaultAllowedOrigins } from 'vite'
 import { defineConfig } from 'wxt'
 
 import {
+  createPlatformDefine,
   createSharedResolveAlias,
   createSharedVitePlugins,
   EXTENSION_BUILD_TARGET,
@@ -106,6 +107,7 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
       },
     },
     plugins: createSharedVitePlugins({ dts: true }),
+    define: createPlatformDefine('extension'),
     build: {
       // 与 README 的最低浏览器版本保持一致。
       target: EXTENSION_BUILD_TARGET,

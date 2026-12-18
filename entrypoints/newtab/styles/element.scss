@@ -69,16 +69,6 @@ body {
   backdrop-filter: var(--le-message-backdrop-filter);
 }
 
-.feature-unavailable-toast-link {
-  color: var(--el-color-primary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-
-  &:hover {
-    opacity: 0.85;
-  }
-}
-
 html.dialog-transparent .el-message {
   --le-message-background: color-mix(
     in oklch,

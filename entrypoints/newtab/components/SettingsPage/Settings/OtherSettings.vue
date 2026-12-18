@@ -5,6 +5,7 @@ import DeleteForeverOutlined from '~icons/ic/outline-delete-forever'
 import DownloadRound from '~icons/ic/round-download'
 import FileUploadRound from '~icons/ic/round-file-upload'
 
+import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasAllHostPermission } from '@platform/features'
 import {
   disconnectPlatformSync,
@@ -34,7 +35,6 @@ import {
   usePermission,
 } from '@newtab/composables/usePermission'
 
-import FeatureUnavailableTrigger from '../components/FeatureUnavailableTrigger.vue'
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
@@ -561,7 +561,7 @@ function changeLanguage(lang: string) {
     <SettingsSection section="danger" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
-        <FeatureUnavailableTrigger feature="remoteFavicons">
+        <FeatureUnavailableTrigger feature="remoteFavicons" :aria-label="t('other.purge.icon')">
           <el-button
             type="danger"
             :icon="DeleteForeverOutlined"

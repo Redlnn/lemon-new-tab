@@ -29,7 +29,7 @@ function renderFeatureUnavailableMessage() {
 }
 
 export function notifyFeatureUnavailable(feature: PlatformFeatureKey): void {
-  if (isFeatureAvailable(feature)) return
+  if (!__LEMON_IS_WEB__ || isFeatureAvailable(feature)) return
   ElMessage.info({
     message: renderFeatureUnavailableMessage,
     grouping: true,
