@@ -1,5 +1,5 @@
 import { getAppVersion } from '@platform/runtime'
-import { finalizeBulkStorageReplace } from '@platform/storage'
+import { finalizeBulkStorageReplace, runBulkStorageReplace } from '@platform/storage'
 
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { withNotesLock } from '@/shared/notes'
@@ -133,19 +133,21 @@ export async function applyPreparedBrowserImport(
       const snapshot = localBefore
         ? mergeImportedSnapshot(localBefore, input.snapshot)
         : input.snapshot
-      await applyPreparedBrowserSnapshot(
-        await prepareBrowserApply(
-          crypto.randomUUID(),
-          crypto.randomUUID(),
-          snapshot,
-          input.scope,
+      await runBulkStorageReplace(async () => {
+        await applyPreparedBrowserSnapshot(
+          await prepareBrowserApply(
+            crypto.randomUUID(),
+            crypto.randomUUID(),
+            snapshot,
+            input.scope,
+            undefined,
+            'import',
+          ),
           undefined,
-          'import',
-        ),
-        undefined,
-        localBefore,
-      )
-      if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
+          localBefore,
+        )
+        if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
+      })
       await finalizeBulkStorageReplace()
     }),
   )

@@ -69,4 +69,10 @@ export async function clearLocalAppStorage({
   await Promise.all(tasks)
 }
 
-export async function finalizeBulkStorageReplace(): Promise<void> {}
+export async function runBulkStorageReplace<T>(task: () => Promise<T>): Promise<T> {
+  return await task()
+}
+
+export const finalizeBulkStorageReplace: (options?: {
+  suspendCurrentTab?: boolean
+}) => Promise<void> = async () => {}
