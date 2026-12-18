@@ -135,14 +135,26 @@ const bottomDockEnabled = computed(() => settings.dock.enabled && !settings.dock
 // Dock 占用底部空间时，将操作按钮位置同步为对应的顶部位置，保证渲染与持久化设置一致。
 watch(
   [bottomDockEnabled, () => settings.layout.actionBtnPosition],
-  ([dockEnabled, actionBtnPosition]) => {
+  ([dockEnabled, actionBtnPosition], oldValue) => {
     if (!dockEnabled || !actionBtnPosition.startsWith('bottom')) return
-    settings.layout.actionBtnPosition = actionBtnPosition.replace(
-      'bottom',
-      'top',
-    ) as typeof actionBtnPosition
+    const nextPosition = actionBtnPosition.replace('bottom', 'top') as typeof actionBtnPosition
+    settings.layout.actionBtnPosition = nextPosition
+    if (oldValue !== undefined && !settings.isApplyingStorage()) {
+      const positionKey =
+        nextPosition === 'top-left'
+          ? 'settings:layout.actionBtn.topLeft'
+          : 'settings:layout.actionBtn.topRight'
+      void nextTick(() => {
+        ElMessage.info({
+          message: t('settings:dock.actionBtnMovedToast', {
+            position: t(positionKey),
+          }),
+          grouping: true,
+        })
+      })
+    }
   },
-  { immediate: true },
+  { immediate: true, flush: 'sync' },
 )
 
 const actionClass = computed(() => {

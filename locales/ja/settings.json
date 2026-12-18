@@ -272,6 +272,7 @@
     "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。"
   },
   "dock": {
+    "actionBtnMovedToast": "Dock を有効にしたため、操作ボタンを{{position}}に移動しました",
     "actionBtnNote": "Dock を有効にすると、操作ボタンは上部のみに配置できます（「レイアウト」で左右を選択可能）",
     "borderRadius": "角丸",
     "displayGroup": "展開表示するグループ",

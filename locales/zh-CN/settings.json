@@ -272,6 +272,7 @@
     "touchDeviceDisabledNote": "触控设备已禁用此项。"
   },
   "dock": {
+    "actionBtnMovedToast": "已开启 Dock，功能按钮已移至{{position}}角",
     "actionBtnNote": "开启 Dock 后，功能按钮只能放在顶部（可在「布局」中选择左/右）",
     "borderRadius": "圆角",
     "displayGroup": "展开显示的分组",

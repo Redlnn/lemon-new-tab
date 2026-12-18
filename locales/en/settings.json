@@ -272,6 +272,7 @@
     "touchDeviceDisabledNote": "This option is disabled on touch-only devices."
   },
   "dock": {
+    "actionBtnMovedToast": "Dock enabled. The button bar has been moved to {{position}}.",
     "actionBtnNote": "When Dock is enabled, the button bar can only be placed at the top (choose left/right in Layout settings)",
     "borderRadius": "Radius",
     "displayGroup": "Group shown expanded",

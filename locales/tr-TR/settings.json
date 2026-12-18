@@ -272,6 +272,7 @@
     "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır."
   },
   "dock": {
+    "actionBtnMovedToast": "Dock etkinleştirildi. Düğme çubuğu {{position}} konumuna taşındı.",
     "actionBtnNote": "Dock etkinleştirildiğinde, düğme çubuğu yalnızca üste yerleştirilebilir (Düzen ayarlarında sol/sağ seçin)",
     "borderRadius": "Köşe yarıçapı",
     "displayGroup": "Açık gösterilen grup",
