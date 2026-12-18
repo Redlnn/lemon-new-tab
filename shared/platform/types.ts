@@ -11,6 +11,7 @@ export interface PlatformCapabilities {
   readonly browserHistory: boolean
   readonly remoteSearchSuggestions: boolean
   readonly remoteFavicons: boolean
+  readonly remoteImages: boolean
   readonly bingWallpaper: boolean
   readonly onlineWallpaper: boolean
   readonly yiyan: boolean

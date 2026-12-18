@@ -7,6 +7,7 @@ export const platformCapabilities: PlatformCapabilities = {
   browserHistory: false,
   remoteSearchSuggestions: true,
   remoteFavicons: false,
+  remoteImages: false,
   bingWallpaper: false,
   onlineWallpaper: true,
   yiyan: false,

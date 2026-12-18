@@ -1,3 +1,5 @@
+import { platformCapabilities } from '@/shared/platform/capabilities'
+
 import { EnhancedFetchError } from './fetch'
 
 export interface ScriptJsonpOptions {
@@ -8,6 +10,7 @@ export interface ScriptJsonpOptions {
   signal?: AbortSignal
 }
 
+const VALID_CALLBACK_PARAM_RE = /^[a-zA-Z0-9_$-]+$/
 let callbackSeq = 0
 
 /**
@@ -18,13 +21,32 @@ export function scriptJsonp<T = unknown>(options: ScriptJsonpOptions): Promise<T
   const { url, callbackParam, charset, timeout = 2000, signal } = options
 
   return new Promise<T>((resolve, reject) => {
+    if (platformCapabilities.platform !== 'web') {
+      reject(new Error('scriptJsonp is only allowed in web builds'))
+      return
+    }
+    if (!VALID_CALLBACK_PARAM_RE.test(callbackParam)) {
+      reject(new Error(`Invalid JSONP callback param: ${callbackParam}`))
+      return
+    }
     if (signal?.aborted) {
       reject(signal.reason ?? new DOMException('Aborted', 'AbortError'))
       return
     }
 
+    let requestUrl: URL
+    try {
+      requestUrl = new URL(url)
+    } catch {
+      reject(new Error(`Invalid JSONP URL: ${url}`))
+      return
+    }
+    if (requestUrl.protocol !== 'https:') {
+      reject(new Error(`JSONP requires HTTPS URL: ${url}`))
+      return
+    }
+
     const callbackName = `__lemonJsonp_${Date.now().toString(36)}_${++callbackSeq}`
-    const requestUrl = new URL(url)
     requestUrl.searchParams.set(callbackParam, callbackName)
 
     const script = document.createElement('script')

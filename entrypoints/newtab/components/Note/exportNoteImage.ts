@@ -52,7 +52,7 @@ async function inlineImages(root: HTMLElement): Promise<void> {
         img.removeAttribute('srcset')
         return
       }
-      if (safeSrc.startsWith('data:')) {
+      if (/^data:/i.test(safeSrc)) {
         img.removeAttribute('srcset')
         return
       }

@@ -10,7 +10,8 @@ export function resolvePublicAssetUrl(path: string): string {
 export const DEFAULT_FAVICON_URL = resolvePublicAssetUrl('favicon.png')
 export const NOTE_FOOTER_ICON_URL = resolvePublicAssetUrl('note-icon.png')
 
-const DATA_IMAGE_RE = /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9.+-]+=[^;,]+)*(?:;base64)?,/i
+const DATA_IMAGE_RE =
+  /^data:image\/[a-z0-9.+-]+(?:;\s*(?:[a-z0-9.+-]+=[^;,]+|utf-?8))*(?:;\s*base64)?,/i
 const registeredBundledAssets = new Set<string>([DEFAULT_FAVICON_URL, NOTE_FOOTER_ICON_URL])
 
 export function registerBundledAssetUrl(url: string): string {
@@ -33,7 +34,7 @@ function isRegisteredBundledAsset(raw: string): boolean {
 }
 
 function isLocalBlobUrl(raw: string): boolean {
-  if (!raw.startsWith('blob:')) return false
+  if (!/^blob:/i.test(raw)) return false
   if (typeof location === 'undefined') return true
   try {
     const parsed = new URL(raw)
@@ -60,6 +61,6 @@ export function resolveDisplayImageUrl(raw: string | null | undefined): string |
   if (!raw) return null
   const value = raw.trim()
   if (!value) return null
-  if (platformCapabilities.remoteFavicons) return value
+  if (!__LEMON_IS_WEB__ || platformCapabilities.remoteImages) return value
   return isAllowedLocalImageUrl(value) ? value : null
 }
