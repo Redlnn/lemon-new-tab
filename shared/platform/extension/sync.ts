@@ -1,13 +1,5 @@
 import { browser } from 'wxt/browser'
 
-import { jsonEquals } from '@/shared/json'
-import { disconnectSyncConnection, getSyncState } from '@/shared/webdavSync/bridge'
-import {
-  getOrCreateSyncState,
-  normalizeLocalSyncState,
-  setAppliedSyncSnapshot,
-  webDavSyncStateStorage,
-} from '@/shared/webdavSync/localState'
 import {
   prepareSyncBeforeNewTabStartup,
   sendSyncDataChanged,
@@ -31,7 +23,8 @@ export function notifySyncDataChanged(): void {
   sendSyncDataChanged()
 }
 
-export function getPlatformSyncState(): Promise<PlatformLocalSyncState | null> {
+export async function getPlatformSyncState(): Promise<PlatformLocalSyncState | null> {
+  const { getSyncState } = await import('@/shared/webdavSync/bridge')
   return getSyncState()
 }
 
@@ -40,17 +33,22 @@ export async function disconnectPlatformSync(
   confirmationText?: string,
   deleteDirectory = false,
 ): Promise<void> {
+  const { disconnectSyncConnection } = await import('@/shared/webdavSync/bridge')
   await disconnectSyncConnection(deleteRemote, confirmationText, deleteDirectory)
 }
 
 export async function shouldIncludeSyncWallpapersInNoteCheck(): Promise<boolean> {
-  const state = await webDavSyncStateStorage.getValue()
-  return Boolean(state.configured && state.scope.wallpapers)
+  const stored = (await browser.storage.local.get('webdavSyncState')) as {
+    webdavSyncState?: LocalSyncStateV1
+  }
+  return Boolean(stored.webdavSyncState?.configured && stored.webdavSyncState.scope?.wallpapers)
 }
 
 export async function recordAppliedSyncSnapshotIfPending(
   pending: PlatformSyncPendingApply,
 ): Promise<void> {
+  const { getOrCreateSyncState, setAppliedSyncSnapshot } =
+    await import('@/shared/webdavSync/localState')
   if ((await getOrCreateSyncState()).pending?.operationId === pending.operationId) {
     await setAppliedSyncSnapshot({
       operationId: pending.operationId,
@@ -63,6 +61,10 @@ export async function recordAppliedSyncSnapshotIfPending(
 export async function checkRemoteSyncApplyResumable(
   scope: SyncScopePreferences,
 ): Promise<SyncApplyResumeCheck> {
+  const [{ jsonEquals }, { getOrCreateSyncState }] = await Promise.all([
+    import('@/shared/json'),
+    import('@/shared/webdavSync/localState'),
+  ])
   const state = await getOrCreateSyncState()
   // 手动暂停保留日志。范围改变则撤销旧计划，让正常同步重新做三方比较。
   if (!state.configured || !state.enabled) return { action: 'skip' }
@@ -106,13 +108,27 @@ export function subscribeSyncNotificationChanges(onChange: () => void): () => vo
 }
 
 export async function getLocalWebDavSyncState(): Promise<PlatformLocalSyncState> {
+  const { normalizeLocalSyncState, webDavSyncStateStorage } =
+    await import('@/shared/webdavSync/localState')
   return normalizeLocalSyncState(await webDavSyncStateStorage.getValue())
 }
 
 export function watchLocalWebDavSyncState(
   onChange: (state: PlatformLocalSyncState) => void,
 ): () => void {
-  return webDavSyncStateStorage.watch((value) => {
-    onChange(normalizeLocalSyncState(value))
-  })
+  let disposed = false
+  let unwatch: (() => void) | null = null
+  void import('@/shared/webdavSync/localState').then(
+    ({ normalizeLocalSyncState, webDavSyncStateStorage }) => {
+      if (disposed) return
+      unwatch = webDavSyncStateStorage.watch((value) => {
+        onChange(normalizeLocalSyncState(value))
+      })
+    },
+  )
+  return () => {
+    disposed = true
+    unwatch?.()
+    unwatch = null
+  }
 }

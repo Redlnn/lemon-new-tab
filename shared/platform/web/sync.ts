@@ -1,5 +1,5 @@
+import { getDB } from '@/shared/storage/idb'
 import { DEFAULT_SYNC_SCOPE } from '@/shared/webdavSync/domains'
-import { getPendingApply } from '@/shared/webdavSync/pendingApply'
 import type { SyncScopePreferences } from '@/shared/webdavSync/types'
 
 import type {
@@ -8,6 +8,10 @@ import type {
   SyncApplyResumeCheck,
   SyncNotificationCategory,
 } from '../types'
+
+import { finalizeBulkStorageReplace, runBulkStorageReplace } from './storage'
+
+const PENDING_APPLY_KEY = 'pending-apply-v1'
 
 function createDisconnectedSyncState(): PlatformLocalSyncState {
   return {
@@ -22,12 +26,17 @@ function createDisconnectedSyncState(): PlatformLocalSyncState {
   }
 }
 
-/** 网页端仅在启动前恢复被中断的本地 JSON 导入，不初始化远程 WebDAV 同步协调器。 */
+/** 网页端仅在启动前做轻量键探测，仅存在被中断的本地导入时再按需加载恢复逻辑。 */
 export async function prepareStartupSync(): Promise<void> {
-  if (!(await getPendingApply())) return
   try {
+    const db = await getDB()
+    const pendingKey = await db.getKey('webdavSync', PENDING_APPLY_KEY)
+    if (!pendingKey) return
     const { resumePendingBrowserApply } = await import('@/shared/webdavSync/browserData')
-    await resumePendingBrowserApply()
+    const resumed = await runBulkStorageReplace(() => resumePendingBrowserApply())
+    if (resumed) {
+      await finalizeBulkStorageReplace({ suspendCurrentTab: false })
+    }
   } catch (error) {
     console.error('[web-import] Failed to resume pending local import:', error)
   }
