@@ -58,7 +58,7 @@ const perf = usePerfClasses(() => settings.perf.quickLinks)
 
 const popperClass = perf('quick-links__menu-popper')
 
-const dockClass = perf('dock')
+const dockClass = perf('dock', { withoutPrefix: true })
 const tooltipClass = perf('dock-tooltip')
 const dockTooltipClass = computed(() => `noselect ${tooltipClass.value}`)
 const dockTooltipProps = computed(() => ({

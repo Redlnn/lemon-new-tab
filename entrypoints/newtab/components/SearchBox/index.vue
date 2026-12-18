@@ -66,7 +66,7 @@ const searchBorderRadius = computed(() => {
 })
 
 const perf = usePerfClasses(() => settings.perf.searchBar)
-const surfaceClass = perf('search-box__form')
+const surfaceClass = perf('search-box__form', { withoutPrefix: true })
 
 const formPerfClass = computed(() => [
   {

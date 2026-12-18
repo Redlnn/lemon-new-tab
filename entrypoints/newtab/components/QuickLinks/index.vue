@@ -541,8 +541,8 @@ const perf = usePerfClasses(() => settings.perf.quickLinks)
 const popperClass = perf('quick-links__menu-popper')
 const folderPopperClass = perf('dock-tooltip')
 const navBtnPerfClass = perf('quick-links__nav-btn')
-const iconPerfClass = perf('quick-links__icon')
-const pinIconPerfClass = perf('quick-links__pin-icon')
+const iconPerfClass = perf('quick-links__icon', { withoutPrefix: true })
+const pinIconPerfClass = perf('quick-links__pin-icon', { withoutPrefix: true })
 
 const quickLinkItemPresentation = computed<QuickLinkItemPresentation>(() => {
   const quickLinks = settings.quickLinks
