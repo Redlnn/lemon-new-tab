@@ -484,6 +484,12 @@
     "grouping": "Gruplar ve klasörler",
     "groupingDisableConfirm": "Gruplar ve klasörler kapatılsın mı? Klasörler birleştirilir ve yinelenen adresler kaldırılır.",
     "hideAddButton": "Bağlantı ekleme düğmesini gizle",
+    "hoverAnim": {
+      "float": "Yükselme",
+      "label": "Simge üzerine gelme animasyonu",
+      "none": "Yok",
+      "scale": "Büyütme"
+    },
     "iconBorderRadius": "Simge arka planı köşe yarıçapı",
     "iconCacheTip": "Daha yüksek çözünürlüklü simgeleri almaya çalışmak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün.",
     "iconRatio": "Simge oranı",

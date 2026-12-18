@@ -4,6 +4,7 @@ import {
   DrawerDirection,
   MeadowCharacter,
   MonetScheme,
+  QuickLinksHoverAnim,
   SortMode,
 } from '../enums.ts'
 import { BUILT_IN_SEARCH_ENGINE_KEYS } from '../searchEngines.ts'
@@ -184,6 +185,7 @@ export const defaultSettings = {
     pagingLoop: false,
     showOnSearchFocus: false,
     fallbackToTitleInitial: false,
+    hoverAnim: QuickLinksHoverAnim.Scale,
 
     iconSize: 50,
     iconRatio: 0.5,

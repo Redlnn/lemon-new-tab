@@ -484,6 +484,12 @@
     "grouping": "グループとフォルダ",
     "groupingDisableConfirm": "グループとフォルダをオフにしますか？すべてのフォルダ内のリンクが統合され、重複する URL は 1 件にまとめられます。",
     "hideAddButton": "リンク追加ボタンを非表示",
+    "hoverAnim": {
+      "float": "浮かぶ",
+      "label": "アイコンのホバーアニメーション",
+      "none": "なし",
+      "scale": "拡大"
+    },
     "iconBorderRadius": "アイコン背景の角丸",
     "iconCacheTip": "より高解像度なアイコンを取得するには、「設定 → その他 → アイコンキャッシュ」を有効にするのがおすすめです。",
     "iconRatio": "アイコンの充填率",

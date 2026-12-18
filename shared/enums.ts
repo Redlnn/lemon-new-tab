@@ -81,3 +81,10 @@ export const SortMode = {
   ModifiedDesc: 'modified-desc',
 } as const
 export type SortMode = (typeof SortMode)[keyof typeof SortMode]
+
+export const QuickLinksHoverAnim = {
+  None: 'none',
+  Scale: 'scale',
+  Float: 'float',
+} as const
+export type QuickLinksHoverAnim = (typeof QuickLinksHoverAnim)[keyof typeof QuickLinksHoverAnim]

@@ -5,6 +5,7 @@ import '@newtab/styles/quick-links.scss'
 import { DragDropProvider } from '@dnd-kit/vue'
 import { useTranslation } from 'i18next-vue'
 
+import { QuickLinksHoverAnim } from '@/shared/enums'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -743,6 +744,8 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
     :class="{
       'quick-links--scroll': scrollView && !folderPaging,
       'quick-links--dragging': isDragging,
+      'quick-links--hover-scale': settings.quickLinks.hoverAnim === QuickLinksHoverAnim.Scale,
+      'quick-links--hover-float': settings.quickLinks.hoverAnim === QuickLinksHoverAnim.Float,
     }"
     :style="{
       opacity: isHideQuickLink,

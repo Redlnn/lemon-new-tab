@@ -68,6 +68,7 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'quickLinks.paging': 'quickLinks.pagingMode',
   'quickLinks.useScroll': 'quickLinks.scrollMode',
   'quickLinks.folderView': 'quickLinks.groupDisplay',
+  'quickLinks.hoverAnim': 'quickLinks.hoverAnim.label',
   'quickLinks.style.shadow': 'quickLinks.shadow',
   'quickLinks.style.border': 'quickLinks.border',
   'quickLinks.layout.rows': 'quickLinks.maxRows',
@@ -359,6 +360,7 @@ function displayValue(
   if (conflict.path === 'ui.language') return displayLanguage(value)
   if (conflict.path === 'ui.colorMode') return displayColorMode(value, t)
   if (conflict.path === 'settings.theme.monetScheme') return displayMonetScheme(value, t)
+  if (conflict.path === 'settings.quickLinks.hoverAnim') return displayQuickLinksHoverAnim(value, t)
   if (conflict.path === 'settings.background.bgType') return displayBackgroundType(value, t)
   if (typeof value === 'boolean')
     return t(value ? 'webdavSync.conflicts.values.enabled' : 'webdavSync.conflicts.values.disabled')
@@ -483,6 +485,15 @@ function displayMonetScheme(value: JsonValue, t: ConflictTranslator): string {
     neutral: 'theme.monet.scheme.neutral',
     vibrant: 'theme.monet.scheme.vibrant',
     expressive: 'theme.monet.scheme.expressive',
+  }
+  return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
+}
+
+function displayQuickLinksHoverAnim(value: JsonValue, t: ConflictTranslator): string {
+  const keys: Record<string, string> = {
+    none: 'quickLinks.hoverAnim.none',
+    scale: 'quickLinks.hoverAnim.scale',
+    float: 'quickLinks.hoverAnim.float',
   }
   return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
 }

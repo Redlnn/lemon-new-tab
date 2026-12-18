@@ -1,4 +1,4 @@
-import type { MeadowCharacter, MonetScheme } from '../../enums.ts'
+import type { MeadowCharacter, MonetScheme, QuickLinksHoverAnim } from '../../enums.ts'
 
 import type { SettingsSchemaV12 } from './v12'
 
@@ -17,6 +17,7 @@ export interface SettingsSchemaV13 extends Omit<
     showCustomLinks: boolean
     folderView: boolean
     topSitesFolder: boolean
+    hoverAnim: QuickLinksHoverAnim
   }
   dock: SettingsSchemaV12['dock'] & {
     showCustomLinks: boolean

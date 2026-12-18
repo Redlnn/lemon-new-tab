@@ -484,6 +484,12 @@
     "grouping": "Groups and folders",
     "groupingDisableConfirm": "Turn off groups and folders? All folders will be merged and duplicate URLs removed.",
     "hideAddButton": "Hide add link button",
+    "hoverAnim": {
+      "float": "Float",
+      "label": "Icon hover animation",
+      "none": "None",
+      "scale": "Scale"
+    },
     "iconBorderRadius": "Icon background radius",
     "iconCacheTip": "Consider enabling Settings → Other → Icon Cache to attempt fetching higher-resolution icons.",
     "iconRatio": "Icon ratio",

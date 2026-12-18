@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { isDynamicBgType } from '@/shared/enums'
+import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
@@ -57,6 +57,11 @@ function toggleAnimationSettings(enable: boolean) {
   settings.perf.bgSwitchAnim = enable
   settings.perf.dockEnterAnim = enable
   settings.perf.dockScale = enable
+  settings.quickLinks.hoverAnim = enable
+    ? settings.quickLinks.hoverAnim === QuickLinksHoverAnim.None
+      ? defaultSettings.quickLinks.hoverAnim
+      : settings.quickLinks.hoverAnim
+    : QuickLinksHoverAnim.None
   settings.perf.yiyan.ripple = enable
 }
 

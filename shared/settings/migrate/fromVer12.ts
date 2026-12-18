@@ -62,6 +62,7 @@ export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 
       showCustomLinks: defaultSettings.quickLinks.showCustomLinks,
       folderView: defaultSettings.quickLinks.folderView,
       topSitesFolder: defaultSettings.quickLinks.topSitesFolder,
+      hoverAnim: defaultSettings.quickLinks.hoverAnim,
       ...old.quickLinks,
     },
     dock: {

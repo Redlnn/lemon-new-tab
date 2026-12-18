@@ -4,6 +4,7 @@ import {
   DrawerDirection,
   MeadowCharacter,
   MonetScheme,
+  QuickLinksHoverAnim,
   SortMode,
 } from '../enums.ts'
 import { isPlainRecord } from '../json.ts'
@@ -59,6 +60,7 @@ const ENUMS: Record<string, readonly unknown[]> = {
   'clock.weight.date': Object.values(ClockWeight),
   'bookmark.direction': Object.values(DrawerDirection),
   'bookmark.defaultSortMode': Object.values(SortMode),
+  'quickLinks.hoverAnim': Object.values(QuickLinksHoverAnim),
   'search.suggestionAPI': ['bing', 'baidu', 'google'],
   'yiyan.provider': ['jinrishici', 'hitokoto', 'custom'],
   'layout.mainPosition.type': ['center', 'dvh', 'px', 'bottom-dvh', 'bottom-px'],

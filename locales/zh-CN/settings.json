@@ -484,6 +484,12 @@
     "grouping": "分组与文件夹",
     "groupingDisableConfirm": "关闭分组与文件夹？所有分组和文件夹中的链接将合并，相同网址只保留一份。",
     "hideAddButton": "隐藏添加链接按钮",
+    "hoverAnim": {
+      "float": "上浮",
+      "label": "图标悬浮动画",
+      "none": "无",
+      "scale": "缩放"
+    },
     "iconBorderRadius": "图标背景圆角",
     "iconCacheTip": "建议打开「设置-其他-图标缓存」以尝试获取更高清晰度的图标。",
     "iconRatio": "图标填充比例",

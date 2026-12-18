@@ -9,6 +9,8 @@
   --quick-links-icon-hover-background: var(--el-fill-color-extra-light);
   --quick-links-icon-border-color: rgb(255 255 255 / 50%);
   --quick-links-icon-shadow: var(--el-box-shadow);
+  --quick-links-icon-hover-in-transition: 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  --quick-links-icon-hover-out-transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   --quick-links-light-title-color: var(--el-text-color-primary);
   --quick-links-light-title-shadow: none;
   --quick-links-add-light-color: var(--le-text-color-primary-opacity-65);
@@ -338,6 +340,7 @@
           background-color: var(--quick-links-pin-background);
           border-radius: 50%;
           box-shadow: var(--el-box-shadow-light);
+          transition: transform var(--quick-links-icon-hover-out-transition);
 
           &--opacity {
             background-color: var(--le-bg-color-overlay-quick-links-subtle);
@@ -345,6 +348,15 @@
 
           &--blur {
             @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px));
+          }
+
+          @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .quick-links--hover-float:not(.quick-links--dragging)
+              .quick-links__item:not(.quick-batch-item):hover
+              & {
+              transform: translateY(-4px);
+              transition: transform var(--quick-links-icon-hover-in-transition);
+            }
           }
         }
 
@@ -361,7 +373,8 @@
           border-radius: var(--icon_border_radius, 50%);
           transition:
             background-color 0.1s ease,
-            border-radius 0.1s ease;
+            border-radius 0.1s ease,
+            transform var(--quick-links-icon-hover-out-transition);
 
           &.border {
             border: solid 1px var(--quick-links-icon-border-color);
@@ -381,6 +394,28 @@
 
           .quick-links__item:hover &--opacity {
             background: var(--le-bg-color-overlay-quick-links-hover);
+          }
+
+          @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+            .quick-links--hover-scale:not(.quick-links--dragging)
+              .quick-links__item:not(.quick-batch-item):hover
+              & {
+              transform: scale(1.08);
+              transition:
+                background-color 0.1s ease,
+                border-radius 0.1s ease,
+                transform var(--quick-links-icon-hover-in-transition);
+            }
+
+            .quick-links--hover-float:not(.quick-links--dragging)
+              .quick-links__item:not(.quick-batch-item):hover
+              & {
+              transform: translateY(-4px);
+              transition:
+                background-color 0.1s ease,
+                border-radius 0.1s ease,
+                transform var(--quick-links-icon-hover-in-transition);
+            }
           }
 
           /* stylelint-disable-next-line no-descending-specificity */

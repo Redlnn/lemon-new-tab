@@ -484,6 +484,12 @@
     "grouping": "群組與資料夾",
     "groupingDisableConfirm": "關閉群組與資料夾？所有群組和資料夾中的連結將合併，相同網址只保留一份。",
     "hideAddButton": "隱藏新增連結按鈕",
+    "hoverAnim": {
+      "float": "上浮",
+      "label": "圖示懸停動畫",
+      "none": "無",
+      "scale": "縮放"
+    },
     "iconBorderRadius": "圖示背景圓角",
     "iconCacheTip": "建議開啟「設定-其他-圖示快取」以嘗試取得更高清晰度的圖示。",
     "iconRatio": "圖示填充比例",

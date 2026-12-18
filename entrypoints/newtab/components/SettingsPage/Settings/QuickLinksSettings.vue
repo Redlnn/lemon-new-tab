@@ -3,6 +3,7 @@ import { useMediaQuery } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
 
+import { QuickLinksHoverAnim } from '@/shared/enums'
 import { IS_CHROMIUM } from '@/shared/env'
 import { useSettingsStore } from '@/shared/settings'
 
@@ -31,6 +32,11 @@ const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'inf
 const hasCustomLinks = computed(
   () => settings.quickLinks.grouping || settings.quickLinks.showCustomLinks,
 )
+const hoverAnimOptions = computed(() => [
+  { label: t('quickLinks.hoverAnim.none'), value: QuickLinksHoverAnim.None },
+  { label: t('quickLinks.hoverAnim.scale'), value: QuickLinksHoverAnim.Scale },
+  { label: t('quickLinks.hoverAnim.float'), value: QuickLinksHoverAnim.Float },
+])
 </script>
 
 <template>
@@ -112,6 +118,18 @@ const hasCustomLinks = computed(
       <SettingsSwitch v-model="settings.quickLinks.style.border" :label="t('quickLinks.border')" />
       <SettingsSwitch v-model="settings.quickLinks.title.show" :label="t('quickLinks.showTitle')" />
       <FallbackIconSwitch />
+      <div
+        class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
+      >
+        <div class="settings__label">{{ t('quickLinks.hoverAnim.label') }}</div>
+        <el-segmented
+          v-model="settings.quickLinks.hoverAnim"
+          size="default"
+          class="quick-links-segmented"
+          :aria-label="t('quickLinks.hoverAnim.label')"
+          :options="hoverAnimOptions"
+        />
+      </div>
     </SettingsSection>
 
     <SettingsSection v-if="settings.quickLinks.enabled" section="layout" grid>
