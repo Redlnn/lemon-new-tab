@@ -11,7 +11,7 @@ const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation('faq')
 
 function handleEmailClick() {
-  navigator.clipboard.writeText('redlnn@outlook.com')
+  navigator.clipboard.writeText('lemon@redlnn.top')
   ElMessage.success(t('help.emailCopied'))
 }
 </script>
