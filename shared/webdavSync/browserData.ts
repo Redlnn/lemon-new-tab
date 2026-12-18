@@ -1,4 +1,10 @@
-import { browser } from 'wxt/browser'
+import { getAppVersion } from '@platform/runtime'
+import { getLocalValues, setLocalValues } from '@platform/storage'
+import {
+  checkRemoteSyncApplyResumable,
+  recordAppliedSyncSnapshotIfPending,
+  shouldIncludeSyncWallpapersInNoteCheck,
+} from '@platform/sync'
 
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { getNoteSnapshot, withNotesLock, NoteSaveError, type NoteSnapshot } from '@/shared/notes'
@@ -31,13 +37,10 @@ import { JSON_BACKUP_SCOPE, MAX_SYNC_WALLPAPER_BYTES } from './catalog.ts'
 import {
   clearPendingApply,
   getPendingApply,
-  getOrCreateSyncState,
-  setAppliedSyncSnapshot,
   setPendingApply,
-  webDavSyncStateStorage,
   type PendingApplyV1,
   type PendingWallpaperApplyV1,
-} from './localState.ts'
+} from './pendingApply.ts'
 import { applySyncSettings } from './settingsWhitelist.ts'
 import { decodeSyncSnapshot } from './snapshotCodec.ts'
 import type {
@@ -138,9 +141,9 @@ export async function captureBrowserSyncSnapshotResult(
 
 /** 调用方持有便签锁和同步写入锁；校验后才落盘，不能先写入再回滚。 */
 export async function assertBrowserNoteSnapshotSize(notes: NoteSnapshot): Promise<void> {
-  const state = await webDavSyncStateStorage.getValue()
+  const includeWallpapers = await shouldIncludeSyncWallpapersInNoteCheck()
   const capture = await captureBrowserSyncSnapshotResult(
-    { ...JSON_BACKUP_SCOPE, wallpapers: state.configured && state.scope.wallpapers },
+    { ...JSON_BACKUP_SCOPE, wallpapers: includeWallpapers },
     undefined,
     true,
     notes,
@@ -335,9 +338,9 @@ async function continueApply(
     pending = { ...pending, phase: 'wallpapers' }
     await setPendingApply(pending)
   }
-  // 普通数据与完成标记在同一次 storage.set 中提交。重启后即使有新编辑也不重放旧数据。
+  // 普通数据与完成标记在同一次存储写入中提交。重启后即使有新编辑也不重放旧数据。
   const marker = 'webdavAppliedOperationId'
-  if ((await browser.storage.local.get(marker))[marker] !== pending.operationId) {
+  if ((await getLocalValues([marker]))[marker] !== pending.operationId) {
     const updates: Record<string, unknown> = {}
     if (scope.settings || scope.onlineWallpaperUrl || scope.wallpapers)
       updates.settings = await materializeSettings(pending.snapshot, scope)
@@ -369,14 +372,9 @@ async function continueApply(
       updates.uiPreferences = { ...(await uiPreferencesStorage.getValue()), ...pending.snapshot.ui }
     if (scope.blockedTopSites && pending.snapshot.optional?.blockedTopSites)
       updates.blockedTopStites = pending.snapshot.optional.blockedTopSites.urls
-    await browser.storage.local.set({ ...updates, [marker]: pending.operationId })
+    await setLocalValues({ ...updates, [marker]: pending.operationId })
   }
-  if ((await getOrCreateSyncState()).pending?.operationId === pending.operationId)
-    await setAppliedSyncSnapshot({
-      operationId: pending.operationId,
-      revisionId: pending.revisionId,
-      snapshot: pending.snapshot,
-    })
+  await recordAppliedSyncSnapshotIfPending(pending)
   await discardPendingApply(pending)
 }
 
@@ -386,7 +384,7 @@ export type IncomingWallpaperResources = Record<
 >
 
 export function prepareRevisionSnapshot(snapshot: SyncSnapshotV1): SyncSnapshotV1 {
-  const pluginVersion = browser.runtime.getManifest().version
+  const pluginVersion = getAppVersion()
   return decodeSyncSnapshot(
     snapshot,
     {
@@ -507,13 +505,12 @@ export async function resumePendingBrowserApply(): Promise<boolean> {
       const pending = await getPendingApply()
       if (!pending) return false
       const alreadyApplied =
-        (await browser.storage.local.get('webdavAppliedOperationId')).webdavAppliedOperationId ===
+        (await getLocalValues(['webdavAppliedOperationId'])).webdavAppliedOperationId ===
         pending.operationId
       if (!alreadyApplied && pending.origin !== 'import') {
-        const state = await getOrCreateSyncState()
-        // 手动暂停保留日志。范围改变则撤销旧计划，让正常同步重新做三方比较。
-        if (!state.configured || !state.enabled) return false
-        if (!jsonEquals(state.scope, pending.scope)) {
+        const decision = await checkRemoteSyncApplyResumable(pending.scope)
+        if (decision.action === 'skip') return false
+        if (decision.action === 'discard') {
           await discardPendingApply(pending)
           return false
         }

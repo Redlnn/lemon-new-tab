@@ -1,6 +1,6 @@
-import { storage } from '#imports'
+import { defineStorageItem, getRawStorageItem } from '@platform/storage'
 
-export const searchHistoriesStorage = storage.defineItem<string[]>('local:searchHistories', {
+export const searchHistoriesStorage = defineStorageItem<string[]>('local:searchHistories', {
   fallback: [],
 })
 
@@ -21,7 +21,7 @@ export function normalizeSearchHistories(value: unknown): string[] {
 }
 
 export async function getSearchHistories(): Promise<string[]> {
-  const raw = await storage.getItem<unknown>(searchHistoriesStorage.key)
+  const raw = await getRawStorageItem<unknown>(searchHistoriesStorage.key)
   const histories = normalizeSearchHistories(raw)
   if (!Array.isArray(raw)) await searchHistoriesStorage.setValue(histories)
   return histories

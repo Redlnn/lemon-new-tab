@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 
 import { BgType, DYNAMIC_BG_TYPES, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
-import { useSettingsStore } from '@/shared/settings'
+import { resolveEffectiveBgType, useSettingsStore } from '@/shared/settings'
 
 function pickRandomDynamicType(excluded?: ReadonlySet<DynamicBgType>): DynamicBgType | null {
   const candidates = excluded?.size
@@ -22,7 +22,7 @@ export function useDynamicSelection() {
   // settings.background.bgType 始终作为是否启用动态壁纸的单一事实来源；
   // 页面内状态仅在启用随机动态壁纸时决定本标签页展示的场景。
   const current = computed<BgType>(() => {
-    const bgType = settings.background.bgType
+    const bgType = resolveEffectiveBgType(settings.background.bgType)
     if (!isDynamicBgType(bgType)) return bgType
     if (!settings.background.dynamic.random) return bgType
     if (fallbackNone.value) return BgType.None

@@ -1,0 +1,90 @@
+import type { Component } from 'vue'
+
+import type { LocalSyncStateV1, SyncScopePreferences, SyncSnapshotV1 } from '@/shared/webdavSync/types'
+
+export type PlatformKind = 'extension' | 'web'
+
+export interface PlatformCapabilities {
+  readonly platform: PlatformKind
+  readonly bookmarks: boolean
+  readonly topSites: boolean
+  readonly browserHistory: boolean
+  readonly remoteSearchSuggestions: boolean
+  readonly remoteFavicons: boolean
+  readonly bingWallpaper: boolean
+  readonly onlineWallpaper: boolean
+  readonly yiyan: boolean
+  readonly webdavSync: boolean
+  readonly retiredCloudSync: boolean
+  readonly openInNewWindow: boolean
+  readonly openInIncognito: boolean
+  readonly extensionUpdate: boolean
+  readonly permissions: boolean
+  readonly faviconCacheHint: boolean
+}
+
+export type PlatformFeatureKey = Exclude<keyof PlatformCapabilities, 'platform'>
+
+export type StorageKey = `local:${string}` | `session:${string}`
+
+export interface DefineStorageItemOptions<T> {
+  fallback: T
+  version?: number
+  migrations?: Record<number, (oldValue: never) => unknown | Promise<unknown>>
+}
+
+export interface PlatformStorageItem<T> {
+  readonly key: StorageKey
+  getValue(): Promise<T>
+  setValue(value: T): Promise<void>
+  removeValue(): Promise<void>
+  getMeta(): Promise<Record<string, unknown>>
+  watch(callback: (newValue: T, oldValue: T) => void): () => void
+}
+
+export interface TopSiteItem {
+  url: string
+  title?: string
+  favicon?: string
+}
+
+export interface BrowserHistoryItem {
+  url?: string
+  title?: string
+  lastVisitTime?: number
+}
+
+export type BookmarkCreateResult =
+  | { status: 'existing' }
+  | { status: 'created'; folderTitle: string | null }
+  | { status: 'unavailable' }
+
+export type ExtensionUpdateNoticeType = 'prompt' | 'toast' | null
+
+export type IncognitoOpenResult = 'opened' | 'permission-denied' | 'unavailable'
+
+export type SyncNotificationCategory = 'conflict' | 'corrupted' | 'server'
+
+export type SyncApplyResumeCheck =
+  | { action: 'resume' }
+  | { action: 'skip' }
+  | { action: 'discard' }
+
+export interface PlatformSyncPendingApply {
+  operationId: string
+  revisionId: string
+  origin: 'sync' | 'import'
+  scope: SyncScopePreferences
+  snapshot: SyncSnapshotV1
+}
+
+export interface PlatformAsyncComponents {
+  readonly bookmarkDialog: Component | null
+  readonly permissionDialog: Component | null
+  readonly syncRetirementDialog: Component | null
+  readonly bookmarkSidebarSettings: Component | null
+  readonly yiyanSettings: Component | null
+  readonly webdavSyncSettings: Component | null
+}
+
+export type PlatformLocalSyncState = LocalSyncStateV1

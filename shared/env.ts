@@ -1,3 +1,1 @@
-export const IS_CHROMIUM = Boolean(
-  import.meta.env.CHROME || import.meta.env.EDGE || import.meta.env.OPERA,
-)
+export { IS_CHROME, IS_CHROMIUM, IS_FIREFOX, MANIFEST_VERSION } from '@platform/runtime'

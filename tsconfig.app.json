@@ -16,7 +16,8 @@
 
     "paths": {
       "@/*": ["./*"],
-      "@newtab/*": ["./entrypoints/newtab/*"]
+      "@newtab/*": ["./entrypoints/newtab/*"],
+      "@platform/*": ["./shared/platform/extension/*"]
     },
     "jsx": "preserve",
     "jsxImportSource": "vue",

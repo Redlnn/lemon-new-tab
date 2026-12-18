@@ -1,4 +1,5 @@
-import { browser } from 'wxt/browser'
+import { getAppVersion } from '@platform/runtime'
+import { finalizeBulkStorageReplace } from '@platform/storage'
 
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { withNotesLock } from '@/shared/notes'
@@ -97,7 +98,7 @@ interface LegacyLocalIcons {
 export async function createBrowserJsonBackup() {
   const capture = await captureBrowserSyncSnapshotResult({ ...JSON_BACKUP_SCOPE })
   return {
-    json: serializeJsonBackup(capture.snapshot, browser.runtime.getManifest().version),
+    json: serializeJsonBackup(capture.snapshot, getAppVersion()),
     omissions: capture.resourceOmissions,
   }
 }
@@ -111,7 +112,7 @@ export async function prepareBrowserImport(file: Blob): Promise<PreparedBrowserI
     throw new TypeError('JSON backup is invalid')
   }
   if (isPlainRecord(value) && value.product === 'lemon-new-tab') {
-    const parsed = parseJsonBackup(value, browser.runtime.getManifest().version)
+    const parsed = parseJsonBackup(value, getAppVersion())
     return {
       ...parsed,
       scope: { ...snapshotCoverage(parsed.snapshot), wallpapers: false },
@@ -145,6 +146,7 @@ export async function applyPreparedBrowserImport(
         localBefore,
       )
       if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
+      await finalizeBulkStorageReplace()
     }),
   )
 }

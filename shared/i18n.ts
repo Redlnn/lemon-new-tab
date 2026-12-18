@@ -4,7 +4,9 @@ import i18next, { type BackendModule } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import I18NextVue from 'i18next-vue'
 
-import { browser } from 'wxt/browser'
+import { getAppName, getDefaultUiLanguage } from '@platform/runtime'
+
+import { platformCapabilities } from './platform/capabilities'
 
 import {
   getUiPreferences,
@@ -13,8 +15,13 @@ import {
   uiPreferencesStorage,
 } from './uiPreferences'
 
-export const getLang = () => i18next.language || browser.i18n.getUILanguage()
-export const isChinese = ref(getLang().startsWith('zh'))
+export const getLang = () => i18next.language || getDefaultUiLanguage()
+export const isChinese = ref(false)
+try {
+  isChinese.value = getLang().startsWith('zh')
+} catch {
+  // 允许模块在无语言运行时先加载，后续 initI18n 会刷新状态。
+}
 let stopUiPreferencesWatch: (() => void) | null = null
 
 function isHKorMO() {
@@ -27,7 +34,8 @@ function isHKorMO() {
 
 function changeDocument() {
   document.documentElement.lang = i18next.language
-  document.title = i18next.t('newtab:title')
+  document.title =
+    platformCapabilities.platform === 'web' ? getAppName() : i18next.t('newtab:title')
 }
 
 const languageDetector = new LanguageDetector(null, {

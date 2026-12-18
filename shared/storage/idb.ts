@@ -36,6 +36,7 @@ export interface LemonDBSchema extends DBSchema {
   bookmarkCache: Store<BookmarkCacheEntry>
   webdavSync: Store<unknown>
   wallpaperLibrary: Store<unknown>
+  kv: Store<unknown>
 }
 
 const DB_NAME = '柠檬起始页'
@@ -49,6 +50,7 @@ const REQUIRED_STORES = [
   'bookmarkCache',
   'webdavSync',
   'wallpaperLibrary',
+  'kv',
 ] as const
 
 let dbPromise: Promise<IDBPDatabase<LemonDBSchema>> | null = null

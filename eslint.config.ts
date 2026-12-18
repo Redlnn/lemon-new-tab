@@ -41,6 +41,18 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    name: 'app/web-platform-boundary',
+    files: ['shared/platform/web/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: ['wxt/browser', '#imports', 'webextension-polyfill'],
+        },
+      ],
+    },
+  },
+  {
     name: 'app/overrides-js',
     files: ['**/*.js', '**/*.cjs', '**/*.mjs', '**/*.cjx'],
     rules: {

@@ -1,9 +1,10 @@
-import { browser, storage } from '#imports'
+import { reloadAppInstances } from '@platform/runtime'
+import { clearLocalAppStorage, getLocalValues } from '@platform/storage'
 
 export async function downloadLegacySettingsBackup() {
   const { downloadJSON } = await import('@/shared/download')
 
-  const backupData = await browser.storage.local.get([
+  const backupData = await getLocalValues([
     'settings',
     'quickLinks',
     'bookmark',
@@ -13,34 +14,12 @@ export async function downloadLegacySettingsBackup() {
   downloadJSON(backupData, `lemon-new-tab-backup-${new Date().toISOString()}.json`)
 }
 
-/** 清除扩展持久化数据；默认保留历史云端数据，避免用户未选择时一并删除。 */
+/** 清除应用持久化数据；扩展侧默认保留历史云端数据，避免用户未选择时一并删除。 */
 export async function clearExtensionData({ includeSync = false }: { includeSync?: boolean } = {}) {
-  const { idbClearAll } = await import('@/shared/storage/idb')
-
-  localStorage.clear()
-  sessionStorage.clear()
-
-  const tasks = [idbClearAll(), storage.clear('local'), storage.clear('session')]
-  if (includeSync) tasks.push(storage.clear('sync'))
-  await Promise.all(tasks)
+  await clearLocalAppStorage({ includeLegacySync: includeSync })
 }
 
-const newtabUrls = new Set([
-  browser.runtime.getURL('/newtab.html'),
-  'chrome://newtab',
-  'chrome://newtab/',
-  'edge://newtab',
-  'edge://newtab/',
-])
-
-/** 重载所有已打开的新标签页；单个标签页失败不会阻断其他标签页。 */
-export async function reloadNewtabTabs(): Promise<boolean> {
-  const tabs = await browser.tabs.query({})
-  const targetIds = tabs.flatMap(({ id, url }) =>
-    id !== undefined && url && newtabUrls.has(url) ? [id] : [],
-  )
-  const results = await Promise.allSettled(targetIds.map((id) => browser.tabs.reload(id)))
-  const failed = results.find((result) => result.status === 'rejected')
-  if (failed) throw failed.reason
-  return targetIds.length > 0
+/** 重载所有已打开的同类页面；单个页面失败不会阻断其他页面。 */
+export function reloadNewtabTabs(): Promise<boolean> {
+  return reloadAppInstances()
 }

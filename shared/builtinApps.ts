@@ -1,5 +1,9 @@
 import noteIconUrl from '@newtab/assets/note.svg?url&no-inline'
 
+import { registerBundledAssetUrl } from './media/imageSource'
+
+registerBundledAssetUrl(noteIconUrl)
+
 export const BUILT_IN_APP_URL_PREFIX = 'lemon-new-tab://app/'
 export type BuiltInAppId = 'note'
 

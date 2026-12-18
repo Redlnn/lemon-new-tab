@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 export interface BingWallpaperInfo {
   wallpaperId: string
@@ -18,6 +18,6 @@ const defaultInfo: BingWallpaperInfo = {
   lastCheckTime: 0,
 } as const
 
-export const bingInfoCache = storage.defineItem<BingWallpaperInfo>('local:bingInfo', {
+export const bingInfoCache = defineStorageItem<BingWallpaperInfo>('local:bingInfo', {
   fallback: defaultInfo,
 })

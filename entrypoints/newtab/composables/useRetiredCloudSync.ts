@@ -1,6 +1,7 @@
 import { ElButton } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import {
   clearRetiredCloudStorage,
   clearRetiredLocalSyncMeta,
@@ -16,11 +17,24 @@ import { runAfterFirstPaint } from '../shared/schedule'
 
 // TODO(sync-retirement): 若干版本后删除本 composable 及所有调用方。
 export function useRetiredCloudSync() {
+  const dialogLoaded = ref(false)
+  const dialogVisible = ref(false)
+
+  if (!platformCapabilities.retiredCloudSync) {
+    return {
+      closeDialog: () => {
+        dialogVisible.value = false
+      },
+      dialogLoaded,
+      dialogVisible,
+      downloadCloudData: async () => {},
+      deleteCloudData: () => {},
+    }
+  }
+
   const settings = useSettingsStore()
   const { t } = useTranslation('settings')
   const wasEnabled = settings.sync.enabled
-  const dialogLoaded = ref(false)
-  const dialogVisible = ref(false)
 
   if (wasEnabled) {
     settings.sync.enabled = false

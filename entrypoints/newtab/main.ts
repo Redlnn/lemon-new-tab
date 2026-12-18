@@ -1,12 +1,14 @@
 import './styles/index.scss'
 import { createPinia } from 'pinia'
 
+import { warmBookmarkCache } from '@platform/features'
+
 import { version } from '@/package.json'
 
-import { warmBookmarkCache } from '@/shared/bookmarks/cacheBridge'
 import { BgType, isDynamicBgType } from '@/shared/enums'
 import { i18n } from '@/shared/i18n'
 import { hydrateFaviconCache, setFaviconCacheEnabled } from '@/shared/media'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 import { applyStoredMonetColors, getMonetColors } from '@/shared/theme'
 
@@ -39,8 +41,10 @@ export const main = async (hasSettings: boolean) => {
   const settings = useSettingsStore()
 
   // 缓存预热不阻塞应用外壳；图标消费者会复用同一个预热任务。
-  void hydrateFaviconCache(settings.faviconCacheEnabled)
-  watch(() => settings.faviconCacheEnabled, setFaviconCacheEnabled, { immediate: true })
+  const effectiveFaviconCache = () =>
+    platformCapabilities.remoteFavicons && settings.faviconCacheEnabled
+  void hydrateFaviconCache(effectiveFaviconCache())
+  watch(effectiveFaviconCache, setFaviconCacheEnabled, { immediate: true })
 
   changeTheme(settings.theme.primaryColor)
 
@@ -89,7 +93,9 @@ export const main = async (hasSettings: boolean) => {
   app.mount('body')
 
   // 在应用挂载后预热，避免把书签读取放到首屏关键路径。
-  void warmBookmarkCache()
+  if (platformCapabilities.bookmarks) {
+    void warmBookmarkCache()
+  }
 
   void dataStoresInit.catch((error) => {
     console.error('[newtab] Failed to initialize data stores:', error)

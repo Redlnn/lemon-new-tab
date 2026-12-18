@@ -1,7 +1,6 @@
 import type { Component } from 'vue'
 
-import { storage } from '#imports'
-import { browser } from 'wxt/browser'
+import { defineStorageItem, getLocalValues, getRawStorageItem } from '@platform/storage'
 
 import { coordinateStorage, withSyncWriteLock } from '@/shared/storage/syncWrite'
 
@@ -36,7 +35,7 @@ export const MAX_QUICK_LINK_GROUP_NAME_LENGTH = 24
 
 export const defaultQuickLinksData: QuickLinksData = { items: [], groups: [] }
 
-const rawStorage = storage.defineItem<QuickLinksData>('local:quickLinks', {
+const rawStorage = defineStorageItem<QuickLinksData>('local:quickLinks', {
   fallback: structuredClone(defaultQuickLinksData),
 })
 
@@ -75,14 +74,14 @@ export function ensureQuickLinksStableIds(data: QuickLinksData): {
 
 export async function getQuickLinksStorageValue(lockHeld = false): Promise<QuickLinksData> {
   if (!lockHeld) return withSyncWriteLock(() => getQuickLinksStorageValue(true))
-  const current = await storage.getItem<QuickLinksData>(quickLinksStorage.key)
+  const current = await getRawStorageItem<QuickLinksData>(quickLinksStorage.key)
   if (current !== null) {
     const normalized = ensureQuickLinksStableIds(current)
     if (normalized.changed) await quickLinksStorage.raw.setValue(normalized.value)
     return normalized.value
   }
 
-  const legacy = await browser.storage.local.get('bookmark')
+  const legacy = await getLocalValues(['bookmark'])
   const legacyValue = legacy.bookmark
   if (
     legacyValue &&

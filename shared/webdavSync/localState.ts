@@ -1,13 +1,26 @@
-import { storage } from '#imports'
-import { browser } from 'wxt/browser'
+import {
+  defineStorageItem,
+  getSessionValue,
+  removeSessionValue,
+  setSessionValue,
+} from '@platform/storage'
 
-import { getDB, idbClear, idbDelete, idbGet, idbSet } from '@/shared/storage/idb'
+import { idbClear, idbDelete, idbGet, idbSet } from '@/shared/storage/idb'
 
 import { isPlainRecord, jsonEquals } from '../json.ts'
-import { CURRENT_CONFIG_VERSION } from '../settings/current.ts'
 
 import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS } from './domains.ts'
-import { decodeWorkingRecord, type WorkingRecord } from './recovery.ts'
+import {
+  clearPendingApply,
+  currentSyncSource,
+  getPendingApply,
+  hasPendingApply,
+  readWorking,
+  setPendingApply,
+  writeWorking,
+  type PendingApplyV1,
+  type PendingWallpaperApplyV1,
+} from './pendingApply.ts'
 import type {
   LocalSyncStateV1,
   SyncConflict,
@@ -15,8 +28,17 @@ import type {
   SyncSnapshotV1,
   TombstoneV1,
 } from './types.ts'
-import type { SyncSource } from './version.ts'
 import type { WebDavConnection } from './webdav.ts'
+
+export {
+  clearPendingApply,
+  currentSyncSource,
+  getPendingApply,
+  hasPendingApply,
+  setPendingApply,
+  type PendingApplyV1,
+  type PendingWallpaperApplyV1,
+}
 
 function normalizeScope(value: Partial<SyncScopePreferences> | undefined): SyncScopePreferences {
   return Object.fromEntries(
@@ -70,29 +92,6 @@ interface StoredWebDavSecretV1 {
   password: string
 }
 
-export interface PendingApplyV1 {
-  origin: 'sync' | 'import'
-  localBefore?: SyncSnapshotV1
-  version: 1
-  operationId: string
-  wallpaperSignature?: string
-  revisionId: string
-  phase: 'validated' | 'wallpapers'
-  snapshot: SyncSnapshotV1
-  scope: SyncScopePreferences
-  wallpapers?: Record<string, PendingWallpaperApplyV1>
-}
-
-export interface PendingWallpaperApplyV1 {
-  variant: 'light' | 'dark'
-  itemId: string
-  assetId: string
-  mimeType: string
-  sha256: string
-  size: number
-  temporaryKey: string
-}
-
 export interface StoredSyncConflictV1 {
   version: 1
   base: SyncSnapshotV1
@@ -113,22 +112,21 @@ export interface StoredSyncConflictV1 {
 }
 
 const BASELINE_KEY = 'baseline-v1'
-const PENDING_APPLY_KEY = 'pending-apply-v1'
 const CONFLICT_KEY = 'conflict-v1'
 const ENCRYPTION_KEY_PREFIX = 'encryption-key-v1:'
 const SESSION_SECRET_KEY = 'webdavSyncSecret'
 
-export const webDavSyncConfigStorage = storage.defineItem<WebDavSyncConfigV1 | null>(
+export const webDavSyncConfigStorage = defineStorageItem<WebDavSyncConfigV1 | null>(
   'local:webdavSyncConfig',
   { fallback: null },
 )
 
-const webDavSyncSecretStorage = storage.defineItem<StoredWebDavSecretV1 | null>(
+const webDavSyncSecretStorage = defineStorageItem<StoredWebDavSecretV1 | null>(
   'local:webdavSyncSecret',
   { fallback: null },
 )
 
-export const webDavSyncStateStorage = storage.defineItem<LocalSyncStateV1>(
+export const webDavSyncStateStorage = defineStorageItem<LocalSyncStateV1>(
   'local:webdavSyncState',
   {
     fallback: {
@@ -175,20 +173,17 @@ export async function saveWebDavPassword(password: string, remember: boolean): P
   const value: StoredWebDavSecretV1 = { version: 1, password }
   if (remember) {
     await webDavSyncSecretStorage.setValue(value)
-    await browser.storage.session.remove(SESSION_SECRET_KEY).catch(() => undefined)
+    await removeSessionValue(SESSION_SECRET_KEY)
   } else {
     await webDavSyncSecretStorage.setValue(null)
-    await browser.storage.session.set({ [SESSION_SECRET_KEY]: value })
+    await setSessionValue(SESSION_SECRET_KEY, value)
   }
 }
 
 export async function getWebDavPassword(): Promise<string | null> {
   const stored = await webDavSyncSecretStorage.getValue()
   if (stored?.version === 1) return stored.password
-  const session = (await browser.storage.session
-    .get(SESSION_SECRET_KEY)
-    .catch(() => ({}))) as Record<string, unknown>
-  const value = session[SESSION_SECRET_KEY] as StoredWebDavSecretV1 | undefined
+  const value = await getSessionValue<StoredWebDavSecretV1>(SESSION_SECRET_KEY)
   return value?.version === 1 ? value.password : null
 }
 
@@ -196,7 +191,7 @@ export async function clearWebDavConnection(): Promise<void> {
   await Promise.all([
     webDavSyncConfigStorage.setValue(null),
     webDavSyncSecretStorage.setValue(null),
-    browser.storage.session.remove(SESSION_SECRET_KEY).catch(() => undefined),
+    removeSessionValue(SESSION_SECRET_KEY),
   ])
   await webDavSyncStateStorage.setValue({
     configured: false,
@@ -252,34 +247,6 @@ export function setBaseline(snapshot: SyncSnapshotV1): Promise<void> {
   return writeWorking(BASELINE_KEY, { snapshot })
 }
 
-export function currentSyncSource(): SyncSource {
-  return {
-    formatVersion: 1,
-    settingsSchemaVersion: CURRENT_CONFIG_VERSION,
-    pluginVersion: browser.runtime.getManifest().version,
-  }
-}
-
-async function readWorking<T extends object>(key: string): Promise<T | undefined> {
-  const stored = (await idbGet('webdavSync', key)) as WorkingRecord<T> | undefined
-  if (!stored) return undefined
-  const source = currentSyncSource()
-  const value = decodeWorkingRecord(stored, source.pluginVersion)
-  if (!jsonEquals(stored.value, value) || !jsonEquals(stored.source, source)) {
-    await idbSet('webdavSync', key, { source, value })
-  }
-  return value
-}
-
-function workingRecord<T extends object>(value: T): WorkingRecord<T> {
-  const source = currentSyncSource()
-  return { source, value: decodeWorkingRecord({ source, value }, source.pluginVersion) }
-}
-
-function writeWorking<T extends object>(key: string, value: T): Promise<void> {
-  return idbSet('webdavSync', key, workingRecord(value))
-}
-
 export interface PublishRecovery {
   operationId: string
   revisionId: string
@@ -315,57 +282,6 @@ export function setAppliedSyncSnapshot(value: AppliedSyncSnapshot) {
 
 export function clearAppliedSyncSnapshot() {
   return idbDelete('webdavSync', 'applied-sync-snapshot')
-}
-
-export function getPendingApply(): Promise<PendingApplyV1 | undefined> {
-  return readWorking<PendingApplyV1>(PENDING_APPLY_KEY)
-}
-
-export async function hasPendingApply(): Promise<boolean> {
-  return (await (await getDB()).getKey('webdavSync', PENDING_APPLY_KEY)) !== undefined
-}
-
-export async function setPendingApply(
-  value: PendingApplyV1,
-  resources: ReadonlyArray<readonly [string, Blob]> = [],
-): Promise<void> {
-  const record = workingRecord(value)
-  const db = await getDB()
-  const tx = db.transaction(['webdavSync', 'wallpaperLibrary'], 'readwrite')
-  try {
-    const store = tx.objectStore('webdavSync')
-    const previous = (await store.get(PENDING_APPLY_KEY)) as
-      | WorkingRecord<PendingApplyV1>
-      | undefined
-    if (previous) {
-      const old = decodeWorkingRecord(previous, record.source.pluginVersion)
-      const retained = new Set(
-        Object.values(value.wallpapers ?? {}).map((item) => item.temporaryKey),
-      )
-      for (const item of Object.values(old.wallpapers ?? {}))
-        if (!retained.has(item.temporaryKey)) await store.delete(item.temporaryKey)
-      if (old.operationId !== value.operationId)
-        await tx.objectStore('wallpaperLibrary').delete(`applied:${old.operationId}`)
-    }
-    // 新日志与资源替换、旧临时文件回收一起提交，中断时保留完整的旧计划。
-    await Promise.all([
-      ...resources.map(([key, blob]) => store.put(blob, key)),
-      store.put(record, PENDING_APPLY_KEY),
-    ])
-    await tx.done
-  } catch (error) {
-    try {
-      tx.abort()
-    } catch {
-      /* 事务可能已因存储错误自动中止。 */
-    }
-    await tx.done.catch(() => undefined)
-    throw error
-  }
-}
-
-export function clearPendingApply(): Promise<void> {
-  return idbDelete('webdavSync', PENDING_APPLY_KEY)
 }
 
 export function getStoredConflict(): Promise<StoredSyncConflictV1 | undefined> {

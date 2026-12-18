@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import { coordinateStorage, withSyncWriteLock } from '@/shared/storage/syncWrite'
 
@@ -10,7 +10,7 @@ export interface UiPreferencesV1 {
   colorMode?: ColorModePreference
 }
 
-const rawStorage = storage.defineItem<UiPreferencesV1>('local:uiPreferences', {
+const rawStorage = defineStorageItem<UiPreferencesV1>('local:uiPreferences', {
   fallback: { version: 1 },
 })
 

@@ -43,8 +43,8 @@ export const useLocalWallpaperStore = defineStore('localWallpaperLibrary', () =>
   const changed = async () => {
     await reload()
     channel.postMessage(null)
-    const { sendSyncDataChanged } = await import('@/shared/webdavSync/notifications')
-    sendSyncDataChanged()
+    const { notifySyncDataChanged } = await import('@platform/sync')
+    notifySyncDataChanged()
   }
   const select = async (variant: WallpaperVariant, id: string) => {
     await updateWallpaperLibrary((value) => {
