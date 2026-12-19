@@ -40,7 +40,6 @@ import {
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { isDark } from '@newtab/shared/colorMode'
-import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import { readWallpaperMetadata } from '@newtab/shared/wallpaper/thumbnail'
@@ -190,32 +189,27 @@ const defaultVariant = (): WallpaperVariant =>
 const variant = ref<WallpaperVariant>(defaultVariant())
 type Source = 'bing' | 'local' | 'online' | 'solid' | 'dynamic'
 const source = ref<Source>(platformCapabilities.bingWallpaper ? 'bing' : 'dynamic')
-const sources = [
+const allSources = [
   {
     key: 'bing',
     icon: AutoAwesome,
     label: 'background.dailyRecommendation',
-    disabled: !platformCapabilities.bingWallpaper,
+    available: platformCapabilities.bingWallpaper,
   },
-  { key: 'local', icon: AddImageIcon, label: 'background.localMedia', disabled: false },
+  { key: 'local', icon: AddImageIcon, label: 'background.localMedia', available: true },
   {
     key: 'online',
     icon: PublicIcon,
     label: 'background.type.online',
-    disabled: !platformCapabilities.onlineWallpaper,
+    available: platformCapabilities.onlineWallpaper,
   },
-  { key: 'solid', icon: PaletteIcon, label: 'background.library.solid', disabled: false },
-  { key: 'dynamic', icon: MotionIcon, label: 'background.dynamic', disabled: false },
+  { key: 'solid', icon: PaletteIcon, label: 'background.library.solid', available: true },
+  { key: 'dynamic', icon: MotionIcon, label: 'background.dynamic', available: true },
 ] as const
+const sources = allSources.filter((item) => item.available)
 function selectSource(value: Source) {
-  if (value === 'bing' && !platformCapabilities.bingWallpaper) {
-    notifyFeatureUnavailable('bingWallpaper')
-    return
-  }
-  if (value === 'online' && !platformCapabilities.onlineWallpaper) {
-    notifyFeatureUnavailable('onlineWallpaper')
-    return
-  }
+  if (value === 'bing' && !platformCapabilities.bingWallpaper) return
+  if (value === 'online' && !platformCapabilities.onlineWallpaper) return
   source.value = value
   if (value === 'bing') useBing()
   else if (value === 'local') setBgType(BgType.Local, 'local wallpaper')
@@ -260,6 +254,9 @@ let metadataRefreshNeeded = false
 const { tempOnlineUrl, changeOnlineBg } = useBackgroundSwitcher()
 const bingSrc = bingWallpaperURLGetter.getBgUrl()
 const bingInfo = bingWallpaperURLGetter.getInfo()
+const bingLoading = bingWallpaperURLGetter.loading
+const bingFailed = bingWallpaperURLGetter.failed
+const bingPending = computed(() => bingLoading.value || (!bingSrc.value && !bingFailed.value))
 const resolutionBusy = ref(false)
 const groups = ['light', 'dark'] as const
 const label = (key: string) => t(`background.library.${key}`)
@@ -298,12 +295,12 @@ watch(
     }
     initialDraft = snapshotDraft()
     source.value = currentSource()
-    await local.init()
-    if (!opened.value) return
-    variant.value = defaultVariant()
     if (platformCapabilities.bingWallpaper) {
       void bingWallpaperURLGetter.init().catch(console.error)
     }
+    await local.init()
+    if (!opened.value) return
+    variant.value = defaultVariant()
   },
   { immediate: true },
 )
@@ -522,6 +519,9 @@ async function resolution(value: BingWallpaperResolution) {
 }
 function useBing() {
   if (!platformCapabilities.bingWallpaper) return
+  if (!bingSrc.value && !bingLoading.value) {
+    void bingWallpaperURLGetter.refresh(true)
+  }
   setBgType(BgType.Bing, 'Bing wallpaper')
 }
 function open(url: string) {
@@ -552,14 +552,16 @@ function open(url: string) {
     <el-scrollbar>
       <section class="bg-switcher-section">
         <h3>{{ t('background.source') }}</h3>
-        <div class="bg-switcher-sources">
+        <div
+          class="bg-switcher-sources"
+          :style="{ '--bg-switcher-source-cols': sources.length }"
+        >
           <button
             v-for="item in sources"
             :key="item.key"
             type="button"
             class="bg-switcher-source"
-            :class="{ active: source === item.key, 'is-disabled': item.disabled }"
-            :aria-disabled="item.disabled || undefined"
+            :class="{ active: source === item.key }"
             :aria-pressed="source === item.key"
             @click="selectSource(item.key)"
           >
@@ -576,11 +578,32 @@ function open(url: string) {
               :aria-label="t('background.bingFrom')"
               @click="useBing"
             >
-              <el-image :src="bingSrc" fit="cover" />
+              <img
+                v-if="bingSrc"
+                class="bg-switcher-bing-preview__img"
+                :src="bingSrc"
+                alt=""
+              />
+              <el-skeleton v-else-if="bingPending" animated class="bg-switcher-bing-skeleton">
+                <template #template>
+                  <el-skeleton-item variant="image" class="bg-switcher-bing-skeleton__img" />
+                </template>
+              </el-skeleton>
+              <div v-else class="bg-switcher-bing-empty">
+                {{ t('background.library.unavailable') }}
+              </div>
             </button>
             <div class="bg-switcher-bing-content">
-              <strong>{{ bingInfo.title }}</strong>
-              <p>{{ bingInfo.copyright }}</p>
+              <el-skeleton
+                v-if="bingPending && !bingInfo.title"
+                :rows="2"
+                animated
+                class="bg-switcher-bing-text-skeleton"
+              />
+              <template v-else>
+                <strong>{{ bingInfo.title }}</strong>
+                <p>{{ bingInfo.copyright }}</p>
+              </template>
             </div>
           </div>
           <div class="bg-switcher-actions">
@@ -588,6 +611,7 @@ function open(url: string) {
               text
               bg
               :icon="LaunchRound"
+              :disabled="!bingInfo.copyrightlink"
               :aria-label="t('background.bingFrom')"
               @click="open(bingInfo.copyrightlink)"
             />
@@ -595,6 +619,7 @@ function open(url: string) {
               text
               bg
               :icon="DownloadRound"
+              :disabled="!bingWallpaperURLGetter.uhdUrl.value"
               @click="open(bingWallpaperURLGetter.uhdUrl.value)"
               >{{ label('download') }}</el-button
             >

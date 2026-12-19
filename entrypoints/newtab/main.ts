@@ -81,7 +81,7 @@ export const main = async (hasSettings: boolean) => {
       .catch((error) => {
         console.error('[newtab] Failed to preload local wallpaper library:', error)
       })
-  } else if (!__LEMON_IS_WEB__ && activeBgType === BgType.Bing) {
+  } else if (platformCapabilities.bingWallpaper && activeBgType === BgType.Bing) {
     void bingWallpaperURLGetter.init().catch((error) => {
       console.error('[newtab] Failed to preload Bing wallpaper:', error)
     })

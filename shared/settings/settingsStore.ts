@@ -41,7 +41,7 @@ export const useSettingsStore = defineStore('option', () => {
       const current = normalizeCurrentSettings(stored)
       const firstRun = !hasSettings
       if (firstRun && !isChinese.value) current.yiyan.enabled = false
-      if (firstRun && !platformCapabilities.bingWallpaper) {
+      if (firstRun && platformCapabilities.platform === 'web') {
         current.background.bgType = BgType.Meadow
         current.background.dynamic.random = true
       }

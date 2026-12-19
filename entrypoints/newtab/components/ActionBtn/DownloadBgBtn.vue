@@ -79,7 +79,9 @@ async function downloadOnline() {
 }
 
 function downloadBing() {
-  window.open(bingWallpaperURLGetter.uhdUrl.value, '_blank')
+  const url = bingWallpaperURLGetter.uhdUrl.value
+  if (!url) return
+  window.open(url, '_blank', 'noopener')
 }
 
 async function download() {
