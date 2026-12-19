@@ -1,7 +1,9 @@
 // shared/media/faviconFetch.ts
-import { browser, storage } from '#imports'
+import { fetchChromiumNativeFavicon, hasAllHostPermission } from '@platform/features'
+import { defineStorageItem } from '@platform/storage'
 
 import { IS_CHROMIUM } from '@/shared/env'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { createSerialQueue } from '@/shared/serialQueue'
 
 import { getBuiltinFavicon } from './builtinFavicons'
@@ -60,11 +62,12 @@ async function persistL1Cache(generation: number): Promise<void> {
 
 /** 由 newtab main.ts 在设置加载后调用以初始化缓存行为，并在设置变更时再次调用。 */
 export function setFaviconCacheEnabled(enabled: boolean): void {
-  if (_cacheEnabled === enabled) return
-  _cacheEnabled = enabled
+  const effectiveEnabled = platformCapabilities.remoteFavicons && enabled
+  if (_cacheEnabled === effectiveEnabled) return
+  _cacheEnabled = effectiveEnabled
   cacheGeneration += 1
   cancelScheduledCleanup()
-  if (enabled) void persistL1Cache(cacheGeneration)
+  if (effectiveEnabled) void persistL1Cache(cacheGeneration)
 }
 
 export function isFaviconCacheHydrating(): boolean {
@@ -76,8 +79,9 @@ export function isFaviconCacheHydrating(): boolean {
  * 读取期间若缓存开关或 generation 变化，则直接丢弃本次结果。
  */
 export async function hydrateFaviconCache(enabled: boolean): Promise<void> {
-  setFaviconCacheEnabled(enabled)
-  if (!enabled) return
+  const effectiveEnabled = platformCapabilities.remoteFavicons && enabled
+  setFaviconCacheEnabled(effectiveEnabled)
+  if (!effectiveEnabled) return
 
   const generationAtStart = cacheGeneration
   const entriesTask = getAllFaviconCacheEntries()
@@ -142,7 +146,7 @@ async function withFetchSlot<T>(task: () => Promise<T>): Promise<T> {
 
 // 同一浏览器会话内已确认无图标的站点直接回落，避免重复探测。
 const FAVICON_FAILURE_CACHE_MAX_ENTRIES = 200
-const faviconFailureStorage = storage.defineItem<string[]>('session:faviconFetchFailures', {
+const faviconFailureStorage = defineStorageItem<string[]>('session:faviconFetchFailures', {
   fallback: [],
 })
 const failedFaviconKeys = new Set<string>()
@@ -222,10 +226,6 @@ export function blobToDataURL(blob: Blob): Promise<string> {
   })
 }
 
-function hasAllHostPermission(): Promise<boolean> {
-  return browser.permissions.contains({ origins: ['*://*/*'] }).catch(() => false)
-}
-
 async function fetchResponseAsDataUrl(
   url: string | URL,
   options?: { signal?: AbortSignal; requireImageContentType?: boolean },
@@ -292,6 +292,7 @@ function rememberFaviconFailure(origin: string, cacheEnabled = _cacheEnabled): v
 
 /** 标记图片加载失败，避免同一会话内继续请求该站点。 */
 export function markFaviconFetchFailed(pageUrl: string): void {
+  if (!platformCapabilities.remoteFavicons) return
   const origin = toOrigin(pageUrl)
   if (origin) rememberFaviconFailure(origin)
 }
@@ -427,18 +428,10 @@ export function loadImageElement(
 
 /** 使用 Chromium 内部 favicon API 快速读取浏览器已有图标。 */
 async function fetchViaChromeFaviconApi(pageUrl: string): Promise<string | null> {
-  try {
-    const apiUrl = new URL(chrome.runtime.getURL('/_favicon/'))
-    apiUrl.searchParams.set('pageUrl', pageUrl)
-    apiUrl.searchParams.set('size', '128')
-    const resp = await fetch(apiUrl.toString())
-    if (!resp.ok) return null
-    const blob = await resp.blob()
-    if (blob.size === 0) return null
-    return blobToDataURL(blob)
-  } catch {
-    return null
-  }
+  if (!platformCapabilities.remoteFavicons) return null
+  const blob = await fetchChromiumNativeFavicon(pageUrl)
+  if (!blob) return null
+  return blobToDataURL(blob).catch(() => null)
 }
 
 async function probeCommonPaths(
@@ -542,6 +535,7 @@ export async function fetchFaviconWithCache(
 ): Promise<string | null> {
   const builtin = getBuiltinFavicon(pageUrl)
   if (builtin) return builtin
+  if (!platformCapabilities.remoteFavicons) return null
 
   // 启动预热期间的所有消费者共用同一个批量读取，避免退化为逐条 IndexedDB 查询。
   if (faviconHydrationTask) await faviconHydrationTask
@@ -670,6 +664,7 @@ export async function warmFaviconCache(
 ): Promise<string | null> {
   const builtin = getBuiltinFavicon(pageUrl)
   if (builtin) return builtin
+  if (!platformCapabilities.remoteFavicons) return null
 
   if (!_cacheEnabled) return null
   const origin = toOrigin(pageUrl)
@@ -725,6 +720,7 @@ export async function warmFaviconCache(
 export function peekFaviconFromL1(pageUrl: string): string | null {
   const builtin = getBuiltinFavicon(pageUrl)
   if (builtin) return builtin
+  if (!platformCapabilities.remoteFavicons) return null
 
   const origin = toOrigin(pageUrl)
   if (!origin) return null

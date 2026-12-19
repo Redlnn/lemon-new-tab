@@ -1,18 +1,18 @@
 import i18next from 'i18next'
-// 由于 wxt/browser 缺少火狐的 topSites 类型定义，直接用官方的 webextension-polyfill
-import type { TopSites } from 'webextension-polyfill'
-import browser from 'webextension-polyfill'
 
-import { IS_CHROMIUM } from '@/shared/env'
+import { fetchPlatformTopSites } from '@platform/features'
+
 import { fetchFaviconWithCache, warmFaviconCache } from '@/shared/media'
+import { platformCapabilities } from '@/shared/platform/capabilities'
+import type { TopSiteItem } from '@/shared/platform/types'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
 import { createSingleFlightCache } from './singleFlightCache'
 
 const TOP_SITES_TTL = 30_000 // 30 秒
-export const rawTopSites = shallowRef<TopSites.MostVisitedURL[]>([])
+export const rawTopSites = shallowRef<TopSiteItem[]>([])
 
-async function cacheBrowserFavicons(sites: TopSites.MostVisitedURL[]): Promise<void> {
+async function cacheBrowserFavicons(sites: TopSiteItem[]): Promise<void> {
   // Firefox 可能会直接返回 favicon；预热缓存以便在列表旋转时仍能保留它们。
   // 对于没有 favicon 的站点，触发后台获取。
   const tasks = sites
@@ -28,15 +28,9 @@ async function cacheBrowserFavicons(sites: TopSites.MostVisitedURL[]): Promise<v
   await Promise.allSettled(tasks)
 }
 
-async function fetchTopSites(): Promise<TopSites.MostVisitedURL[]> {
-  let topSites
-  if (IS_CHROMIUM) {
-    topSites = await browser.topSites.get()
-  } else if (import.meta.env.FIREFOX) {
-    topSites = await browser.topSites.get({ includeFavicon: true })
-  } else {
-    throw new Error('Unsupported browser')
-  }
+async function fetchTopSites(): Promise<TopSiteItem[]> {
+  if (!platformCapabilities.topSites) return []
+  const topSites = await fetchPlatformTopSites()
   const blockedTopStites = new Set(await blockedTopSitesStorage.getValue())
   return topSites.filter((site) => !blockedTopStites.has(site.url))
 }
@@ -59,10 +53,12 @@ function invalidateTopSitesCache() {
   rawTopSites.value = []
 }
 
-blockedTopSitesStorage.watch(() => {
-  invalidateTopSitesCache()
-  void getTopSites()
-})
+if (platformCapabilities.topSites) {
+  blockedTopSitesStorage.watch(() => {
+    invalidateTopSitesCache()
+    void getTopSites()
+  })
+}
 
 function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void) {
   ElMessage.success({
@@ -103,6 +99,7 @@ function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void)
 }
 
 async function blockSite(url: string, reloadFunc: () => Promise<void> | void) {
+  if (!platformCapabilities.topSites) return
   await blockedTopSitesStorage.updateValue((list) => (list.includes(url) ? list : [...list, url]))
   invalidateTopSitesCache()
   showBlockedMessage(url, reloadFunc)

@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 
 import i18next from 'i18next'
 
-import { browser } from 'wxt/browser'
+import { setLocalValues } from '@platform/storage'
+import { isSyncApplyingLocal, watchSyncApplyingLocal } from '@platform/sync'
 
 import {
   builtInApps,
@@ -18,7 +19,6 @@ import { normalizeCurrentSettings } from '@/shared/settings/normalize'
 import { settingsStorage } from '@/shared/settings/settingsStorage'
 import { createDraftWriter, withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { normalizeUrlForDedup } from '@/shared/url'
-import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
 import { folderKey, linkKey, resolveFolderViewOrder, topSitesFolderKey } from './folderViewOrder'
 import { rebaseQuickLinkChanges } from './localChanges'
@@ -336,10 +336,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   const queueGroupingChange = (enabled?: boolean): Promise<void> =>
     queueGroupingTask(async () => {
       await withSyncWriteLock(async () => {
-        const stored = (await browser.storage.local.get('webdavSyncState')) as {
-          webdavSyncState?: LocalSyncStateV1
-        }
-        syncApplying.value = stored.webdavSyncState?.pending?.phase === 'applying-local'
+        syncApplying.value = await isSyncApplyingLocal()
         if (syncApplying.value) {
           if (enabled !== undefined) throw new Error('Quick links are being synchronized')
           return
@@ -367,7 +364,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
             !jsonEquals(storedSettings, settingsCommit.value) ||
             !jsonEquals(storedLinks, linksCommit.value)
           ) {
-            await browser.storage.local.set({
+            await setLocalValues({
               settings: settingsCommit.value,
               quickLinks: linksCommit.value,
             })
@@ -396,19 +393,13 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     () => [settings.quickLinks.grouping, syncApplying.value],
     reconcileGrouping,
   )
-  const onSyncStateChanged: Parameters<typeof browser.storage.onChanged.addListener>[0] = (
-    changes,
-    area,
-  ) => {
-    if (area !== 'local' || !changes.webdavSyncState) return
-    const state = changes.webdavSyncState.newValue as LocalSyncStateV1 | undefined
-    syncApplying.value = state?.pending?.phase === 'applying-local'
-  }
-  browser.storage.onChanged.addListener(onSyncStateChanged)
+  const stopSyncStateWatch = watchSyncApplyingLocal((applying) => {
+    syncApplying.value = applying
+  })
   onScopeDispose(() => {
     stopStorageWatch()
     stopGroupingWatch()
-    browser.storage.onChanged.removeListener(onSyncStateChanged)
+    stopSyncStateWatch()
   })
 
   const setGroupingEnabled = async (enabled: boolean) => {

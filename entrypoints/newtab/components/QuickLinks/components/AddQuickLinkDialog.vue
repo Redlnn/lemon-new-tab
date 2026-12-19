@@ -3,6 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import Globe from '~icons/fluent/globe-20-regular'
 
 import { fetchFaviconWithCache, getBuiltinFavicon } from '@/shared/media'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -39,6 +40,9 @@ const emit = defineEmits<{
 }>()
 
 const editingId = ref<string | null>(null)
+const preservedAutoIcon = ref<{ url: string; favicon: string; faviconSource: 'automatic' } | null>(
+  null,
+)
 const selectGroup = useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('selectGroup')
 let pendingSelection: { id: string; preferredGroup: string } | undefined
 const saving = ref(false)
@@ -79,6 +83,7 @@ function resetFields() {
   iconText.value = ''
   textColor.value = getThemeColor()
   editingId.value = null
+  preservedAutoIcon.value = null
   addingGroupId.value = null
 }
 
@@ -99,6 +104,10 @@ function prepareEditDialog(targetRef: QuickLinkTarget) {
   iconText.value = text?.[0] ?? ''
   textColor.value = text?.[1] ?? getThemeColor()
   editingId.value = target.id
+  preservedAutoIcon.value =
+    target.faviconSource === 'automatic' && target.favicon
+      ? { url: target.url, favicon: target.favicon, faviconSource: 'automatic' }
+      : null
   Object.assign(data, {
     url: target.url,
     title: target.title,
@@ -168,6 +177,9 @@ async function saveLink() {
     }
     quickLink.favicon = icon
     quickLink.faviconSource = 'user-selected'
+  } else if (preservedAutoIcon.value && preservedAutoIcon.value.url === quickLink.url) {
+    quickLink.favicon = preservedAutoIcon.value.favicon
+    quickLink.faviconSource = preservedAutoIcon.value.faviconSource
   }
 
   if (!quickLink.favicon) {
@@ -210,7 +222,7 @@ async function saveLink() {
   showDialog.value = false
   emit('saved')
 
-  if (!quickLink.favicon) {
+  if (!quickLink.favicon && platformCapabilities.remoteFavicons) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: quickLink.url,
@@ -269,7 +281,14 @@ function handleDialogClosed() {
           class="quick-links-segmented"
           :aria-label="t('common.icon')"
           :options="[
-            { value: 'auto', label: t('quickLinks.autoShort') },
+            {
+              value: 'auto',
+              label: t(
+                platformCapabilities.remoteFavicons
+                  ? 'quickLinks.autoShort'
+                  : 'quickLinks.defaultShort',
+              ),
+            },
             { value: 'text', label: t('quickLinks.textIcon') },
             { value: 'image', label: t('quickLinks.uploadIcon') },
           ]"
@@ -278,8 +297,22 @@ function handleDialogClosed() {
           <template v-if="iconMode === 'auto'">
             <span class="link-icon-preview"><globe /></span>
             <div>
-              <strong>{{ t('quickLinks.autoIcon') }}</strong>
-              <div class="link-icon-hint">{{ t('quickLinks.autoHint') }}</div>
+              <strong>{{
+                t(
+                  platformCapabilities.remoteFavicons
+                    ? 'quickLinks.autoIcon'
+                    : 'quickLinks.defaultIcon',
+                )
+              }}</strong>
+              <div class="link-icon-hint">
+                {{
+                  t(
+                    platformCapabilities.remoteFavicons
+                      ? 'quickLinks.autoHint'
+                      : 'quickLinks.defaultHint',
+                  )
+                }}
+              </div>
             </div>
           </template>
           <template v-else-if="iconMode === 'text'">
@@ -307,7 +340,13 @@ function handleDialogClosed() {
           <favicon-uploader
             v-else
             :model-value="data.favicon"
-            :hint="t('quickLinks.addDialog.uploadFaviconAlert')"
+            :hint="
+              t(
+                platformCapabilities.remoteFavicons
+                  ? 'quickLinks.addDialog.uploadFaviconAlert'
+                  : 'quickLinks.addDialog.uploadFaviconAlertWeb',
+              )
+            "
             @update:model-value="
               (value) => {
                 data.favicon = value
@@ -319,6 +358,7 @@ function handleDialogClosed() {
       </el-form-item>
     </el-form>
     <el-alert
+      v-if="platformCapabilities.remoteFavicons"
       show-icon
       :closable="false"
       :title="t('quickLinks.addDialog.extensionIconTip')"

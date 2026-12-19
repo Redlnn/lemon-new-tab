@@ -159,10 +159,35 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   border: 0;
   border-radius: var(--le-radius-surface);
 
-  .el-image {
+  &__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.bg-switcher-bing-preview {
+  .bg-switcher-bing-skeleton,
+  .bg-switcher-bing-skeleton__img {
+    display: block;
     width: 100%;
     height: 100%;
   }
+}
+
+.bg-switcher-bing-empty {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 6px;
+  font-size: var(--el-font-size-extra-small);
+  color: var(--el-text-color-secondary);
+}
+
+.bg-switcher-bing-text-skeleton {
+  padding-top: 2px;
 }
 
 .bg-switcher-bing-content {
@@ -192,7 +217,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
 .bg-switcher-sources {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--bg-switcher-source-cols, 5), minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: 6px;
 }
@@ -207,6 +232,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   gap: 6px;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-width: 0;
   height: 100%;
   min-height: 68px;
@@ -236,12 +262,17 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     max-width: 100%;
   }
 
-  &:hover,
-  &:focus-visible,
+  &:not(:disabled):hover,
+  &:not(:disabled):focus-visible,
   &.active {
     color: var(--el-color-primary);
     background: var(--el-color-primary-light-9);
     border-color: var(--el-color-primary-light-5);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 }
 
@@ -624,7 +655,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   }
 
   .bg-switcher-sources {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(min(var(--bg-switcher-source-cols, 5), 4), minmax(0, 1fr));
   }
 
   .bg-switcher-today {

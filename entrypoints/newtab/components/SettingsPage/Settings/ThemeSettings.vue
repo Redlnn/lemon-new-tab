@@ -4,10 +4,11 @@ import ComputerRound from '~icons/ic/round-computer'
 import DarkModeRound from '~icons/ic/round-dark-mode'
 import LightModeRound from '~icons/ic/round-light-mode'
 
-import { browser } from 'wxt/browser'
+import { hasAllHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
-import { defaultSettings, useSettingsStore } from '@/shared/settings'
+import { platformCapabilities } from '@/shared/platform/capabilities'
+import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import {
   PermissionContext,
@@ -25,6 +26,7 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 
 const colorModes = [
   { value: 'auto', icon: ComputerRound, label: 'theme.mode.system' },
@@ -74,27 +76,25 @@ const monetPermissionPending = ref(false)
 
 async function refreshMonetPermission() {
   monetPermissionPending.value =
+    platformCapabilities.onlineWallpaper &&
+    platformCapabilities.permissions &&
     settings.theme.monetColor &&
-    settings.background.bgType === BgType.Online &&
-    !(await browser.permissions.contains({ origins: ['*://*/*'] }))
+    effective.bgType.value === BgType.Online &&
+    !(await hasAllHostPermission())
 }
 
-watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMonetPermission, {
+watch(() => [settings.theme.monetColor, effective.bgType.value], refreshMonetPermission, {
   immediate: true,
 })
 
 const beforeMonetChange = async () => {
   // 已经开了就是想要关，所以允许关
   if (settings.theme.monetColor) return true
+  const bgType = effective.bgType.value
   // 纯色、必应和动态壁纸可直接开启
-  if (
-    settings.background.bgType === BgType.None ||
-    settings.background.bgType === BgType.Bing ||
-    isDynamicBgType(settings.background.bgType)
-  )
-    return true
+  if (bgType === BgType.None || bgType === BgType.Bing || isDynamicBgType(bgType)) return true
   // 本地壁纸必须是图片才能开
-  if (settings.background.bgType === BgType.Local) {
+  if (bgType === BgType.Local) {
     const library = useLocalWallpaperStore()
     await library.init()
     return [...library.library.light.items, ...library.library.dark.items].some(
@@ -103,6 +103,7 @@ const beforeMonetChange = async () => {
   }
 
   // 剩下在线壁纸
+  if (!platformCapabilities.onlineWallpaper) return false
 
   // 没有在线壁纸url不给开
   if (!settings.background.online.url) return false
@@ -118,6 +119,11 @@ const beforeMonetChange = async () => {
   } catch {
     // 用户取消或关闭对话框：不允许开启
     return false
+  }
+
+  if (!platformCapabilities.permissions) {
+    settings.background.online.cache.enabled = true
+    return true
   }
 
   // 用户同意开启缓存
@@ -274,7 +280,10 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
         <el-switch v-model="settings.quickLinks.title.whiteInLightMode" />
       </div>
-      <template v-for="section in ['clock', 'yiyan'] as const" :key="section">
+      <template
+        v-for="section in platformCapabilities.yiyan ? (['clock', 'yiyan'] as const) : (['clock'] as const)"
+        :key="section"
+      >
         <div
           v-for="mode in ['light', 'night'] as const"
           :key="mode"

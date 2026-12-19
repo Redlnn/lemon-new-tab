@@ -1,13 +1,13 @@
-import { browser } from '#imports'
+import { getLocalValues } from '@platform/storage'
 
 export async function inspectSettings() {
-  const storedSettings: {
-    settings$: { v?: number } | null
-    settings: { version: string | number | null; [key: string]: unknown } | null
-  } = await browser.storage.local.get({
-    settings$: null,
-    settings: null,
-  })
+  const raw = await getLocalValues(['settings$', 'settings'])
+  const storedSettings = {
+    settings$: (raw.settings$ as { v?: number } | null | undefined) ?? null,
+    settings:
+      (raw.settings as { version: string | number | null; [key: string]: unknown } | null | undefined) ??
+      null,
+  }
 
   if (storedSettings['settings$']?.v && storedSettings['settings$'].v <= 6) {
     return { compatible: false, hasSettings: storedSettings.settings !== null }

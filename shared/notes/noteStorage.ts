@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import { withSyncWriteLock } from '../storage/syncWrite.ts'
 
@@ -21,7 +21,7 @@ function withNotesWriteLock<T>(operation: () => Promise<T>, validate?: ValidateN
   return withNotesLock(() => (validate ? withSyncWriteLock(operation) : operation()))
 }
 
-export const noteStorage = storage.defineItem<NoteSnapshot>('local:notes', {
+export const noteStorage = defineStorageItem<NoteSnapshot>('local:notes', {
   fallback: { notes: [] },
 })
 

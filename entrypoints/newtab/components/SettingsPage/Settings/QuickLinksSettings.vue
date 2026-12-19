@@ -5,7 +5,8 @@ import { useTranslation } from 'i18next-vue'
 
 import { QuickLinksHoverAnim } from '@/shared/enums'
 import { IS_CHROMIUM } from '@/shared/env'
-import { useSettingsStore } from '@/shared/settings'
+import { platformCapabilities } from '@/shared/platform/capabilities'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
 import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
@@ -22,6 +23,7 @@ const { t } = useTranslation('settings')
 const isNarrowScreen = useMediaQuery('(width < 599px)')
 
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 
 function handleUseScrollChange(enabled: boolean | string | number) {
   settings.quickLinks.useScroll = Boolean(enabled)
@@ -30,7 +32,7 @@ function handleUseScrollChange(enabled: boolean | string | number) {
 
 const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))
 const hasCustomLinks = computed(
-  () => settings.quickLinks.grouping || settings.quickLinks.showCustomLinks,
+  () => settings.quickLinks.grouping || effective.quickLinksShowCustomLinks.value,
 )
 const hoverAnimOptions = computed(() => [
   { label: t('quickLinks.hoverAnim.none'), value: QuickLinksHoverAnim.None },
@@ -56,21 +58,26 @@ const hoverAnimOptions = computed(() => [
           :label="t('quickLinks.showOnSearchFocus')"
         />
         <ShowCustomLinksSwitch
-          v-model="settings.quickLinks.showCustomLinks"
-          :disabled="settings.quickLinks.showCustomLinks && !settings.quickLinks.topSites"
+          v-if="platformCapabilities.topSites"
+          :model-value="effective.quickLinksShowCustomLinks.value"
+          :disabled="effective.quickLinksShowCustomLinks.value && !effective.quickLinksTopSites.value"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
+          @update:model-value="(value) => (settings.quickLinks.showCustomLinks = value)"
         />
         <SettingsSwitch
+          v-if="platformCapabilities.topSites"
           v-model="settings.quickLinks.topSites"
-          :disabled="settings.quickLinks.topSites && !hasCustomLinks"
+          :disabled="effective.quickLinksTopSites.value && !hasCustomLinks"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           :label="t('quickLinks.topSites')"
         />
         <QuickLinksGroupingSettings />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">
-        <p style="margin: 0.5em 0">1. {{ t('quickLinks.tip') }}</p>
         <p style="margin: 0.5em 0">
+          {{ platformCapabilities.remoteFavicons ? '1. ' : '' }}{{ t('quickLinks.tip') }}
+        </p>
+        <p v-if="platformCapabilities.remoteFavicons" style="margin: 0.5em 0">
           2. {{ t('quickLinks.iconCacheTip') }}
           <SyncAvailabilityIcon catalog-key="userIcons" />
         </p>
@@ -93,8 +100,9 @@ const hoverAnimOptions = computed(() => [
         </p>
       </div>
       <SettingsSwitch
+        v-if="platformCapabilities.topSites"
         v-model="settings.quickLinks.pinnedIcon"
-        :disabled="!settings.quickLinks.topSites"
+        :disabled="!effective.quickLinksTopSites.value"
         :disabled-tip="t('common.enableOptionFirstTip', { option: t('quickLinks.topSites') })"
         :label="t('quickLinks.pinnedIcon')"
       />
@@ -161,7 +169,7 @@ const hoverAnimOptions = computed(() => [
         />
       </div>
       <el-alert
-        v-if="IS_CHROMIUM"
+        v-if="IS_CHROMIUM && platformCapabilities.topSites"
         :title="t('quickLinks.maxItemsTipForChrome')"
         :type="alertType"
         show-icon
@@ -209,7 +217,10 @@ const hoverAnimOptions = computed(() => [
       />
     </SettingsSection>
 
-    <SettingsSection v-if="settings.quickLinks.enabled" section="data">
+    <SettingsSection
+      v-if="settings.quickLinks.enabled && platformCapabilities.topSites"
+      section="data"
+    >
       <RestoreTopSitesSetting show-sync />
     </SettingsSection>
   </div>

@@ -52,6 +52,13 @@
         "solution": "AList veya OpenList depolama ayarlarında WebDAV politikasını \"Yerel Proxy (Native Proxy)\" olarak değiştirerek dosyaların aynı WebDAV kaynağından iletilmesini sağlayın."
       },
       "title": "AList / OpenList ile WebDAV bağlantısı başarılı oluyor ancak eşitleme veya indirme başarısız mı oluyor?"
+    },
+    "webLimitations": {
+      "title": "Web sürümü ile tarayıcı uzantısı arasındaki farklar nelerdir?",
+      "content": {
+        "intro": "Web sürümü arka uç sunucusu olmadan çalışır. Yer imleri, en çok ziyaret edilenler ve tarayıcı geçmişi gibi uzantı izni gerektiren özellikler ile özlü sözler, otomatik simge getirme ve WebDAV eşitleme web sürümünde kapalıdır.",
+        "extensionTip": "Tüm yerel ayarlar, özel hızlı bağlantılar, notlar, Bing günlük duvar kağıtları, yerel ve çevrimiçi duvar kağıtları ile yerleşik dinamik sahneler normal şekilde çalışır; JSON yedekleri uzantı sürümüyle paylaşılabilir. Tüm özellikler için Hakkında penceresinden Chrome, Edge veya Firefox uzantısını yükleyebilirsiniz."
+      }
     }
   },
   "subtitle": "Umarım yardımcı olur~",

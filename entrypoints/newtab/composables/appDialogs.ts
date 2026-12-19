@@ -1,5 +1,6 @@
 import { inject, ref, shallowReactive, type InjectionKey } from 'vue'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import type { QuickLinkTarget } from '@/shared/quickLinks'
 
 export type QuickLinkDialogRequest =
@@ -31,6 +32,7 @@ export function createAppDialogs() {
   const quickLink = shallowReactive<{ request: QuickLinkDialogRequest | null }>({ request: null })
   const launchpadVisible = ref(false)
   const open = (...[name, request]: OpenArgs) => {
+    if (name === 'bookmark' && !platformCapabilities.bookmarks) return
     if (name === 'quickLink') quickLink.request = request
     states[name] = { visible: true }
   }

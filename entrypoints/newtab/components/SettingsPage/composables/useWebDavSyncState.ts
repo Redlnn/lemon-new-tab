@@ -1,5 +1,7 @@
+import { getLocalWebDavSyncState, watchLocalWebDavSyncState } from '@platform/sync'
+
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { DEFAULT_SYNC_SCOPE } from '@/shared/webdavSync/domains'
-import { normalizeLocalSyncState, webDavSyncStateStorage } from '@/shared/webdavSync/localState'
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
 const state = shallowRef<LocalSyncStateV1>({
@@ -16,14 +18,14 @@ const state = shallowRef<LocalSyncStateV1>({
 let initialized = false
 
 export function setWebDavSyncState(value: LocalSyncStateV1) {
-  state.value = normalizeLocalSyncState(value)
+  state.value = value
 }
 
 export function useWebDavSyncState() {
-  if (!initialized) {
+  if (!initialized && platformCapabilities.webdavSync) {
     initialized = true
-    void webDavSyncStateStorage.getValue().then(setWebDavSyncState)
-    webDavSyncStateStorage.watch(setWebDavSyncState)
+    void getLocalWebDavSyncState().then(setWebDavSyncState)
+    watchLocalWebDavSyncState(setWebDavSyncState)
   }
   return readonly(state)
 }

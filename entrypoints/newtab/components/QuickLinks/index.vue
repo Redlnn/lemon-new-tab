@@ -12,7 +12,7 @@ import {
   type QuickLinkGroup,
 } from '@/shared/quickLinks'
 import { folderKey, linkKey } from '@/shared/quickLinks/folderViewOrder'
-import { useSettingsStore } from '@/shared/settings'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -79,6 +79,7 @@ import { isQuickLinkEscapeBlocked } from './utils/quickLink'
 const focusStore = useFocusState()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const { isComposing: isImeComposing } = useImeAwareDialog()
 const folderView = computed(() => settings.quickLinks.grouping && settings.quickLinks.folderView)
 const scrollView = computed(() => folderView.value || settings.quickLinks.useScroll)
@@ -111,8 +112,8 @@ const {
 } = useQuickLinkBatchEdit(closeOpenedMenu)
 const quickLinks = computed(() => quickLinksStore.items)
 const topSites = useQuickLinkTopSites(
-  () => settings.quickLinks.topSites,
-  () => settings.quickLinks.showCustomLinks,
+  () => effective.quickLinksTopSites.value,
+  () => effective.quickLinksShowCustomLinks.value,
 )
 
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
@@ -127,11 +128,11 @@ const userGroups = computed(() => {
 const hideAddButton = computed(
   () =>
     settings.quickLinks.hideAddButton ||
-    (!settings.quickLinks.grouping && !settings.quickLinks.showCustomLinks),
+    (!settings.quickLinks.grouping && !effective.quickLinksShowCustomLinks.value),
 )
 
 const legacyItems = computed(() => [
-  ...buildPinnedDisplayItems(quickLinks.value, settings.quickLinks.showCustomLinks),
+  ...buildPinnedDisplayItems(quickLinks.value, effective.quickLinksShowCustomLinks.value),
   ...buildTopSiteDisplayItems(topSites.value),
 ])
 const topSiteDisplayItems = computed(() =>
@@ -553,7 +554,7 @@ const quickLinkItemPresentation = computed<QuickLinkItemPresentation>(() => {
     linkTarget: openInNewTab ? '_blank' : '_self',
     linkRel: openInNewTab ? 'noopener noreferrer' : undefined,
     iconTitleGap: `${quickLinks.spacing.iconTitleGap}px`,
-    showPinnedIcon: quickLinks.pinnedIcon && quickLinks.topSites,
+    showPinnedIcon: quickLinks.pinnedIcon && effective.quickLinksTopSites.value,
     iconBorder: quickLinks.style.border,
     showTitle: quickLinks.title.show,
     titleWidth: `calc(var(--icon_size) + ${quickLinks.title.extraWidth}px)`,
@@ -1008,7 +1009,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
             </quick-link-sortable-item>
           </div>
           <button
-            v-if="settings.quickLinks.topSites"
+            v-if="effective.quickLinksTopSites.value"
             type="button"
             class="quick-links__category-item"
             :class="{

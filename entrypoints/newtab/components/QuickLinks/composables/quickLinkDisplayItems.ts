@@ -1,4 +1,4 @@
-import type { TopSites } from 'webextension-polyfill'
+import type { TopSiteItem } from '@/shared/platform/types'
 
 import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 
@@ -61,7 +61,7 @@ export function buildPinnedDisplayItems(
 }
 
 function topSiteDisplayItem(
-  { url, title, favicon }: TopSites.MostVisitedURL,
+  { url, title, favicon }: TopSiteItem,
   originalIndex: number,
   groupId?: string,
 ): QuickLinkDisplayItem {
@@ -70,7 +70,7 @@ function topSiteDisplayItem(
 
 export function buildQuickLinkDisplayItems(
   quickLinks: readonly QuickLink[],
-  topSites: TopSites.MostVisitedURL[],
+  topSites: TopSiteItem[],
   start = 0,
   end = quickLinks.length + topSites.length,
 ): QuickLinkDisplayItem[] {
@@ -89,7 +89,7 @@ export function buildQuickLinkGroupItems(group: QuickLinkGroup) {
   return group.items.map((item, i) => pinnedDisplayItem(item, i, group.id))
 }
 
-export function buildTopSiteDisplayItems(topSites: TopSites.MostVisitedURL[], groupId?: string) {
+export function buildTopSiteDisplayItems(topSites: TopSiteItem[], groupId?: string) {
   return topSites.map((item, i) => topSiteDisplayItem(item, i, groupId))
 }
 

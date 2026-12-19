@@ -36,11 +36,12 @@ export interface LemonDBSchema extends DBSchema {
   bookmarkCache: Store<BookmarkCacheEntry>
   webdavSync: Store<unknown>
   wallpaperLibrary: Store<unknown>
+  kv: Store<unknown>
 }
 
 const DB_NAME = '柠檬起始页'
 const DB_VERSION = 1
-const REQUIRED_STORES = [
+const EXTENSION_STORES = [
   'favicon',
   'wallpaper',
   'wallpaperBing',
@@ -50,6 +51,13 @@ const REQUIRED_STORES = [
   'webdavSync',
   'wallpaperLibrary',
 ] as const
+const ALL_STORES = [...EXTENSION_STORES, 'kv'] as const
+export type StoreName = (typeof ALL_STORES)[number]
+
+/** 仅网页版需要 kv store，避免存量扩展用户升级时触发无意义的 IndexedDB 版本迁移。 */
+export const REQUIRED_STORES: readonly StoreName[] = __LEMON_IS_WEB__
+  ? ALL_STORES
+  : EXTENSION_STORES
 
 let dbPromise: Promise<IDBPDatabase<LemonDBSchema>> | null = null
 
@@ -106,8 +114,6 @@ export function getDB() {
   }
   return dbPromise
 }
-
-export type StoreName = (typeof REQUIRED_STORES)[number]
 
 /** 获取指定 store 中某个 key 的值 */
 export async function idbGet<S extends StoreName>(

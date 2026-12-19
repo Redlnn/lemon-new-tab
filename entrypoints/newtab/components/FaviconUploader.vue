@@ -2,10 +2,13 @@
 import type { UploadRequestOptions } from 'element-plus'
 import Plus from '~icons/fa7-solid/plus'
 
+import { resolveDisplayImageUrl } from '@/shared/media'
+
 import { useFaviconUpload } from '@newtab/composables/useFaviconUpload'
 
-defineProps<{ modelValue?: string; hint?: string }>()
+const props = defineProps<{ modelValue?: string; hint?: string }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string] }>()
+const previewSrc = computed(() => resolveDisplayImageUrl(props.modelValue))
 const { beforeFaviconUpload, httpRequest } = useFaviconUpload()
 function upload(option: UploadRequestOptions) {
   return httpRequest(option, (value) => emit('update:modelValue', value))
@@ -21,7 +24,7 @@ function upload(option: UploadRequestOptions) {
       :before-upload="beforeFaviconUpload"
       accept="image/*"
     >
-      <img v-if="modelValue" :src="modelValue" class="favicon-uploader-img" alt="" />
+      <img v-if="previewSrc" :src="previewSrc" class="favicon-uploader-img" alt="" />
       <el-icon v-else class="favicon-uploader-icon"><plus /></el-icon>
     </el-upload>
     <div>

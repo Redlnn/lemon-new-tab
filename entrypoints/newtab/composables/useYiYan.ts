@@ -1,5 +1,6 @@
 import { useWindowSize } from '@vueuse/core'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -21,8 +22,10 @@ export function useYiYan() {
   onUnmounted(invalidate)
 
   const load = async () => {
+    if (!platformCapabilities.yiyan) return
     const version = ++requestVersion
-    const isCurrent = () => version === requestVersion && settings.yiyan.enabled
+    const isCurrent = () =>
+      version === requestVersion && platformCapabilities.yiyan && settings.yiyan.enabled
     try {
       if (settings.yiyan.provider === 'custom') {
         const lines = settings.yiyan.customLines

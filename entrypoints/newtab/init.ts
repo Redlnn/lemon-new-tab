@@ -11,11 +11,8 @@ async function bootstrapNewtab() {
   // 提前并行预加载主入口与日期模块（仅加载和编译，不提前执行），避免等存储就绪后再串行拉取大 chunk。
   const mainModuleTask = import('./main')
   const dayjsModuleTask = import('./shared/dayjs')
-  const syncStartupTask = import('@/shared/webdavSync/notifications').then(
-    async ({ prepareSyncBeforeNewTabStartup, setupOnlineSyncTrigger }) => {
-      await prepareSyncBeforeNewTabStartup()
-      setupOnlineSyncTrigger()
-    },
+  const syncStartupTask = import('@platform/sync').then(({ prepareStartupSync }) =>
+    prepareStartupSync(),
   )
   // 模块加载与本地恢复并行；读取偏好及检查设置前，先等恢复提交完成。
   const [{ initI18n }, { shouldStartApp }, { initColorModePreference }, { getUiPreferences }] =

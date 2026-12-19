@@ -5,7 +5,14 @@ import ChevronRightRound from '~icons/ic/round-chevron-right'
 
 import Icon from '@/assets/icon.svg?component'
 
-import { SETTINGS_PAGES } from '../composables/SettingsAsyncViews'
+import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
+
+import {
+  getSettingsPageFeature,
+  isSettingsPageDisabled,
+  SETTINGS_PAGES,
+  type SettingsPageKey,
+} from '../composables/SettingsAsyncViews'
 
 const { t } = useTranslation('settings')
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
@@ -26,6 +33,30 @@ defineProps<Props>()
 const emit = defineEmits<{
   select: [key: string]
 }>()
+
+function notifyDisabledPage(key: SettingsPageKey) {
+  const feature = getSettingsPageFeature(key)
+  if (feature) notifyFeatureUnavailable(feature)
+}
+
+function handleSelect(key: string) {
+  if (isSettingsPageDisabled(key as SettingsPageKey)) return
+  emit('select', key)
+}
+
+function handleMenuItemClick(key: SettingsPageKey) {
+  if (isSettingsPageDisabled(key)) {
+    notifyDisabledPage(key)
+  }
+}
+
+function handleKeyActivate(key: SettingsPageKey, event: KeyboardEvent) {
+  if (isSettingsPageDisabled(key)) {
+    notifyDisabledPage(key)
+    return
+  }
+  ;(event.currentTarget as HTMLElement | null)?.click()
+}
 </script>
 
 <template>
@@ -35,7 +66,7 @@ const emit = defineEmits<{
       :collapse="isCollapse"
       :collapse-transition="!isMobile"
       class="settings-menu"
-      @select="emit('select', $event)"
+      @select="handleSelect"
     >
       <div class="settings-menu__icon">
         <el-icon v-if="!isMobile">
@@ -48,11 +79,14 @@ const emit = defineEmits<{
           v-for="(item, key) in SETTINGS_PAGES"
           :key="key"
           :index="key"
+          :disabled="isSettingsPageDisabled(key)"
           class="settings-menu-item noselect"
           tabindex="0"
+          :aria-disabled="isSettingsPageDisabled(key) || undefined"
           :aria-current="activeKey === key ? 'page' : undefined"
-          @keydown.enter="$event.currentTarget.click()"
-          @keydown.space.prevent="$event.currentTarget.click()"
+          @click.capture="handleMenuItemClick(key)"
+          @keydown.enter="handleKeyActivate(key, $event)"
+          @keydown.space.prevent="handleKeyActivate(key, $event)"
         >
           <el-icon>
             <component :is="item.icon" />

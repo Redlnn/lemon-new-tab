@@ -3,6 +3,7 @@ import type { FormInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
 import { fetchFaviconWithCache } from '@/shared/media'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 
 import FaviconUploader from '@newtab/components/FaviconUploader.vue'
 import '@newtab/components/linkEditorDialog.scss'
@@ -101,7 +102,7 @@ async function submit() {
   showDialog.value = false
   resetFields()
 
-  if (!engine.icon) {
+  if (!engine.icon && platformCapabilities.remoteFavicons) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: engine.url,

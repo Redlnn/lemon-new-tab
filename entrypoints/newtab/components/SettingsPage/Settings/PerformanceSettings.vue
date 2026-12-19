@@ -2,7 +2,12 @@
 import { useTranslation } from 'i18next-vue'
 
 import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
-import { defaultSettings, useSettingsStore } from '@/shared/settings'
+import {
+  isFeatureAvailable,
+  platformCapabilities,
+  type PlatformFeatureKey,
+} from '@/shared/platform/capabilities'
+import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
@@ -11,7 +16,8 @@ import { formatPercent } from '@newtab/shared/utils'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
+const effective = useEffectiveSettings()
+const meadowActive = computed(() => isDynamicBgType(effective.bgType.value))
 const parallaxDisabled = computed(() => meadowActive.value || isOnlyTouchDevice.value)
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
@@ -28,18 +34,31 @@ const effectTitleGetters: Record<EffectSettingKey, () => string> = {
   actionBtns: () => t('perf.actionBtns.title'),
 }
 
+function getSurfaceFeature(key: EffectSettingKey): PlatformFeatureKey | undefined {
+  if (key === 'bookmark') return 'bookmarks'
+  if (key === 'yiyan') return 'yiyan'
+  return undefined
+}
+
+function isSurfaceAvailable(key: EffectSettingKey): boolean {
+  const feature = getSurfaceFeature(key)
+  return feature ? isFeatureAvailable(feature) : true
+}
+
 function formatBackdropBlur(value: number) {
   return `${value}px`
 }
 
 function toggleTransparentSettings(enable: boolean) {
   for (const key of EFFECT_SURFACES) {
+    if (!isSurfaceAvailable(key)) continue
     settings.perf[key].transparent = enable
   }
 }
 
 function toggleBlurSettings(enable: boolean) {
   for (const key of EFFECT_SURFACES) {
+    if (!isSurfaceAvailable(key)) continue
     settings.perf[key].blur = enable
   }
   if (!meadowActive.value) settings.perf.focus.blur = enable
@@ -62,11 +81,12 @@ function toggleAnimationSettings(enable: boolean) {
       ? defaultSettings.quickLinks.hoverAnim
       : settings.quickLinks.hoverAnim
     : QuickLinksHoverAnim.None
-  settings.perf.yiyan.ripple = enable
+  if (platformCapabilities.yiyan) settings.perf.yiyan.ripple = enable
 }
 
 function resetTransparencyAndBlur() {
   for (const key of EFFECT_SURFACES) {
+    if (!isSurfaceAvailable(key)) continue
     settings.perf[key].transparency = defaultSettings.perf[key].transparency
     settings.perf[key].blurIntensity = defaultSettings.perf[key].blurIntensity
   }
@@ -76,7 +96,7 @@ function resetTransparencyAndBlur() {
 }
 
 const effects = computed(() =>
-  EFFECT_SURFACES.map((key) => ({
+  EFFECT_SURFACES.filter(isSurfaceAvailable).map((key) => ({
     key,
     title: effectTitleGetters[key](),
     model: settings.perf[key],
@@ -127,7 +147,9 @@ const animationGroups = computed(() => [
       toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
       toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
       toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
-      toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple')),
+      ...(platformCapabilities.yiyan
+        ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))]
+        : []),
       toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
     ],
   },

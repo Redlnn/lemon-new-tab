@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
-import { useSettingsStore } from '@/shared/settings'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuickLinksLayout'
 
@@ -20,12 +21,33 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const quickLinksStore = useQuickLinksStore()
 const { handleGroupingChange } = useQuickLinksGroupingChange()
 const { maxFitCols } = useDockLayout()
-const launchpadRequired = computed(() => !settings.dock.showCustomLinks && !settings.dock.topSites)
+const launchpadRequired = computed(
+  () => !settings.dock.showCustomLinks && !effective.dockTopSites.value,
+)
+function handleDockShowCustomLinksChange(value: boolean) {
+  settings.dock.showCustomLinks = value
+  if (!value && !effective.dockTopSites.value && !settings.dock.launchpad.enabled) {
+    settings.dock.launchpad.enabled = true
+  }
+}
+function handleLaunchpadRightClickChange(value: string | number | boolean) {
+  if (Boolean(value) && !platformCapabilities.bookmarks && settings.bookmark.rightClickToOpen) {
+    settings.bookmark.rightClickToOpen = false
+  }
+}
+const launchpadRequiredTip = computed(() =>
+  t(
+    platformCapabilities.topSites
+      ? 'dock.launchpad.requiredTip'
+      : 'dock.launchpad.requiredTipWeb',
+  ),
+)
 function explainLaunchpadRequired() {
-  void ElMessageBox.alert(t('dock.launchpad.requiredTip'), t('dock.launchpad.title'), {
+  void ElMessageBox.alert(launchpadRequiredTip.value, t('dock.launchpad.title'), {
     confirmButtonText: t('newtab:common.confirm'),
   }).catch(() => {})
 }
@@ -49,7 +71,13 @@ const dockGroupId = computed({
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="general" grid mobile-open>
-      <el-alert :title="t('quickLinks.iconCacheTip')" type="info" show-icon :closable="false" />
+      <el-alert
+        v-if="platformCapabilities.remoteFavicons"
+        :title="t('quickLinks.iconCacheTip')"
+        type="info"
+        show-icon
+        :closable="false"
+      />
       <SettingsSwitch
         class="settings__item--with-note settings-control-wide"
         v-model="settings.dock.enabled"
@@ -64,8 +92,15 @@ const dockGroupId = computed({
           v-model="settings.dock.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
-        <ShowCustomLinksSwitch v-model="settings.dock.showCustomLinks" />
-        <SettingsSwitch v-model="settings.dock.topSites" :label="t('quickLinks.topSites')" />
+        <ShowCustomLinksSwitch
+          :model-value="effective.dockShowCustomLinks.value"
+          @update:model-value="handleDockShowCustomLinksChange"
+        />
+        <SettingsSwitch
+          v-if="platformCapabilities.topSites"
+          v-model="settings.dock.topSites"
+          :label="t('quickLinks.topSites')"
+        />
         <FallbackIconSwitch />
         <div class="settings__item settings__item--horizontal settings-control-wide">
           <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
@@ -181,12 +216,13 @@ const dockGroupId = computed({
         </button>
         <el-switch v-else v-model="settings.dock.launchpad.enabled" />
         <p v-if="launchpadRequired" class="settings__item-note">
-          {{ t('dock.launchpad.requiredTip') }}
+          {{ launchpadRequiredTip }}
         </p>
       </div>
       <QuickLinksGroupingSettings />
       <template v-if="settings.dock.launchpad.enabled">
         <SettingsSwitch
+          v-if="platformCapabilities.topSites"
           v-model="settings.dock.launchpad.topSites"
           :label="t('quickLinks.topSites')"
         />
@@ -203,14 +239,15 @@ const dockGroupId = computed({
         />
         <SettingsSwitch
           v-model="settings.dock.launchpad.rightClickToOpen"
-          :disabled="settings.bookmark.rightClickToOpen"
+          :disabled="effective.bookmarkRightClickToOpen.value"
           :disabled-tip="t('dock.launchpad.rightClickDisabledNote')"
           :label="t('bookmark.rightClickToOpen')"
+          @change="handleLaunchpadRightClickChange"
         />
       </template>
     </SettingsSection>
 
-    <SettingsSection v-if="settings.dock.enabled" section="data">
+    <SettingsSection v-if="settings.dock.enabled && platformCapabilities.topSites" section="data">
       <RestoreTopSitesSetting />
     </SettingsSection>
   </div>

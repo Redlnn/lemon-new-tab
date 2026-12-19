@@ -1,6 +1,8 @@
 import { ref, watch } from 'vue'
 
-import { browser } from 'wxt/browser'
+import { hasAllHostPermission, hasHostPermission } from '@platform/features'
+
+import { platformCapabilities } from '@/shared/platform/capabilities'
 
 export const PermissionResult = {
   GrantedAll: 'granted-all',
@@ -48,10 +50,13 @@ export function usePermission() {
     onlyAll: boolean = false,
     context: PermissionContext = PermissionContext.OnlineWallpaper,
   ): Promise<PermissionResult> => {
-    if (await browser.permissions.contains({ origins: ['*://*/*'] })) {
+    if (!platformCapabilities.permissions) {
+      return PermissionResult.DeniedByBrowser
+    }
+    if (await hasAllHostPermission()) {
       return PermissionResult.GrantedAll
     }
-    if (!onlyAll && (await browser.permissions.contains({ origins: [`*://${hostname}/*`] }))) {
+    if (!onlyAll && (await hasHostPermission([`*://${hostname}/*`]))) {
       return PermissionResult.GrantedCurrent
     }
 

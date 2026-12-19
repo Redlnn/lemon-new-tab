@@ -18,7 +18,7 @@ import AddRound from '~icons/ic/round-add'
 
 import type { BuiltInAppId } from '@/shared/builtinApps'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
-import { useSettingsStore } from '@/shared/settings'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -48,6 +48,7 @@ const { t } = useTranslation()
 const focusStore = useFocusState()
 const dialogs = useAppDialogs()
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const quickLinksStore = useQuickLinksStore()
 
 function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
@@ -109,13 +110,13 @@ const linkSlots = computed(() =>
 const displayedQuickLinks = computed(() =>
   filterDisplayedQuickLinks(
     quickLinks.value,
-    settings.quickLinks.grouping || settings.dock.showCustomLinks,
+    settings.quickLinks.grouping || effective.dockShowCustomLinks.value,
   ),
 )
 const visibleQuickLinksData = computed(() => displayedQuickLinks.value.slice(0, linkSlots.value))
 const visibleTopSites = computed(() => {
   const limit = linkSlots.value - visibleQuickLinksData.value.length
-  if (!settings.dock.topSites || limit <= 0) return []
+  if (!effective.dockTopSites.value || limit <= 0) return []
   return mergeTopSites(rawTopSites.value, {
     quickLinks:
       settings.quickLinks.grouping && (settings.dock.showOtherGroups || dockGroupId.value === '')

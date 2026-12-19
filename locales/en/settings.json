@@ -269,7 +269,11 @@
         "source": "Providers and custom content"
       }
     },
-    "touchDeviceDisabledNote": "This option is disabled on touch-only devices."
+    "touchDeviceDisabledNote": "This option is disabled on touch-only devices.",
+    "unavailable": {
+      "extensionLink": "extension edition",
+      "useExtension": "This feature is unavailable in the web edition. Please use the {{extension}}."
+    }
   },
   "dock": {
     "actionBtnMovedToast": "Dock enabled. The button bar has been moved to {{position}}.",
@@ -282,7 +286,8 @@
       "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
       "rightClickDisabledNote": "Right-click to open bookmarks is enabled. Turn it off first.",
       "show": "Show Launchpad in Dock",
-      "title": "Launchpad"
+      "title": "Launchpad",
+      "requiredTipWeb": "Launchpad stays enabled when custom links are turned off."
     },
     "limitCount": "Limit maximum count",
     "maxCount": "Maximum count",
@@ -337,7 +342,8 @@
     },
     "greeting": {
       "description": "Shown once each time the browser starts.",
-      "label": "Startup greeting"
+      "label": "Startup greeting",
+      "webDescription": "Shown once per tab session; refreshing the page will not repeat it."
     },
     "importExport": {
       "backup": "Back up extension settings",
@@ -367,7 +373,8 @@
         "no": "No",
         "title": "Are you sure you want to import from the file?",
         "yes": "Yes"
-      }
+      },
+      "backupWeb": "Back up settings & local data"
     },
     "language": "Language",
     "purge": {
@@ -382,7 +389,10 @@
           "message": "This operation will reset the extension settings, ignored most visited sites, pinned or favorited sites, selected background images or videos, etc.",
           "purging": "Clearing extension data...",
           "syncQuestion": "Sync is enabled. How should this reset be handled?",
-          "title": "Are you sure you want to purge all data of this extension?"
+          "title": "Are you sure you want to purge all data of this extension?",
+          "webTitle": "Are you sure you want to clear all local data?",
+          "webMessage": "This will reset all local settings, quick links, notes, custom search engines, and added local wallpapers without affecting other apps on the same origin.",
+          "webPurging": "Clearing local data..."
         },
         "icon": {
           "message": "This operation will delete all cached site icons.",
@@ -401,7 +411,8 @@
         "title": "Unable to clear data"
       },
       "icon": "Purge icon cache",
-      "wallpaper": "Purge wallpaper cache"
+      "wallpaper": "Purge wallpaper cache",
+      "webData": "Clear local data"
     },
     "syncRetirement": {
       "acknowledge": "OK",
@@ -548,6 +559,7 @@
       "quick-links": "Quick links",
       "remote": "Search engine suggestions",
       "search-history": "Extension search history",
+      "searchHistoryWeb": "Search history",
       "top-sites": "Most visited sites",
       "url": "URL recognition"
     },

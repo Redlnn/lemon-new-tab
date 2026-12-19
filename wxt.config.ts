@@ -1,17 +1,13 @@
-import { fileURLToPath, URL } from 'node:url'
-
-import Vue from '@vitejs/plugin-vue'
-import postcss from 'postcss'
-import AutoImport from 'unplugin-auto-import/vite'
-import Icons from 'unplugin-icons/vite'
-import { ElementPlusResolver } from 'unplugin-vue-components/resolvers'
-import Components from 'unplugin-vue-components/vite'
-import Markdown from 'unplugin-vue-markdown/vite'
 import { defaultAllowedOrigins } from 'vite'
-import svgLoader from 'vite-svg-loader'
 import { defineConfig } from 'wxt'
 
-import { changelogPlugin } from './scripts/changelog.ts'
+import {
+  createPlatformDefine,
+  createSharedResolveAlias,
+  createSharedVitePlugins,
+  EXTENSION_BUILD_TARGET,
+  sharedCssConfig,
+} from './scripts/viteShared.ts'
 
 const baseManifest = {
   name: '__MSG_extension_name__',
@@ -72,26 +68,6 @@ const chromeManifest = {
   optional_host_permissions: ['*://*/*'],
 }
 
-const elementPlusResolver = ElementPlusResolver({
-  importStyle: 'sass',
-})
-
-// 将 所有 Element Plus CSS 包裹在 @layer element-plus { } 中，以便未分层的用户样式始终优先（Vite 8+）
-const elementPlusLayerPlugin: postcss.Plugin = {
-  postcssPlugin: 'element-plus-layer',
-  Once(root, { result }) {
-    const from: string = (result.opts.from ?? '').replace(/\\/g, '/')
-    if (!from.includes('/node_modules/element-plus/')) return
-    if (!root.nodes?.length) return
-
-    const nodes = root.nodes.map((n) => n.clone())
-    root.removeAll()
-    const layer = postcss.atRule({ name: 'layer', params: 'element-plus' })
-    layer.append(...nodes)
-    root.append(layer)
-  },
-}
-
 // See https://wxt.dev/api/config.html
 export default defineConfig({
   modules: ['@wxt-dev/webextension-polyfill'],
@@ -130,42 +106,11 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
         origin: [defaultAllowedOrigins, /^(?:chrome|moz)-extension:\/\//],
       },
     },
-    plugins: [
-      Vue({
-        include: [/\.vue$/, /\.md$/],
-      }), // 自己添加 @vitejs/plugin-vue 不使用 @wxt-dev/module-vue
-      svgLoader(),
-      Icons({ compiler: 'vue3' }),
-      Markdown({
-        include: [/CHANGELOG.*\.md$/],
-        markdownItSetup(md) {
-          md.use(changelogPlugin)
-        },
-      }),
-      Markdown({
-        include: [/\.md$/],
-        exclude: [/CHANGELOG.*\.md$/],
-      }),
-      AutoImport({
-        include: [
-          /\.[tj]sx?$/, // .ts, .tsx, .js, .jsx
-          /\.vue$/,
-          /\.vue\?vue/, // .vue
-          /\.vue\.[tj]sx?\?vue/, // .vue (vue-loader with experimentalInlineMatchResource enabled)
-        ],
-        imports: ['vue'],
-        resolvers: [elementPlusResolver],
-        viteOptimizeDeps: true,
-        dts: 'types/auto-imports.d.ts',
-      }),
-      Components({
-        resolvers: [elementPlusResolver],
-        dts: 'types/components.d.ts',
-      }),
-    ],
+    plugins: createSharedVitePlugins({ dts: true }),
+    define: createPlatformDefine('extension'),
     build: {
       // 与 README 的最低浏览器版本保持一致。
-      target: ['chrome125', 'edge125', 'firefox147'],
+      target: EXTENSION_BUILD_TARGET,
       sourcemap: false, // for HMP (@wxt-dev/module-vue 会自动添加)
       chunkSizeWarningLimit: 2000,
     },
@@ -173,20 +118,8 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
       noExternal: ['element-plus'],
     },
     resolve: {
-      alias: {
-        '@': fileURLToPath(new URL('./', import.meta.url)),
-        '@newtab': fileURLToPath(new URL('./entrypoints/newtab', import.meta.url)),
-      },
+      alias: createSharedResolveAlias('extension'),
     },
-    css: {
-      postcss: {
-        plugins: [elementPlusLayerPlugin],
-      },
-      preprocessorOptions: {
-        scss: {
-          additionalData: `@use "@/assets/styles/element/index.scss" as *;`,
-        },
-      },
-    },
+    css: sharedCssConfig,
   }),
 })

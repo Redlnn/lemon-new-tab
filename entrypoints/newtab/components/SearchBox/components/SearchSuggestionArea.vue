@@ -11,12 +11,12 @@ import Search from '~icons/carbon/search'
 import TrashCan from '~icons/carbon/trash-can'
 import Open32Regular from '~icons/fluent/open-32-regular'
 
-import { browser } from 'wxt/browser'
+import { searchBrowserHistory } from '@platform/features'
 
 import { BgType } from '@/shared/enums'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import type { SearchSuggestionProviderId } from '@/shared/searchSuggestionProviders'
-import { useSettingsStore } from '@/shared/settings'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { getTopSites } from '@newtab/components/QuickLinks/utils/topSites'
 import { useBrowserHistoryPermission } from '@newtab/composables/useBrowserHistoryPermission'
@@ -43,6 +43,7 @@ import SuggestListItem from './SuggestListItem.vue'
 const { t } = useTranslation()
 const focusStore = useFocusState()
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 const quickLinksStore = useQuickLinksStore()
 const { granted: historyGranted } = useBrowserHistoryPermission()
 const {
@@ -110,7 +111,7 @@ const suggestionAreaPerfClass = computed(() => [
     'search-suggestion-area--upward': settings.layout.mainPosition.type.startsWith('bottom-'),
     'search-suggestion-area--shadow': settings.search.style.shadow,
     'search-suggestion-area--dark':
-      settings.background.bgType === BgType.None && displayedSuggestions.value.length > 0,
+      effective.bgType.value === BgType.None && displayedSuggestions.value.length > 0,
   },
   surfaceClass.value,
 ])
@@ -160,7 +161,7 @@ async function refreshSuggestions(text = props.searchText) {
   navigationSourceText.value = sourceText
   if (!focusStore.isFocused || !settings.search.suggestionsEnabled) return
   const query = text.trim()
-  const enabled = settings.search.suggestionProviders
+  const enabled = effective.suggestionProviders.value
   const current = requestVersion
   const activeController = new AbortController()
   controller = activeController
@@ -228,9 +229,7 @@ async function refreshSuggestions(text = props.searchText) {
         if (!historyGranted.value) return []
         await debounce()
         if (signal.aborted || !historyGranted.value) return []
-        return browserHistorySuggestions(
-          await browser.history.search({ text: query, startTime: 0, maxResults: 20 }),
-        )
+        return browserHistorySuggestions(await searchBrowserHistory(query, 20))
       },
       'search-history': async () => {
         await ensureHistoryLoaded()

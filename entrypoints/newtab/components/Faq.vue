@@ -4,9 +4,12 @@ import { TranslationComponent as i18next, useTranslation } from 'i18next-vue'
 import Github from '~icons/fa7-brands/github'
 import EmailRound from '~icons/ic/round-email'
 
+import { platformCapabilities } from '@/shared/platform/capabilities'
+
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
 const opened = defineModel<boolean>({ required: true })
+const isWeb = platformCapabilities.platform === 'web'
 
 const { t } = useTranslation('faq')
 
@@ -46,7 +49,14 @@ function handleEmailClick() {
       </span>
     </div>
     <div class="faq-container">
-      <div class="faq-item">
+      <div v-if="isWeb" class="faq-item">
+        <div class="faq-item__title">{{ t('items.webLimitations.title') }}</div>
+        <div class="markdown-body">
+          <p>{{ t('items.webLimitations.content.intro') }}</p>
+          <p>{{ t('items.webLimitations.content.extensionTip') }}</p>
+        </div>
+      </div>
+      <div v-if="!isWeb" class="faq-item">
         <div class="faq-item__title">{{ t('items.activateSearch.title') }}</div>
         <div class="markdown-body">
           <p>
@@ -85,7 +95,7 @@ function handleEmailClick() {
           <p>{{ t('items.restoreQuickLinks.content') }}</p>
         </div>
       </div>
-      <div class="faq-item">
+      <div v-if="!isWeb" class="faq-item">
         <div class="faq-item__title">{{ t('items.chromeFooter.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.chromeFooter.content.reason') }}</p>
@@ -117,7 +127,7 @@ function handleEmailClick() {
           </ol>
         </div>
       </div>
-      <div class="faq-item">
+      <div v-if="platformCapabilities.webdavSync" class="faq-item">
         <div class="faq-item__title">{{ t('items.webdavProxy.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.webdavProxy.content.reason') }}</p>

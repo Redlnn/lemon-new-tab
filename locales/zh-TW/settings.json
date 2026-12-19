@@ -269,7 +269,11 @@
         "source": "來源與自訂內容"
       }
     },
-    "touchDeviceDisabledNote": "觸控裝置已停用此項。"
+    "touchDeviceDisabledNote": "觸控裝置已停用此項。",
+    "unavailable": {
+      "extensionLink": "擴充功能版",
+      "useExtension": "網頁版暫不支援此功能，請使用{{extension}}"
+    }
   },
   "dock": {
     "actionBtnMovedToast": "已開啟 Dock，功能按鈕已移至{{position}}角",
@@ -282,7 +286,8 @@
       "requiredTip": "關閉自訂連結和最常造訪時，啟動台會保持啟用。",
       "rightClickDisabledNote": "已啟用右鍵背景開啟書籤欄，請先將其關閉。",
       "show": "在 Dock 中啟用啟動台",
-      "title": "啟動台"
+      "title": "啟動台",
+      "requiredTipWeb": "關閉自訂連結時，啟動台會保持啟用。"
     },
     "limitCount": "限制最大數量",
     "maxCount": "最大數量",
@@ -337,7 +342,8 @@
     },
     "greeting": {
       "description": "每次啟動瀏覽器後顯示一次。",
-      "label": "啟動問候"
+      "label": "啟動問候",
+      "webDescription": "每個分頁工作階段顯示一次，重新整理頁面不會重複顯示。"
     },
     "importExport": {
       "backup": "備份擴充功能設定",
@@ -367,7 +373,8 @@
         "no": "不要啊",
         "title": "匯入檔案將會覆蓋現有資料，是否繼續？",
         "yes": "繼續"
-      }
+      },
+      "backupWeb": "備份設定與本機資料"
     },
     "language": "語言",
     "purge": {
@@ -382,7 +389,10 @@
           "message": "此操作將會重設本擴充功能之設定、已忽略的最常造訪網站、已釘選或收藏的網站、已選擇的背景圖片等。",
           "purging": "正在清除擴充功能資料...",
           "syncQuestion": "同步已開啟。要如何處理這次重設？",
-          "title": "確定要清除所有資料嗎？"
+          "title": "確定要清除所有資料嗎？",
+          "webTitle": "確定要清除所有本機資料嗎？",
+          "webMessage": "此操作將重設所有本機設定、快速連結、便籤、自訂搜尋引擎及已新增的本機桌布，不會影響同源其他應用的資料。",
+          "webPurging": "正在清除本機資料..."
         },
         "icon": {
           "message": "此操作將會刪除所有已快取的網站圖示。",
@@ -401,7 +411,8 @@
         "title": "清除失敗"
       },
       "icon": "清除圖示快取",
-      "wallpaper": "清除桌布快取"
+      "wallpaper": "清除桌布快取",
+      "webData": "清除本機資料"
     },
     "syncRetirement": {
       "acknowledge": "好的",
@@ -548,6 +559,7 @@
       "quick-links": "快速連結",
       "remote": "搜尋引擎建議",
       "search-history": "擴充功能搜尋紀錄",
+      "searchHistoryWeb": "搜尋紀錄",
       "top-sites": "常用網站",
       "url": "URL 辨識"
     },

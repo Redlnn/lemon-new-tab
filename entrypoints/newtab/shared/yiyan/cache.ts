@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import type { YiyanProviderKey, YiyanResult } from './providers'
 
@@ -11,7 +11,7 @@ type YiyanCache = {
 const LAST_GOOD_KEY = 'local:lemon:yiyan:lastGood'
 const REFRESH_TTL = 10 * 60 * 1000
 
-const yiyanLastGoodStorage = storage.defineItem<YiyanCache | null>(LAST_GOOD_KEY, {
+const yiyanLastGoodStorage = defineStorageItem<YiyanCache | null>(LAST_GOOD_KEY, {
   fallback: null,
 })
 

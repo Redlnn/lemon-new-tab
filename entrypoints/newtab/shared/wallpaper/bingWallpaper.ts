@@ -4,6 +4,7 @@ import i18next from 'i18next'
 
 import { isImageFile } from '@/shared/media'
 import enhancedFetch from '@/shared/network/fetch'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { type BingWallpaperResolution, useSettingsStore } from '@/shared/settings'
 import { idbDelete, idbSet } from '@/shared/storage/idb'
 
@@ -21,6 +22,103 @@ interface BingWallpaperImage {
 
 interface BingWallpaperResp {
   images: BingWallpaperImage[]
+}
+
+interface BimgAllItem {
+  title?: string
+  url?: string
+  datetime?: string
+  copyright?: string
+  copyrightlink?: string
+}
+
+interface BimgAllResp {
+  code?: number
+  data?: BimgAllItem[]
+}
+
+const BING_URLBASE_RE =
+  /(?:https?:\/\/[^/]+)?(\/th\?id=[^&]+?)_(?:[0-9]+x[0-9]+|UHD)\.(?:jpg|webp)/i
+const BING_HP_DATE_RE = /HpDate(?:%3a|:)(?:%22|")(\d{8})_(\d{4})(?:%22|")/i
+const BIMG_SUPPORTED_MKTS = [
+  'de-DE',
+  'en-CA',
+  'en-GB',
+  'en-IN',
+  'en-US',
+  'fr-FR',
+  'it-IT',
+  'ja-JP',
+  'zh-CN',
+] as const
+
+function resolveBimgMarket(): string {
+  const uiLang = (i18next.resolvedLanguage || i18next.language || '').trim()
+  const lowerUi = uiLang.toLowerCase()
+  if (lowerUi.startsWith('zh')) return 'zh-CN'
+  if (lowerUi.startsWith('ja')) return 'ja-JP'
+  if (lowerUi.startsWith('de')) return 'de-DE'
+  if (lowerUi.startsWith('fr')) return 'fr-FR'
+  if (lowerUi.startsWith('it')) return 'it-IT'
+  if (lowerUi.startsWith('en')) {
+    const browserLang = typeof navigator !== 'undefined' ? navigator.language : ''
+    for (const candidate of [uiLang, browserLang]) {
+      const normalized = candidate.replace('_', '-').toLowerCase()
+      const matched = BIMG_SUPPORTED_MKTS.find((mkt) => mkt.toLowerCase() === normalized)
+      if (matched) return matched
+    }
+  }
+  return 'en-US'
+}
+
+function parseBimgFullStartDate(item: BimgAllItem): number {
+  const link = typeof item.copyrightlink === 'string' ? item.copyrightlink : ''
+  const hpDateMatch = link.match(BING_HP_DATE_RE)
+  if (hpDateMatch) {
+    const parsed = Number(`${hpDateMatch[1]}${hpDateMatch[2]}`)
+    if (Number.isFinite(parsed)) return parsed
+  }
+  const datetime = typeof item.datetime === 'string' ? item.datetime : ''
+  const dateMatch = datetime.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (dateMatch) {
+    return Number(`${dateMatch[1]}${dateMatch[2]}${dateMatch[3]}0000`)
+  }
+  return formatUTCCompact(new Date())
+}
+
+function sanitizeCopyrightLink(value: unknown): string {
+  if (typeof value !== 'string' || !value) return ''
+  try {
+    const parsed = new URL(value)
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : ''
+  } catch {
+    return ''
+  }
+}
+
+async function fetchWebBingWallpaperImage(): Promise<BingWallpaperImage> {
+  const mkt = resolveBimgMarket()
+  const data = await enhancedFetch<BimgAllResp>(
+    `https://api.bimg.cc/all?page=1&limit=1&mkt=${encodeURIComponent(mkt)}`,
+    { timeout: 12_000 },
+  )
+  const item = data?.data?.[0]
+  if (!item || typeof item.url !== 'string') {
+    throw new Error('Bing wallpaper API returned no item')
+  }
+  const urlBaseMatch = item.url.match(BING_URLBASE_RE)
+  if (!urlBaseMatch?.[1]) {
+    throw new Error(`Unexpected Bing wallpaper URL: ${item.url}`)
+  }
+  const urlbase = urlBaseMatch[1]
+  return {
+    fullstartdate: parseBimgFullStartDate(item),
+    url: `${urlbase}_1920x1080.jpg`,
+    urlbase,
+    copyright: typeof item.copyright === 'string' ? item.copyright : '',
+    copyrightlink: sanitizeCopyrightLink(item.copyrightlink),
+    title: typeof item.title === 'string' ? item.title : '',
+  }
 }
 
 const createEmptyInfo = (): BingWallpaperImage => ({
@@ -52,6 +150,8 @@ class BingWallpaperURLGetter {
 
   public info: ShallowRef<BingWallpaperImage> = shallowRef(createEmptyInfo())
   public uhdUrl: Ref<string> = ref('')
+  public loading: Ref<boolean> = ref(false)
+  public failed: Ref<boolean> = ref(false)
 
   public getBgUrl() {
     return storeToRefs(useWallpaperUrlStore()).bingUrl
@@ -138,25 +238,39 @@ class BingWallpaperURLGetter {
   }
 
   public async init() {
-    if (this.initialized) return
+    if (!platformCapabilities.bingWallpaper) return
+    if (this.initialized) {
+      if (!useWallpaperUrlStore().bingUrl && !this.loading.value) {
+        void this.refresh()
+      }
+      return
+    }
     if (this.initTask) return await this.initTask
 
+    this.failed.value = false
+    if (!useWallpaperUrlStore().bingUrl) this.loading.value = true
+
     this.initTask = (async () => {
-      const settings = useSettingsStore()
+      try {
+        const settings = useSettingsStore()
 
-      // 兼容旧版 new Date().toDateString() 格式。
-      if (typeof settings.background.bing.updateDate === 'string') {
-        const parsedDate = new Date(settings.background.bing.updateDate)
-        if (!isNaN(parsedDate.getTime())) {
-          settings.background.bing.updateDate = formatUTCCompact(parsedDate)
+        // 兼容旧版 new Date().toDateString() 格式。
+        if (typeof settings.background.bing.updateDate === 'string') {
+          const parsedDate = new Date(settings.background.bing.updateDate)
+          if (!isNaN(parsedDate.getTime())) {
+            settings.background.bing.updateDate = formatUTCCompact(parsedDate)
+          }
         }
+
+        await this.resolveLocalBingWallpaperURL()
+        this.setupInfoSync()
+        this.initialized = true
+
+        void this.refresh()
+      } catch (error) {
+        this.loading.value = false
+        throw error
       }
-
-      await this.resolveLocalBingWallpaperURL()
-      this.setupInfoSync()
-      this.initialized = true
-
-      void this.refresh()
     })()
 
     try {
@@ -352,6 +466,7 @@ class BingWallpaperURLGetter {
   }
 
   private async runRefresh(force: boolean, notifyOnFailure: boolean) {
+    if (!platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const { resolution } = settings.background.bing
     const hasRequestedCache = () =>
@@ -372,10 +487,14 @@ class BingWallpaperURLGetter {
       cachedInfo.wallpaperId === settings.background.bing.id &&
       Date.now() - cachedInfo.lastCheckTime < this.COOLDOWN_MS
     ) {
+      this.loading.value = false
+      this.failed.value = false
       return true
     }
 
     const generation = ++this.refreshGeneration
+    this.loading.value = true
+    this.failed.value = false
     this.activeImageRequest?.abort()
     this.activeImageRequest = null
     const isLatest = () =>
@@ -387,12 +506,15 @@ class BingWallpaperURLGetter {
       const cache = cachedInfo ?? (await bingInfoCache.getValue())
       await bingInfoCache.setValue({ ...cache, lastCheckTime: checkTime })
 
-      const data = await enhancedFetch<BingWallpaperResp>(
-        'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
-        // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
-        { timeout: 1000 },
-      )
-      const image = data.images[0]
+      const image = __LEMON_IS_WEB__
+        ? await fetchWebBingWallpaperImage()
+        : (
+            await enhancedFetch<BingWallpaperResp>(
+              'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
+              // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
+              { timeout: 1000 },
+            )
+          ).images[0]
       if (!image) throw new Error('Bing returned no wallpaper')
       if (!isLatest()) return hasRequestedCache()
 
@@ -403,6 +525,7 @@ class BingWallpaperURLGetter {
       ) {
         const infoCached = await this.updateInfoCache(image, checkTime, settings.background.bing.id)
         if (!infoCached) await this.resetLastCheckTime(checkTime)
+        this.failed.value = false
         return true
       }
 
@@ -413,12 +536,14 @@ class BingWallpaperURLGetter {
 
       const cached = await this.cacheWallpaper(image, blob, resolution, generation, checkTime)
       if (!cached && isLatest()) throw new Error('Bing wallpaper cache was not committed')
+      if (isLatest()) this.failed.value = false
       return cached || hasRequestedCache()
     } catch (error) {
       console.error('[bing-wallpaper] Failed to refresh wallpaper:', error)
       if (isLatest()) {
         await this.resetLastCheckTime(checkTime)
         if (!hasRequestedCache()) {
+          this.failed.value = true
           this.info.value = {
             ...createEmptyInfo(),
             copyright: i18next.t('newtab:notification.bing.message'),
@@ -428,6 +553,10 @@ class BingWallpaperURLGetter {
         if (notifyOnFailure && shouldNotify) this.notifyRefreshFailure()
       }
       return hasRequestedCache()
+    } finally {
+      if (this.refreshGeneration === generation) {
+        this.loading.value = false
+      }
     }
   }
 
@@ -436,6 +565,7 @@ class BingWallpaperURLGetter {
   }
 
   public async setResolution(resolution: BingWallpaperResolution) {
+    if (!platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const previousResolution = settings.background.bing.resolution
 

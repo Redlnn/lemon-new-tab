@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
+import { IS_CHROME } from '@/shared/env'
 import { useSettingsStore } from '@/shared/settings'
 
 import SettingsSwitch from '../Settings/SettingsSwitch.vue'
 
-const isChrome = import.meta.env.CHROME
+const isChrome = IS_CHROME
 
 const { t } = useTranslation('settings')
 const settings = useSettingsStore()

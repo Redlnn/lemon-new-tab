@@ -1,4 +1,4 @@
-import { browser, storage } from '#imports'
+import { defineStorageItem, setLocalValues } from '@platform/storage'
 
 import { coordinateStorage } from '@/shared/storage/syncWrite'
 
@@ -36,7 +36,7 @@ function createMigration<From, To>(fromVersion: number) {
   }
 }
 
-const storedSettings = storage.defineItem<CURRENT_CONFIG_SCHEMA>('local:settings', {
+const storedSettings = defineStorageItem<CURRENT_CONFIG_SCHEMA>('local:settings', {
   fallback: structuredClone(defaultSettings),
   version: CURRENT_CONFIG_VERSION,
   migrations: {
@@ -67,7 +67,7 @@ async function getCurrentSettings() {
     const repaired = await migrateSettingsToCurrentWithWallpaper(
       value as unknown as MigratableSettings,
     )
-    await browser.storage.local.set({
+    await setLocalValues({
       settings: repaired,
       settings$: { ...metadata, v: CURRENT_CONFIG_VERSION },
     })
@@ -75,7 +75,7 @@ async function getCurrentSettings() {
   }
 
   if (value.version === CURRENT_CONFIG_VERSION && metadataVersion !== CURRENT_CONFIG_VERSION) {
-    await browser.storage.local.set({
+    await setLocalValues({
       settings$: { ...metadata, v: CURRENT_CONFIG_VERSION },
     })
     return { value, metadata: { ...metadata, v: CURRENT_CONFIG_VERSION } }
@@ -100,7 +100,7 @@ const currentSettingsStorage = {
     const storedMeta = (await storedSettings.getMeta()) as { v?: number; [key: string]: unknown }
     const metadata =
       storedMeta.v === CURRENT_CONFIG_VERSION ? storedMeta : (await getCurrentSettings()).metadata
-    await browser.storage.local.set({
+    await setLocalValues({
       settings: value,
       settings$: { ...metadata, v: CURRENT_CONFIG_VERSION },
     })

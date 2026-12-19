@@ -5,7 +5,8 @@ import { ref } from 'vue'
 import { useTranslation } from 'i18next-vue'
 
 import { downloadBlob } from '@/shared/download'
-import { useSettingsStore } from '@/shared/settings'
+import { BgType } from '@/shared/enums'
+import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import {
   bingWallpaperURLGetter,
@@ -37,6 +38,7 @@ function onEnd(e: TransitionEvent) {
 }
 
 const settings = useSettingsStore()
+const effective = useEffectiveSettings()
 
 const extMap: Record<string, string> = {
   'image/png': 'png',
@@ -77,20 +79,23 @@ async function downloadOnline() {
 }
 
 function downloadBing() {
-  window.open(bingWallpaperURLGetter.uhdUrl.value, '_blank')
+  const url = bingWallpaperURLGetter.uhdUrl.value
+  if (!url) return
+  window.open(url, '_blank', 'noopener')
 }
 
 async function download() {
-  if (settings.background.bgType === 'online') {
+  const bgType = effective.bgType.value
+  if (bgType === BgType.Online) {
     await downloadOnline()
-  } else if (settings.background.bgType === 'local') {
+  } else if (bgType === BgType.Local) {
     const current = useLocalWallpaperStore().displayed
     if (!current) return
     const blob = await (await fetch(current.url)).blob()
     if (current.item.mediaType === 'video')
       downloadBlob(blob, `wallpaper.${extMap[blob.type.split(';')[0]!] || 'bin'}`)
     else downloadImageBlob(blob)
-  } else if (settings.background.bgType === 'bing') {
+  } else if (bgType === BgType.Bing) {
     downloadBing()
   }
 }

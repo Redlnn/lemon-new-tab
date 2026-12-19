@@ -1,4 +1,4 @@
-import { createFaviconUrlResolver } from '@/shared/media'
+import { createFaviconUrlResolver, resolveDisplayImageUrl } from '@/shared/media'
 
 interface CustomEngine {
   id: string
@@ -14,7 +14,8 @@ export function useCustomEngineFavicon() {
   const resolveFaviconUrl = createFaviconUrlResolver()
 
   const getCustomEngineFavicon = (engine: CustomEngine): string => {
-    if (engine.icon) return engine.icon
+    const icon = resolveDisplayImageUrl(engine.icon)
+    if (icon) return icon
 
     return resolveFaviconUrl(engine.url, `${engine.id}:${engine.url}`)
   }

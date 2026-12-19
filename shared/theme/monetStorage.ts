@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import type { MonetScheme } from '@/shared/enums'
 
@@ -27,7 +27,7 @@ export interface MonetColorsMeta {
 }
 
 // 使用 wxt storage 存储莫奈颜色
-const monetColorsStorage = storage.defineItem<MonetColors | null>('local:monetColors', {
+const monetColorsStorage = defineStorageItem<MonetColors | null>('local:monetColors', {
   fallback: null,
 })
 

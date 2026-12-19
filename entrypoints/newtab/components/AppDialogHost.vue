@@ -15,7 +15,9 @@ defineProps<{ retirement: ReturnType<typeof useRetiredCloudSync> }>()
 defineEmits<{ quickLinksSaved: [] }>()
 const dialogs = useAppDialogs()
 const names = Object.keys(appDialogComponents) as SimpleDialogName[]
-const mountedDialogs = computed(() => names.filter((name) => dialogs.states[name]))
+const mountedDialogs = computed(() =>
+  names.filter((name) => Boolean(dialogs.states[name] && appDialogComponents[name])),
+)
 const quickLinkVisible = computed({
   get: () => dialogs.states.quickLink?.visible ?? false,
   set: (visible) => {
@@ -55,7 +57,7 @@ watch(
     @saved="$emit('quickLinksSaved')"
   />
   <PermissionDialog
-    v-if="permissionLoaded"
+    v-if="PermissionDialog && permissionLoaded"
     v-model="permissionDialogVisible"
     :hostname="currentHostname"
     :only-all="currentOnlyAll"
@@ -63,7 +65,7 @@ watch(
     @result="onPermissionDialogResult"
   />
   <SyncRetirementDialog
-    v-if="retirement.dialogLoaded.value"
+    v-if="SyncRetirementDialog && retirement.dialogLoaded.value"
     :model-value="retirement.dialogVisible.value"
     @update:model-value="!$event && retirement.closeDialog()"
     @download="retirement.downloadCloudData"

@@ -1,5 +1,6 @@
 import { enhancedFetch } from '@/shared/network/fetch'
 import fetchJsonp from '@/shared/network/fetchJsonp'
+import { scriptJsonp } from '@/shared/network/scriptJsonp'
 
 interface BingSuggestItem {
   Txt: string
@@ -12,23 +13,35 @@ interface BingSuggest {
   AS: {
     Query: string
     FullResults: number
-    Results: [
-      {
-        Type: string
-        Suggests: BingSuggestItem[]
-      },
-    ]
+    Results?: Array<{
+      Type: string
+      Suggests?: BingSuggestItem[]
+    }>
   }
 }
 
-async function bingSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
-  const url = `https://api.bing.com/qsonhs.aspx?q=${encodeURIComponent(text)}`
-  const resp: BingSuggest = await enhancedFetch(url, { signal })
+interface BaiduSuggestPayload {
+  q?: string
+  p?: boolean
+  s?: string[]
+}
 
-  if (resp.AS.FullResults <= 0) {
+async function bingSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
+  const resp: BingSuggest = __LEMON_IS_WEB__
+    ? await scriptJsonp<BingSuggest>({
+        url: `https://api.bing.com/qsonhs.aspx?type=cb&q=${encodeURIComponent(text)}`,
+        callbackParam: 'cb',
+        signal,
+      })
+    : await enhancedFetch<BingSuggest>(
+        `https://api.bing.com/qsonhs.aspx?q=${encodeURIComponent(text)}`,
+        { signal },
+      )
+
+  if (!resp?.AS || resp.AS.FullResults <= 0) {
     return []
   }
-  return resp.AS.Results[0].Suggests.map((s) => s.Txt)
+  return resp.AS.Results?.[0]?.Suggests?.map((s) => s.Txt) ?? []
 }
 
 function baiduJsonpParser(text: string): string[] {
@@ -40,16 +53,27 @@ function baiduJsonpParser(text: string): string[] {
 }
 
 async function baiduSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
-  const url = `https://suggestion.baidu.com/su?wd=${encodeURIComponent(text)}&cb=window.baidu.sug`
-  const suggestions = await fetchJsonp({
-    url,
-    params: {},
-    callbackParam: 'cb',
-    callbackName: 'window.baidu.sug',
-    parser: baiduJsonpParser,
-    encoding: 'gbk', // 百度搜索建议 API 使用 GBK 编码
-    signal,
-  })
+  let suggestions: string[]
+  if (__LEMON_IS_WEB__) {
+    const resp = await scriptJsonp<BaiduSuggestPayload>({
+      url: `https://suggestion.baidu.com/su?wd=${encodeURIComponent(text)}`,
+      callbackParam: 'cb',
+      charset: 'gbk',
+      signal,
+    })
+    suggestions = Array.isArray(resp?.s) ? resp.s : []
+  } else {
+    const url = `https://suggestion.baidu.com/su?wd=${encodeURIComponent(text)}&cb=window.baidu.sug`
+    suggestions = await fetchJsonp({
+      url,
+      params: {},
+      callbackParam: 'cb',
+      callbackName: 'window.baidu.sug',
+      parser: baiduJsonpParser,
+      encoding: 'gbk', // 百度搜索建议 API 使用 GBK 编码
+      signal,
+    })
+  }
 
   if (suggestions[0] === text) {
     return suggestions.slice(1)
@@ -77,9 +101,17 @@ interface GoogleSuggest {
 }
 
 async function googleSuggestParser(text: string, signal?: AbortSignal): Promise<string[]> {
-  const url = `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(text)}`
-  const resp: GoogleSuggest = await enhancedFetch(url, { signal })
-  return resp[1]
+  const resp: GoogleSuggest = __LEMON_IS_WEB__
+    ? await scriptJsonp<GoogleSuggest>({
+        url: `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(text)}`,
+        callbackParam: 'callback',
+        signal,
+      })
+    : await enhancedFetch<GoogleSuggest>(
+        `https://suggestqueries.google.com/complete/search?client=chrome&q=${encodeURIComponent(text)}`,
+        { signal },
+      )
+  return Array.isArray(resp?.[1]) ? resp[1] : []
 }
 
 export { baiduSuggestParser, bingSuggestParser, googleSuggestParser }

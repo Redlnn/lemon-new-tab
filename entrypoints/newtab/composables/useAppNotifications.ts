@@ -1,12 +1,13 @@
 import { useTranslation } from 'i18next-vue'
 
-import { browser } from 'wxt/browser'
+import { requestExtensionUpdateNotice } from '@platform/features'
+import { getSessionValue, setSessionValue } from '@platform/storage'
+import { getSyncNotificationCategory, subscribeSyncNotificationChanges } from '@platform/sync'
 
 import { version } from '@/package.json'
 
-import { requestExtensionUpdateNotice } from '@/shared/extensionUpdate'
+import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
-import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
 import { shownFaviconCacheHintStorage } from '@newtab/shared/storages/notificationStorage'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
@@ -21,10 +22,11 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   const settings = useSettingsStore()
   const { t } = useTranslation()
   let mounted = false
+  let stopSyncNotificationWatch: (() => void) | null = null
   const canShowGreeting = () => mounted && document.visibilityState === 'visible'
   const showGreeting = async () => {
     if (!canShowGreeting()) return
-    const { greetingShown } = await browser.storage.session.get('greetingShown')
+    const greetingShown = await getSessionValue<boolean>('greetingShown')
     if (!canShowGreeting()) return
     document.removeEventListener('visibilitychange', showGreeting)
     if (greetingShown || !settings.greetingEnabled) return
@@ -36,7 +38,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
       duration: 5000,
     })
     // 仅在可见页面创建问候后记录，后台恢复的标签页不会消耗展示机会。
-    await browser.storage.session.set({ greetingShown: true })
+    await setSessionValue('greetingShown', true).catch(() => undefined)
   }
 
   // 问候独立于其他通知的异步请求，在页面挂载且可见后展示。
@@ -47,28 +49,32 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
       void showGreeting()
     }
   })
-  const syncStateListener: Parameters<typeof browser.storage.onChanged.addListener>[0] = (
-    changes,
-    area,
-  ) => {
-    if (area === 'local' && changes.webdavSyncState) void showWebDavSyncNotification(t)
-  }
 
   onMounted(async () => {
-    browser.storage.onChanged.addListener(syncStateListener)
-    await showExtensionUpdateNotification(t)
-    await showWebDavSyncNotification(t)
+    if (platformCapabilities.webdavSync) {
+      stopSyncNotificationWatch = subscribeSyncNotificationChanges(() => {
+        void showWebDavSyncNotification(t)
+      })
+    }
+    if (platformCapabilities.extensionUpdate) {
+      await showExtensionUpdateNotification(t)
+    }
+    if (platformCapabilities.webdavSync) {
+      await showWebDavSyncNotification(t)
+    }
     // 全新用户欢迎通知
     if (settings.pluginVersion === '') {
       ElNotification.success({
         title: t('newtab:notification.welcome.title'),
-        message: t('newtab:notification.welcome.message'),
-        duration: 8000,
+        message: __LEMON_IS_WEB__
+          ? createWebWelcomeMessage(t)
+          : t('newtab:notification.welcome.message'),
+        duration: __LEMON_IS_WEB__ ? 12_000 : 8000,
       })
     }
 
     // 图标缓存提示通知（仅展示一次）
-    if (!settings.faviconCacheEnabled) {
+    if (platformCapabilities.faviconCacheHint && !settings.faviconCacheEnabled) {
       const alreadyShown = await shownFaviconCacheHintStorage.getValue()
       if (!alreadyShown) {
         await shownFaviconCacheHintStorage.setValue(true)
@@ -100,8 +106,38 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   onBeforeUnmount(() => {
     mounted = false
     document.removeEventListener('visibilitychange', showGreeting)
-    browser.storage.onChanged.removeListener(syncStateListener)
+    stopSyncNotificationWatch?.()
+    stopSyncNotificationWatch = null
   })
+}
+
+const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
+const EXTENSION_TOKEN = '__LEMON_EXTENSION_LINK__'
+
+function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
+  const promoTemplate = t('newtab:notification.welcome.webExtensionPromo', {
+    extension: EXTENSION_TOKEN,
+  })
+  const linkText = t('newtab:notification.welcome.webExtensionLink')
+  const [prefix = '', suffix = ''] = promoTemplate.split(EXTENSION_TOKEN)
+
+  return h('div', { class: 'web-welcome-promo' }, [
+    h('p', { class: 'web-welcome-promo__line' }, t('newtab:notification.welcome.webMessage')),
+    h('p', { class: 'web-welcome-promo__line web-welcome-promo__hint' }, [
+      prefix,
+      h(
+        'a',
+        {
+          href: OFFICIAL_WEBSITE_URL,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'web-welcome-promo__link',
+        },
+        linkText,
+      ),
+      suffix,
+    ]),
+  ])
 }
 
 async function showExtensionUpdateNotification(t: (key: string) => string): Promise<void> {
@@ -118,26 +154,13 @@ async function showExtensionUpdateNotification(t: (key: string) => string): Prom
 }
 
 async function showWebDavSyncNotification(t: (key: string) => string): Promise<void> {
-  const stored = await browser.storage.local.get('webdavSyncState')
-  const state = stored.webdavSyncState as LocalSyncStateV1 | undefined
-  if (!state?.configured) return
-  const category =
-    state.pauseReason === 'conflict'
-      ? 'conflict'
-      : state.pauseReason === 'corrupted-remote'
-        ? 'corrupted'
-        : state.lastError?.category === 'server'
-          ? 'server'
-          : undefined
+  const category = await getSyncNotificationCategory()
   if (!category) return
 
   const key = `webdavSyncNotification:${category}`
-  const shown = (await browser.storage.session.get(key).catch(() => ({}))) as Record<
-    string,
-    unknown
-  >
-  if (shown[key]) return
-  await browser.storage.session.set({ [key]: true }).catch(() => undefined)
+  const shown = await getSessionValue<boolean>(key)
+  if (shown) return
+  await setSessionValue(key, true).catch(() => undefined)
   ElNotification.warning({
     title: t('settings:webdavSync.title'),
     message: t(

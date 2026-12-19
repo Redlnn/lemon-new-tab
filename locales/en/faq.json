@@ -52,6 +52,13 @@
         "solution": "In your AList or OpenList storage settings, switch the WebDAV policy to \"Native Proxy\" so file downloads are served from the same WebDAV origin."
       },
       "title": "WebDAV connection succeeds with AList / OpenList, but syncing or downloading fails?"
+    },
+    "webLimitations": {
+      "title": "How does the web edition differ from the browser extension?",
+      "content": {
+        "intro": "The web edition runs without a backend server. Browser-extension capabilities (bookmarks, top sites, browsing history) as well as quotes, automatic remote icon fetching, and WebDAV sync are disabled in the web edition.",
+        "extensionTip": "All local settings, custom quick links, notes, Bing daily wallpapers, local and online wallpapers, and built-in dynamic scenes work normally, and JSON backups can be exchanged with the browser extension. Install the Chrome, Edge, or Firefox extension from About for the full feature set."
+      }
     }
   },
   "subtitle": "Hope this helps~",

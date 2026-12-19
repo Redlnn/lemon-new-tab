@@ -1,9 +1,9 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import { coordinateStorage } from '@/shared/storage/syncWrite'
 
 // storage key 拼写错误，保持兼容性不改动
-const rawStorage = storage.defineItem<string[]>('local:blockedTopStites', {
+const rawStorage = defineStorageItem<string[]>('local:blockedTopStites', {
   fallback: [],
 })
 

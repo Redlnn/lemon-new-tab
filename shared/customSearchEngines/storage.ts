@@ -1,4 +1,4 @@
-import { storage } from '#imports'
+import { defineStorageItem } from '@platform/storage'
 
 import { coordinateStorage } from '@/shared/storage/syncWrite'
 
@@ -15,7 +15,7 @@ export interface CustomSearchEngineStorage {
 
 export const defaultCustomSearchEngine: CustomSearchEngineStorage = { items: [] }
 
-const rawStorage = storage.defineItem<CustomSearchEngineStorage>('local:customSearchEngine', {
+const rawStorage = defineStorageItem<CustomSearchEngineStorage>('local:customSearchEngine', {
   fallback: { items: [] },
 })
 
