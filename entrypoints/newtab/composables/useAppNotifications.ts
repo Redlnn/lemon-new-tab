@@ -66,12 +66,10 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     if (settings.pluginVersion === '') {
       ElNotification.success({
         title: t('newtab:notification.welcome.title'),
-        message: t(
-          platformCapabilities.platform === 'web'
-            ? 'newtab:notification.welcome.webMessage'
-            : 'newtab:notification.welcome.message',
-        ),
-        duration: 8000,
+        message: __LEMON_IS_WEB__
+          ? createWebWelcomeMessage(t)
+          : t('newtab:notification.welcome.message'),
+        duration: __LEMON_IS_WEB__ ? 12_000 : 8000,
       })
     }
 
@@ -111,6 +109,35 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     stopSyncNotificationWatch?.()
     stopSyncNotificationWatch = null
   })
+}
+
+const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
+const EXTENSION_TOKEN = '__LEMON_EXTENSION_LINK__'
+
+function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
+  const promoTemplate = t('newtab:notification.welcome.webExtensionPromo', {
+    extension: EXTENSION_TOKEN,
+  })
+  const linkText = t('newtab:notification.welcome.webExtensionLink')
+  const [prefix = '', suffix = ''] = promoTemplate.split(EXTENSION_TOKEN)
+
+  return h('div', { class: 'web-welcome-promo' }, [
+    h('p', { class: 'web-welcome-promo__line' }, t('newtab:notification.welcome.webMessage')),
+    h('p', { class: 'web-welcome-promo__line web-welcome-promo__hint' }, [
+      prefix,
+      h(
+        'a',
+        {
+          href: OFFICIAL_WEBSITE_URL,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          class: 'web-welcome-promo__link',
+        },
+        linkText,
+      ),
+      suffix,
+    ]),
+  ])
 }
 
 async function showExtensionUpdateNotification(t: (key: string) => string): Promise<void> {

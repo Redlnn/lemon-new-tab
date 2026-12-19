@@ -54,10 +54,10 @@
       "title": "AList / OpenList ile WebDAV bağlantısı başarılı oluyor ancak eşitleme veya indirme başarısız mı oluyor?"
     },
     "webLimitations": {
-      "title": "Web sürümünde bazı özellikler neden devre dışı?",
+      "title": "Web sürümü ile tarayıcı uzantısı arasındaki farklar nelerdir?",
       "content": {
-        "intro": "Web sürümü arka uç sunucusu olmadan çalışır. Yer imleri, en çok ziyaret edilenler ve tarayıcı geçmişi gibi uzantı izni gerektiren özellikler ile Bing günlük duvar kağıdı, özlü sözler, otomatik simge getirme ve WebDAV eşitleme web sürümünde kapalıdır.",
-        "extensionTip": "Tüm yerel ayarlar, özel hızlı bağlantılar, notlar, yerel duvar kağıtları ve yerleşik dinamik sahneler normal şekilde çalışır; JSON yedekleri uzantı sürümüyle paylaşılabilir. Tüm özellikler için Hakkında penceresinden Chrome, Edge veya Firefox uzantısını yükleyebilirsiniz."
+        "intro": "Web sürümü arka uç sunucusu olmadan çalışır. Yer imleri, en çok ziyaret edilenler ve tarayıcı geçmişi gibi uzantı izni gerektiren özellikler ile özlü sözler, otomatik simge getirme ve WebDAV eşitleme web sürümünde kapalıdır.",
+        "extensionTip": "Tüm yerel ayarlar, özel hızlı bağlantılar, notlar, Bing günlük duvar kağıtları, yerel ve çevrimiçi duvar kağıtları ile yerleşik dinamik sahneler normal şekilde çalışır; JSON yedekleri uzantı sürümüyle paylaşılabilir. Tüm özellikler için Hakkında penceresinden Chrome, Edge veya Firefox uzantısını yükleyebilirsiniz."
       }
     }
   },

@@ -2,7 +2,6 @@
 import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 
-import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType } from '@/shared/enums'
@@ -127,13 +126,7 @@ const beforeCacheChange = async () => {
       <SettingsSwitch
         v-model="settings.background.showDownloadBtn"
         :label="t('background.showDownloadBtn')"
-        :tip="
-          t(
-            platformCapabilities.bingWallpaper
-              ? 'background.showDownloadBtnNote'
-              : 'background.showDownloadBtnNoteWeb',
-          )
-        "
+        :tip="t('background.showDownloadBtnNote')"
       />
     </SettingsSection>
 
@@ -220,21 +213,13 @@ const beforeCacheChange = async () => {
       </div>
     </SettingsSection>
 
-    <SettingsSection section="data" grid>
+    <SettingsSection v-if="platformCapabilities.onlineWallpaper" section="data" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('background.cache.label') }}
           <SyncAvailabilityIcon catalog-key="onlineWallpaperCache" />
         </div>
-        <FeatureUnavailableTrigger
-          v-if="!platformCapabilities.onlineWallpaper"
-          feature="onlineWallpaper"
-          :aria-label="t('background.cache.label')"
-        >
-          <el-switch v-model="settings.background.online.cache.enabled" disabled />
-        </FeatureUnavailableTrigger>
         <el-tooltip
-          v-else
           :content="t('background.cache.disabledTip')"
           :disabled="effective.bgType.value === BgType.Online"
           placement="top"
@@ -251,34 +236,27 @@ const beforeCacheChange = async () => {
       </div>
       <SettingsSwitch
         v-model="settings.background.online.cache.noExpires"
-        unavailable-feature="onlineWallpaper"
         :disabled="!settings.background.online.cache.enabled"
         :disabled-tip="t('common.enableOptionFirstTip', { option: t('background.cache.label') })"
         :label="t('background.cache.noExpires')"
       />
       <div class="settings__item settings__item--horizontal settings-control-wide">
         <div class="settings__label">{{ t('background.cache.duration') }}</div>
-        <FeatureUnavailableTrigger
-          feature="onlineWallpaper"
-          :aria-label="t('background.cache.duration')"
+        <el-input-number
+          v-model="settings.background.online.cache.duration"
+          :disabled="
+            effective.bgType.value !== BgType.Online ||
+            !settings.background.online.cache.enabled ||
+            settings.background.online.cache.noExpires
+          "
+          :step="0.1"
+          :min="0.1"
+          style="width: 150px"
         >
-          <el-input-number
-            v-model="settings.background.online.cache.duration"
-            :disabled="
-              !platformCapabilities.onlineWallpaper ||
-              effective.bgType.value !== BgType.Online ||
-              !settings.background.online.cache.enabled ||
-              settings.background.online.cache.noExpires
-            "
-            :step="0.1"
-            :min="0.1"
-            style="width: 150px"
-          >
-            <template #suffix>
-              <span>{{ t('common.hour') }}</span>
-            </template>
-          </el-input-number>
-        </FeatureUnavailableTrigger>
+          <template #suffix>
+            <span>{{ t('common.hour') }}</span>
+          </template>
+        </el-input-number>
       </div>
     </SettingsSection>
   </div>

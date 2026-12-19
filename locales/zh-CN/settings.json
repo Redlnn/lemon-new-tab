@@ -178,8 +178,7 @@
       "title": "警告",
       "unknownSource": "使用未知来源的图片作为背景可能会使你的设备遭到攻击，是否继续？"
     },
-    "waterCaustics": "水面波光",
-    "showDownloadBtnNoteWeb": "可下载当前显示的在线或本地壁纸"
+    "waterCaustics": "水面波光"
   },
   "bookmark": {
     "defaultSort": "默认排序方式",
@@ -287,7 +286,8 @@
       "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
       "rightClickDisabledNote": "已启用右键背景打开书签栏，请先将其关闭。",
       "show": "在 Dock 中启用启动台",
-      "title": "启动台"
+      "title": "启动台",
+      "requiredTipWeb": "关闭自定义链接时，启动台始终启用。"
     },
     "limitCount": "限制最大数量",
     "maxCount": "最大数量",

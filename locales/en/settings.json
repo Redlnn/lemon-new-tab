@@ -178,8 +178,7 @@
       "title": "Warning",
       "unknownSource": "Using images from unknown sources as backgrounds may expose your device to attacks. Do you want to continue?"
     },
-    "waterCaustics": "Water caustics",
-    "showDownloadBtnNoteWeb": "Download the displayed online or local wallpaper"
+    "waterCaustics": "Water caustics"
   },
   "bookmark": {
     "defaultSort": "Default sorting",
@@ -287,7 +286,8 @@
       "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
       "rightClickDisabledNote": "Right-click to open bookmarks is enabled. Turn it off first.",
       "show": "Show Launchpad in Dock",
-      "title": "Launchpad"
+      "title": "Launchpad",
+      "requiredTipWeb": "Launchpad stays enabled when custom links are turned off."
     },
     "limitCount": "Limit maximum count",
     "maxCount": "Maximum count",

@@ -1,9 +1,5 @@
 <script setup lang="ts">
-import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
-
-import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
-
-const props = defineProps<{
+defineProps<{
   label: string
   min?: number
   max: number
@@ -11,39 +7,15 @@ const props = defineProps<{
   ariaLabel?: string
   disabled?: boolean
   disabledTip?: string
-  unavailableFeature?: PlatformFeatureKey
 }>()
 const model = defineModel<number>({ required: true })
-
-const isFeatureUnavailable = computed(() =>
-  Boolean(props.unavailableFeature && !isFeatureAvailable(props.unavailableFeature)),
-)
-const isDisabled = computed(() => Boolean(props.disabled || isFeatureUnavailable.value))
 </script>
 
 <template>
-  <div class="settings__item settings__item--vertical" :class="{ 'is-disabled': isDisabled }">
+  <div class="settings__item settings__item--vertical" :class="{ 'is-disabled': disabled }">
     <div class="settings__label">{{ label }}</div>
-    <FeatureUnavailableTrigger
-      v-if="isFeatureUnavailable"
-      :feature="unavailableFeature"
-      :aria-label="ariaLabel ?? label"
-      block
-    >
-      <el-slider
-        v-model="model"
-        :min="min"
-        :max="max"
-        :step="step"
-        :aria-label="ariaLabel"
-        disabled
-        show-input
-        :show-input-controls="false"
-        :show-tooltip="false"
-      />
-    </FeatureUnavailableTrigger>
     <el-tooltip
-      v-else-if="disabledTip"
+      v-if="disabledTip"
       :content="disabledTip"
       :disabled="!disabled"
       placement="top"

@@ -39,8 +39,15 @@ function handleLaunchpadRightClickChange(value: string | number | boolean) {
     settings.bookmark.rightClickToOpen = false
   }
 }
+const launchpadRequiredTip = computed(() =>
+  t(
+    platformCapabilities.topSites
+      ? 'dock.launchpad.requiredTip'
+      : 'dock.launchpad.requiredTipWeb',
+  ),
+)
 function explainLaunchpadRequired() {
-  void ElMessageBox.alert(t('dock.launchpad.requiredTip'), t('dock.launchpad.title'), {
+  void ElMessageBox.alert(launchpadRequiredTip.value, t('dock.launchpad.title'), {
     confirmButtonText: t('newtab:common.confirm'),
   }).catch(() => {})
 }
@@ -90,8 +97,8 @@ const dockGroupId = computed({
           @update:model-value="handleDockShowCustomLinksChange"
         />
         <SettingsSwitch
+          v-if="platformCapabilities.topSites"
           v-model="settings.dock.topSites"
-          unavailable-feature="topSites"
           :label="t('quickLinks.topSites')"
         />
         <FallbackIconSwitch />
@@ -209,14 +216,14 @@ const dockGroupId = computed({
         </button>
         <el-switch v-else v-model="settings.dock.launchpad.enabled" />
         <p v-if="launchpadRequired" class="settings__item-note">
-          {{ t('dock.launchpad.requiredTip') }}
+          {{ launchpadRequiredTip }}
         </p>
       </div>
       <QuickLinksGroupingSettings />
       <template v-if="settings.dock.launchpad.enabled">
         <SettingsSwitch
+          v-if="platformCapabilities.topSites"
           v-model="settings.dock.launchpad.topSites"
-          unavailable-feature="topSites"
           :label="t('quickLinks.topSites')"
         />
         <SettingsNumberSlider
@@ -240,7 +247,7 @@ const dockGroupId = computed({
       </template>
     </SettingsSection>
 
-    <SettingsSection v-if="settings.dock.enabled" section="data">
+    <SettingsSection v-if="settings.dock.enabled && platformCapabilities.topSites" section="data">
       <RestoreTopSitesSetting />
     </SettingsSection>
   </div>

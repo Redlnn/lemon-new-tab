@@ -178,8 +178,7 @@
       "title": "警告",
       "unknownSource": "使用來自不明來源的圖片作背景可能會危及你的裝置安全，是否繼續？"
     },
-    "waterCaustics": "水面波光",
-    "showDownloadBtnNoteWeb": "可下載目前顯示的線上或本機牆紙"
+    "waterCaustics": "水面波光"
   },
   "bookmark": {
     "defaultSort": "預設排序方式",
@@ -287,7 +286,8 @@
       "requiredTip": "關閉自訂連結和最常瀏覽時，啟動台會保持啟用。",
       "rightClickDisabledNote": "已啟用右鍵背景開啟書籤欄，請先關閉。",
       "show": "在 Dock 中啟用啟動台",
-      "title": "啟動台"
+      "title": "啟動台",
+      "requiredTipWeb": "關閉自訂連結時，啟動台會保持啟用。"
     },
     "limitCount": "限制最大數量",
     "maxCount": "最大數量",

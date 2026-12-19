@@ -15,7 +15,6 @@ import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
-import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
 import type { CtxQuickLinkItem } from '../composables/useQuickLinkContextMenu'
@@ -71,14 +70,6 @@ const {
   onMove: (item) => props.onMove?.(item),
 })
 const isBuiltInApp = computed(() => Boolean(ctxItem.value && resolveBuiltInAppId(ctxItem.value)))
-
-function handleCreateBookmark() {
-  if (!platformCapabilities.bookmarks) {
-    notifyFeatureUnavailable('bookmarks')
-    return
-  }
-  void ctxCreateBookmark()
-}
 
 function open(
   event: MouseEvent | PointerEvent | TouchEvent,
@@ -145,10 +136,9 @@ defineExpose({ open, close })
           @open-tab="(url) => openQuickLinkUrl(url, '_blank')"
         />
         <el-dropdown-item
-          v-if="ctxItem && !isBuiltInApp"
+          v-if="platformCapabilities.bookmarks && ctxItem && !isBuiltInApp"
           :icon="Star12Regular"
-          :class="{ 'is-disabled': !platformCapabilities.bookmarks }"
-          @click="handleCreateBookmark"
+          @click="ctxCreateBookmark"
         >
           <span>{{ t('quickLinks.bookmark.add') }}</span>
         </el-dropdown-item>

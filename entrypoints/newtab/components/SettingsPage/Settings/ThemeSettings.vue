@@ -4,7 +4,6 @@ import ComputerRound from '~icons/ic/round-computer'
 import DarkModeRound from '~icons/ic/round-dark-mode'
 import LightModeRound from '~icons/ic/round-light-mode'
 
-import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasAllHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
@@ -281,7 +280,10 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
         <el-switch v-model="settings.quickLinks.title.whiteInLightMode" />
       </div>
-      <template v-for="section in ['clock', 'yiyan'] as const" :key="section">
+      <template
+        v-for="section in platformCapabilities.yiyan ? (['clock', 'yiyan'] as const) : (['clock'] as const)"
+        :key="section"
+      >
         <div
           v-for="mode in ['light', 'night'] as const"
           :key="mode"
@@ -293,15 +295,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
               {{ t(mode === 'light' ? 'clock.invertColor.light' : 'clock.invertColor.dark') }}
             </span>
           </div>
-          <FeatureUnavailableTrigger
-            :feature="section === 'yiyan' ? 'yiyan' : undefined"
-            :aria-label="`${t(`${section}.title`)} ${t(mode === 'light' ? 'clock.invertColor.light' : 'clock.invertColor.dark')}`"
-          >
-            <el-switch
-              v-model="settings[section].style.invertColor[mode]"
-              :disabled="section === 'yiyan' && !platformCapabilities.yiyan"
-            />
-          </FeatureUnavailableTrigger>
+          <el-switch v-model="settings[section].style.invertColor[mode]" />
         </div>
       </template>
     </SettingsSection>

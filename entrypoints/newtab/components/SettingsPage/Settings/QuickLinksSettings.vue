@@ -58,14 +58,15 @@ const hoverAnimOptions = computed(() => [
           :label="t('quickLinks.showOnSearchFocus')"
         />
         <ShowCustomLinksSwitch
+          v-if="platformCapabilities.topSites"
           :model-value="effective.quickLinksShowCustomLinks.value"
           :disabled="effective.quickLinksShowCustomLinks.value && !effective.quickLinksTopSites.value"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           @update:model-value="(value) => (settings.quickLinks.showCustomLinks = value)"
         />
         <SettingsSwitch
+          v-if="platformCapabilities.topSites"
           v-model="settings.quickLinks.topSites"
-          unavailable-feature="topSites"
           :disabled="effective.quickLinksTopSites.value && !hasCustomLinks"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           :label="t('quickLinks.topSites')"
@@ -99,8 +100,8 @@ const hoverAnimOptions = computed(() => [
         </p>
       </div>
       <SettingsSwitch
+        v-if="platformCapabilities.topSites"
         v-model="settings.quickLinks.pinnedIcon"
-        unavailable-feature="topSites"
         :disabled="!effective.quickLinksTopSites.value"
         :disabled-tip="t('common.enableOptionFirstTip', { option: t('quickLinks.topSites') })"
         :label="t('quickLinks.pinnedIcon')"
@@ -168,7 +169,7 @@ const hoverAnimOptions = computed(() => [
         />
       </div>
       <el-alert
-        v-if="IS_CHROMIUM"
+        v-if="IS_CHROMIUM && platformCapabilities.topSites"
         :title="t('quickLinks.maxItemsTipForChrome')"
         :type="alertType"
         show-icon
@@ -216,7 +217,10 @@ const hoverAnimOptions = computed(() => [
       />
     </SettingsSection>
 
-    <SettingsSection v-if="settings.quickLinks.enabled" section="data">
+    <SettingsSection
+      v-if="settings.quickLinks.enabled && platformCapabilities.topSites"
+      section="data"
+    >
       <RestoreTopSitesSetting show-sync />
     </SettingsSection>
   </div>

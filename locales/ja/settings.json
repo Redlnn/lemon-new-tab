@@ -178,8 +178,7 @@
       "title": "警告",
       "unknownSource": "信頼できない提供元の画像を背景に使用すると、セキュリティ上のリスクが生じる場合があります。続行しますか？"
     },
-    "waterCaustics": "水面の光のゆらぎ",
-    "showDownloadBtnNoteWeb": "表示中のオンライン・ローカル壁紙をダウンロードできます"
+    "waterCaustics": "水面の光のゆらぎ"
   },
   "bookmark": {
     "defaultSort": "デフォルトの並び順",
@@ -287,7 +286,8 @@
       "requiredTip": "カスタムリンクとよくアクセスするサイトの両方がオフのときは、Launchpad が常に有効になります。",
       "rightClickDisabledNote": "「背景を右クリックしてブックマークバーを開く」が有効になっています。先にオフにしてください。",
       "show": "Dock に Launchpad を表示",
-      "title": "Launchpad"
+      "title": "Launchpad",
+      "requiredTipWeb": "カスタムリンクがオフのときは、Launchpad が常に有効になります。"
     },
     "limitCount": "最大表示数を制限",
     "maxCount": "最大表示数",

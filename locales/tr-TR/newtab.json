@@ -253,7 +253,9 @@
     "welcome": {
       "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
       "title": "Lemon New Tab'e Hoş Geldiniz",
-      "webMessage": "Lemon New Tab Web sürümüne hoş geldiniz! Başlangıç sayfanızı ayarlardan (sağ alt köşe) özelleştirin."
+      "webMessage": "Lemon New Tab Web sürümüne hoş geldiniz! Başlangıç sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
+      "webExtensionPromo": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitleme gibi tam özellikler için {{extension}} sürümünü yükleyin.",
+      "webExtensionLink": "tarayıcı uzantısı"
     }
   },
   "quickLinks": {
@@ -369,5 +371,12 @@
   "app": {
     "name": "Lemon New Tab"
   },
-  "sponsorWeb": "Lemon New Tab projesini kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub üzerinde ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!"
+  "sponsorWeb": "Lemon New Tab projesini kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub üzerinde ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!",
+  "about": {
+    "extensionPromo": {
+      "title": "Tarayıcı Uzantısını Yükle",
+      "description": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitleme özelliklerinin kilidini açın.",
+      "website": "Web Sitesine Git"
+    }
+  }
 }

@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
-
 import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
 import {
   isFeatureAvailable,
@@ -12,7 +10,6 @@ import {
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
-import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { formatPercent } from '@newtab/shared/utils'
 
@@ -46,22 +43,6 @@ function getSurfaceFeature(key: EffectSettingKey): PlatformFeatureKey | undefine
 function isSurfaceAvailable(key: EffectSettingKey): boolean {
   const feature = getSurfaceFeature(key)
   return feature ? isFeatureAvailable(feature) : true
-}
-
-function handleDisabledEffectActivate(feature?: PlatformFeatureKey) {
-  if (feature && !isFeatureAvailable(feature)) {
-    notifyFeatureUnavailable(feature)
-  }
-}
-
-function handleDisabledEffectKeydown(
-  item: { disabled: boolean; feature?: PlatformFeatureKey },
-  event: KeyboardEvent,
-) {
-  if (!item.disabled || event.target !== event.currentTarget) return
-  if (event.key !== 'Enter' && event.key !== ' ') return
-  event.preventDefault()
-  handleDisabledEffectActivate(item.feature)
 }
 
 function formatBackdropBlur(value: number) {
@@ -115,26 +96,15 @@ function resetTransparencyAndBlur() {
 }
 
 const effects = computed(() =>
-  EFFECT_SURFACES.map((key) => {
-    const feature = getSurfaceFeature(key)
-    return {
-      key,
-      feature,
-      title: effectTitleGetters[key](),
-      model: settings.perf[key],
-      disabled: !isSurfaceAvailable(key),
-    }
-  }),
+  EFFECT_SURFACES.filter(isSurfaceAvailable).map((key) => ({
+    key,
+    title: effectTitleGetters[key](),
+    model: settings.perf[key],
+  })),
 )
 
-function toggle(
-  label: string,
-  model: Ref<boolean>,
-  disabled = false,
-  disabledTip?: string,
-  unavailableFeature?: PlatformFeatureKey,
-) {
-  return { label, model, disabled, disabledTip, unavailableFeature }
+function toggle(label: string, model: Ref<boolean>, disabled = false, disabledTip?: string) {
+  return { label, model, disabled, disabledTip }
 }
 
 const animationGroups = computed(() => [
@@ -177,13 +147,9 @@ const animationGroups = computed(() => [
       toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
       toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
       toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
-      toggle(
-        'perf.yiyan.ripple',
-        toRef(settings.perf.yiyan, 'ripple'),
-        !platformCapabilities.yiyan,
-        undefined,
-        'yiyan',
-      ),
+      ...(platformCapabilities.yiyan
+        ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))]
+        : []),
       toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
     ],
   },
@@ -217,33 +183,19 @@ const animationGroups = computed(() => [
         </el-button>
       </div>
       <div class="perf-effect-list">
-        <article
-          v-for="item in effects"
-          :key="item.key"
-          class="perf-effect-item"
-          :class="{ 'is-disabled': item.disabled }"
-          :role="item.disabled ? 'button' : undefined"
-          :tabindex="item.disabled ? 0 : undefined"
-          :aria-disabled="item.disabled || undefined"
-          :aria-label="item.disabled ? item.title : undefined"
-          @click="item.disabled && handleDisabledEffectActivate(item.feature)"
-          @keydown="handleDisabledEffectKeydown(item, $event)"
-        >
+        <article v-for="item in effects" :key="item.key" class="perf-effect-item">
           <div class="perf-effect-header">{{ item.title }}</div>
 
           <div class="perf-effect-row">
             <span>{{ t('perf.toggleAll.transparent') }}</span>
-            <el-switch v-model="item.model.transparent" :disabled="item.disabled" />
+            <el-switch v-model="item.model.transparent" />
           </div>
 
-          <div
-            class="perf-slider-row"
-            :class="{ 'is-disabled': item.disabled || !item.model.transparent }"
-          >
+          <div class="perf-slider-row" :class="{ 'is-disabled': !item.model.transparent }">
             <span>{{ t('perf.transparency') }}</span>
             <el-slider
               v-model="item.model.transparency"
-              :disabled="item.disabled || !item.model.transparent"
+              :disabled="!item.model.transparent"
               :max="MAX_TRANSPARENCY"
               :step="1"
               :format-tooltip="formatPercent"
@@ -259,16 +211,14 @@ const animationGroups = computed(() => [
                   ? t('common.enableOptionFirstTip', { option: t('perf.toggleAll.transparent') })
                   : t('perf.blurRequiresTransparencyTip')
               "
-              :disabled="item.disabled || (item.model.transparent && item.model.transparency !== 0)"
+              :disabled="item.model.transparent && item.model.transparency !== 0"
               placement="top"
               popper-class="settings-tip-popper"
             >
               <span class="settings__switch-tooltip-trigger">
                 <el-switch
                   v-model="item.model.blur"
-                  :disabled="
-                    item.disabled || !item.model.transparent || item.model.transparency === 0
-                  "
+                  :disabled="!item.model.transparent || item.model.transparency === 0"
                 />
               </span>
             </el-tooltip>
@@ -278,20 +228,14 @@ const animationGroups = computed(() => [
             class="perf-slider-row"
             :class="{
               'is-disabled':
-                item.disabled ||
-                !item.model.transparent ||
-                item.model.transparency === 0 ||
-                !item.model.blur,
+                !item.model.transparent || item.model.transparency === 0 || !item.model.blur,
             }"
           >
             <span>{{ t('perf.blurIntensity') }}</span>
             <el-slider
               v-model="item.model.blurIntensity"
               :disabled="
-                item.disabled ||
-                !item.model.transparent ||
-                item.model.transparency === 0 ||
-                !item.model.blur
+                !item.model.transparent || item.model.transparency === 0 || !item.model.blur
               "
               :max="MAX_BACKDROP_BLUR"
               :step="1"
@@ -340,15 +284,8 @@ const animationGroups = computed(() => [
           <div class="perf-behavior-list">
             <div v-for="item in group.items" :key="item.label" class="perf-behavior-row">
               <span>{{ t(item.label) }}</span>
-              <FeatureUnavailableTrigger
-                v-if="item.unavailableFeature && !isFeatureAvailable(item.unavailableFeature)"
-                :feature="item.unavailableFeature"
-                :aria-label="t(item.label)"
-              >
-                <el-switch v-model="item.model.value" disabled />
-              </FeatureUnavailableTrigger>
               <el-tooltip
-                v-else-if="item.disabledTip"
+                v-if="item.disabledTip"
                 :content="item.disabledTip"
                 :disabled="!item.disabled"
                 placement="top"
@@ -446,20 +383,6 @@ const animationGroups = computed(() => [
   padding: 15px;
   background-color: var(--settings-group-active-background);
   border-radius: var(--le-radius-inner);
-
-  &.is-disabled {
-    cursor: not-allowed;
-    opacity: 0.65;
-
-    > * {
-      pointer-events: none;
-    }
-
-    &:focus-visible {
-      outline: 2px solid var(--el-color-primary);
-      outline-offset: 2px;
-    }
-  }
 }
 
 .perf-effect-header,

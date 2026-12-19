@@ -5,7 +5,6 @@ import DeleteForeverOutlined from '~icons/ic/outline-delete-forever'
 import DownloadRound from '~icons/ic/round-download'
 import FileUploadRound from '~icons/ic/round-file-upload'
 
-import FeatureUnavailableTrigger from '@platform/FeatureUnavailableTrigger.vue'
 import { hasAllHostPermission } from '@platform/features'
 import {
   disconnectPlatformSync,
@@ -253,7 +252,7 @@ async function runClearAndReload(text: string, task: () => Promise<void>) {
 
 async function clearWallpaperData() {
   const resetSettings = () => {
-    if (platformCapabilities.bingWallpaper) {
+    if (platformCapabilities.platform !== 'web') {
       settings.background.bgType = defaultSettings.background.bgType
     } else {
       settings.background.bgType = BgType.Meadow
@@ -533,6 +532,7 @@ function changeLanguage(lang: string) {
         </span>
       </div>
       <div
+        v-if="platformCapabilities.remoteFavicons"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">
@@ -544,35 +544,32 @@ function changeLanguage(lang: string) {
             pending-permission="favicon"
           />
         </div>
-        <FeatureUnavailableTrigger
-          feature="remoteFavicons"
-          :aria-label="t('other.faviconCache.label')"
-        >
-          <el-switch
-            v-model="settings.faviconCacheEnabled"
-            :disabled="!platformCapabilities.remoteFavicons"
-            :before-change="beforeFaviconCacheChange"
-          />
-        </FeatureUnavailableTrigger>
+        <el-switch
+          v-model="settings.faviconCacheEnabled"
+          :before-change="beforeFaviconCacheChange"
+        />
         <p class="settings__item-note">{{ t('other.faviconCache.description') }}</p>
       </div>
     </SettingsSection>
 
     <SettingsSection section="danger" grid>
-      <div class="settings__item settings__item--horizontal">
+      <div
+        v-if="platformCapabilities.remoteFavicons"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
-        <FeatureUnavailableTrigger feature="remoteFavicons" :aria-label="t('other.purge.icon')">
-          <el-button
-            type="danger"
-            :icon="DeleteForeverOutlined"
-            :disabled="!platformCapabilities.remoteFavicons"
-            @click="confirmClearIconCache"
-          >
-            {{ t('other.purge.btn') }}
-          </el-button>
-        </FeatureUnavailableTrigger>
+        <el-button
+          type="danger"
+          :icon="DeleteForeverOutlined"
+          @click="confirmClearIconCache"
+        >
+          {{ t('other.purge.btn') }}
+        </el-button>
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div
+        class="settings__item settings__item--horizontal"
+        :class="{ 'settings-control-wide': !platformCapabilities.remoteFavicons }"
+      >
         <div class="settings__label">{{ t('other.purge.wallpaper') }}</div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearWallpaperData">
           {{ t('other.purge.btn') }}

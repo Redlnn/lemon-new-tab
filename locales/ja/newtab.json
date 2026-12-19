@@ -253,7 +253,9 @@
     "welcome": {
       "message": "Lemon New Tab をインストールしていただきありがとうございます！右下の設定ボタンから新しいタブを自由にカスタマイズできます。",
       "title": "Lemon New Tab へようこそ",
-      "webMessage": "Lemon New Tab Web 版へようこそ！右下の設定ボタンからスタートページを自由にカスタマイズできます。"
+      "webMessage": "Lemon New Tab Web 版へようこそ！右下の設定ボタンからスタートページを自由にカスタマイズできます。",
+      "webExtensionPromo": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期などのフル機能を使うには、{{extension}}をインストールしてください。",
+      "webExtensionLink": "ブラウザ拡張機能"
     }
   },
   "quickLinks": {
@@ -369,5 +371,12 @@
   "app": {
     "name": "Lemon New Tab"
   },
-  "sponsorWeb": "Lemon New Tab は空き時間に自分のために作った小さなツールですが、皆さんのお役に立ててとてもうれしいです！気に入っていただけたら、GitHub で ⭐ を押して応援してもらえると大きな励みになります。ご意見・ご要望はメール（lemon@redlnn.top）までお気軽にお寄せください。いつもありがとうございます！"
+  "sponsorWeb": "Lemon New Tab は空き時間に自分のために作った小さなツールですが、皆さんのお役に立ててとてもうれしいです！気に入っていただけたら、GitHub で ⭐ を押して応援してもらえると大きな励みになります。ご意見・ご要望はメール（lemon@redlnn.top）までお気軽にお寄せください。いつもありがとうございます！",
+  "about": {
+    "extensionPromo": {
+      "title": "ブラウザ拡張機能をインストール",
+      "description": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期などのフル機能が利用できます。",
+      "website": "公式サイトを見る"
+    }
+  }
 }

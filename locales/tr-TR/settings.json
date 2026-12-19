@@ -178,8 +178,7 @@
       "title": "Uyarı",
       "unknownSource": "Bilinmeyen kaynaklardan alınan görselleri arka plan olarak kullanmak cihazınızı saldırılara maruz bırakabilir. Devam etmek istiyor musunuz?"
     },
-    "waterCaustics": "Su ışık yansımaları",
-    "showDownloadBtnNoteWeb": "Görüntülenen çevrimiçi veya yerel duvar kağıdını indirin"
+    "waterCaustics": "Su ışık yansımaları"
   },
   "bookmark": {
     "defaultSort": "Varsayılan sıralama",
@@ -287,7 +286,8 @@
       "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
       "rightClickDisabledNote": "Yer imlerini açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
       "show": "Başlatıcı'yı Dock'ta Göster",
-      "title": "Başlatıcı"
+      "title": "Başlatıcı",
+      "requiredTipWeb": "Özel bağlantılar kapalıyken Başlatıcı açık kalır."
     },
     "limitCount": "Maksimum sayıyı sınırla",
     "maxCount": "Maksimum sayı",

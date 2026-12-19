@@ -15,6 +15,7 @@ import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
 const { t } = useTranslation()
+const isWeb = __LEMON_IS_WEB__
 const appName = computed(() =>
   platformCapabilities.platform === 'web' ? t('app.name') : getAppName(),
 )
@@ -36,6 +37,20 @@ const opened = defineModel<boolean>({ required: true })
       <div class="copyright">
         ©&nbsp;{{ year }}&nbsp;
         <el-link underline="never" href="https://redlnn.top"> Red_lnn </el-link>
+      </div>
+      <div v-if="isWeb" class="about-extension-card">
+        <div class="about-extension-card__title">{{ t('about.extensionPromo.title') }}</div>
+        <p class="about-extension-card__desc">{{ t('about.extensionPromo.description') }}</p>
+        <div class="about-extension-card__actions">
+          <a
+            class="about-extension-card__cta"
+            href="https://lemon.redlnn.top"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {{ t('about.extensionPromo.website') }}
+          </a>
+        </div>
       </div>
       <el-space class="ext-links" :size="12">
         <el-link
