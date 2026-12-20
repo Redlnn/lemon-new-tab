@@ -1,13 +1,13 @@
 # Lemon New Tab Privacy Policy
 
-> Last updated: 2026-12-18
+> Last updated: 2026-12-19
 
 This Privacy Policy applies to the **Lemon New Tab** browser extension, the developer's official hosted Web version, and the related public source code repository (collectively, the "**Application**"). If a third party modifies, hosts, or deploys an unofficial Web instance based on the open-source code, that operator is independently responsible for its own data practices and such instances are not covered by this Policy.
 
 This Application is designed to run in a **local-first** manner, and the developer **does not operate a dedicated application backend that collects, stores, or analyzes users' personal data**. Default network behavior differs between the browser extension and the Web version:
 
 - **Browser Extension**: some online features are **enabled by default or available by default**, including search suggestions, Bing daily wallpapers, Jinrishici poetry (enabled by default on first run in Chinese UI; disabled by default in non-Chinese UI), and direct favicon requests to target sites. Other online features (such as Hitokoto, custom online wallpapers, experimental WebDAV sync, or remote images manually inserted into notes) require your own action or configuration.
-- **Web Version**: defaults to built-in random animated wallpapers and disables bookmarks, top sites, browser history suggestions, Bing wallpapers, Jinrishici/Hitokoto, automatic remote favicon fetching, WebDAV sync, and legacy browser-sync retirement, while blocking remote image loading and exporting in notes by default. The online feature enabled by default in the Web version is **search suggestions** (fetched via cross-origin JSONP), and user-configured **online wallpapers** are also available. In addition, when your browser loads static Web assets, **static site hosting and CDN services** routinely process standard HTTP access logs.
+- **Web Version**: defaults to built-in random animated wallpapers and disables bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicon fetching, WebDAV sync, and legacy browser-sync retirement, while blocking remote image loading and exporting in notes by default. The online feature enabled by default in the Web version is **search suggestions** (fetched via cross-origin JSONP); you can also opt to use **Bing daily wallpapers** (fetched via the third-party metadata API `https://api.bimg.cc/all` and Bing's image CDN) or user-configured **online wallpapers**. In addition, when your browser loads static Web assets, **static site hosting and CDN services** routinely process standard HTTP access logs.
 
 Whether you use the extension or the Web version, the Application does not proactively upload your settings, Quick Links, notes, bookmarks, browsing records, or local media files to developer-operated servers.
 
@@ -25,7 +25,7 @@ Browser stores, browser vendors retaining historical sync data, static site host
 
 This Policy covers six categories of processing:
 
-1. **Local application processing**: in the extension, data stored in browser extension local storage, session storage, or IndexedDB; in the Web version, data stored per site origin in IndexedDB, app-specific `localStorage` keys, and prefixed `sessionStorage`, plus same-origin cross-tab updates via `BroadcastChannel`.
+1. **Local application processing**: in the extension, data stored in browser extension local storage, session storage, or IndexedDB; in the Web version, data stored per site origin in IndexedDB, app-specific `localStorage` keys, and prefixed `sessionStorage`, same-origin cross-tab updates via `BroadcastChannel`, and static application assets cached in browser Cache Storage by the same-origin Service Worker (containing no personal user data).
 2. **Historical sync data retirement (extension only)**: the extension may read, download, or clear data left in browser sync storage by older versions, but it no longer uploads or applies that data.
 3. **User-selected WebDAV sync (extension only)**: only after you configure and enable the experimental WebDAV feature does the extension connect directly to the server you specify.
 4. **Third-party service and target-site requests**: requests sent directly from your browser to external APIs, target websites, or user-configured online resources for default or user-enabled online features.
@@ -43,12 +43,12 @@ Lemon New Tab stores the following data locally on your device (the extension an
 - **Notes**: Markdown note titles, body content, pin state, and update timestamps that you create and edit locally;
 - tab title, page URL, hostname, and favicon-related cache processed locally to display Quick Links, frequently visited sites, or related site cards (automatic remote favicon caching applies to the extension only);
 - search history submitted inside the Application, if that local feature is enabled;
-- local wallpaper library (light/dark static image wallpapers, video wallpapers, and rotation settings), cached Bing wallpapers (extension only), cached online wallpapers, and related metadata;
+- local wallpaper library (light/dark static image wallpapers, video wallpapers, and rotation settings), cached Bing wallpapers, cached online wallpapers, and related metadata;
 - historical sync metadata (such as device name, device identifier, sync timestamps, and sync version numbers) as well as custom search engine lists, settings snapshots, and Quick Links data left by older versions (extension only);
 - if you enable WebDAV in the extension: connection address, username, random device identifier and name, sync scope, comparison baseline, task state, and sanitized errors; the WebDAV password is stored only in the current browser profile by default, or only for the current browser session if you choose that mode;
 - if you enable client-side encryption in the extension: a non-exportable derived key used for background sync. The independent sync encryption password itself is never uploaded, exported, or logged.
 
-This data is generally stored in your browser environment and is controlled by you or your browser. It is not automatically transmitted to the developer. In the Web version, this data is stored per site origin and synchronized across same-origin tabs via `BroadcastChannel` (including reload broadcasts on reset/full import), without accessing or clearing `localStorage` or `sessionStorage` keys belonging to other apps on the same origin.
+This data is generally stored in your browser environment and is controlled by you or your browser. It is not automatically transmitted to the developer. In the Web version, this data is stored per site origin and synchronized across same-origin tabs via `BroadcastChannel` (including reload broadcasts on reset/full import), without accessing or clearing `localStorage` or `sessionStorage` keys belonging to other apps on the same origin. In secure contexts (HTTPS), production builds of the Web version also register a same-origin Service Worker that caches only static app shell and frontend code assets in browser Cache Storage for faster repeat loads and offline startup, without caching personal user data or third-party API responses.
 
 ### 3.2 Data accessed through browser permissions (extension only)
 
@@ -107,7 +107,7 @@ When you access the official hosted Web version, the HTML page, scripts, stylesh
 - request timestamps, requested static asset paths, response status codes, and transfer sizes;
 - browser and OS information (User-Agent), referrer information, and TLS / security protection signals.
 
-This metadata is used for static content delivery, edge caching, availability monitoring, rate limiting, and abuse/DDoS protection under the hosting and CDN provider's own privacy policy. The official Web version does not include developer-operated analytics trackers or user telemetry endpoints.
+This metadata is used for static content delivery, edge caching, availability monitoring, rate limiting, and abuse/DDoS protection under the hosting and CDN provider's own privacy policy. The official Web version does not include developer-operated analytics trackers or user telemetry endpoints. In addition, in secure contexts (HTTPS), the Web version uses a same-origin Service Worker to cache static page shell and frontend assets locally in browser Cache Storage to reduce repeat origin fetches and support offline startup; this cache stores only same-origin static files and contains no personal user data.
 
 If you access a third-party Web instance deployed independently from the open-source repository, its hosting environment, logging, and any additional scripts are controlled solely by that operator; please review that operator's privacy notice.
 
@@ -147,18 +147,20 @@ Risk and implementation notes:
 - using Google, Bing, or other global services may involve **cross-border data transfers**;
 - **Bing-specific note**: in mainland China network environments, `www.bing.com` or related Bing services may be redirected to or associated with `cn.bing.com` or other China-related service endpoints depending on regional policies, network conditions, or provider configuration. As a result, the actual processing location, applicable law, and service operator may vary.
 
-### 6.4 Bing Wallpaper API (extension only)
+### 6.4 Bing Wallpaper API (extension and Web version)
 
-- Platform availability: **extension only** (disabled in the Web version, which defaults to local animated wallpapers or solid colors);
-- Default status: **enabled by default in the extension** (default wallpaper mode is Bing daily wallpaper);
-- Purpose: fetch daily wallpaper metadata and images;
-- Endpoint used in the code: `https://www.bing.com/HPImageArchive.aspx?...` and the resulting Bing image URLs;
+- Platform availability: **both the extension and the Web version**;
+- Default status: **enabled by default in the extension** (default wallpaper mode is Bing daily wallpaper); **off by default in the Web version** (which defaults to built-in random animated wallpapers) and requested only when you select or preview Bing daily wallpaper;
+- Purpose: fetch daily wallpaper metadata and images (cached locally in IndexedDB);
+- Endpoints used in the code:
+  - **Extension**: `https://www.bing.com/HPImageArchive.aspx?...` and the resulting Bing image URLs (`https://www.bing.com/th?...`);
+  - **Web version**: due to browser cross-origin restrictions, wallpaper metadata is requested from the third-party CORS API `https://api.bimg.cc/all` (passing a market code `mkt` derived from your UI/browser language and page parameters), while wallpaper images themselves are fetched directly from `https://www.bing.com/th?...`.
 
 Risk notes:
 
-- your browser sends requests directly to Bing for wallpaper metadata and image files;
-- those requests may expose your IP address, request time, and browser/device characteristics;
-- depending on region, Bing routing, edge nodes, redirect behavior, and processing location may differ and may involve processing inside or outside mainland China.
+- your browser sends requests directly to Bing for wallpaper image files (and, in the extension, for wallpaper metadata); when you use Bing wallpapers in the Web version, your browser also requests metadata from the third-party `api.bimg.cc` service;
+- those requests may expose your IP address, request time, browser/device characteristics, and language/market parameters; the developer does not operate or control the logging or downstream data handling of `api.bimg.cc` or Bing;
+- depending on region, Bing or related CDN routing, edge nodes, redirect behavior, and processing location may differ and may involve processing inside or outside mainland China.
 
 ### 6.5 Direct Target-Site Favicon Lookups (extension only)
 
@@ -206,7 +208,7 @@ Processing necessary for core local functionality—such as saving settings and 
 
 For online features that cause your browser to send requests to third parties or external websites—including the extension's default or available-by-default search suggestions, Bing daily wallpapers, Chinese-UI Jinrishici content, and direct target-site favicon lookups, as well as the Web version's default JSONP search suggestions—the Application treats those requests as based on your **consent**. You may withdraw that consent by disabling the relevant feature, switching to a non-network alternative (such as local/animated/solid wallpapers or turning off search engine suggestions), blocking the relevant domains, clearing related cache or site data, uninstalling the extension, or ceasing use of the Web version.
 
-Requests triggered by online wallpaper URLs, media URLs, external image links in notes, or other custom online resources that you configure are also treated as based on your consent.
+Requests triggered when you opt into Bing daily wallpapers in the Web version (including fetching metadata from `api.bimg.cc` and images from Bing), as well as online wallpaper URLs, media URLs, external image links in notes, or other custom online resources that you configure, are also treated as based on your affirmative choice and consent.
 
 Experimental WebDAV synchronization in the extension, local credential storage, and uploading selected content are likewise based on your affirmative choice and consent. You can stop future processing by turning sync off and clearing the local connection. To remove data already held by the provider, use the extension's remote data cleanup/deletion controls or the provider's own tools.
 
@@ -229,7 +231,7 @@ Data stored locally by the Application is generally retained until one of the fo
 - you clear browser site data, extension storage, or local cache;
 - the browser removes it under private/incognito session closure, storage quota limits, or automatic site-storage eviction policies (which especially apply to the Web version).
 
-When you use the in-app “Clear data” action in the Web version, Lemon New Tab removes only its own IndexedDB stores, app-specific `localStorage` keys, and prefixed `sessionStorage` keys, and does not wipe unrelated apps' storage on the same origin.
+When you use the in-app “Clear data” action in the Web version, Lemon New Tab removes only its own IndexedDB stores, app-specific `localStorage` keys, and prefixed `sessionStorage` keys, and does not wipe unrelated apps' storage on the same origin. Static app shell and asset entries stored in browser Cache Storage by the Web Service Worker contain no personal data and can also be removed at any time via your browser's site-data or cache settings.
 
 ### 9.2 Historical browser sync data (extension only)
 
@@ -241,11 +243,11 @@ WebDAV history keeps at most 10 normal versions and cleans up non-current, non-p
 
 ### 9.4 Third-party, target-site, and static hosting / CDN logs
 
-For Jinrishici, Hitokoto, Bing, Google, Baidu, static site hosting and CDN services, and any target sites or custom online resources you use, retention periods for logs, caches, and access records are determined by those providers. The developer usually does not know the exact retention period and cannot delete those records on their behalf.
+For Jinrishici, Hitokoto, Bing, `api.bimg.cc`, Google, Baidu, static site hosting and CDN services, and any target sites or custom online resources you use, retention periods for logs, caches, and access records are determined by those providers. The developer usually does not know the exact retention period and cannot delete those records on their behalf.
 
 ## 10. Cookies and Similar Technologies
 
-The Application itself does not set first-party cookies on developer-operated application servers to identify or track you, and the Web version does not include third-party analytics scripts or tracking pixels. The Web version uses same-origin browser storage (`IndexedDB`, limited app-specific `localStorage` keys, prefixed `sessionStorage`, and `BroadcastChannel`) solely for local functionality such as settings, notes, and caches.
+The Application itself does not set first-party cookies on developer-operated application servers to identify or track you, and the Web version does not include third-party analytics scripts or tracking pixels. The Web version uses same-origin browser storage and caching technologies (`IndexedDB`, limited app-specific `localStorage` keys, prefixed `sessionStorage`, `BroadcastChannel`, and a same-origin Service Worker / `Cache Storage` strictly for static app assets) solely for local functionality such as settings, notes, offline startup, and caches.
 
 However, **third-party services, static hosting and CDN platforms, target websites, and browser platforms** may use cookies, browser cache, Local Storage, IndexedDB, ETags, log identifiers, device identifiers, or similar technologies in scenarios such as:
 
@@ -266,7 +268,7 @@ The following scenarios may therefore involve cross-border transfer risks:
 
 - accessing the official Web version via globally distributed static site hosting and CDN nodes;
 - using Google search suggestions;
-- using Bing global services or related CDNs / edge nodes (search suggestions or extension Bing wallpapers);
+- using Bing global services or related CDNs / edge nodes (search suggestions, Bing wallpapers, and the third-party metadata API `api.bimg.cc` used for Bing wallpapers in the Web version);
 - direct target-site favicon lookups (extension) or user-configured online wallpapers, media, or API endpoints hosted abroad;
 - using a WebDAV provider located abroad or relying on cross-border infrastructure (extension);
 - browser vendors processing account sync data left by older versions (extension).

@@ -64,6 +64,7 @@ Lemon New Tab is a local-first, open-source browser extension with no additional
 |                  Chrome                  |    ✅     |       Chrome 125 and above       |
 |                   Edge                   |    ✅     |        Edge 125 and above        |
 |                 Firefox                  |    ✅     |      Firefox 147 and above       |
+|          Safari (Web edition)            |    ✅     |       Safari 18 and above        |
 |              Firefox Mobile              |    ❌     | Unable to replace native new tab |
 |               Edge Mobile                |    ❌     | Unable to replace native new tab |
 | Other Chromium-based<br/>Mobile Browsers |    ❓     |             untested             |
@@ -161,6 +162,19 @@ pnpm install
 pnpm build:firefox  # Build as (unpacked & unsigned) Firefox extension
 pnpm zip:firefox    # Package Firefox extension
 ```
+
+#### Build the Web Edition (Static Hosting)
+
+```sh
+git clone https://github.com/Redlnn/lemon-new-tab.git
+cd lemon-new-tab
+pnpm install
+pnpm dev:web      # Start the Web edition dev server
+pnpm build:web    # Build static assets to .output/web (with bundle boundary check)
+pnpm preview:web  # Preview the Web production build locally
+```
+
+> The Web edition uses relative asset paths (`./`) by default and can be deployed directly to Cloudflare Pages, Vercel, GitHub Pages, EdgeOne Pages, or Nginx (root or subpath). To pin a custom base path, build with `VITE_BASE=/subpath/ pnpm build:web`. Due to browser web sandbox restrictions, bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicons, and WebDAV sync remain extension-only.
 
 ## Known Issues
 

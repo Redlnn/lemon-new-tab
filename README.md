@@ -61,6 +61,7 @@
 |                Chrome                |  ✅  | Chrome 125 及更高版本  |
 |                 Edge                 |  ✅  |  Edge 125 及更高版本   |
 |               Firefox                |  ✅  | Firefox 147 及更高版本 |
+|          Safari（仅网页版）          |  ✅  | Safari 18 及更高版本   |
 |            Firefox Mobile            |  ❌  |  无法取代原生新标签页  |
 |             Edge Mobile              |  ❌  |  无法取代原生新标签页  |
 | 其他基于 Chromium<br/>的移动端浏览器 |  ❓  |        未经测试        |
@@ -154,6 +155,19 @@ pnpm install
 pnpm build:firefox  # 构建为（未打包和签名的）Firefox 扩展
 pnpm zip:firefox  # 打包 Firefox 扩展
 ```
+
+#### 构建纯前端网页版（静态部署）
+
+```sh
+git clone https://github.com/Redlnn/lemon-new-tab.git
+cd lemon-new-tab
+pnpm install
+pnpm dev:web      # 启动网页版开发服务器
+pnpm build:web    # 构建静态站点至 .output/web（内置产物边界校验）
+pnpm preview:web  # 本地预览网页版构建产物
+```
+
+> 网页版默认使用相对路径（`./`），可直接部署至 Cloudflare Pages、Vercel、GitHub Pages、EdgeOne Pages 或 Nginx 根路径/子路径；如需固定前缀路径，可通过环境变量 `VITE_BASE=/subpath/ pnpm build:web` 指定。受浏览器网页沙箱限制，书签、最常访问、浏览器历史建议、一言/今日诗词、自动远程 favicon 与 WebDAV 同步仅在扩展版提供。
 
 ## 已知问题
 
