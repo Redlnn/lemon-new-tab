@@ -20,6 +20,34 @@ import App from './App.vue'
 import { setupAutoSaveSettings } from './shared/autoSaveSettings'
 import { changeTheme } from './shared/theme'
 
+function registerWebServiceWorker() {
+  if (
+    typeof window === 'undefined' ||
+    !window.isSecureContext ||
+    !('serviceWorker' in navigator)
+  ) {
+    return
+  }
+  const rawBase = import.meta.env.BASE_URL || './'
+  const isAbsoluteBase = rawBase.startsWith('/')
+  const normalizedBase = isAbsoluteBase ? (rawBase.endsWith('/') ? rawBase : `${rawBase}/`) : null
+  const swUrl = normalizedBase ? `${normalizedBase}sw.js` : './sw.js'
+  const swOptions: RegistrationOptions = normalizedBase
+    ? { scope: normalizedBase, updateViaCache: 'none' }
+    : { updateViaCache: 'none' }
+
+  const register = () => {
+    void navigator.serviceWorker.register(swUrl, swOptions).catch((error) => {
+      console.warn('[web-sw] Registration failed:', error)
+    })
+  }
+  if (document.readyState === 'complete') {
+    register()
+  } else {
+    window.addEventListener('load', register, { once: true })
+  }
+}
+
 export const main = async (hasSettings: boolean) => {
   const banner = `\n%c Lemon New Tab %c ${version}%c\n\n`
 
@@ -41,10 +69,12 @@ export const main = async (hasSettings: boolean) => {
   const settings = useSettingsStore()
 
   // 缓存预热不阻塞应用外壳；图标消费者会复用同一个预热任务。
-  const effectiveFaviconCache = () =>
-    platformCapabilities.remoteFavicons && settings.faviconCacheEnabled
-  void hydrateFaviconCache(effectiveFaviconCache())
-  watch(effectiveFaviconCache, setFaviconCacheEnabled, { immediate: true })
+  if (!__LEMON_IS_WEB__) {
+    const effectiveFaviconCache = () =>
+      platformCapabilities.remoteFavicons && settings.faviconCacheEnabled
+    void hydrateFaviconCache(effectiveFaviconCache())
+    watch(effectiveFaviconCache, setFaviconCacheEnabled, { immediate: true })
+  }
 
   changeTheme(settings.theme.primaryColor)
 
@@ -95,6 +125,11 @@ export const main = async (hasSettings: boolean) => {
   // 在应用挂载后预热，避免把书签读取放到首屏关键路径。
   if (!__LEMON_IS_WEB__ && platformCapabilities.bookmarks) {
     void warmBookmarkCache()
+  }
+
+  // 网页生产环境在首帧挂载完成后注册 Service Worker，实现二次访问零回源秒开与离线可用。
+  if (__LEMON_IS_WEB__ && import.meta.env.PROD) {
+    registerWebServiceWorker()
   }
 
   void dataStoresInit.catch((error) => {

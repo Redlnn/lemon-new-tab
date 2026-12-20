@@ -33,6 +33,9 @@ const FORBIDDEN_PATTERNS: ReadonlyArray<{ label: string; regex: RegExp }> = [
   { label: 'onBeforeRedirect', regex: /\bonBeforeRedirect\b/ },
   { label: 'chrome-extension://', regex: /chrome-extension:\/\// },
   { label: 'moz-extension://', regex: /moz-extension:\/\// },
+  { label: 'HPImageArchive', regex: /\bHPImageArchive\b/ },
+  { label: 'v2.jinrishici.com', regex: /v2\.jinrishici\.com/ },
+  { label: 'v1.hitokoto.cn', regex: /v1\.hitokoto\.cn/ },
 ]
 
 function walkFiles(dir: string): string[] {
@@ -66,6 +69,15 @@ function main() {
   const indexHtml = readFileSync(indexHtmlPath, 'utf8')
   if (!/<title>[^<]+<\/title>/i.test(indexHtml)) {
     throw new Error('Web entry HTML must include a non-empty <title>')
+  }
+  if (!/<link\s+rel="modulepreload"/i.test(indexHtml)) {
+    throw new Error('Web entry HTML must include modulepreload hints for startup chunks')
+  }
+  if (!/<link\s+rel="preload"\s+as="style"/i.test(indexHtml)) {
+    throw new Error('Web entry HTML must include style preload hints for startup CSS')
+  }
+  if (!existsSync(path.join(WEB_OUT_DIR, 'sw.js'))) {
+    throw new Error('Web build output must include sw.js')
   }
 
   const files = walkFiles(WEB_OUT_DIR)
