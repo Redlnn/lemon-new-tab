@@ -1,8 +1,13 @@
 import { defineAsyncComponent } from 'vue'
 
+import BookmarkBtn from '@newtab/components/ActionBtn/BookmarkBtn.vue'
+import YiYan from '@newtab/components/YiYan.vue'
+
 import type { PlatformAsyncComponents } from '../types'
 
 export const platformAsyncComponents: PlatformAsyncComponents = {
+  bookmarkBtn: BookmarkBtn,
+  yiyan: YiYan,
   bookmarkDialog: defineAsyncComponent(() => import('@newtab/components/Bookmark/index.vue')),
   permissionDialog: defineAsyncComponent(() => import('@newtab/components/PermissionDialog.vue')),
   syncRetirementDialog: defineAsyncComponent(

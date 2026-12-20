@@ -252,7 +252,7 @@ async function runClearAndReload(text: string, task: () => Promise<void>) {
 
 async function clearWallpaperData() {
   const resetSettings = () => {
-    if (platformCapabilities.platform !== 'web') {
+    if (!isWeb) {
       settings.background.bgType = defaultSettings.background.bgType
     } else {
       settings.background.bgType = BgType.Meadow
@@ -297,6 +297,7 @@ async function clearExtensionDataAndReload(
 }
 
 async function clearIconCache() {
+  if (__LEMON_IS_WEB__) return
   await runClearAndReload(t('other.purge.confirm.icon.purging'), clearFaviconCache)
 }
 

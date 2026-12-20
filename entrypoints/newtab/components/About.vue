@@ -9,16 +9,12 @@ import { getAppName } from '@platform/runtime'
 
 import { version } from '@/package.json'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
-
 import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
 const { t } = useTranslation()
 const isWeb = __LEMON_IS_WEB__
-const appName = computed(() =>
-  platformCapabilities.platform === 'web' ? t('app.name') : getAppName(),
-)
+const appName = computed(() => (isWeb ? t('app.name') : getAppName()))
 const year = new Date().getFullYear()
 
 const opened = defineModel<boolean>({ required: true })
@@ -28,7 +24,7 @@ const opened = defineModel<boolean>({ required: true })
   <base-dialog v-model="opened" container-class="about__dialog noselect">
     <section>
       <div class="ext-icon">
-        <a href="https://lemon.redlnn.top" target="_blank">
+        <a href="https://lemon.redlnn.top" target="_blank" rel="noopener noreferrer">
           <div class="ext-icon__container"></div>
         </a>
       </div>

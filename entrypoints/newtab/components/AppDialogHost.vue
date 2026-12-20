@@ -24,22 +24,18 @@ const quickLinkVisible = computed({
     if (!visible) dialogs.close('quickLink')
   },
 })
-const {
-  permissionDialogVisible,
-  currentHostname,
-  currentOnlyAll,
-  currentContext,
-  onPermissionDialogResult,
-} = usePermission()
+const permissionState = !__LEMON_IS_WEB__ && PermissionDialog ? usePermission() : null
 const permissionLoaded = ref(false)
-// 宿主首屏挂载；启动期间已有权限请求也不能丢失，界面资源按需加载。
-watch(
-  permissionDialogVisible,
-  (visible) => {
-    if (visible) permissionLoaded.value = true
-  },
-  { immediate: true, flush: 'sync' },
-)
+if (permissionState) {
+  // 宿主首屏挂载；启动期间已有权限请求也不能丢失，界面资源按需加载。
+  watch(
+    permissionState.permissionDialogVisible,
+    (visible) => {
+      if (visible) permissionLoaded.value = true
+    },
+    { immediate: true, flush: 'sync' },
+  )
+}
 </script>
 
 <template>
@@ -57,12 +53,12 @@ watch(
     @saved="$emit('quickLinksSaved')"
   />
   <PermissionDialog
-    v-if="PermissionDialog && permissionLoaded"
-    v-model="permissionDialogVisible"
-    :hostname="currentHostname"
-    :only-all="currentOnlyAll"
-    :context="currentContext"
-    @result="onPermissionDialogResult"
+    v-if="PermissionDialog && permissionState && permissionLoaded"
+    v-model="permissionState.permissionDialogVisible.value"
+    :hostname="permissionState.currentHostname.value"
+    :only-all="permissionState.currentOnlyAll.value"
+    :context="permissionState.currentContext.value"
+    @result="permissionState.onPermissionDialogResult"
   />
   <SyncRetirementDialog
     v-if="SyncRetirementDialog && retirement.dialogLoaded.value"

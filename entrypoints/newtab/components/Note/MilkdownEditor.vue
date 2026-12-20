@@ -78,6 +78,30 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
 }
 
 function createLocalOnlyImagePlugin() {
+  const readImageAttrs = (node: ProseNode) => {
+    const rawSrc = typeof node.attrs.src === 'string' ? node.attrs.src : ''
+    return {
+      rawSrc,
+      safeSrc: resolveDisplayImageUrl(rawSrc),
+      alt: typeof node.attrs.alt === 'string' ? node.attrs.alt : '',
+      title: typeof node.attrs.title === 'string' ? node.attrs.title : '',
+    }
+  }
+
+  const syncDom = (dom: HTMLElement, attrs: ReturnType<typeof readImageAttrs>) => {
+    if (attrs.safeSrc && dom instanceof HTMLImageElement) {
+      if (dom.getAttribute('src') !== attrs.safeSrc) dom.src = attrs.safeSrc
+      dom.alt = attrs.alt
+      if (attrs.title) dom.title = attrs.title
+      else dom.removeAttribute('title')
+      return
+    }
+    dom.textContent = attrs.alt || i18next.t('newtab:note.remoteImagePlaceholder')
+    const tooltip = attrs.title || attrs.rawSrc
+    if (tooltip) dom.title = tooltip
+    else dom.removeAttribute('title')
+  }
+
   return $prose(
     () =>
       new Plugin({
@@ -85,47 +109,18 @@ function createLocalOnlyImagePlugin() {
         props: {
           nodeViews: {
             image(node: ProseNode): NodeView {
-              const createElement = (current: ProseNode) => {
-                const rawSrc = typeof current.attrs.src === 'string' ? current.attrs.src : ''
-                const alt = typeof current.attrs.alt === 'string' ? current.attrs.alt : ''
-                const title = typeof current.attrs.title === 'string' ? current.attrs.title : ''
-                const safeSrc = resolveDisplayImageUrl(rawSrc)
-                if (safeSrc) {
-                  const img = document.createElement('img')
-                  img.src = safeSrc
-                  if (alt) img.alt = alt
-                  if (title) img.title = title
-                  return { dom: img, isSafe: true }
-                }
-                const placeholder = document.createElement('span')
-                placeholder.className = 'note-remote-image-placeholder'
-                placeholder.textContent = alt || i18next.t('newtab:note.remoteImagePlaceholder')
-                if (title || rawSrc) placeholder.title = title || rawSrc
-                return { dom: placeholder, isSafe: false }
-              }
-
-              const initial = createElement(node)
+              const initialAttrs = readImageAttrs(node)
+              const isSafe = Boolean(initialAttrs.safeSrc)
+              const dom = isSafe ? document.createElement('img') : document.createElement('span')
+              if (!isSafe) dom.className = 'note-remote-image-placeholder'
+              syncDom(dom, initialAttrs)
               return {
-                dom: initial.dom,
+                dom,
                 update(updatedNode: ProseNode) {
                   if (updatedNode.type !== node.type) return false
-                  const rawSrc =
-                    typeof updatedNode.attrs.src === 'string' ? updatedNode.attrs.src : ''
-                  const safeSrc = resolveDisplayImageUrl(rawSrc)
-                  if (Boolean(safeSrc) !== initial.isSafe) return false
-                  const alt = typeof updatedNode.attrs.alt === 'string' ? updatedNode.attrs.alt : ''
-                  const title =
-                    typeof updatedNode.attrs.title === 'string' ? updatedNode.attrs.title : ''
-                  if (safeSrc && initial.dom instanceof HTMLImageElement) {
-                    if (initial.dom.getAttribute('src') !== safeSrc) initial.dom.src = safeSrc
-                    initial.dom.alt = alt
-                    if (title) initial.dom.title = title
-                    else initial.dom.removeAttribute('title')
-                  } else {
-                    initial.dom.textContent = alt || i18next.t('newtab:note.remoteImagePlaceholder')
-                    if (title || rawSrc) initial.dom.title = title || rawSrc
-                    else initial.dom.removeAttribute('title')
-                  }
+                  const nextAttrs = readImageAttrs(updatedNode)
+                  if (Boolean(nextAttrs.safeSrc) !== isSafe) return false
+                  syncDom(dom, nextAttrs)
                   return true
                 },
               }

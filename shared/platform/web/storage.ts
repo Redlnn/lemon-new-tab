@@ -1,6 +1,9 @@
-import { jsonEquals } from '@/shared/json'
-import { getDB, REQUIRED_STORES } from '@/shared/storage/idb'
-import { withSyncWriteLock } from '@/shared/storage/syncWrite'
+import type { IDBPObjectStore } from 'idb'
+
+import { createRandomId } from '@/shared/id'
+import { isPlainRecord, jsonEquals } from '@/shared/json'
+import { getDB, type LemonDBSchema, REQUIRED_STORES } from '@/shared/storage/idb'
+import { withNamedLock, withSyncWriteLock } from '@/shared/storage/syncWrite'
 
 import type { DefineStorageItemOptions, PlatformStorageItem, StorageKey } from '../types'
 
@@ -18,6 +21,7 @@ const STORAGE_EPOCH_KEY = '__lemonStorageEpoch__'
 
 type StorageArea = 'local' | 'session'
 type RawWatcher = (newValue: unknown, oldValue: unknown) => void
+type KvWriteStore = IDBPObjectStore<LemonDBSchema, ['kv'], 'kv', 'readwrite'>
 
 interface StorageChangeRecord {
   key: string
@@ -64,10 +68,6 @@ function cloneValue<T>(value: T): T {
   } catch {
     return JSON.parse(JSON.stringify(value)) as T
   }
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseKey(key: StorageKey): { area: StorageArea; name: string } {
@@ -174,6 +174,7 @@ function deleteSessionRaw(name: string): void {
 
 async function getKvEntry(name: string): Promise<unknown> {
   const db = await getDB()
+  if (knownStorageEpoch !== null) return db.get('kv', name)
   const tx = db.transaction('kv', 'readonly')
   const [value, epoch] = await Promise.all([tx.store.get(name), tx.store.get(STORAGE_EPOCH_KEY)])
   await tx.done
@@ -181,46 +182,70 @@ async function getKvEntry(name: string): Promise<unknown> {
   return value
 }
 
-async function deleteKvEntry(name: string, removeMeta = false): Promise<void> {
-  const pending = pendingMigrations.get(name)
-  if (pending) await pending
+async function withKvWriteTx(
+  waitKeys: readonly string[],
+  run: (store: KvWriteStore) => Promise<{
+    changes: StorageChangeRecord[]
+    afterCommit?: () => void
+  } | null>,
+): Promise<void> {
+  if (waitKeys.length > 0) {
+    const pending = waitKeys.map((key) => pendingMigrations.get(key)).filter(Boolean)
+    if (pending.length > 0) await Promise.all(pending)
+  }
   if (isWebWritesSuspended()) return
   const db = await getDB()
   const tx = db.transaction('kv', 'readwrite')
-  const metaKey = `${name}$`
-  const [epoch, oldValue, oldMeta] = await Promise.all([
-    tx.store.get(STORAGE_EPOCH_KEY),
-    tx.store.get(name),
-    removeMeta ? tx.store.get(metaKey) : Promise.resolve(undefined),
-  ])
-  if (!checkOrCaptureEpoch(epoch)) {
-    await tx.done
-    return
+  // 避免 store 请求先抛错导致 tx.done 产生未捕获拒绝。
+  const txDone = tx.done
+  void txDone.catch(() => {})
+  try {
+    const epoch = await tx.store.get(STORAGE_EPOCH_KEY)
+    // 在事务内复检挂起状态与 epoch，杜绝同标签页已排队写入覆盖清空或全量导入结果。
+    if (isWebWritesSuspended() || !checkOrCaptureEpoch(epoch)) {
+      await txDone
+      return
+    }
+    const outcome = await run(tx.store)
+    await txDone
+    if (!outcome) return
+    outcome.afterCommit?.()
+    broadcastLocalChanges(outcome.changes)
+  } catch (error) {
+    try {
+      tx.abort()
+    } catch {
+      // 事务已自动中止或完成时忽略。
+    }
+    throw error
   }
-  const deletes: Array<Promise<unknown>> = []
-  const changes: StorageChangeRecord[] = []
-  if (oldValue !== undefined) {
-    deletes.push(tx.store.delete(name))
-    changes.push({ key: name, newValue: undefined, oldValue })
-  }
-  if (removeMeta && oldMeta !== undefined) {
-    deletes.push(tx.store.delete(metaKey))
-    changes.push({ key: metaKey, newValue: undefined, oldValue: oldMeta })
-    migratedVersions.delete(name)
-  }
-  if (deletes.length === 0) {
-    await tx.done
-    return
-  }
-  await Promise.all([...deletes, tx.done])
-  broadcastLocalChanges(changes)
 }
 
-async function withMigrationLock<T>(name: string, task: () => Promise<T>): Promise<T> {
-  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
-    return navigator.locks.request(`lemon:web-migrate:${name}`, task)
-  }
-  return task()
+async function deleteKvEntry(name: string, removeMeta = false): Promise<void> {
+  await withKvWriteTx([name], async (store) => {
+    const metaKey = `${name}$`
+    const [oldValue, oldMeta] = await Promise.all([
+      store.get(name),
+      removeMeta ? store.get(metaKey) : Promise.resolve(undefined),
+    ])
+    const deletes: Array<Promise<unknown>> = []
+    const changes: StorageChangeRecord[] = []
+    if (oldValue !== undefined) {
+      deletes.push(store.delete(name))
+      changes.push({ key: name, newValue: undefined, oldValue })
+    }
+    if (removeMeta && oldMeta !== undefined) {
+      deletes.push(store.delete(metaKey))
+      changes.push({ key: metaKey, newValue: undefined, oldValue: oldMeta })
+    }
+    if (deletes.length === 0) return null
+    await Promise.all(deletes)
+    return {
+      changes,
+      afterCommit:
+        removeMeta && oldMeta !== undefined ? () => migratedVersions.delete(name) : undefined,
+    }
+  })
 }
 
 async function ensureMigrated<T>(
@@ -237,14 +262,14 @@ async function ensureMigrated<T>(
 
   const targetVersion = options.version
   const migrations = options.migrations
-  const task = withMigrationLock(name, async () => {
+  const task = withNamedLock(`lemon:web-migrate:${name}`, async () => {
     if (migratedVersions.get(name) === targetVersion) return
     const db = await getDB()
     const readTx = db.transaction('kv', 'readonly')
     const [raw, rawMeta, readEpoch] = await Promise.all([
       readTx.store.get(name),
       readTx.store.get(`${name}$`),
-      readTx.store.get(STORAGE_EPOCH_KEY),
+      knownStorageEpoch === null ? readTx.store.get(STORAGE_EPOCH_KEY) : Promise.resolve(undefined),
     ])
     await readTx.done
     if (knownStorageEpoch === null) knownStorageEpoch = normalizeEpoch(readEpoch)
@@ -253,13 +278,13 @@ async function ensureMigrated<T>(
       migratedVersions.set(name, targetVersion)
       return
     }
-    const meta = isPlainObject(rawMeta) ? { ...rawMeta } : {}
+    const meta = isPlainRecord(rawMeta) ? { ...rawMeta } : {}
     if (typeof meta.v === 'number' && meta.v >= targetVersion) {
       migratedVersions.set(name, targetVersion)
       return
     }
     // 已处于目标版本但缺少 $ 元数据时（例如本地导入直接写入），交由调用方补齐元数据，避免重跑历史迁移。
-    if (meta.v === undefined && isPlainObject(raw) && raw.version === targetVersion) {
+    if (meta.v === undefined && isPlainRecord(raw) && raw.version === targetVersion) {
       migratedVersions.set(name, targetVersion)
       return
     }
@@ -267,7 +292,7 @@ async function ensureMigrated<T>(
     const fromVersion =
       typeof meta.v === 'number'
         ? meta.v
-        : isPlainObject(raw) && typeof raw.version === 'number'
+        : isPlainRecord(raw) && typeof raw.version === 'number'
           ? raw.version
           : 1
     const steps = Object.keys(migrations)
@@ -287,39 +312,29 @@ async function ensureMigrated<T>(
       return
     }
 
-    if (isWebWritesSuspended()) return
     const nextMeta = { ...meta, v: targetVersion }
-    const writeTx = db.transaction('kv', 'readwrite')
-    const [writeEpoch, latestRaw, latestMeta] = await Promise.all([
-      writeTx.store.get(STORAGE_EPOCH_KEY),
-      writeTx.store.get(name),
-      writeTx.store.get(`${name}$`),
-    ])
-    if (!checkOrCaptureEpoch(writeEpoch)) {
-      await writeTx.done
-      return
-    }
-    // 若迁移期间该键已被其他写入更新或已升至目标版本，放弃覆盖以防丢失新数据。
-    if (
-      (isPlainObject(latestMeta) &&
+    await withKvWriteTx([], async (store) => {
+      const [latestRaw, latestMeta] = await Promise.all([store.get(name), store.get(`${name}$`)])
+      const latestUpToDate =
+        isPlainRecord(latestMeta) &&
         typeof latestMeta.v === 'number' &&
-        latestMeta.v >= targetVersion) ||
-      !jsonEquals(latestRaw, raw)
-    ) {
-      await writeTx.done
-      migratedVersions.set(name, targetVersion)
-      return
-    }
-    await Promise.all([
-      writeTx.store.put(current, name),
-      writeTx.store.put(nextMeta, `${name}$`),
-      writeTx.done,
-    ])
-    migratedVersions.set(name, targetVersion)
-    broadcastLocalChanges([
-      { key: name, newValue: current, oldValue: raw },
-      { key: `${name}$`, newValue: nextMeta, oldValue: rawMeta },
-    ])
+        latestMeta.v >= targetVersion
+      // 若迁移期间该键已被其他写入更新或已升至目标版本，放弃覆盖以防丢失新数据。
+      if (latestUpToDate || !jsonEquals(latestRaw, raw)) {
+        if (latestUpToDate) migratedVersions.set(name, targetVersion)
+        return null
+      }
+      await Promise.all([store.put(current, name), store.put(nextMeta, `${name}$`)])
+      return {
+        changes: [
+          { key: name, newValue: current, oldValue: raw },
+          { key: `${name}$`, newValue: nextMeta, oldValue: rawMeta },
+        ],
+        afterCommit: () => {
+          migratedVersions.set(name, targetVersion)
+        },
+      }
+    })
   })
 
   pendingMigrations.set(name, task)
@@ -359,62 +374,51 @@ export function defineStorageItem<T>(
         await deleteKvEntry(name, options.version !== undefined)
         return
       }
-      const pending = pendingMigrations.get(name)
-      if (pending) await pending
-      if (isWebWritesSuspended()) return
 
       const cloned = cloneValue(value)
-      const db = await getDB()
-      const tx = db.transaction('kv', 'readwrite')
-      const metaKey = `${name}$`
-      const [epoch, oldValue, oldMeta] = await Promise.all([
-        tx.store.get(STORAGE_EPOCH_KEY),
-        tx.store.get(name),
-        options.version !== undefined ? tx.store.get(metaKey) : Promise.resolve(undefined),
-      ])
-      if (!checkOrCaptureEpoch(epoch)) {
-        await tx.done
-        return
-      }
+      await withKvWriteTx([name], async (store) => {
+        const metaKey = `${name}$`
+        const [oldValue, oldMeta] = await Promise.all([
+          store.get(name),
+          options.version !== undefined ? store.get(metaKey) : Promise.resolve(undefined),
+        ])
+        const valueChanged = !jsonEquals(oldValue, cloned)
+        const needsMetaWrite =
+          options.version !== undefined &&
+          (!isPlainRecord(oldMeta) || oldMeta.v !== options.version)
+        if (!valueChanged && !needsMetaWrite) {
+          if (options.version !== undefined) migratedVersions.set(name, options.version)
+          return null
+        }
 
-      const valueChanged = !jsonEquals(oldValue, cloned)
-      const needsMetaWrite =
-        options.version !== undefined &&
-        (!isPlainObject(oldMeta) || oldMeta.v !== options.version)
-
-      if (!valueChanged && !needsMetaWrite) {
-        await tx.done
-        if (options.version !== undefined) migratedVersions.set(name, options.version)
-        return
-      }
-
-      const changes: StorageChangeRecord[] = []
-      const writes: Array<Promise<unknown>> = []
-      if (valueChanged) {
-        writes.push(tx.store.put(cloned, name))
-        changes.push({ key: name, newValue: cloned, oldValue })
-      }
-      if (needsMetaWrite && options.version !== undefined) {
-        const nextMeta = { ...(isPlainObject(oldMeta) ? oldMeta : {}), v: options.version }
-        writes.push(tx.store.put(nextMeta, metaKey))
-        changes.push({ key: metaKey, newValue: nextMeta, oldValue: oldMeta })
-      }
-      await Promise.all([...writes, tx.done])
-      if (options.version !== undefined) migratedVersions.set(name, options.version)
-      broadcastLocalChanges(changes)
-    },
-    async removeValue(): Promise<void> {
-      if (area === 'session') {
-        deleteSessionRaw(name)
-        return
-      }
-      await deleteKvEntry(name, options.version !== undefined)
+        const changes: StorageChangeRecord[] = []
+        const writes: Array<Promise<unknown>> = []
+        if (valueChanged) {
+          writes.push(store.put(cloned, name))
+          changes.push({ key: name, newValue: cloned, oldValue })
+        }
+        if (needsMetaWrite && options.version !== undefined) {
+          const nextMeta = { ...(isPlainRecord(oldMeta) ? oldMeta : {}), v: options.version }
+          writes.push(store.put(nextMeta, metaKey))
+          changes.push({ key: metaKey, newValue: nextMeta, oldValue: oldMeta })
+        }
+        await Promise.all(writes)
+        return {
+          changes,
+          afterCommit:
+            options.version !== undefined
+              ? () => {
+                  migratedVersions.set(name, options.version!)
+                }
+              : undefined,
+        }
+      })
     },
     async getMeta(): Promise<Record<string, unknown>> {
       if (area === 'session') return {}
       await ensureMigrated(name, options)
       const rawMeta = await getKvEntry(`${name}$`)
-      return isPlainObject(rawMeta) ? rawMeta : {}
+      return isPlainRecord(rawMeta) ? rawMeta : {}
     },
     watch(callback: (newValue: T, oldValue: T) => void): () => void {
       const map = area === 'local' ? localWatchers : sessionWatchers
@@ -448,25 +452,17 @@ export async function getRawStorageItem<T>(key: StorageKey): Promise<T | null> {
   return raw === undefined ? null : (raw as T)
 }
 
-export async function removeStorageItem(key: StorageKey): Promise<void> {
-  const { area, name } = parseKey(key)
-  if (area === 'session') {
-    deleteSessionRaw(name)
-    return
-  }
-  await deleteKvEntry(name)
-}
-
 export async function getLocalValues(keys: readonly string[]): Promise<Record<string, unknown>> {
   if (keys.length === 0) return {}
   const db = await getDB()
   const tx = db.transaction('kv', 'readonly')
+  const needEpoch = knownStorageEpoch === null
   const [epoch, ...values] = await Promise.all([
-    tx.store.get(STORAGE_EPOCH_KEY),
+    needEpoch ? tx.store.get(STORAGE_EPOCH_KEY) : Promise.resolve(undefined),
     ...keys.map((key) => tx.store.get(key)),
   ])
   await tx.done
-  if (knownStorageEpoch === null) knownStorageEpoch = normalizeEpoch(epoch)
+  if (needEpoch && knownStorageEpoch === null) knownStorageEpoch = normalizeEpoch(epoch)
   const result: Record<string, unknown> = {}
   keys.forEach((key, index) => {
     const value = values[index]
@@ -476,46 +472,33 @@ export async function getLocalValues(keys: readonly string[]): Promise<Record<st
 }
 
 export async function setLocalValues(values: Record<string, unknown>): Promise<void> {
-  if (isWebWritesSuspended()) return
   const entries = Object.entries(values).filter(([, value]) => value !== undefined)
   if (entries.length === 0) return
 
-  const pending = entries.map(([key]) => pendingMigrations.get(key)).filter(Boolean)
-  if (pending.length > 0) await Promise.all(pending)
-  if (isWebWritesSuspended()) return
-
-  const db = await getDB()
-  const tx = db.transaction('kv', 'readwrite')
-  const [epoch, ...oldValues] = await Promise.all([
-    tx.store.get(STORAGE_EPOCH_KEY),
-    ...entries.map(([key]) => tx.store.get(key)),
-  ])
-  if (!checkOrCaptureEpoch(epoch)) {
-    await tx.done
-    return
-  }
-  const changed: Array<{ key: string; value: unknown; oldValue: unknown }> = []
-  entries.forEach(([key, value], index) => {
-    const cloned = cloneValue(value)
-    if (!jsonEquals(oldValues[index], cloned)) {
-      changed.push({ key, value: cloned, oldValue: oldValues[index] })
-    }
-  })
-  if (changed.length === 0) {
-    await tx.done
-    return
-  }
-  await Promise.all([...changed.map((entry) => tx.store.put(entry.value, entry.key)), tx.done])
-  for (const entry of changed) {
-    migratedVersions.delete(entry.key)
-  }
-
-  broadcastLocalChanges(
-    changed.map((entry) => ({
-      key: entry.key,
-      newValue: entry.value,
-      oldValue: entry.oldValue,
-    })),
+  await withKvWriteTx(
+    entries.map(([key]) => key),
+    async (store) => {
+      const oldValues = await Promise.all(entries.map(([key]) => store.get(key)))
+      const changed: Array<{ key: string; value: unknown; oldValue: unknown }> = []
+      entries.forEach(([key, value], index) => {
+        const cloned = cloneValue(value)
+        if (!jsonEquals(oldValues[index], cloned)) {
+          changed.push({ key, value: cloned, oldValue: oldValues[index] })
+        }
+      })
+      if (changed.length === 0) return null
+      await Promise.all(changed.map((entry) => store.put(entry.value, entry.key)))
+      return {
+        changes: changed.map((entry) => ({
+          key: entry.key,
+          newValue: entry.value,
+          oldValue: entry.oldValue,
+        })),
+        afterCommit: () => {
+          for (const entry of changed) migratedVersions.delete(entry.key)
+        },
+      }
+    },
   )
 }
 
@@ -533,13 +516,13 @@ export async function removeSessionValue(key: string): Promise<void> {
 }
 
 async function bumpStorageEpochAndNotifyReload(suspendCurrentTab = true): Promise<void> {
-  const nextEpoch = crypto.randomUUID()
+  if (suspendCurrentTab) suspendWebWrites()
+  const nextEpoch = createRandomId()
   const db = await getDB()
   const tx = db.transaction('kv', 'readwrite')
   await Promise.all([tx.store.put(nextEpoch, STORAGE_EPOCH_KEY), tx.done])
   knownStorageEpoch = nextEpoch
   migratedVersions.clear()
-  if (suspendCurrentTab) suspendWebWrites()
   broadcastWebAppReload()
 }
 
@@ -574,14 +557,14 @@ export const clearLocalAppStorage: (options?: {
       }
     }
     // 在同一多 store 原子事务内清空全部数据并推进 epoch，消除清空与写入 epoch 之间的竞态窗口。
-    const nextEpoch = crypto.randomUUID()
+    const nextEpoch = createRandomId()
     const db = await getDB()
     const tx = db.transaction([...REQUIRED_STORES], 'readwrite')
-    for (const storeName of REQUIRED_STORES) {
-      tx.objectStore(storeName).clear()
-    }
-    tx.objectStore('kv').put(nextEpoch, STORAGE_EPOCH_KEY)
-    await tx.done
+    const ops: Array<Promise<unknown>> = REQUIRED_STORES.map((storeName) =>
+      tx.objectStore(storeName).clear(),
+    )
+    ops.push(tx.objectStore('kv').put(nextEpoch, STORAGE_EPOCH_KEY))
+    await Promise.all([...ops, tx.done])
     knownStorageEpoch = nextEpoch
     broadcastWebAppReload()
   })

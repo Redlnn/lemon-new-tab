@@ -4,6 +4,8 @@ import { type StyleValue } from 'vue'
 
 import { useTranslation } from 'i18next-vue'
 
+import { platformAsyncComponents } from '@platform/asyncComponents'
+
 import { BgType } from '@/shared/enums'
 import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
@@ -11,7 +13,6 @@ import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/share
 import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
-import BookmarkBtn from './components/ActionBtn/BookmarkBtn.vue'
 import DownloadBgBtn from './components/ActionBtn/DownloadBgBtn.vue'
 import RefreshBgBtn from './components/ActionBtn/RefreshBgBtn.vue'
 import SettingsBtn from './components/ActionBtn/SettingsBtn.vue'
@@ -21,7 +22,6 @@ import Clock from './components/Clock.vue'
 import Dock from './components/QuickLinks/Dock.vue'
 import QuickLinks from './components/QuickLinks/index.vue'
 import SearchBox from './components/SearchBox/index.vue'
-import YiYan from './components/YiYan.vue'
 import { APP_DIALOGS, createAppDialogs } from './composables/appDialogs'
 import { useAppNotifications } from './composables/useAppNotifications'
 import { useElementLang } from './composables/useElementLang'
@@ -30,6 +30,7 @@ import { useQuickLinksBootstrap } from './composables/useQuickLinksBootstrap'
 import { useRetiredCloudSync } from './composables/useRetiredCloudSync'
 import { useThemeWatcher } from './composables/useThemeWatcher'
 
+const { bookmarkBtn: BookmarkBtn, yiyan: YiYan } = platformAsyncComponents
 const BackgroundRef = ref<InstanceType<typeof Background>>()
 const QuickLinksRef = ref<InstanceType<typeof QuickLinks>>()
 const DockRef = ref<InstanceType<typeof Dock>>()
@@ -252,7 +253,7 @@ function toggleMinimalMode() {
           @contextmenu.stop
         />
         <dock v-if="settings.dock.enabled" ref="DockRef" :ready="quickLinksReady" />
-        <yi-yan v-if="effective.yiyanEnabled.value" @contextmenu.stop />
+        <component :is="YiYan" v-if="YiYan && effective.yiyanEnabled.value" @contextmenu.stop />
       </div>
     </main>
     <background ref="BackgroundRef" :quick-links-ready="quickLinksSettled" />
@@ -263,8 +264,9 @@ function toggleMinimalMode() {
       :aria-label="t('a11y.actions')"
     >
       <settings-btn />
-      <bookmark-btn
-        v-if="effective.bookmarkShowBtn.value"
+      <component
+        :is="BookmarkBtn"
+        v-if="BookmarkBtn && effective.bookmarkShowBtn.value"
         v-show="!minimalMode"
         @open-bookmark-sidebar="dialogs.open('bookmark')"
       />

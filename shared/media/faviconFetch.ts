@@ -18,6 +18,7 @@ import {
   type FaviconCacheEntry,
 } from './faviconCache'
 import { createFaviconRequests } from './faviconRequests'
+import { blobToDataURL } from './imageSource'
 
 // ---------------------------------------------------------------------------
 // 图标缓存总开关（由设置控制，默认关闭）
@@ -212,19 +213,6 @@ async function writeFaviconCacheEntry(
 // ---------------------------------------------------------------------------
 // 辅助函数
 // ---------------------------------------------------------------------------
-
-/** 将 Blob 转换为 base64 数据 URL */
-export function blobToDataURL(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      if (typeof reader.result === 'string') resolve(reader.result)
-      else reject(new Error('Failed to read blob as data URL'))
-    }
-    reader.onerror = reject
-    reader.readAsDataURL(blob)
-  })
-}
 
 async function fetchResponseAsDataUrl(
   url: string | URL,

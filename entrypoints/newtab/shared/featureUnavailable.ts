@@ -2,17 +2,16 @@ import i18next from 'i18next'
 
 import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 
-const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
-const EXTENSION_TOKEN = '__LEMON_EXTENSION_LINK__'
+export const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
+export const EXTENSION_LINK_TOKEN = '__LEMON_EXTENSION_LINK__'
 
-function renderFeatureUnavailableMessage() {
-  const template = i18next.t('settings:common.unavailable.useExtension', {
-    extension: EXTENSION_TOKEN,
-  })
-  const linkText = i18next.t('settings:common.unavailable.extensionLink')
-  const [prefix = '', suffix = ''] = template.split(EXTENSION_TOKEN)
-
-  return h('span', [
+export function renderExtensionPromoInline(
+  template: string,
+  linkText: string,
+  linkClass: string,
+) {
+  const [prefix = '', suffix = ''] = template.split(EXTENSION_LINK_TOKEN)
+  return [
     prefix,
     h(
       'a',
@@ -20,12 +19,20 @@ function renderFeatureUnavailableMessage() {
         href: OFFICIAL_WEBSITE_URL,
         target: '_blank',
         rel: 'noopener noreferrer',
-        class: 'feature-unavailable-toast-link',
+        class: linkClass,
       },
       linkText,
     ),
     suffix,
-  ])
+  ]
+}
+
+function renderFeatureUnavailableMessage() {
+  const template = i18next.t('settings:common.unavailable.useExtension', {
+    extension: EXTENSION_LINK_TOKEN,
+  })
+  const linkText = i18next.t('settings:common.unavailable.extensionLink')
+  return h('span', renderExtensionPromoInline(template, linkText, 'feature-unavailable-toast-link'))
 }
 
 export function notifyFeatureUnavailable(feature: PlatformFeatureKey): void {

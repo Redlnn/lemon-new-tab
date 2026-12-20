@@ -9,6 +9,10 @@ import { version } from '@/package.json'
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
+import {
+  EXTENSION_LINK_TOKEN,
+  renderExtensionPromoInline,
+} from '@newtab/shared/featureUnavailable'
 import { shownFaviconCacheHintStorage } from '@newtab/shared/storages/notificationStorage'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
 
@@ -51,15 +55,15 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   })
 
   onMounted(async () => {
-    if (platformCapabilities.webdavSync) {
+    if (!__LEMON_IS_WEB__ && platformCapabilities.webdavSync) {
       stopSyncNotificationWatch = subscribeSyncNotificationChanges(() => {
         void showWebDavSyncNotification(t)
       })
     }
-    if (platformCapabilities.extensionUpdate) {
+    if (!__LEMON_IS_WEB__ && platformCapabilities.extensionUpdate) {
       await showExtensionUpdateNotification(t)
     }
-    if (platformCapabilities.webdavSync) {
+    if (!__LEMON_IS_WEB__ && platformCapabilities.webdavSync) {
       await showWebDavSyncNotification(t)
     }
     // 全新用户欢迎通知
@@ -74,7 +78,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     }
 
     // 图标缓存提示通知（仅展示一次）
-    if (platformCapabilities.faviconCacheHint && !settings.faviconCacheEnabled) {
+    if (!__LEMON_IS_WEB__ && platformCapabilities.faviconCacheHint && !settings.faviconCacheEnabled) {
       const alreadyShown = await shownFaviconCacheHintStorage.getValue()
       if (!alreadyShown) {
         await shownFaviconCacheHintStorage.setValue(true)
@@ -111,32 +115,19 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   })
 }
 
-const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
-const EXTENSION_TOKEN = '__LEMON_EXTENSION_LINK__'
-
 function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
   const promoTemplate = t('newtab:notification.welcome.webExtensionPromo', {
-    extension: EXTENSION_TOKEN,
+    extension: EXTENSION_LINK_TOKEN,
   })
   const linkText = t('newtab:notification.welcome.webExtensionLink')
-  const [prefix = '', suffix = ''] = promoTemplate.split(EXTENSION_TOKEN)
 
   return h('div', { class: 'web-welcome-promo' }, [
     h('p', { class: 'web-welcome-promo__line' }, t('newtab:notification.welcome.webMessage')),
-    h('p', { class: 'web-welcome-promo__line web-welcome-promo__hint' }, [
-      prefix,
-      h(
-        'a',
-        {
-          href: OFFICIAL_WEBSITE_URL,
-          target: '_blank',
-          rel: 'noopener noreferrer',
-          class: 'web-welcome-promo__link',
-        },
-        linkText,
-      ),
-      suffix,
-    ]),
+    h(
+      'p',
+      { class: 'web-welcome-promo__line web-welcome-promo__hint' },
+      renderExtensionPromoInline(promoTemplate, linkText, 'web-welcome-promo__link'),
+    ),
   ])
 }
 

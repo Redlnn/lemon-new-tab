@@ -17,7 +17,6 @@ export function defineStorageItem<T>(
     key,
     getValue: () => item.getValue(),
     setValue: (value: T) => item.setValue(value),
-    removeValue: () => item.removeValue(),
     getMeta: () => item.getMeta(),
     watch: (callback) => item.watch(callback),
   }
@@ -25,10 +24,6 @@ export function defineStorageItem<T>(
 
 export function getRawStorageItem<T>(key: StorageKey): Promise<T | null> {
   return storage.getItem<T>(key)
-}
-
-export function removeStorageItem(key: StorageKey): Promise<void> {
-  return storage.removeItem(key)
 }
 
 export function getLocalValues(keys: readonly string[]): Promise<Record<string, unknown>> {

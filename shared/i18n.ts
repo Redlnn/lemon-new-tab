@@ -6,8 +6,6 @@ import I18NextVue from 'i18next-vue'
 
 import { getAppName, getDefaultUiLanguage } from '@platform/runtime'
 
-import { platformCapabilities } from './platform/capabilities'
-
 import {
   getUiPreferences,
   patchUiPreferences,
@@ -34,8 +32,7 @@ function isHKorMO() {
 
 function changeDocument() {
   document.documentElement.lang = i18next.language
-  document.title =
-    platformCapabilities.platform === 'web' ? getAppName() : i18next.t('newtab:title')
+  document.title = __LEMON_IS_WEB__ ? getAppName() : i18next.t('newtab:title')
 }
 
 const languageDetector = new LanguageDetector(null, {
@@ -76,7 +73,7 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
       },
       load: 'currentOnly',
       nonExplicitSupportedLngs: true,
-      ns: ['newtab', 'settings', 'faq', 'popup'],
+      ns: __LEMON_IS_WEB__ ? ['newtab', 'settings', 'faq'] : ['newtab', 'settings', 'faq', 'popup'],
       defaultNS: 'newtab',
       debug: import.meta.env.DEV,
       interpolation: {

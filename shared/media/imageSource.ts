@@ -1,5 +1,3 @@
-import { platformCapabilities } from '@/shared/platform/capabilities'
-
 export function resolvePublicAssetUrl(path: string): string {
   const cleanPath = path.replace(/^\/+/, '')
   const base = import.meta.env.BASE_URL || '/'
@@ -13,24 +11,43 @@ export const NOTE_FOOTER_ICON_URL = resolvePublicAssetUrl('note-icon.png')
 const DATA_IMAGE_RE =
   /^data:image\/[a-z0-9.+-]+(?:;\s*(?:[a-z0-9.+-]+=[^;,]+|utf-?8))*(?:;\s*base64)?,/i
 const registeredBundledAssets = new Set<string>([DEFAULT_FAVICON_URL, NOTE_FOOTER_ICON_URL])
+let normalizedBundledAssets: Set<string> | null = null
+
+function normalizeAssetUrl(raw: string): string | null {
+  if (typeof location === 'undefined') return null
+  try {
+    return new URL(raw, location.href).href
+  } catch {
+    return null
+  }
+}
+
+function getNormalizedBundledAssets(): Set<string> | null {
+  if (typeof location === 'undefined') return null
+  if (!normalizedBundledAssets) {
+    normalizedBundledAssets = new Set<string>()
+    for (const asset of registeredBundledAssets) {
+      const resolved = normalizeAssetUrl(asset)
+      if (resolved) normalizedBundledAssets.add(resolved)
+    }
+  }
+  return normalizedBundledAssets
+}
 
 export function registerBundledAssetUrl(url: string): string {
-  if (url) registeredBundledAssets.add(url)
+  if (!url) return url
+  registeredBundledAssets.add(url)
+  if (normalizedBundledAssets) {
+    const resolved = normalizeAssetUrl(url)
+    if (resolved) normalizedBundledAssets.add(resolved)
+  }
   return url
 }
 
 function isRegisteredBundledAsset(raw: string): boolean {
   if (registeredBundledAssets.has(raw)) return true
-  if (typeof location === 'undefined') return false
-  try {
-    const resolved = new URL(raw, location.href).href
-    for (const asset of registeredBundledAssets) {
-      if (new URL(asset, location.href).href === resolved) return true
-    }
-  } catch {
-    return false
-  }
-  return false
+  const resolved = normalizeAssetUrl(raw)
+  return Boolean(resolved && getNormalizedBundledAssets()?.has(resolved))
 }
 
 function isLocalBlobUrl(raw: string): boolean {
@@ -53,6 +70,19 @@ export function isAllowedLocalImageUrl(raw: string | null | undefined): boolean 
   return isRegisteredBundledAsset(value)
 }
 
+/** 将 Blob 转换为 base64 数据 URL */
+export function blobToDataURL(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => {
+      if (typeof reader.result === 'string') resolve(reader.result)
+      else reject(new Error('Failed to read blob as data URL'))
+    }
+    reader.onerror = reject
+    reader.readAsDataURL(blob)
+  })
+}
+
 /**
  * 统一解析可安全用于展示的图标/图片 URL。
  * 扩展端放行已有地址；网页端仅放行显式登记的随包资源、合法 data:image/* 与本机 blob: URL。
@@ -61,6 +91,6 @@ export function resolveDisplayImageUrl(raw: string | null | undefined): string |
   if (!raw) return null
   const value = raw.trim()
   if (!value) return null
-  if (!__LEMON_IS_WEB__ || platformCapabilities.remoteImages) return value
+  if (!__LEMON_IS_WEB__) return value
   return isAllowedLocalImageUrl(value) ? value : null
 }

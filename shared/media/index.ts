@@ -5,7 +5,6 @@ export * from './verify'
 export * from './imageSource'
 export { getBuiltinFavicon } from './builtinFavicons'
 export {
-  blobToDataURL,
   clearFaviconCache,
   fetchFaviconWithCache,
   hydrateFaviconCache,
@@ -16,6 +15,7 @@ export {
 
 import { platformCapabilities } from '@/shared/platform/capabilities'
 
+import { getBuiltinFavicon } from './builtinFavicons'
 import {
   fetchFaviconWithCache,
   isFaviconCacheHydrating,
@@ -34,6 +34,10 @@ export function getFaviconURL(url: string | Ref<string | null>): Ref<string> {
     const currentSeq = ++seq
     if (!u) {
       iconUrl.value = DEFAULT_FAVICON_URL
+      return
+    }
+    if (__LEMON_IS_WEB__) {
+      iconUrl.value = getBuiltinFavicon(u) ?? DEFAULT_FAVICON_URL
       return
     }
     // 同步检查 L1 缓存：有则直接复用，避免翻页等场景中组件重建时出现图标闪烁；
@@ -79,7 +83,7 @@ export interface FaviconDisplay {
   state: FaviconDisplayState
 }
 
-const requestFaviconPreload = createFaviconRequests<boolean>(5_000)
+const requestFaviconPreload = __LEMON_IS_WEB__ ? null : createFaviconRequests<boolean>(5_000)
 
 function waitForAnimationFrames(count: number): Promise<void> {
   return new Promise((resolve) => {
@@ -110,6 +114,13 @@ export function getFaviconDisplay(
       display.value = { src: DEFAULT_FAVICON_URL, state: 'fallback' }
       return
     }
+    if (__LEMON_IS_WEB__) {
+      const builtin = getBuiltinFavicon(u)
+      display.value = builtin
+        ? { src: builtin, state: 'ready' }
+        : { src: DEFAULT_FAVICON_URL, state: 'fallback' }
+      return
+    }
 
     const useCachedFavicon = () => {
       const cached = peekFaviconFromL1(u)
@@ -136,11 +147,12 @@ export function getFaviconDisplay(
       () => null,
     )
     if (currentSeq !== seq) return
-    const loaded = favicon
-      ? await requestFaviconPreload(favicon, (signal) =>
-          loadImageElement(favicon, signal, { decode: true }),
-        )
-      : undefined
+    const loaded =
+      favicon && requestFaviconPreload
+        ? await requestFaviconPreload(favicon, (signal) =>
+            loadImageElement(favicon, signal, { decode: true }),
+          )
+        : undefined
     if (currentSeq !== seq) return
     if (!favicon || !loaded) {
       if (loaded === false) markFaviconFetchFailed(u)
@@ -155,7 +167,7 @@ export function getFaviconDisplay(
 
   resolve(unref(url))
   if (isRef(url)) watch(url, resolve)
-  if (isRef(allowChromiumNativeFallback)) {
+  if (!__LEMON_IS_WEB__ && isRef(allowChromiumNativeFallback)) {
     watch(allowChromiumNativeFallback, () => resolve(unref(url)))
   }
 

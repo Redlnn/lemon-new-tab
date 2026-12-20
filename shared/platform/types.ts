@@ -38,7 +38,6 @@ export interface PlatformStorageItem<T> {
   readonly key: StorageKey
   getValue(): Promise<T>
   setValue(value: T): Promise<void>
-  removeValue(): Promise<void>
   getMeta(): Promise<Record<string, unknown>>
   watch(callback: (newValue: T, oldValue: T) => void): () => void
 }
@@ -80,6 +79,8 @@ export interface PlatformSyncPendingApply {
 }
 
 export interface PlatformAsyncComponents {
+  readonly bookmarkBtn: Component | null
+  readonly yiyan: Component | null
   readonly bookmarkDialog: Component | null
   readonly permissionDialog: Component | null
   readonly syncRetirementDialog: Component | null
