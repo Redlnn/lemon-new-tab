@@ -5,6 +5,10 @@
 
 declare const __LEMON_IS_WEB__: boolean
 
+interface ImportMetaEnv {
+  readonly VITE_BING_API_URL?: string
+}
+
 declare module 'virtual:*'
 
 declare module '*.md' {

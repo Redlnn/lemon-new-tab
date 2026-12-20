@@ -24,35 +24,12 @@ interface BingWallpaperResp {
   images: BingWallpaperImage[]
 }
 
-interface BimgAllItem {
-  title?: string
-  url?: string
-  datetime?: string
-  copyright?: string
-  copyrightlink?: string
-}
-
-interface BimgAllResp {
-  code?: number
-  data?: BimgAllItem[]
-}
-
+const DEFAULT_WEB_BING_API_URL = 'https://bing-proxy.lemon.redlnn.top'
 const BING_URLBASE_RE =
   /(?:https?:\/\/[^/]+)?(\/th\?id=[^&]+?)_(?:[0-9]+x[0-9]+|UHD)\.(?:jpg|webp)/i
-const BING_HP_DATE_RE = /HpDate(?:%3a|:)(?:%22|")(\d{8})_(\d{4})(?:%22|")/i
-const BIMG_SUPPORTED_MKTS = [
-  'de-DE',
-  'en-CA',
-  'en-GB',
-  'en-IN',
-  'en-US',
-  'fr-FR',
-  'it-IT',
-  'ja-JP',
-  'zh-CN',
-] as const
+const BING_ENGLISH_MKTS = ['en-US', 'en-GB', 'en-CA', 'en-IN'] as const
 
-function resolveBimgMarket(): string {
+function resolveBingMarket(): string {
   const uiLang = (i18next.resolvedLanguage || i18next.language || '').trim()
   const lowerUi = uiLang.toLowerCase()
   if (lowerUi.startsWith('zh')) return 'zh-CN'
@@ -60,30 +37,32 @@ function resolveBimgMarket(): string {
   if (lowerUi.startsWith('de')) return 'de-DE'
   if (lowerUi.startsWith('fr')) return 'fr-FR'
   if (lowerUi.startsWith('it')) return 'it-IT'
+  if (lowerUi.startsWith('es')) return 'es-ES'
+  if (lowerUi.startsWith('pt')) return 'pt-BR'
   if (lowerUi.startsWith('en')) {
     const browserLang = typeof navigator !== 'undefined' ? navigator.language : ''
     for (const candidate of [uiLang, browserLang]) {
       const normalized = candidate.replace('_', '-').toLowerCase()
-      const matched = BIMG_SUPPORTED_MKTS.find((mkt) => mkt.toLowerCase() === normalized)
+      const matched = BING_ENGLISH_MKTS.find((mkt) => mkt.toLowerCase() === normalized)
       if (matched) return matched
     }
   }
   return 'en-US'
 }
 
-function parseBimgFullStartDate(item: BimgAllItem): number {
-  const link = typeof item.copyrightlink === 'string' ? item.copyrightlink : ''
-  const hpDateMatch = link.match(BING_HP_DATE_RE)
-  if (hpDateMatch) {
-    const parsed = Number(`${hpDateMatch[1]}${hpDateMatch[2]}`)
-    if (Number.isFinite(parsed)) return parsed
-  }
-  const datetime = typeof item.datetime === 'string' ? item.datetime : ''
-  const dateMatch = datetime.match(/^(\d{4})-(\d{2})-(\d{2})$/)
-  if (dateMatch) {
-    return Number(`${dateMatch[1]}${dateMatch[2]}${dateMatch[3]}0000`)
-  }
-  return formatUTCCompact(new Date())
+function getWebBingApiUrl(mkt: string): string {
+  const customBase =
+    typeof import.meta.env.VITE_BING_API_URL === 'string'
+      ? import.meta.env.VITE_BING_API_URL.trim()
+      : ''
+  const base = customBase || DEFAULT_WEB_BING_API_URL
+  const fallbackOrigin =
+    typeof location !== 'undefined' && /^https?:$/i.test(location.protocol)
+      ? location.href
+      : 'https://online.lemon.redlnn.top/'
+  const url = new URL(base, fallbackOrigin)
+  url.searchParams.set('mkt', mkt)
+  return url.toString()
 }
 
 function sanitizeCopyrightLink(value: unknown): string {
@@ -97,24 +76,24 @@ function sanitizeCopyrightLink(value: unknown): string {
 }
 
 async function fetchWebBingWallpaperImage(): Promise<BingWallpaperImage> {
-  const mkt = resolveBimgMarket()
-  const data = await enhancedFetch<BimgAllResp>(
-    `https://api.bimg.cc/all?page=1&limit=1&mkt=${encodeURIComponent(mkt)}`,
-    { timeout: 12_000 },
-  )
-  const item = data?.data?.[0]
-  if (!item || typeof item.url !== 'string') {
-    throw new Error('Bing wallpaper API returned no item')
+  const mkt = resolveBingMarket()
+  const data = await enhancedFetch<BingWallpaperResp>(getWebBingApiUrl(mkt), { timeout: 12_000 })
+  const item = data?.images?.[0]
+  if (!item || typeof item.urlbase !== 'string' || !item.urlbase.startsWith('/th?')) {
+    throw new Error('Bing wallpaper proxy returned no valid image')
   }
-  const urlBaseMatch = item.url.match(BING_URLBASE_RE)
-  if (!urlBaseMatch?.[1]) {
-    throw new Error(`Unexpected Bing wallpaper URL: ${item.url}`)
-  }
-  const urlbase = urlBaseMatch[1]
+  const url =
+    typeof item.url === 'string' && item.url.startsWith('/th?')
+      ? item.url
+      : `${item.urlbase}_1920x1080.jpg`
+  const parsedStartDate = Number(item.fullstartdate)
   return {
-    fullstartdate: parseBimgFullStartDate(item),
-    url: `${urlbase}_1920x1080.jpg`,
-    urlbase,
+    fullstartdate:
+      Number.isFinite(parsedStartDate) && parsedStartDate > 0
+        ? parsedStartDate
+        : formatUTCCompact(new Date()),
+    url,
+    urlbase: item.urlbase,
     copyright: typeof item.copyright === 'string' ? item.copyright : '',
     copyrightlink: sanitizeCopyrightLink(item.copyrightlink),
     title: typeof item.title === 'string' ? item.title : '',
@@ -537,7 +516,11 @@ class BingWallpaperURLGetter {
           image.fullstartdate === settings.background.bing.updateDate &&
           hasRequestedCache()
         ) {
-          const infoCached = await this.updateInfoCache(image, checkTime, settings.background.bing.id)
+          const infoCached = await this.updateInfoCache(
+            image,
+            checkTime,
+            settings.background.bing.id,
+          )
           if (!infoCached) await this.resetLastCheckTime(checkTime)
           this.failed.value = false
           return true
