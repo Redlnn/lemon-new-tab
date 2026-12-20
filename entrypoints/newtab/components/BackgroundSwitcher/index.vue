@@ -14,6 +14,7 @@ import LaunchRound from '~icons/ic/round-launch'
 import MotionIcon from '~icons/ic/round-motion-photos-on'
 
 import { BgType, isDynamicBgType, MeadowCharacter, type DynamicBgType } from '@/shared/enums'
+import { createRandomId } from '@/shared/id'
 import { jsonEquals, sha256Hex } from '@/shared/json'
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import {
@@ -295,7 +296,7 @@ watch(
     }
     initialDraft = snapshotDraft()
     source.value = currentSource()
-    if (platformCapabilities.bingWallpaper) {
+    if (platformCapabilities.bingWallpaper && source.value === 'bing') {
       void bingWallpaperURLGetter.init().catch(console.error)
     }
     await local.init()
@@ -411,7 +412,7 @@ async function importFiles(files: File[]) {
           if (!/^(image|video)\//.test(file.type)) throw new Error('Unsupported media')
           const sha256 = await sha256Hex(await file.arrayBuffer())
           const item: WallpaperItem = {
-            id: crypto.randomUUID(),
+            id: createRandomId(),
             mediaType: file.type.startsWith('video/') ? 'video' : 'image',
             size: file.size,
             sha256,
@@ -519,10 +520,10 @@ async function resolution(value: BingWallpaperResolution) {
 }
 function useBing() {
   if (!platformCapabilities.bingWallpaper) return
-  if (!bingSrc.value && !bingLoading.value) {
-    void bingWallpaperURLGetter.refresh(true)
-  }
   setBgType(BgType.Bing, 'Bing wallpaper')
+  if (!bingSrc.value && !bingLoading.value) {
+    void bingWallpaperURLGetter.init({ retryIfEmpty: true }).catch(console.error)
+  }
 }
 function open(url: string) {
   if (url) window.open(url, '_blank', 'noopener')

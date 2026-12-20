@@ -2,6 +2,7 @@ import { storeToRefs } from 'pinia'
 
 import i18next from 'i18next'
 
+import { createRandomId } from '@/shared/id'
 import { isImageFile } from '@/shared/media'
 import enhancedFetch from '@/shared/network/fetch'
 import { platformCapabilities } from '@/shared/platform/capabilities'
@@ -168,7 +169,7 @@ class BingWallpaperURLGetter {
   }
 
   private updateUHDUrl(url: string) {
-    const match = url.match(/(?:https?:\/\/[^/]+)?(\/th\?id=[^&]+?)_(?:[0-9]+x[0-9]+|UHD)\.jpg/i)
+    const match = url.match(BING_URLBASE_RE)
     this.uhdUrl.value = match ? `https://www.bing.com${match[1]}_UHD.jpg` : ''
   }
 
@@ -237,18 +238,21 @@ class BingWallpaperURLGetter {
     })
   }
 
-  public async init() {
+  public async init(options?: { retryIfEmpty?: boolean }) {
     if (!platformCapabilities.bingWallpaper) return
     if (this.initialized) {
       if (!useWallpaperUrlStore().bingUrl && !this.loading.value) {
-        void this.refresh()
+        void this.refresh(Boolean(options?.retryIfEmpty))
       }
       return
     }
     if (this.initTask) return await this.initTask
 
     this.failed.value = false
-    if (!useWallpaperUrlStore().bingUrl) this.loading.value = true
+    if (!useWallpaperUrlStore().bingUrl) {
+      this.loading.value = true
+      this.clearInfo()
+    }
 
     this.initTask = (async () => {
       try {
@@ -269,6 +273,9 @@ class BingWallpaperURLGetter {
         void this.refresh()
       } catch (error) {
         this.loading.value = false
+        if (!useWallpaperUrlStore().bingUrl) {
+          this.failed.value = true
+        }
         throw error
       }
     })()
@@ -405,7 +412,7 @@ class BingWallpaperURLGetter {
       updateDate: bing.updateDate,
       cachedResolution: bing.cachedResolution,
     }
-    const newId = crypto.randomUUID()
+    const newId = createRandomId()
     await idbSet('wallpaperBing', newId, blob)
 
     if (!isLatest()) {
@@ -473,86 +480,97 @@ class BingWallpaperURLGetter {
       Boolean(settings.background.bing.id) &&
       settings.background.bing.cachedResolution === resolution
 
-    let cachedInfo: BingWallpaperInfo | null = null
-    try {
-      cachedInfo = await bingInfoCache.getValue()
-    } catch (error) {
-      console.warn('[bing-wallpaper] Failed to read wallpaper information:', error)
-    }
-
-    if (
-      !force &&
-      hasRequestedCache() &&
-      cachedInfo &&
-      cachedInfo.wallpaperId === settings.background.bing.id &&
-      Date.now() - cachedInfo.lastCheckTime < this.COOLDOWN_MS
-    ) {
-      this.loading.value = false
-      this.failed.value = false
-      return true
-    }
-
     const generation = ++this.refreshGeneration
-    this.loading.value = true
-    this.failed.value = false
-    this.activeImageRequest?.abort()
-    this.activeImageRequest = null
     const isLatest = () =>
       this.refreshGeneration === generation && settings.background.bing.resolution === resolution
-    const checkTime = Date.now()
-    let shouldNotify = false
 
     try {
-      const cache = cachedInfo ?? (await bingInfoCache.getValue())
-      await bingInfoCache.setValue({ ...cache, lastCheckTime: checkTime })
+      // 强制刷新或无可用本地缓存时，同步进入加载态并清理旧失败标题，避免并发 init() 重复触发。
+      if (force || !hasRequestedCache()) {
+        this.loading.value = true
+        this.failed.value = false
+        if (!useWallpaperUrlStore().bingUrl) this.clearInfo()
+      }
 
-      const image = __LEMON_IS_WEB__
-        ? await fetchWebBingWallpaperImage()
-        : (
-            await enhancedFetch<BingWallpaperResp>(
-              'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
-              // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
-              { timeout: 1000 },
-            )
-          ).images[0]
-      if (!image) throw new Error('Bing returned no wallpaper')
+      let cachedInfo: BingWallpaperInfo | null = null
+      try {
+        cachedInfo = await bingInfoCache.getValue()
+      } catch (error) {
+        console.warn('[bing-wallpaper] Failed to read wallpaper information:', error)
+      }
+
       if (!isLatest()) return hasRequestedCache()
 
       if (
         !force &&
-        image.fullstartdate === settings.background.bing.updateDate &&
-        hasRequestedCache()
+        hasRequestedCache() &&
+        cachedInfo &&
+        cachedInfo.wallpaperId === settings.background.bing.id &&
+        Date.now() - cachedInfo.lastCheckTime < this.COOLDOWN_MS
       ) {
-        const infoCached = await this.updateInfoCache(image, checkTime, settings.background.bing.id)
-        if (!infoCached) await this.resetLastCheckTime(checkTime)
         this.failed.value = false
         return true
       }
 
-      const blob = await this.fetchWallpaperBlob(image, resolution)
-      if (!isLatest()) return hasRequestedCache()
-      shouldNotify = true
-      if (!blob) throw new Error('Bing wallpaper download failed')
+      this.loading.value = true
+      this.failed.value = false
+      this.activeImageRequest?.abort()
+      this.activeImageRequest = null
+      const checkTime = Date.now()
+      let shouldNotify = false
 
-      const cached = await this.cacheWallpaper(image, blob, resolution, generation, checkTime)
-      if (!cached && isLatest()) throw new Error('Bing wallpaper cache was not committed')
-      if (isLatest()) this.failed.value = false
-      return cached || hasRequestedCache()
-    } catch (error) {
-      console.error('[bing-wallpaper] Failed to refresh wallpaper:', error)
-      if (isLatest()) {
-        await this.resetLastCheckTime(checkTime)
-        if (!hasRequestedCache()) {
-          this.failed.value = true
-          this.info.value = {
-            ...createEmptyInfo(),
-            copyright: i18next.t('newtab:notification.bing.message'),
-            title: i18next.t('newtab:notification.bing.title'),
-          }
+      try {
+        const cache = cachedInfo ?? (await bingInfoCache.getValue())
+        await bingInfoCache.setValue({ ...cache, lastCheckTime: checkTime })
+
+        const image = __LEMON_IS_WEB__
+          ? await fetchWebBingWallpaperImage()
+          : (
+              await enhancedFetch<BingWallpaperResp>(
+                'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
+                // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
+                { timeout: 1000 },
+              )
+            ).images[0]
+        if (!image) throw new Error('Bing returned no wallpaper')
+        if (!isLatest()) return hasRequestedCache()
+
+        if (
+          !force &&
+          image.fullstartdate === settings.background.bing.updateDate &&
+          hasRequestedCache()
+        ) {
+          const infoCached = await this.updateInfoCache(image, checkTime, settings.background.bing.id)
+          if (!infoCached) await this.resetLastCheckTime(checkTime)
+          this.failed.value = false
+          return true
         }
-        if (notifyOnFailure && shouldNotify) this.notifyRefreshFailure()
+
+        const blob = await this.fetchWallpaperBlob(image, resolution)
+        if (!isLatest()) return hasRequestedCache()
+        shouldNotify = true
+        if (!blob) throw new Error('Bing wallpaper download failed')
+
+        const cached = await this.cacheWallpaper(image, blob, resolution, generation, checkTime)
+        if (!cached && isLatest()) throw new Error('Bing wallpaper cache was not committed')
+        if (isLatest()) this.failed.value = false
+        return cached || hasRequestedCache()
+      } catch (error) {
+        console.error('[bing-wallpaper] Failed to refresh wallpaper:', error)
+        if (isLatest()) {
+          await this.resetLastCheckTime(checkTime)
+          if (!hasRequestedCache()) {
+            this.failed.value = true
+            this.info.value = {
+              ...createEmptyInfo(),
+              copyright: i18next.t('newtab:notification.bing.message'),
+              title: i18next.t('newtab:notification.bing.title'),
+            }
+          }
+          if (notifyOnFailure && shouldNotify) this.notifyRefreshFailure()
+        }
+        return hasRequestedCache()
       }
-      return hasRequestedCache()
     } finally {
       if (this.refreshGeneration === generation) {
         this.loading.value = false

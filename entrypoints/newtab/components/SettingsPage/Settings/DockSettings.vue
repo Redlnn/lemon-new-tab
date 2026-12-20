@@ -3,7 +3,11 @@ import { useTranslation } from 'i18next-vue'
 
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
-import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import {
+  resolveEffectiveDockShowCustomLinks,
+  useEffectiveSettings,
+  useSettingsStore,
+} from '@/shared/settings'
 
 import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuickLinksLayout'
 
@@ -26,7 +30,8 @@ const quickLinksStore = useQuickLinksStore()
 const { handleGroupingChange } = useQuickLinksGroupingChange()
 const { maxFitCols } = useDockLayout()
 const launchpadRequired = computed(
-  () => !settings.dock.showCustomLinks && !effective.dockTopSites.value,
+  () =>
+    !resolveEffectiveDockShowCustomLinks(settings.dock, false) && !effective.dockTopSites.value,
 )
 function handleDockShowCustomLinksChange(value: boolean) {
   settings.dock.showCustomLinks = value

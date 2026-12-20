@@ -262,17 +262,12 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     max-width: 100%;
   }
 
-  &:not(:disabled):hover,
-  &:not(:disabled):focus-visible,
+  &:hover,
+  &:focus-visible,
   &.active {
     color: var(--el-color-primary);
     background: var(--el-color-primary-light-9);
     border-color: var(--el-color-primary-light-5);
-  }
-
-  &:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
   }
 }
 
