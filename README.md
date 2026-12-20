@@ -13,7 +13,7 @@
 目前扩展已在 [Chrome Web Store](https://chromewebstore.google.com/detail/bhbpmpflnpnkjanfgbjjhldccbckjohb)
 、[Microsoft Edge Add-Ons](https://microsoftedge.microsoft.com/addons/detail/keikkgfgidagjlicckkangkfgnbdjdnh)
 和 [Firefox Browser Add-Ons](https://addons.mozilla.org/firefox/addon/lemon-new-tab/)
-上架
+上架；你也可以直接访问 [网页版](https://online.lemon.redlnn.top) 在线体验。
 
 > 你也可以 Clone 下来手动 Build 一份来使用
 
@@ -167,7 +167,7 @@ pnpm build:web    # 构建静态站点至 .output/web（内置产物边界校验
 pnpm preview:web  # 本地预览网页版构建产物
 ```
 
-> 网页版默认使用相对路径（`./`），可直接部署至 Cloudflare Pages、Vercel、GitHub Pages、EdgeOne Pages 或 Nginx 根路径/子路径；如需固定前缀路径，可通过环境变量 `VITE_BASE=/subpath/ pnpm build:web` 指定。受浏览器网页沙箱限制，书签、最常访问、浏览器历史建议、一言/今日诗词、自动远程 favicon 与 WebDAV 同步仅在扩展版提供。
+> 网页版默认使用相对路径（`./`），可直接部署至 Cloudflare Pages、Vercel、GitHub Pages、EdgeOne Pages 或 Nginx 根路径/子路径；如需固定前缀路径，可通过 `VITE_BASE=/subpath/ pnpm build:web` 指定。如需自行部署 Bing 壁纸元数据反代，可使用仓库内的 [web/bing-proxy-worker.js](web/bing-proxy-worker.js) 部署至 Cloudflare Workers（通过环境变量 `ALLOWED_ORIGINS` 配置允许来源），构建网页版时通过 `VITE_BING_API_URL=https://你的反代域名 pnpm build:web` 指定。受浏览器网页沙箱限制，书签、最常访问、浏览器历史建议、一言/今日诗词、自动远程 favicon 与 WebDAV 同步仅在扩展版提供。
 
 ## 已知问题
 

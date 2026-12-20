@@ -14,6 +14,7 @@ The extension is now available on
 [Chrome Web Store](https://chromewebstore.google.com/detail/bhbpmpflnpnkjanfgbjjhldccbckjohb),
 [Microsoft Edge Add-Ons](https://microsoftedge.microsoft.com/addons/detail/keikkgfgidagjlicckkangkfgnbdjdnh), and
 [Firefox Browser Add-Ons](https://addons.mozilla.org/firefox/addon/lemon-new-tab/).
+You can also try the [Web edition](https://online.lemon.redlnn.top) directly in your browser.
 
 > You can also clone this repo and build it manually.
 
@@ -174,7 +175,7 @@ pnpm build:web    # Build static assets to .output/web (with bundle boundary che
 pnpm preview:web  # Preview the Web production build locally
 ```
 
-> The Web edition uses relative asset paths (`./`) by default and can be deployed directly to Cloudflare Pages, Vercel, GitHub Pages, EdgeOne Pages, or Nginx (root or subpath). To pin a custom base path, build with `VITE_BASE=/subpath/ pnpm build:web`. Due to browser web sandbox restrictions, bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicons, and WebDAV sync remain extension-only.
+> The Web edition uses relative asset paths (`./`) by default and can be deployed directly to Cloudflare Pages, Vercel, GitHub Pages, EdgeOne Pages, or Nginx (root or subpath). To pin a custom base path, build with `VITE_BASE=/subpath/ pnpm build:web`. For self-hosted deployments, you can deploy [web/bing-proxy-worker.js](web/bing-proxy-worker.js) to Cloudflare Workers (setting `ALLOWED_ORIGINS` to your domain) and build with `VITE_BING_API_URL=https://your-proxy.example.com pnpm build:web`. Due to browser web sandbox restrictions, bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicons, and WebDAV sync remain extension-only.
 
 ## Known Issues
 

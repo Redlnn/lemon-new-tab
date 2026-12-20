@@ -1,13 +1,13 @@
 # Lemon New Tab Privacy Policy
 
-> Last updated: 2026-12-19
+> Last updated: 2026-12-21
 
-This Privacy Policy applies to the **Lemon New Tab** browser extension, the developer's official hosted Web version, and the related public source code repository (collectively, the "**Application**"). If a third party modifies, hosts, or deploys an unofficial Web instance based on the open-source code, that operator is independently responsible for its own data practices and such instances are not covered by this Policy.
+This Privacy Policy applies to the **Lemon New Tab** browser extension, the developer's official hosted Web version (`https://online.lemon.redlnn.top`), and the related public source code repository (collectively, the "**Application**"). If a third party modifies, hosts, or deploys an unofficial Web instance based on the open-source code, that operator is independently responsible for its own data practices and such instances are not covered by this Policy.
 
 This Application is designed to run in a **local-first** manner, and the developer **does not operate a dedicated application backend that collects, stores, or analyzes users' personal data**. Default network behavior differs between the browser extension and the Web version:
 
 - **Browser Extension**: some online features are **enabled by default or available by default**, including search suggestions, Bing daily wallpapers, Jinrishici poetry (enabled by default on first run in Chinese UI; disabled by default in non-Chinese UI), and direct favicon requests to target sites. Other online features (such as Hitokoto, custom online wallpapers, experimental WebDAV sync, or remote images manually inserted into notes) require your own action or configuration.
-- **Web Version**: defaults to built-in random animated wallpapers and disables bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicon fetching, WebDAV sync, and legacy browser-sync retirement, while blocking remote image loading and exporting in notes by default. The online feature enabled by default in the Web version is **search suggestions** (fetched via cross-origin JSONP); you can also opt to use **Bing daily wallpapers** (fetched via the third-party metadata API `https://api.bimg.cc/all` and Bing's image CDN) or user-configured **online wallpapers**. In addition, when your browser loads static Web assets, **static site hosting and CDN services** routinely process standard HTTP access logs.
+- **Web Version**: defaults to built-in random animated wallpapers and disables bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicon fetching, WebDAV sync, and legacy browser-sync retirement, while blocking remote image loading and exporting in notes by default. The online feature enabled by default in the Web version is **search suggestions** (fetched via cross-origin JSONP); you can also opt to use **Bing daily wallpapers** (fetched via the stateless Cloudflare Workers metadata proxy `https://bing-proxy.lemon.redlnn.top` and Bing's image CDN) or user-configured **online wallpapers**. In addition, when your browser loads static Web assets, **static site hosting and CDN services** routinely process standard HTTP access logs.
 
 Whether you use the extension or the Web version, the Application does not proactively upload your settings, Quick Links, notes, bookmarks, browsing records, or local media files to developer-operated servers.
 
@@ -154,12 +154,12 @@ Risk and implementation notes:
 - Purpose: fetch daily wallpaper metadata and images (cached locally in IndexedDB);
 - Endpoints used in the code:
   - **Extension**: `https://www.bing.com/HPImageArchive.aspx?...` and the resulting Bing image URLs (`https://www.bing.com/th?...`);
-  - **Web version**: due to browser cross-origin restrictions, wallpaper metadata is requested from the third-party CORS API `https://api.bimg.cc/all` (passing a market code `mkt` derived from your UI/browser language and page parameters), while wallpaper images themselves are fetched directly from `https://www.bing.com/th?...`.
+  - **Web version**: due to browser cross-origin restrictions, wallpaper metadata is requested through a stateless Cloudflare Workers proxy operated for the official Web version (`https://bing-proxy.lemon.redlnn.top`, passing only a language-derived market code `mkt`, storing no personal user data, and edge-caching public metadata for ~30 minutes), while wallpaper images themselves are fetched directly from `https://www.bing.com/th?...`.
 
 Risk notes:
 
-- your browser sends requests directly to Bing for wallpaper image files (and, in the extension, for wallpaper metadata); when you use Bing wallpapers in the Web version, your browser also requests metadata from the third-party `api.bimg.cc` service;
-- those requests may expose your IP address, request time, browser/device characteristics, and language/market parameters; the developer does not operate or control the logging or downstream data handling of `api.bimg.cc` or Bing;
+- your browser sends requests directly to Bing for wallpaper image files (and, in the extension, for wallpaper metadata); when you use Bing wallpapers in the Web version, your browser also sends metadata requests to the Cloudflare Workers proxy (`bing-proxy.lemon.redlnn.top`);
+- those requests may expose your IP address, request time, browser/device characteristics, and language/market parameters; while the proxy itself does not persist personal user data, Cloudflare edge infrastructure and Bing may still process routine HTTP metadata, caches, and logs under their own rules, which the developer cannot control at the infrastructure level;
 - depending on region, Bing or related CDN routing, edge nodes, redirect behavior, and processing location may differ and may involve processing inside or outside mainland China.
 
 ### 6.5 Direct Target-Site Favicon Lookups (extension only)
@@ -208,7 +208,7 @@ Processing necessary for core local functionality—such as saving settings and 
 
 For online features that cause your browser to send requests to third parties or external websites—including the extension's default or available-by-default search suggestions, Bing daily wallpapers, Chinese-UI Jinrishici content, and direct target-site favicon lookups, as well as the Web version's default JSONP search suggestions—the Application treats those requests as based on your **consent**. You may withdraw that consent by disabling the relevant feature, switching to a non-network alternative (such as local/animated/solid wallpapers or turning off search engine suggestions), blocking the relevant domains, clearing related cache or site data, uninstalling the extension, or ceasing use of the Web version.
 
-Requests triggered when you opt into Bing daily wallpapers in the Web version (including fetching metadata from `api.bimg.cc` and images from Bing), as well as online wallpaper URLs, media URLs, external image links in notes, or other custom online resources that you configure, are also treated as based on your affirmative choice and consent.
+Requests triggered when you opt into Bing daily wallpapers in the Web version (including fetching metadata from `bing-proxy.lemon.redlnn.top` and images from Bing), as well as online wallpaper URLs, media URLs, external image links in notes, or other custom online resources that you configure, are also treated as based on your affirmative choice and consent.
 
 Experimental WebDAV synchronization in the extension, local credential storage, and uploading selected content are likewise based on your affirmative choice and consent. You can stop future processing by turning sync off and clearing the local connection. To remove data already held by the provider, use the extension's remote data cleanup/deletion controls or the provider's own tools.
 
@@ -243,7 +243,7 @@ WebDAV history keeps at most 10 normal versions and cleans up non-current, non-p
 
 ### 9.4 Third-party, target-site, and static hosting / CDN logs
 
-For Jinrishici, Hitokoto, Bing, `api.bimg.cc`, Google, Baidu, static site hosting and CDN services, and any target sites or custom online resources you use, retention periods for logs, caches, and access records are determined by those providers. The developer usually does not know the exact retention period and cannot delete those records on their behalf.
+For Jinrishici, Hitokoto, Bing, Cloudflare Workers / static site hosting and CDN services, Google, Baidu, and any target sites or custom online resources you use, retention periods for logs, caches, and access records are determined by those providers. The developer usually does not know the exact retention period and cannot delete those records on their behalf.
 
 ## 10. Cookies and Similar Technologies
 
@@ -268,7 +268,7 @@ The following scenarios may therefore involve cross-border transfer risks:
 
 - accessing the official Web version via globally distributed static site hosting and CDN nodes;
 - using Google search suggestions;
-- using Bing global services or related CDNs / edge nodes (search suggestions, Bing wallpapers, and the third-party metadata API `api.bimg.cc` used for Bing wallpapers in the Web version);
+- using Bing global services or related CDNs / edge nodes (search suggestions, Bing wallpapers, and the Cloudflare Workers metadata proxy `bing-proxy.lemon.redlnn.top` used for Bing wallpapers in the Web version);
 - direct target-site favicon lookups (extension) or user-configured online wallpapers, media, or API endpoints hosted abroad;
 - using a WebDAV provider located abroad or relying on cross-border infrastructure (extension);
 - browser vendors processing account sync data left by older versions (extension).
