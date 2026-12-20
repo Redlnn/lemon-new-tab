@@ -271,7 +271,10 @@ function toggleMinimalMode() {
         @open-bookmark-sidebar="dialogs.open('bookmark')"
       />
       <refresh-bg-btn
-        v-if="effective.bgType.value === BgType.Online || effective.bgType.value === BgType.Local"
+        v-if="
+          settings.background.bgType === BgType.Online ||
+          settings.background.bgType === BgType.Local
+        "
         v-show="!minimalMode"
         @refresh-background="BackgroundRef?.refreshBackground"
       >
@@ -279,7 +282,9 @@ function toggleMinimalMode() {
       <download-bg-btn
         v-if="
           settings.background.showDownloadBtn &&
-          ([BgType.Bing, BgType.Online, BgType.Local] as BgType[]).includes(effective.bgType.value)
+          ([BgType.Bing, BgType.Online, BgType.Local] as BgType[]).includes(
+            settings.background.bgType,
+          )
         "
         v-show="!minimalMode"
       >

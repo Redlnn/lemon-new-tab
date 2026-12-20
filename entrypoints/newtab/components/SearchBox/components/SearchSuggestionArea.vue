@@ -111,7 +111,7 @@ const suggestionAreaPerfClass = computed(() => [
     'search-suggestion-area--upward': settings.layout.mainPosition.type.startsWith('bottom-'),
     'search-suggestion-area--shadow': settings.search.style.shadow,
     'search-suggestion-area--dark':
-      effective.bgType.value === BgType.None && displayedSuggestions.value.length > 0,
+      settings.background.bgType === BgType.None && displayedSuggestions.value.length > 0,
   },
   surfaceClass.value,
 ])

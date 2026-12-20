@@ -8,7 +8,7 @@ import {
   downloadRetiredCloudSnapshot,
   getRetiredCloudSnapshot,
   hasRetiredCloudData,
-} from '@/shared/settings'
+} from '@/shared/settings/retiredCloudSync'
 
 const { t } = useTranslation('settings')
 const loading = ref(false)

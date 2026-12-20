@@ -4,7 +4,7 @@ import Globe from '~icons/fluent/globe-20-regular'
 
 import { createRandomId } from '@/shared/id'
 import { fetchFaviconWithCache, getBuiltinFavicon } from '@/shared/media'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -223,7 +223,7 @@ async function saveLink() {
   showDialog.value = false
   emit('saved')
 
-  if (!__LEMON_IS_WEB__ && !quickLink.favicon && platformCapabilities.remoteFavicons) {
+  if (CAP_REMOTE_FAVICONS && !quickLink.favicon) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: quickLink.url,
@@ -285,7 +285,7 @@ function handleDialogClosed() {
             {
               value: 'auto',
               label: t(
-                platformCapabilities.remoteFavicons
+                CAP_REMOTE_FAVICONS
                   ? 'quickLinks.autoShort'
                   : 'quickLinks.defaultShort',
               ),
@@ -300,7 +300,7 @@ function handleDialogClosed() {
             <div>
               <strong>{{
                 t(
-                  platformCapabilities.remoteFavicons
+                  CAP_REMOTE_FAVICONS
                     ? 'quickLinks.autoIcon'
                     : 'quickLinks.defaultIcon',
                 )
@@ -308,7 +308,7 @@ function handleDialogClosed() {
               <div class="link-icon-hint">
                 {{
                   t(
-                    platformCapabilities.remoteFavicons
+                    CAP_REMOTE_FAVICONS
                       ? 'quickLinks.autoHint'
                       : 'quickLinks.defaultHint',
                   )
@@ -343,7 +343,7 @@ function handleDialogClosed() {
             :model-value="data.favicon"
             :hint="
               t(
-                platformCapabilities.remoteFavicons
+                CAP_REMOTE_FAVICONS
                   ? 'quickLinks.addDialog.uploadFaviconAlert'
                   : 'quickLinks.addDialog.uploadFaviconAlertWeb',
               )
@@ -359,7 +359,7 @@ function handleDialogClosed() {
       </el-form-item>
     </el-form>
     <el-alert
-      v-if="platformCapabilities.remoteFavicons"
+      v-if="CAP_REMOTE_FAVICONS"
       show-icon
       :closable="false"
       :title="t('quickLinks.addDialog.extensionIconTip')"

@@ -5,7 +5,6 @@ import i18next from 'i18next'
 import { createRandomId } from '@/shared/id'
 import { isImageFile } from '@/shared/media'
 import enhancedFetch from '@/shared/network/fetch'
-import { platformCapabilities } from '@/shared/platform/capabilities'
 import { type BingWallpaperResolution, useSettingsStore } from '@/shared/settings'
 import { idbDelete, idbSet } from '@/shared/storage/idb'
 
@@ -239,7 +238,6 @@ class BingWallpaperURLGetter {
   }
 
   public async init(options?: { retryIfEmpty?: boolean }) {
-    if (!platformCapabilities.bingWallpaper) return
     if (this.initialized) {
       if (!useWallpaperUrlStore().bingUrl && !this.loading.value) {
         void this.refresh(Boolean(options?.retryIfEmpty))
@@ -473,7 +471,6 @@ class BingWallpaperURLGetter {
   }
 
   private async runRefresh(force: boolean, notifyOnFailure: boolean) {
-    if (!platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const { resolution } = settings.background.bing
     const hasRequestedCache = () =>
@@ -583,7 +580,6 @@ class BingWallpaperURLGetter {
   }
 
   public async setResolution(resolution: BingWallpaperResolution) {
-    if (!platformCapabilities.bingWallpaper) return false
     const settings = useSettingsStore()
     const previousResolution = settings.background.bing.resolution
 

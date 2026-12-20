@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { BgType } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { jsonEquals } from '@/shared/json'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { IS_WEB } from '@/shared/platform/capabilities'
 import { createDraftWriter, withSyncWriteLock } from '@/shared/storage/syncWrite'
 
 import type { CURRENT_CONFIG_SCHEMA } from './current'
@@ -41,7 +41,7 @@ export const useSettingsStore = defineStore('option', () => {
       const current = normalizeCurrentSettings(stored)
       const firstRun = !hasSettings
       if (firstRun && !isChinese.value) current.yiyan.enabled = false
-      if (firstRun && platformCapabilities.platform === 'web') {
+      if (firstRun && IS_WEB) {
         current.background.bgType = BgType.Meadow
         current.background.dynamic.random = true
       }

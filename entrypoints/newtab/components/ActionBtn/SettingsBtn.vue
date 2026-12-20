@@ -9,7 +9,7 @@ import SearchRound from '~icons/ic/round-search'
 import SettingsRound from '~icons/ic/round-settings'
 import WallpaperRound from '~icons/ic/round-wallpaper'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { IS_WEB } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -40,7 +40,7 @@ function clickCurrentTarget(event: KeyboardEvent) {
 
 function sponsorMessage() {
   ElMessageBox.alert(
-    t(platformCapabilities.platform === 'web' ? 'sponsorWeb' : 'sponsor'),
+    t(IS_WEB ? 'sponsorWeb' : 'sponsor'),
     t('newtab:menu.sponsor'),
     {
       closeOnPressEscape: true,
@@ -103,7 +103,7 @@ function sponsorMessage() {
         </el-dropdown-item>
         <el-dropdown-item :icon="InfoRound" divided @click="dialogs.open('about')">
           <span>{{
-            t(platformCapabilities.platform === 'web' ? 'menu.aboutWeb' : 'menu.about')
+            t(IS_WEB ? 'menu.aboutWeb' : 'menu.about')
           }}</span>
         </el-dropdown-item>
       </el-dropdown-menu>

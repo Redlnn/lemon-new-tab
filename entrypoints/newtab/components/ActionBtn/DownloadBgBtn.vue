@@ -6,7 +6,7 @@ import { useTranslation } from 'i18next-vue'
 
 import { downloadBlob } from '@/shared/download'
 import { BgType } from '@/shared/enums'
-import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import { useSettingsStore } from '@/shared/settings'
 
 import {
   bingWallpaperURLGetter,
@@ -38,7 +38,6 @@ function onEnd(e: TransitionEvent) {
 }
 
 const settings = useSettingsStore()
-const effective = useEffectiveSettings()
 
 const extMap: Record<string, string> = {
   'image/png': 'png',
@@ -85,7 +84,7 @@ function downloadBing() {
 }
 
 async function download() {
-  const bgType = effective.bgType.value
+  const bgType = settings.background.bgType
   if (bgType === BgType.Online) {
     await downloadOnline()
   } else if (bgType === BgType.Local) {

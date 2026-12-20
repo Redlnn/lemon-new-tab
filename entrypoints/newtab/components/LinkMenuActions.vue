@@ -6,7 +6,7 @@ import OpenInNewRound from '~icons/ic/round-open-in-new'
 
 import { openUrlInNewWindow } from '@platform/runtime'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_OPEN_IN_INCOGNITO, CAP_OPEN_IN_NEW_WINDOW } from '@/shared/platform/capabilities'
 import { isSafeUrl } from '@/shared/url'
 
 import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
@@ -16,8 +16,8 @@ const emit = defineEmits<{ openTab: [url: string] }>()
 const { t } = useTranslation()
 
 function openWindow(incognito: boolean) {
-  if (incognito && !platformCapabilities.openInIncognito) return
-  if (!incognito && !platformCapabilities.openInNewWindow) return
+  if (incognito && !CAP_OPEN_IN_INCOGNITO) return
+  if (!incognito && !CAP_OPEN_IN_NEW_WINDOW) return
   const url = props.url
   if (!url || !isSafeUrl(url)) return
   if (incognito) {
@@ -36,14 +36,14 @@ function copyLink() {
     <span>{{ t('settings:common.openInNewTab') }}</span>
   </el-dropdown-item>
   <el-dropdown-item
-    v-if="platformCapabilities.openInNewWindow"
+    v-if="CAP_OPEN_IN_NEW_WINDOW"
     :icon="OpenInNewRound"
     @click="openWindow(false)"
   >
     <span>{{ t('settings:common.openInNewWindow') }}</span>
   </el-dropdown-item>
   <el-dropdown-item
-    v-if="platformCapabilities.openInIncognito"
+    v-if="CAP_OPEN_IN_INCOGNITO"
     :icon="Incognito16Regular"
     @click="openWindow(true)"
   >

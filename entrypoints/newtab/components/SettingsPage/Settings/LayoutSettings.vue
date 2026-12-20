@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_YIYAN } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 import type { ActionBtnPosition, MainPositionType } from '@/shared/settings/types'
 
@@ -170,7 +170,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
         :label="`${t('layout.actionBtn.borderRadius')} (%)`"
       />
       <SettingsNumberSlider
-        v-if="platformCapabilities.yiyan"
+        v-if="CAP_YIYAN"
         v-model="settings.yiyan.borderRadius"
         :max="40"
         :label="`${t('yiyan.borderRadius')} (px)`"

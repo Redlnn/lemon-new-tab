@@ -1,15 +1,15 @@
 import { ElButton } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_RETIRED_CLOUD_SYNC } from '@/shared/platform/capabilities'
+import { useSettingsStore } from '@/shared/settings'
 import {
   clearRetiredCloudStorage,
   clearRetiredLocalSyncMeta,
   downloadRetiredCloudSnapshot,
   getRetiredCloudSnapshot,
   hasRetiredCloudData,
-  useSettingsStore,
-} from '@/shared/settings'
+} from '@/shared/settings/retiredCloudSync'
 
 import { retiredCloudSyncNoticeShownStorage } from '@newtab/shared/storages/notificationStorage'
 
@@ -20,7 +20,7 @@ export function useRetiredCloudSync() {
   const dialogLoaded = ref(false)
   const dialogVisible = ref(false)
 
-  if (__LEMON_IS_WEB__ || !platformCapabilities.retiredCloudSync) {
+  if (!CAP_RETIRED_CLOUD_SYNC) {
     return {
       closeDialog: () => {
         dialogVisible.value = false

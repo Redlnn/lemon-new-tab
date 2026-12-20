@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useQuickLinksGroupingChange } from '../composables/useQuickLinksGroupingChange'
@@ -35,7 +35,7 @@ const { handleGroupingChange } = useQuickLinksGroupingChange()
         />
       </div>
       <div
-        v-if="settings.quickLinks.folderView && platformCapabilities.topSites"
+        v-if="settings.quickLinks.folderView && CAP_TOP_SITES"
         class="settings__item settings__item--horizontal"
       >
         <span>{{ t('quickLinks.topSitesFolder') }}</span>

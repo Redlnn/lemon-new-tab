@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 
 import { createRandomId } from '@/shared/id'
 import { fetchFaviconWithCache } from '@/shared/media'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 
 import FaviconUploader from '@newtab/components/FaviconUploader.vue'
 import '@newtab/components/linkEditorDialog.scss'
@@ -103,7 +103,7 @@ async function submit() {
   showDialog.value = false
   resetFields()
 
-  if (!__LEMON_IS_WEB__ && !engine.icon && platformCapabilities.remoteFavicons) {
+  if (CAP_REMOTE_FAVICONS && !engine.icon) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: engine.url,

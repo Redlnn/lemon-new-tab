@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_BOOKMARKS, CAP_REMOTE_FAVICONS, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
 import {
   resolveEffectiveDockShowCustomLinks,
@@ -40,16 +40,12 @@ function handleDockShowCustomLinksChange(value: boolean) {
   }
 }
 function handleLaunchpadRightClickChange(value: string | number | boolean) {
-  if (Boolean(value) && !platformCapabilities.bookmarks && settings.bookmark.rightClickToOpen) {
+  if (Boolean(value) && !CAP_BOOKMARKS && settings.bookmark.rightClickToOpen) {
     settings.bookmark.rightClickToOpen = false
   }
 }
 const launchpadRequiredTip = computed(() =>
-  t(
-    platformCapabilities.topSites
-      ? 'dock.launchpad.requiredTip'
-      : 'dock.launchpad.requiredTipWeb',
-  ),
+  t(CAP_TOP_SITES ? 'dock.launchpad.requiredTip' : 'dock.launchpad.requiredTipWeb'),
 )
 function explainLaunchpadRequired() {
   void ElMessageBox.alert(launchpadRequiredTip.value, t('dock.launchpad.title'), {
@@ -77,7 +73,7 @@ const dockGroupId = computed({
   <div class="settings-page-grid">
     <SettingsSection section="general" grid mobile-open>
       <el-alert
-        v-if="platformCapabilities.remoteFavicons"
+        v-if="CAP_REMOTE_FAVICONS"
         :title="t('quickLinks.iconCacheTip')"
         type="info"
         show-icon
@@ -102,7 +98,7 @@ const dockGroupId = computed({
           @update:model-value="handleDockShowCustomLinksChange"
         />
         <SettingsSwitch
-          v-if="platformCapabilities.topSites"
+          v-if="CAP_TOP_SITES"
           v-model="settings.dock.topSites"
           :label="t('quickLinks.topSites')"
         />
@@ -227,7 +223,7 @@ const dockGroupId = computed({
       <QuickLinksGroupingSettings />
       <template v-if="settings.dock.launchpad.enabled">
         <SettingsSwitch
-          v-if="platformCapabilities.topSites"
+          v-if="CAP_TOP_SITES"
           v-model="settings.dock.launchpad.topSites"
           :label="t('quickLinks.topSites')"
         />
@@ -252,7 +248,7 @@ const dockGroupId = computed({
       </template>
     </SettingsSection>
 
-    <SettingsSection v-if="settings.dock.enabled && platformCapabilities.topSites" section="data">
+    <SettingsSection v-if="settings.dock.enabled && CAP_TOP_SITES" section="data">
       <RestoreTopSitesSetting />
     </SettingsSection>
   </div>

@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import RestoreRound from '~icons/ic/round-restore'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
 import SyncAvailabilityIcon from './SyncAvailabilityIcon.vue'
@@ -11,14 +11,14 @@ defineProps<{ showSync?: boolean }>()
 const { t } = useTranslation('settings')
 
 async function restoreDefaultTopSites() {
-  if (!platformCapabilities.topSites) return
+  if (!CAP_TOP_SITES) return
   await blockedTopSitesStorage.setValue([])
   location.reload()
 }
 </script>
 
 <template>
-  <div v-if="platformCapabilities.topSites" class="settings__item settings__item--horizontal">
+  <div v-if="CAP_TOP_SITES" class="settings__item settings__item--horizontal">
     <div class="settings__label">
       {{ t('quickLinks.restoreDefault') }}
       <SyncAvailabilityIcon v-if="showSync" catalog-key="blockedTopSites" />

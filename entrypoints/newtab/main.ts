@@ -8,7 +8,7 @@ import { version } from '@/package.json'
 import { BgType, isDynamicBgType } from '@/shared/enums'
 import { i18n } from '@/shared/i18n'
 import { hydrateFaviconCache, setFaviconCacheEnabled } from '@/shared/media'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_BOOKMARKS, CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 import { applyStoredMonetColors, getMonetColors } from '@/shared/theme'
 
@@ -69,9 +69,8 @@ export const main = async (hasSettings: boolean) => {
   const settings = useSettingsStore()
 
   // 缓存预热不阻塞应用外壳；图标消费者会复用同一个预热任务。
-  if (!__LEMON_IS_WEB__) {
-    const effectiveFaviconCache = () =>
-      platformCapabilities.remoteFavicons && settings.faviconCacheEnabled
+  if (CAP_REMOTE_FAVICONS) {
+    const effectiveFaviconCache = () => settings.faviconCacheEnabled
     void hydrateFaviconCache(effectiveFaviconCache())
     watch(effectiveFaviconCache, setFaviconCacheEnabled, { immediate: true })
   }
@@ -111,7 +110,7 @@ export const main = async (hasSettings: boolean) => {
       .catch((error) => {
         console.error('[newtab] Failed to preload local wallpaper library:', error)
       })
-  } else if (platformCapabilities.bingWallpaper && activeBgType === BgType.Bing) {
+  } else if (activeBgType === BgType.Bing) {
     void bingWallpaperURLGetter.init().catch((error) => {
       console.error('[newtab] Failed to preload Bing wallpaper:', error)
     })
@@ -123,7 +122,7 @@ export const main = async (hasSettings: boolean) => {
   app.mount('body')
 
   // 在应用挂载后预热，避免把书签读取放到首屏关键路径。
-  if (!__LEMON_IS_WEB__ && platformCapabilities.bookmarks) {
+  if (CAP_BOOKMARKS) {
     void warmBookmarkCache()
   }
 

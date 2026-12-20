@@ -2,7 +2,7 @@ import { ref, watch } from 'vue'
 
 import { hasAllHostPermission, hasHostPermission } from '@platform/features'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_PERMISSIONS } from '@/shared/platform/capabilities'
 
 export const PermissionResult = {
   GrantedAll: 'granted-all',
@@ -26,7 +26,7 @@ const currentOnlyAll = ref(false)
 const currentContext = ref<PermissionContext>(PermissionContext.OnlineWallpaper)
 let permissionResolve: ((value: PermissionResult) => void) | null = null
 
-if (!__LEMON_IS_WEB__) {
+if (CAP_PERMISSIONS) {
   watch(
     permissionDialogVisible,
     (visible) => {
@@ -52,7 +52,7 @@ export function usePermission() {
     onlyAll: boolean = false,
     context: PermissionContext = PermissionContext.OnlineWallpaper,
   ): Promise<PermissionResult> => {
-    if (!platformCapabilities.permissions) {
+    if (!CAP_PERMISSIONS) {
       return PermissionResult.DeniedByBrowser
     }
     if (await hasAllHostPermission()) {

@@ -13,7 +13,7 @@ import { useTranslation } from 'i18next-vue'
 import Search from '~icons/fa7-solid/magnifying-glass'
 
 import { BgType } from '@/shared/enums'
-import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import { useSettingsStore } from '@/shared/settings'
 
 import { useCompositionInput } from '@newtab/composables/useCompositionInput'
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -53,7 +53,6 @@ const { isComposing, handleCompositionStart, handleCompositionEnd } = useComposi
 
 const focusStore = useFocusState()
 const settings = useSettingsStore()
-const effective = useEffectiveSettings()
 const customSearchEngineStore = useCustomSearchEngineStore()
 const isWindowFocused = useWindowFocus()
 const activeElement = useActiveElement()
@@ -73,7 +72,7 @@ const surfaceClass = perf('search-box__form', { withoutPrefix: true })
 const formPerfClass = computed(() => [
   {
     'search-box__form--shadow': settings.search.style.shadow,
-    'search-box__form--dark': effective.bgType.value === BgType.None,
+    'search-box__form--dark': settings.background.bgType === BgType.None,
     'search-box__form--expand': settings.search.expandAlways,
     'search-box__form--always-icon': settings.search.showIconAlways,
     border: settings.search.style.border,

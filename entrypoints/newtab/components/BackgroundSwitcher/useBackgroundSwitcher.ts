@@ -2,7 +2,7 @@ import i18next from 'i18next'
 
 import { BgType } from '@/shared/enums'
 import { MANIFEST_VERSION } from '@/shared/env'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_PERMISSIONS } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import {
@@ -32,7 +32,7 @@ export default function useBackgroundSwitcher() {
       return
     }
 
-    if (!platformCapabilities.permissions || MANIFEST_VERSION === 2) {
+    if (!CAP_PERMISSIONS || MANIFEST_VERSION === 2) {
       settings.background.online.cache.enabled = true
       return
     }
@@ -77,7 +77,7 @@ export default function useBackgroundSwitcher() {
   }
 
   const changeOnlineBg = async () => {
-    if (!platformCapabilities.onlineWallpaper || isShowingPermissionDialog) return
+    if (isShowingPermissionDialog) return
     const _url = tempOnlineUrl.value.trim()
     if (!_url) {
       settings.background.bgType = BgType.None
@@ -118,7 +118,7 @@ export default function useBackgroundSwitcher() {
 
       // 网页版无扩展主机权限模型；MV2 Firefox 非莫奈场景无需申请权限；MV3 及莫奈取色需检查扩展权限。
       if (
-        !platformCapabilities.permissions ||
+        !CAP_PERMISSIONS ||
         (MANIFEST_VERSION === 2 && !settings.theme.monetColor) ||
         (await handlePermissions(_url, hostname))
       ) {

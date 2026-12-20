@@ -4,12 +4,12 @@ import {
   subscribePermissionChanges,
 } from '@platform/features'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_BROWSER_HISTORY, CAP_PERMISSIONS } from '@/shared/platform/capabilities'
 
 /** 授权是设备状态，不能由同步设置或查询过程隐式申请。 */
 export function useBrowserHistoryPermission() {
   const granted = ref(false)
-  if (!platformCapabilities.browserHistory || !platformCapabilities.permissions) {
+  if (!CAP_BROWSER_HISTORY || !CAP_PERMISSIONS) {
     return {
       granted,
       request: async () => false,

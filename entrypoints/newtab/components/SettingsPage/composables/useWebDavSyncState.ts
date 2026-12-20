@@ -1,6 +1,6 @@
 import { getLocalWebDavSyncState, watchLocalWebDavSyncState } from '@platform/sync'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_WEBDAV_SYNC } from '@/shared/platform/capabilities'
 import { DEFAULT_SYNC_SCOPE } from '@/shared/webdavSync/domains'
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
@@ -22,7 +22,7 @@ export function setWebDavSyncState(value: LocalSyncStateV1) {
 }
 
 export function useWebDavSyncState() {
-  if (!initialized && platformCapabilities.webdavSync) {
+  if (!initialized && CAP_WEBDAV_SYNC) {
     initialized = true
     void getLocalWebDavSyncState().then(setWebDavSyncState)
     watchLocalWebDavSyncState(setWebDavSyncState)

@@ -2,10 +2,10 @@ import i18next from 'i18next'
 
 import { openUrlInIncognito } from '@platform/runtime'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_OPEN_IN_INCOGNITO } from '@/shared/platform/capabilities'
 
 export async function openUrlInIncognitoWindow(url: string): Promise<void> {
-  if (__LEMON_IS_WEB__ || !platformCapabilities.openInIncognito) return
+  if (!CAP_OPEN_IN_INCOGNITO) return
   const result = await openUrlInIncognito(url)
   if (result === 'permission-denied') {
     await ElMessageBox.alert(

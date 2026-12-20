@@ -16,7 +16,13 @@ import { downloadBlob } from '@/shared/download'
 import { BgType } from '@/shared/enums'
 import { clearFaviconCache } from '@/shared/media'
 import { NoteSaveError } from '@/shared/notes'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import {
+  CAP_PERMISSIONS,
+  CAP_REMOTE_FAVICONS,
+  CAP_RETIRED_CLOUD_SYNC,
+  CAP_WEBDAV_SYNC,
+  IS_WEB,
+} from '@/shared/platform/capabilities'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { clearExtensionData, reloadNewtabTabs } from '@/shared/settings/legacySettingsRecovery'
 import { idbClearMany } from '@/shared/storage/idb'
@@ -42,14 +48,14 @@ import SettingsSection from './SettingsSection.vue'
 const { t, i18next } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const isWeb = platformCapabilities.platform === 'web'
+const isWeb = IS_WEB
 const { checkAndRequestPermission } = usePermission()
 const faviconPermissionPending = ref(false)
 
 async function refreshFaviconPermission() {
   faviconPermissionPending.value =
-    platformCapabilities.remoteFavicons &&
-    platformCapabilities.permissions &&
+    CAP_REMOTE_FAVICONS &&
+    CAP_PERMISSIONS &&
     settings.faviconCacheEnabled &&
     !(await hasAllHostPermission())
 }
@@ -57,7 +63,7 @@ async function refreshFaviconPermission() {
 watch(() => settings.faviconCacheEnabled, refreshFaviconPermission, { immediate: true })
 
 const beforeFaviconCacheChange = async (): Promise<boolean> => {
-  if (!platformCapabilities.remoteFavicons) return false
+  if (!CAP_REMOTE_FAVICONS) return false
   // 正在关闭 → 直接允许（不撤销 *://*/* 权限）
   if (settings.faviconCacheEnabled) return true
 
@@ -96,7 +102,7 @@ async function confirmAndRun(
 async function confirmClearExtensionData() {
   const includeSync = ref(false)
   const deleteDirectory = ref(false)
-  const syncState = platformCapabilities.webdavSync
+  const syncState = CAP_WEBDAV_SYNC
     ? await getPlatformSyncState().catch(() => null)
     : null
   const resetMode = ref<'delete' | 'keep'>('keep')
@@ -109,7 +115,7 @@ async function confirmClearExtensionData() {
             { style: 'margin: 0 0 12px' },
             t(isWeb ? 'other.purge.confirm.data.webMessage' : 'other.purge.confirm.data.message'),
           ),
-          ...(platformCapabilities.retiredCloudSync
+          ...(CAP_RETIRED_CLOUD_SYNC
             ? [
                 h(
                   ElCheckbox,
@@ -205,7 +211,7 @@ async function confirmClearWallpaperData() {
 }
 
 async function confirmClearIconCache() {
-  if (!platformCapabilities.remoteFavicons) return
+  if (!CAP_REMOTE_FAVICONS) return
   await confirmAndRun(
     t('other.purge.confirm.icon.message'),
     t('other.purge.confirm.icon.title'),
@@ -282,7 +288,7 @@ async function clearExtensionDataAndReload(
   await runClearAndReload(
     t(isWeb ? 'other.purge.confirm.data.webPurging' : 'other.purge.confirm.data.purging'),
     async () => {
-    const state = platformCapabilities.webdavSync
+    const state = CAP_WEBDAV_SYNC
       ? await getPlatformSyncState().catch(() => null)
       : null
     if (state?.configured) {
@@ -297,7 +303,7 @@ async function clearExtensionDataAndReload(
 }
 
 async function clearIconCache() {
-  if (__LEMON_IS_WEB__) return
+  if (!CAP_REMOTE_FAVICONS) return
   await runClearAndReload(t('other.purge.confirm.icon.purging'), clearFaviconCache)
 }
 
@@ -404,7 +410,7 @@ async function handleFileChange(event: Event) {
   try {
     const prepared = await prepareBrowserImport(file)
     loading.close()
-    const state = platformCapabilities.webdavSync ? await getPlatformSyncState() : null
+    const state = CAP_WEBDAV_SYNC ? await getPlatformSyncState() : null
     const mode = await chooseImportMode(Boolean(state?.configured))
     if (!mode) return
 
@@ -533,7 +539,7 @@ function changeLanguage(lang: string) {
         </span>
       </div>
       <div
-        v-if="platformCapabilities.remoteFavicons"
+        v-if="CAP_REMOTE_FAVICONS"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">
@@ -554,10 +560,7 @@ function changeLanguage(lang: string) {
     </SettingsSection>
 
     <SettingsSection section="danger" grid>
-      <div
-        v-if="platformCapabilities.remoteFavicons"
-        class="settings__item settings__item--horizontal"
-      >
+      <div v-if="CAP_REMOTE_FAVICONS" class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
         <el-button
           type="danger"
@@ -569,7 +572,7 @@ function changeLanguage(lang: string) {
       </div>
       <div
         class="settings__item settings__item--horizontal"
-        :class="{ 'settings-control-wide': !platformCapabilities.remoteFavicons }"
+        :class="{ 'settings-control-wide': !CAP_REMOTE_FAVICONS }"
       >
         <div class="settings__label">{{ t('other.purge.wallpaper') }}</div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearWallpaperData">

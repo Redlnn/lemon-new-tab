@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import { createBrowserBookmark } from '@platform/features'
 
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_BOOKMARKS } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { isSafeUrl } from '@/shared/url'
 
@@ -62,8 +62,7 @@ export function useQuickLinkContextMenu(options: {
   }
 
   const ctxCreateBookmark = async (): Promise<void> => {
-    if (!platformCapabilities.bookmarks || !ctxItem.value || resolveBuiltInAppId(ctxItem.value))
-      return
+    if (!CAP_BOOKMARKS || !ctxItem.value || resolveBuiltInAppId(ctxItem.value)) return
     const { url, title } = ctxItem.value
     if (!isSafeUrl(url)) return
     const result = await createBrowserBookmark(title, url)

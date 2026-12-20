@@ -5,8 +5,8 @@ import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import { hasHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType } from '@/shared/enums'
-import { platformCapabilities } from '@/shared/platform/capabilities'
-import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import { CAP_PERMISSIONS } from '@/shared/platform/capabilities'
+import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import {
@@ -25,7 +25,6 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const effective = useEffectiveSettings()
 
 const predefineMaskColor = ['#f2f3f5', '#000']
 
@@ -52,9 +51,8 @@ const localWallpaper = computed(() => {
 async function refreshBackgroundAvailability() {
   await library.init()
   if (
-    !platformCapabilities.onlineWallpaper ||
-    !platformCapabilities.permissions ||
-    effective.bgType.value !== BgType.Online ||
+    !CAP_PERMISSIONS ||
+    settings.background.bgType !== BgType.Online ||
     !settings.background.online.url
   ) {
     onlinePermissionPending.value = false
@@ -69,21 +67,20 @@ async function refreshBackgroundAvailability() {
 }
 
 watch(
-  () => [effective.bgType.value, settings.background.online.url],
+  () => [settings.background.bgType, settings.background.online.url],
   refreshBackgroundAvailability,
   { immediate: true },
 )
 
 const beforeCacheChange = async () => {
-  if (!platformCapabilities.onlineWallpaper) return false
   // 已经开了就是想要关，所以允许关
   if (settings.background.online.cache.enabled) return true
   // 不是在线壁纸不允许开
-  if (effective.bgType.value !== BgType.Online) return false
+  if (settings.background.bgType !== BgType.Online) return false
   // 没有在线壁纸url不给开
   if (!settings.background.online.url) return false
 
-  if (!platformCapabilities.permissions) {
+  if (!CAP_PERMISSIONS) {
     ElMessage.success(t('settings:background.cache.nextStartup'))
     return true
   }
@@ -104,13 +101,13 @@ const beforeCacheChange = async () => {
         <div class="settings__label">
           {{ t('background.change') }}
           <SyncAvailabilityIcon
-            v-if="effective.bgType.value === BgType.Local"
+            v-if="settings.background.bgType === BgType.Local"
             catalog-key="wallpaper.light"
             wallpaper-variant="light"
             :wallpaper="localWallpaper"
           />
           <SyncAvailabilityIcon
-            v-else-if="effective.bgType.value === BgType.Online"
+            v-else-if="settings.background.bgType === BgType.Online"
             catalog-key="onlineWallpaperUrl"
           />
           <SyncAvailabilityIcon
@@ -146,14 +143,14 @@ const beforeCacheChange = async () => {
       />
       <SettingsSwitch
         v-model="settings.background.fastAnimation"
-        :disabled="isDynamicBgType(effective.bgType.value)"
+        :disabled="isDynamicBgType(settings.background.bgType)"
         :disabled-tip="t('background.dynamicUnsupportedTip')"
         :label="t('background.fasterBgAnim')"
       />
       <SettingsSwitch
         :class="{ 'settings__item--with-note': isOnlyTouchDevice }"
         v-model="settings.background.parallax"
-        :disabled="isOnlyTouchDevice || isDynamicBgType(effective.bgType.value)"
+        :disabled="isOnlyTouchDevice || isDynamicBgType(settings.background.bgType)"
         :disabled-tip="!isOnlyTouchDevice ? t('background.dynamicUnsupportedTip') : undefined"
         :label="t('background.parallax')"
         :note="isOnlyTouchDevice ? t('common.touchDeviceDisabledNote') : undefined"
@@ -162,14 +159,14 @@ const beforeCacheChange = async () => {
 
     <SettingsSection section="appearance" grid>
       <div
-        v-if="effective.bgType.value !== BgType.None"
+        v-if="settings.background.bgType !== BgType.None"
         class="settings__item settings__item--vertical"
       >
         <div class="settings__label">{{ t('background.blur') }}</div>
         <el-slider
           v-model="settings.background.blur"
           :show-tooltip="false"
-          :disabled="isDynamicBgType(effective.bgType.value)"
+          :disabled="isDynamicBgType(settings.background.bgType)"
         />
       </div>
       <SettingsSwitch v-model="settings.background.vignette" :label="t('background.vignette')" />
@@ -213,7 +210,7 @@ const beforeCacheChange = async () => {
       </div>
     </SettingsSection>
 
-    <SettingsSection v-if="platformCapabilities.onlineWallpaper" section="data" grid>
+    <SettingsSection section="data" grid>
       <div class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('background.cache.label') }}
@@ -221,14 +218,14 @@ const beforeCacheChange = async () => {
         </div>
         <el-tooltip
           :content="t('background.cache.disabledTip')"
-          :disabled="effective.bgType.value === BgType.Online"
+          :disabled="settings.background.bgType === BgType.Online"
           placement="top"
           popper-class="settings-tip-popper"
         >
           <span class="settings__switch-tooltip-trigger">
             <el-switch
               v-model="settings.background.online.cache.enabled"
-              :disabled="effective.bgType.value !== BgType.Online"
+              :disabled="settings.background.bgType !== BgType.Online"
               :before-change="beforeCacheChange"
             />
           </span>
@@ -245,7 +242,7 @@ const beforeCacheChange = async () => {
         <el-input-number
           v-model="settings.background.online.cache.duration"
           :disabled="
-            effective.bgType.value !== BgType.Online ||
+            settings.background.bgType !== BgType.Online ||
             !settings.background.online.cache.enabled ||
             settings.background.online.cache.noExpires
           "

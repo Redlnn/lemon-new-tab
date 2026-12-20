@@ -3,11 +3,11 @@ import { useTranslation } from 'i18next-vue'
 
 import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
 import {
+  CAP_YIYAN,
   isFeatureAvailable,
-  platformCapabilities,
   type PlatformFeatureKey,
 } from '@/shared/platform/capabilities'
-import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
@@ -16,8 +16,7 @@ import { formatPercent } from '@newtab/shared/utils'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const effective = useEffectiveSettings()
-const meadowActive = computed(() => isDynamicBgType(effective.bgType.value))
+const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
 const parallaxDisabled = computed(() => meadowActive.value || isOnlyTouchDevice.value)
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
@@ -81,7 +80,7 @@ function toggleAnimationSettings(enable: boolean) {
       ? defaultSettings.quickLinks.hoverAnim
       : settings.quickLinks.hoverAnim
     : QuickLinksHoverAnim.None
-  if (platformCapabilities.yiyan) settings.perf.yiyan.ripple = enable
+  if (CAP_YIYAN) settings.perf.yiyan.ripple = enable
 }
 
 function resetTransparencyAndBlur() {
@@ -147,7 +146,7 @@ const animationGroups = computed(() => [
       toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
       toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
       toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
-      ...(platformCapabilities.yiyan
+      ...(CAP_YIYAN
         ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))]
         : []),
       toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),

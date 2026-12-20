@@ -13,7 +13,7 @@ export {
   warmFaviconCache,
 } from './faviconFetch'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 
 import { getBuiltinFavicon } from './builtinFavicons'
 import {
@@ -36,14 +36,13 @@ export function getFaviconURL(url: string | Ref<string | null>): Ref<string> {
       iconUrl.value = DEFAULT_FAVICON_URL
       return
     }
-    if (__LEMON_IS_WEB__) {
+    if (!CAP_REMOTE_FAVICONS) {
       iconUrl.value = getBuiltinFavicon(u) ?? DEFAULT_FAVICON_URL
       return
     }
     // 同步检查 L1 缓存：有则直接复用，避免翻页等场景中组件重建时出现图标闪烁；
     // 无则重置为占位图，等待异步获取完成后再更新
     iconUrl.value = peekFaviconFromL1(u) ?? DEFAULT_FAVICON_URL
-    if (!platformCapabilities.remoteFavicons) return
 
     fetchFaviconWithCache(u)
       .then((data) => {
@@ -83,7 +82,7 @@ export interface FaviconDisplay {
   state: FaviconDisplayState
 }
 
-const requestFaviconPreload = __LEMON_IS_WEB__ ? null : createFaviconRequests<boolean>(5_000)
+const requestFaviconPreload = CAP_REMOTE_FAVICONS ? createFaviconRequests<boolean>(5_000) : null
 
 function waitForAnimationFrames(count: number): Promise<void> {
   return new Promise((resolve) => {
@@ -114,7 +113,7 @@ export function getFaviconDisplay(
       display.value = { src: DEFAULT_FAVICON_URL, state: 'fallback' }
       return
     }
-    if (__LEMON_IS_WEB__) {
+    if (!CAP_REMOTE_FAVICONS) {
       const builtin = getBuiltinFavicon(u)
       display.value = builtin
         ? { src: builtin, state: 'ready' }
@@ -130,10 +129,6 @@ export function getFaviconDisplay(
     }
 
     if (useCachedFavicon()) return
-    if (!platformCapabilities.remoteFavicons) {
-      display.value = { src: DEFAULT_FAVICON_URL, state: 'fallback' }
-      return
-    }
     display.value = { src: '', state: 'pending' }
 
     // 仅在启动阶段 L1 水合进行中时让出两帧，避免水合完成后平白增加 ~33ms 延迟。
@@ -167,7 +162,7 @@ export function getFaviconDisplay(
 
   resolve(unref(url))
   if (isRef(url)) watch(url, resolve)
-  if (!__LEMON_IS_WEB__ && isRef(allowChromiumNativeFallback)) {
+  if (CAP_REMOTE_FAVICONS && isRef(allowChromiumNativeFallback)) {
     watch(allowChromiumNativeFallback, () => resolve(unref(url)))
   }
 

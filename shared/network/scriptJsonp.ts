@@ -1,4 +1,4 @@
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { IS_WEB } from '@/shared/platform/capabilities'
 
 import { EnhancedFetchError } from './fetch'
 
@@ -21,7 +21,7 @@ export function scriptJsonp<T = unknown>(options: ScriptJsonpOptions): Promise<T
   const { url, callbackParam, charset, timeout = 2000, signal } = options
 
   return new Promise<T>((resolve, reject) => {
-    if (platformCapabilities.platform !== 'web') {
+    if (!IS_WEB) {
       reject(new Error('scriptJsonp is only allowed in web builds'))
       return
     }

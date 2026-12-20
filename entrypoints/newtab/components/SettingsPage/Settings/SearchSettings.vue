@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import RestoreRound from '~icons/ic/round-restore'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_BROWSER_HISTORY, IS_WEB } from '@/shared/platform/capabilities'
 import {
   SEARCH_SUGGESTION_PROVIDER_IDS,
   normalizeSuggestionProviders,
@@ -100,7 +100,7 @@ function restoreBuiltInSearchEngines() {
   <div class="settings-page-grid">
     <SettingsSection section="general" mobile-open>
       <el-alert
-        v-if="platformCapabilities.platform !== 'web'"
+        v-if="!IS_WEB"
         :title="t('search.tip')"
         type="info"
         show-icon
@@ -149,19 +149,19 @@ function restoreBuiltInSearchEngines() {
               @change="changeProvider(id, $event === true)"
               >{{
                 t(
-                  platformCapabilities.platform === 'web' && id === 'search-history'
+                  IS_WEB && id === 'search-history'
                     ? 'search.providers.searchHistoryWeb'
                     : suggestionProviderNameKey(id),
                 )
               }}</el-checkbox
             >
           </div>
-          <div v-if="platformCapabilities.browserHistory" class="search-settings__hint">
+          <div v-if="CAP_BROWSER_HISTORY" class="search-settings__hint">
             {{ t('search.historyPermissionDescription') }}
           </div>
           <div
             v-if="
-              platformCapabilities.browserHistory &&
+              CAP_BROWSER_HISTORY &&
               settings.search.suggestionProviders.includes('browser-history') &&
               !historyGranted
             "
@@ -176,10 +176,7 @@ function restoreBuiltInSearchEngines() {
             >
           </div>
         </div>
-        <div
-          v-if="platformCapabilities.browserHistory"
-          class="settings__item settings__item--horizontal"
-        >
+        <div v-if="CAP_BROWSER_HISTORY" class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.browserHistoryLimit') }}</div>
           <el-input-number
             v-model="settings.search.browserHistoryLimit"
@@ -194,10 +191,7 @@ function restoreBuiltInSearchEngines() {
             "
           />
         </div>
-        <div
-          v-if="platformCapabilities.remoteSearchSuggestions"
-          class="settings__item settings__item--horizontal"
-        >
+        <div class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.searchSuggestionProvider') }}</div>
           <el-select
             v-model="settings.search.suggestionAPI"

@@ -3,7 +3,7 @@ import i18next from 'i18next'
 import { fetchPlatformTopSites } from '@platform/features'
 
 import { fetchFaviconWithCache, warmFaviconCache } from '@/shared/media'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import type { TopSiteItem } from '@/shared/platform/types'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
@@ -13,7 +13,7 @@ const TOP_SITES_TTL = 30_000 // 30 秒
 export const rawTopSites = shallowRef<TopSiteItem[]>([])
 
 async function cacheBrowserFavicons(sites: TopSiteItem[]): Promise<void> {
-  if (__LEMON_IS_WEB__) return
+  if (!CAP_TOP_SITES) return
   // Firefox 可能会直接返回 favicon；预热缓存以便在列表旋转时仍能保留它们。
   // 对于没有 favicon 的站点，触发后台获取。
   const tasks = sites
@@ -30,7 +30,7 @@ async function cacheBrowserFavicons(sites: TopSiteItem[]): Promise<void> {
 }
 
 async function fetchTopSites(): Promise<TopSiteItem[]> {
-  if (__LEMON_IS_WEB__ || !platformCapabilities.topSites) return []
+  if (!CAP_TOP_SITES) return []
   const topSites = await fetchPlatformTopSites()
   const blockedTopStites = new Set(await blockedTopSitesStorage.getValue())
   return topSites.filter((site) => !blockedTopStites.has(site.url))
@@ -54,7 +54,7 @@ function invalidateTopSitesCache() {
   rawTopSites.value = []
 }
 
-if (!__LEMON_IS_WEB__ && platformCapabilities.topSites) {
+if (CAP_TOP_SITES) {
   blockedTopSitesStorage.watch(() => {
     invalidateTopSitesCache()
     void getTopSites()
@@ -100,7 +100,7 @@ function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void)
 }
 
 async function blockSite(url: string, reloadFunc: () => Promise<void> | void) {
-  if (__LEMON_IS_WEB__ || !platformCapabilities.topSites) return
+  if (!CAP_TOP_SITES) return
   await blockedTopSitesStorage.updateValue((list) => (list.includes(url) ? list : [...list, url]))
   invalidateTopSitesCache()
   showBlockedMessage(url, reloadFunc)

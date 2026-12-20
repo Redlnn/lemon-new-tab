@@ -7,8 +7,8 @@ import LightModeRound from '~icons/ic/round-light-mode'
 import { hasAllHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
-import { platformCapabilities } from '@/shared/platform/capabilities'
-import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
+import { CAP_PERMISSIONS, CAP_YIYAN } from '@/shared/platform/capabilities'
+import { defaultSettings, useSettingsStore } from '@/shared/settings'
 
 import {
   PermissionContext,
@@ -26,7 +26,6 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const effective = useEffectiveSettings()
 
 const colorModes = [
   { value: 'auto', icon: ComputerRound, label: 'theme.mode.system' },
@@ -76,21 +75,20 @@ const monetPermissionPending = ref(false)
 
 async function refreshMonetPermission() {
   monetPermissionPending.value =
-    platformCapabilities.onlineWallpaper &&
-    platformCapabilities.permissions &&
+    CAP_PERMISSIONS &&
     settings.theme.monetColor &&
-    effective.bgType.value === BgType.Online &&
+    settings.background.bgType === BgType.Online &&
     !(await hasAllHostPermission())
 }
 
-watch(() => [settings.theme.monetColor, effective.bgType.value], refreshMonetPermission, {
+watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMonetPermission, {
   immediate: true,
 })
 
 const beforeMonetChange = async () => {
   // 已经开了就是想要关，所以允许关
   if (settings.theme.monetColor) return true
-  const bgType = effective.bgType.value
+  const bgType = settings.background.bgType
   // 纯色、必应和动态壁纸可直接开启
   if (bgType === BgType.None || bgType === BgType.Bing || isDynamicBgType(bgType)) return true
   // 本地壁纸必须是图片才能开
@@ -102,10 +100,7 @@ const beforeMonetChange = async () => {
     )
   }
 
-  // 剩下在线壁纸
-  if (!platformCapabilities.onlineWallpaper) return false
-
-  // 没有在线壁纸url不给开
+  // 剩下在线壁纸：没有在线壁纸 url 不给开
   if (!settings.background.online.url) return false
   // 开了缓存说明有权限不再申请
   if (settings.background.online.cache.enabled) return true
@@ -121,7 +116,7 @@ const beforeMonetChange = async () => {
     return false
   }
 
-  if (!platformCapabilities.permissions) {
+  if (!CAP_PERMISSIONS) {
     settings.background.online.cache.enabled = true
     return true
   }
@@ -281,7 +276,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         <el-switch v-model="settings.quickLinks.title.whiteInLightMode" />
       </div>
       <template
-        v-for="section in platformCapabilities.yiyan ? (['clock', 'yiyan'] as const) : (['clock'] as const)"
+        v-for="section in CAP_YIYAN ? (['clock', 'yiyan'] as const) : (['clock'] as const)"
         :key="section"
       >
         <div

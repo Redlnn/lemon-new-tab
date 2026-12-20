@@ -1,6 +1,6 @@
 import { getLocalValues } from '@platform/storage'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
@@ -14,12 +14,12 @@ export function useQuickLinksBootstrap() {
   let initTask: Promise<void> | null = null
 
   const shouldLoadTopSites = () =>
-    platformCapabilities.topSites &&
+    CAP_TOP_SITES &&
     ((settings.quickLinks.enabled && settings.quickLinks.topSites) ||
       (settings.dock.enabled && settings.dock.topSites))
 
   const loadTopSites = async (force = false) => {
-    if (!shouldLoadTopSites()) return
+    if (!CAP_TOP_SITES || !shouldLoadTopSites()) return
     await getTopSites(force).catch((error) => {
       console.warn('[quick-links] Failed to load top sites:', error)
     })
@@ -61,11 +61,13 @@ export function useQuickLinksBootstrap() {
     { immediate: true },
   )
 
-  watch(shouldLoadTopSites, (enabled, wasEnabled) => {
-    if (quickLinksReady.value && enabled && !wasEnabled) {
-      loadTopSites(true)
-    }
-  })
+  if (CAP_TOP_SITES) {
+    watch(shouldLoadTopSites, (enabled, wasEnabled) => {
+      if (quickLinksReady.value && enabled && !wasEnabled) {
+        loadTopSites(true)
+      }
+    })
+  }
 
   return {
     quickLinksReady: readonly(quickLinksReady),

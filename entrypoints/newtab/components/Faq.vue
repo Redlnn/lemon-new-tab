@@ -4,12 +4,12 @@ import { TranslationComponent as i18next, useTranslation } from 'i18next-vue'
 import Github from '~icons/fa7-brands/github'
 import EmailRound from '~icons/ic/round-email'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_WEBDAV_SYNC, IS_WEB } from '@/shared/platform/capabilities'
 
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
 const opened = defineModel<boolean>({ required: true })
-const isWeb = platformCapabilities.platform === 'web'
+const isWeb = IS_WEB
 
 const { t } = useTranslation('faq')
 
@@ -127,7 +127,7 @@ function handleEmailClick() {
           </ol>
         </div>
       </div>
-      <div v-if="platformCapabilities.webdavSync" class="faq-item">
+      <div v-if="CAP_WEBDAV_SYNC" class="faq-item">
         <div class="faq-item__title">{{ t('items.webdavProxy.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.webdavProxy.content.reason') }}</p>

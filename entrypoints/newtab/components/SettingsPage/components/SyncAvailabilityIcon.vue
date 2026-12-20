@@ -2,7 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import CloudOffRound from '~icons/ic/round-cloud-off'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_WEBDAV_SYNC } from '@/shared/platform/capabilities'
 import {
   getSyncAvailability,
   type SyncCatalogKey,
@@ -19,8 +19,7 @@ const props = defineProps<{
 }>()
 
 const { t } = useTranslation('settings')
-const enabled = platformCapabilities.webdavSync
-const syncState = enabled ? useWebDavSyncState() : null
+const syncState = CAP_WEBDAV_SYNC ? useWebDavSyncState() : null
 const availability = computed(() =>
   syncState
     ? getSyncAvailability(props.catalogKey, {
