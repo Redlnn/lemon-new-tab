@@ -2,6 +2,7 @@ import { getAppVersion } from '@platform/runtime'
 import { finalizeBulkStorageReplace, runBulkStorageReplace } from '@platform/storage'
 
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
+import { createRandomId } from '@/shared/id'
 import { withNotesLock } from '@/shared/notes'
 import {
   ensureQuickLinksStableIds,
@@ -136,8 +137,8 @@ export async function applyPreparedBrowserImport(
       await runBulkStorageReplace(async () => {
         await applyPreparedBrowserSnapshot(
           await prepareBrowserApply(
-            crypto.randomUUID(),
-            crypto.randomUUID(),
+            createRandomId(),
+            createRandomId(),
             snapshot,
             input.scope,
             undefined,

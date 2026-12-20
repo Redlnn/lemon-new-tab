@@ -2,6 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import Globe from '~icons/fluent/globe-20-regular'
 
+import { createRandomId } from '@/shared/id'
 import { fetchFaviconWithCache, getBuiltinFavicon } from '@/shared/media'
 import { platformCapabilities } from '@/shared/platform/capabilities'
 import {
@@ -208,7 +209,7 @@ async function saveLink() {
       ElMessage.warning(t('common.itemUnavailable'))
       return
     }
-    const id = crypto.randomUUID()
+    const id = createRandomId()
     await quickLinksStore.addQuickLinkToGroup(fixedGroup ?? DEFAULT_QUICK_LINK_GROUP_ID, {
       ...quickLink,
       id,
@@ -222,7 +223,7 @@ async function saveLink() {
   showDialog.value = false
   emit('saved')
 
-  if (!quickLink.favicon && platformCapabilities.remoteFavicons) {
+  if (!__LEMON_IS_WEB__ && !quickLink.favicon && platformCapabilities.remoteFavicons) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: quickLink.url,

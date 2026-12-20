@@ -1,5 +1,6 @@
 import type { QuickLink, QuickLinksData } from '@/shared/quickLinks'
 
+import { createRandomId } from '../id.ts'
 import { jsonEquals } from '../json.ts'
 
 import { pickSyncSettings, mergeSyncSettingValues } from './settingsWhitelist.ts'
@@ -103,7 +104,7 @@ function mergeNoteImport(
       index.set(note.id, result.length)
       result.push(structuredClone(note))
     } else if (!jsonEquals(result[position], note)) {
-      result.push({ ...structuredClone(note), id: crypto.randomUUID() })
+      result.push({ ...structuredClone(note), id: createRandomId() })
     }
   }
   return { items: result }

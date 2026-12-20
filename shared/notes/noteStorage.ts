@@ -1,6 +1,6 @@
 import { defineStorageItem } from '@platform/storage'
 
-import { withSyncWriteLock } from '../storage/syncWrite.ts'
+import { withNamedLock, withSyncWriteLock } from '../storage/syncWrite.ts'
 
 import {
   assertNoteSnapshotSize,
@@ -27,7 +27,7 @@ export const noteStorage = defineStorageItem<NoteSnapshot>('local:notes', {
 
 /** 所有便签写入共用跨页面/后台锁；同步调用方需从本机校验前持锁到落盘完成。 */
 export function withNotesLock<T>(operation: () => Promise<T>): Promise<T> {
-  return navigator.locks.request('lemon-notes', operation)
+  return withNamedLock('lemon-notes', operation)
 }
 
 /** 在便签锁内清理存储，避免只清理同步副本造成反复发布。 */

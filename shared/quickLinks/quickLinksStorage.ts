@@ -2,6 +2,7 @@ import type { Component } from 'vue'
 
 import { defineStorageItem, getLocalValues, getRawStorageItem } from '@platform/storage'
 
+import { createRandomId } from '@/shared/id'
 import { coordinateStorage, withSyncWriteLock } from '@/shared/storage/syncWrite'
 
 export interface QuickLink {
@@ -50,7 +51,7 @@ export function ensureQuickLinksStableIds(data: QuickLinksData): {
   const normalizeItem = (item: QuickLink): QuickLink => {
     let { id } = item
     if (!id || seenIds.has(id)) {
-      id = crypto.randomUUID()
+      id = createRandomId()
       changed = true
     }
     seenIds.add(id)

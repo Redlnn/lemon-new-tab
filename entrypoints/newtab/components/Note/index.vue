@@ -18,6 +18,7 @@ import RoundModeEditIcon from '~icons/ic/round-mode-edit'
 import Pin from '~icons/ic/round-push-pin'
 
 import { downloadBlob } from '@/shared/download'
+import { createRandomId } from '@/shared/id'
 import {
   deleteNote,
   getNoteTitle,
@@ -76,7 +77,7 @@ const draftDirty = computed(() => {
 
 function createDraft(): NoteRecord {
   const now = new Date().toISOString()
-  return { id: crypto.randomUUID(), markdown: '', createdAt: now, updatedAt: now }
+  return { id: createRandomId(), markdown: '', createdAt: now, updatedAt: now }
 }
 
 async function refreshNotes() {

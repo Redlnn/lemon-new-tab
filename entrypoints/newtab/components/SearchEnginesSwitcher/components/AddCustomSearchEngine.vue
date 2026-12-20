@@ -2,6 +2,7 @@
 import type { FormInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
+import { createRandomId } from '@/shared/id'
 import { fetchFaviconWithCache } from '@/shared/media'
 import { platformCapabilities } from '@/shared/platform/capabilities'
 
@@ -86,7 +87,7 @@ async function submit() {
     return
   }
   const engine = {
-    id: editingId.value ?? crypto.randomUUID(),
+    id: editingId.value ?? createRandomId(),
     name: data.value.name.trim(),
     url: data.value.url.trim(),
     icon: data.value.icon || undefined,
@@ -102,7 +103,7 @@ async function submit() {
   showDialog.value = false
   resetFields()
 
-  if (!engine.icon && platformCapabilities.remoteFavicons) {
+  if (!__LEMON_IS_WEB__ && !engine.icon && platformCapabilities.remoteFavicons) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: engine.url,

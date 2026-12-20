@@ -2,8 +2,28 @@ import { jsonEquals } from '../json.ts'
 
 import { rebaseLocalChanges } from './localChanges.ts'
 
+const fallbackLockQueues = new Map<string, Promise<unknown>>()
+
+/** 优先使用 Web Locks 跨标签页互斥；非安全上下文（如局域网 HTTP）回退到单页串行队列。 */
+export function withNamedLock<T>(name: string, operation: () => Promise<T>): Promise<T> {
+  if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    return navigator.locks.request(name, operation)
+  }
+  const previous = fallbackLockQueues.get(name) ?? Promise.resolve()
+  const current = previous.catch(() => {}).then(operation)
+  const tail = current.then(
+    () => {},
+    () => {},
+  )
+  fallbackLockQueues.set(name, tail)
+  void tail.finally(() => {
+    if (fallbackLockQueues.get(name) === tail) fallbackLockQueues.delete(name)
+  })
+  return current
+}
+
 export function withSyncWriteLock<T>(operation: () => Promise<T>): Promise<T> {
-  return navigator.locks.request('lemon-sync-data', operation)
+  return withNamedLock('lemon-sync-data', operation)
 }
 
 interface ValueStorage<T> {

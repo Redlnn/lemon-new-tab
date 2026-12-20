@@ -11,6 +11,7 @@ import {
   resolveBuiltInAppId,
   type BuiltInAppId,
 } from '@/shared/builtinApps'
+import { createRandomId } from '@/shared/id'
 import { jsonEquals } from '@/shared/json'
 import { getBuiltinFavicon } from '@/shared/media/builtinFavicons'
 import { createSerialQueue } from '@/shared/serialQueue'
@@ -74,7 +75,7 @@ function normalizeQuickLinkGroupName(name: string, fallback: string): string {
 
 function toStorageQuickLink(item: QuickLink): QuickLink {
   const quickLink: QuickLink = {
-    id: item.id ?? crypto.randomUUID(),
+    id: item.id ?? createRandomId(),
     url: item.url,
     title: item.title,
   }
@@ -137,7 +138,7 @@ function removeItemFromList(list: QuickLink[], index: number): QuickLink | null 
 }
 
 function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
-  return { ...item, id: item.id ?? current?.id ?? crypto.randomUUID() }
+  return { ...item, id: item.id ?? current?.id ?? createRandomId() }
 }
 
 export const useQuickLinksStore = defineStore('quickLinks', () => {
@@ -167,7 +168,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
         group.id === DEFAULT_QUICK_LINK_GROUP_ID
           ? getDefaultGroupName()
           : i18next.t('newtab:quickLinks.groups.untitled', { index: index + 1 })
-      const id = group.id && !seenIds.has(group.id) ? group.id : crypto.randomUUID()
+      const id = group.id && !seenIds.has(group.id) ? group.id : createRandomId()
       seenIds.add(id)
 
       return {
@@ -419,7 +420,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const createGroup = async (name: string): Promise<QuickLinkGroup> => {
     const group: QuickLinkGroup = {
-      id: crypto.randomUUID(),
+      id: createRandomId(),
       name: normalizeQuickLinkGroupName(
         name,
         i18next.t('newtab:quickLinks.groups.untitled', { index: groupState.value.length + 1 }),
@@ -657,7 +658,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     await init()
     const matches = (item: QuickLink) => resolveBuiltInAppId(item) === id
     const createItem = (): QuickLink => ({
-      id: crypto.randomUUID(),
+      id: createRandomId(),
       url: builtInAppUrl(id),
       title: i18next.t(`newtab:${builtInApps[id].titleKey}`),
       favicon: builtInApps[id].iconUrl,
