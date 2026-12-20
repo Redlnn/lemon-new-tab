@@ -5,12 +5,14 @@
     ".wxt/types/**/*",
     "entrypoints/**/*",
     "entrypoints/**/*.vue",
+    "public/**/*.js",
     "types/**/*",
     "shared/**/*"
   ],
   "exclude": [".output", "scripts/**/*"],
   "compilerOptions": {
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "allowJs": true,
     "types": ["vite/client"],
     "allowImportingTsExtensions": true,
 

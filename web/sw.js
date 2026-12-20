@@ -1,12 +1,9 @@
-/// <reference lib="webworker" />
-
 const BUILD_ID = '__LEMON_SW_BUILD_ID__'
 const SHELL_URL_REL = './'
 const PRECACHE_RELS = ['__LEMON_SW_PRECACHE_RELS__']
 const MAX_RUNTIME_ENTRIES = 160
 
-/** @type {ServiceWorkerGlobalScope} */
-const sw = /** @type {unknown} */ (self)
+const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self))
 
 function getScopeUrl() {
   return new URL(sw.registration.scope)
