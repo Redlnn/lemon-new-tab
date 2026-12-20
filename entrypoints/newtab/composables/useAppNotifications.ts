@@ -6,10 +6,15 @@ import { getSyncNotificationCategory, subscribeSyncNotificationChanges } from '@
 
 import { version } from '@/package.json'
 
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import {
+  CAP_EXTENSION_UPDATE,
+  CAP_FAVICON_CACHE_HINT,
+  CAP_WEBDAV_SYNC,
+} from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import {
+  ensureWebOnlyStyles,
   EXTENSION_LINK_TOKEN,
   renderExtensionPromoInline,
 } from '@newtab/shared/featureUnavailable'
@@ -55,19 +60,20 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   })
 
   onMounted(async () => {
-    if (!__LEMON_IS_WEB__ && platformCapabilities.webdavSync) {
+    if (CAP_WEBDAV_SYNC) {
       stopSyncNotificationWatch = subscribeSyncNotificationChanges(() => {
         void showWebDavSyncNotification(t)
       })
     }
-    if (!__LEMON_IS_WEB__ && platformCapabilities.extensionUpdate) {
+    if (CAP_EXTENSION_UPDATE) {
       await showExtensionUpdateNotification(t)
     }
-    if (!__LEMON_IS_WEB__ && platformCapabilities.webdavSync) {
+    if (CAP_WEBDAV_SYNC) {
       await showWebDavSyncNotification(t)
     }
     // 全新用户欢迎通知
     if (settings.pluginVersion === '') {
+      if (__LEMON_IS_WEB__) await ensureWebOnlyStyles()
       ElNotification.success({
         title: t('newtab:notification.welcome.title'),
         message: __LEMON_IS_WEB__
@@ -78,7 +84,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     }
 
     // 图标缓存提示通知（仅展示一次）
-    if (!__LEMON_IS_WEB__ && platformCapabilities.faviconCacheHint && !settings.faviconCacheEnabled) {
+    if (CAP_FAVICON_CACHE_HINT && !settings.faviconCacheEnabled) {
       const alreadyShown = await shownFaviconCacheHintStorage.getValue()
       if (!alreadyShown) {
         await shownFaviconCacheHintStorage.setValue(true)

@@ -11,9 +11,11 @@ import { version } from '@/package.json'
 
 import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
+import { ensureWebOnlyStyles } from '@newtab/shared/featureUnavailable'
 
 const { t } = useTranslation()
 const isWeb = __LEMON_IS_WEB__
+if (isWeb) void ensureWebOnlyStyles()
 const appName = computed(() => (isWeb ? t('app.name') : getAppName()))
 const year = new Date().getFullYear()
 

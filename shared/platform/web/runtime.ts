@@ -1,4 +1,3 @@
-import './webOnly.css'
 import i18next from 'i18next'
 
 import { version } from '@/package.json'
@@ -59,3 +58,17 @@ export const openUrlInNewWindow: (url: string) => Promise<void> = async () => {}
 
 export const openUrlInIncognito: (url: string) => Promise<IncognitoOpenResult> = async () =>
   'unavailable'
+
+let webOnlyStylesTask: Promise<void> | null = null
+
+/** 仅网页版按需加载专属弹窗与提示样式，避免进入扩展产物和网页首屏预加载。 */
+export function ensureWebOnlyStyles(): Promise<void> {
+  if (!webOnlyStylesTask) {
+    webOnlyStylesTask = import('@newtab/styles/webOnly.css')
+      .then(() => undefined)
+      .catch(() => {
+        webOnlyStylesTask = null
+      })
+  }
+  return webOnlyStylesTask
+}

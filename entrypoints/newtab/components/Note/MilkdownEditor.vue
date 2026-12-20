@@ -25,7 +25,9 @@ import { Milkdown, useEditor } from '@milkdown/vue'
 import i18next from 'i18next'
 
 import { NOTE_FOOTER_ICON_URL, resolveDisplayImageUrl } from '@/shared/media'
-import { platformCapabilities } from '@/shared/platform/capabilities'
+import { CAP_REMOTE_IMAGES } from '@/shared/platform/capabilities'
+
+import { ensureWebOnlyStyles } from '@newtab/shared/featureUnavailable'
 
 const content = defineModel<string>('content', { default: '' })
 const readonly = defineModel<boolean>('readonly', { default: false })
@@ -165,7 +167,8 @@ useEditor((root) => {
   })
 
   crepe.editor.use(editorFramePlugin)
-  if (__LEMON_IS_WEB__ && !platformCapabilities.remoteImages) {
+  if (!CAP_REMOTE_IMAGES) {
+    void ensureWebOnlyStyles()
     crepe.editor.use(createLocalOnlyImagePlugin())
   }
   crepe.setReadonly(readonly.value)

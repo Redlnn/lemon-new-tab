@@ -1,7 +1,10 @@
 import i18next from 'i18next'
 
-import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+import { ensureWebOnlyStyles } from '@platform/runtime'
 
+import { IS_WEB, isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+
+export { ensureWebOnlyStyles }
 export const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
 export const EXTENSION_LINK_TOKEN = '__LEMON_EXTENSION_LINK__'
 
@@ -36,9 +39,11 @@ function renderFeatureUnavailableMessage() {
 }
 
 export function notifyFeatureUnavailable(feature: PlatformFeatureKey): void {
-  if (!__LEMON_IS_WEB__ || isFeatureAvailable(feature)) return
-  ElMessage.info({
-    message: renderFeatureUnavailableMessage,
-    grouping: true,
+  if (!IS_WEB || isFeatureAvailable(feature)) return
+  void ensureWebOnlyStyles().finally(() => {
+    ElMessage.info({
+      message: renderFeatureUnavailableMessage,
+      grouping: true,
+    })
   })
 }

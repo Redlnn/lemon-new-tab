@@ -124,3 +124,5 @@ export async function openUrlInIncognito(url: string): Promise<IncognitoOpenResu
   await browser.windows.create({ incognito: true, url })
   return 'opened'
 }
+
+export async function ensureWebOnlyStyles(): Promise<void> {}
