@@ -580,10 +580,21 @@ function open(url: string) {
             <div class="bg-switcher-bing-content">
               <el-skeleton
                 v-if="bingPending && !bingInfo.title"
-                :rows="2"
                 animated
                 class="bg-switcher-bing-text-skeleton"
-              />
+              >
+                <template #template>
+                  <el-skeleton-item variant="h3" class="bg-switcher-bing-text-skeleton__title" />
+                  <el-skeleton-item
+                    variant="text"
+                    class="bg-switcher-bing-text-skeleton__line bg-switcher-bing-text-skeleton__line--first"
+                  />
+                  <el-skeleton-item
+                    variant="text"
+                    class="bg-switcher-bing-text-skeleton__line bg-switcher-bing-text-skeleton__line--short"
+                  />
+                </template>
+              </el-skeleton>
               <template v-else>
                 <strong>{{ bingInfo.title }}</strong>
                 <p>{{ bingInfo.copyright }}</p>
