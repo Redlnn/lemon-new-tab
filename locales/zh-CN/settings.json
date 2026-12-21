@@ -131,6 +131,8 @@
       "c": "壁纸加载完成前会白屏一段时间，时长取决于你的网速"
     },
     "parallax": "壁纸视差效果",
+    "parallaxPermissionDenied": "未获得运动传感器权限，无法开启壁纸视差效果",
+    "parallaxUnsupported": "当前浏览器不支持方向传感器，无法使用壁纸视差效果",
     "pauseWhenBlur": "页面失焦时暂停背景",
     "pauseWhenHidden": "页面不可见时暂停背景",
     "permission": {

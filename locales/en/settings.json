@@ -131,6 +131,8 @@
       "c": "There will be a blank screen before the wallpaper finishes loading, and the duration depends on your internet speed."
     },
     "parallax": "Wallpaper parallax effect",
+    "parallaxPermissionDenied": "Motion sensor permission was denied. Unable to enable wallpaper parallax.",
+    "parallaxUnsupported": "Orientation sensors are not supported in this browser.",
     "pauseWhenBlur": "Pause background when page is unfocused",
     "pauseWhenHidden": "Pause background when page is hidden",
     "permission": {

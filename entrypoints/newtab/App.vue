@@ -70,7 +70,6 @@ watch(
   isOnlyTouchDevice,
   (onlyTouch) => {
     if (!onlyTouch) return
-    settings.background.parallax = false
     settings.theme.idleHide = false
   },
   { immediate: true },

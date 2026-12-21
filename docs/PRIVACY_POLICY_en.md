@@ -1,6 +1,6 @@
 # Lemon New Tab Privacy Policy
 
-> Last updated: 2026-12-21
+> Last updated: 2026-12-22
 
 This Privacy Policy applies to the **Lemon New Tab** browser extension, the developer's official hosted Web version (`https://online.lemon.redlnn.top`), and the related public source code repository (collectively, the "**Application**"). If a third party modifies, hosts, or deploys an unofficial Web instance based on the open-source code, that operator is independently responsible for its own data practices and such instances are not covered by this Policy.
 
@@ -66,6 +66,10 @@ The following browser extension permissions apply **only to the browser extensio
 These permissions are used to provide local functionality. For example, the extension may read **page titles, page URLs / hostnames, and favicon information** from tabs you visit or currently open in order to display Quick Links, frequently visited sites, or related site cards. Such information is generally processed locally in your browser and does not mean the developer receives that content.
 
 Titles, URLs, visit times, and suggestion results accessed by browser history suggestions stay in the current page's memory. They are not written to extension search history, backups, or sync, and are not uploaded to the developer, search suggestion services, or WebDAV servers. Only preferences such as provider selection and suggestion count may be synced; browser permission must be granted separately on each device.
+
+### 3.3 Device orientation and motion sensors (optional, extension and Web version)
+
+On touch-only devices, only when you explicitly enable the “Wallpaper Parallax” toggle does the Application request or listen to browser device orientation / motion sensor APIs (`DeviceOrientationEvent` and any browser/OS permission prompt). Sensor readings are used strictly in real time in local page memory to compute visual parallax motion; they are **never saved to local storage, backups, or sync, and are never transmitted to any server**. Turning off “Wallpaper Parallax” immediately stops listening.
 
 ## 4. What We Do Not Do
 

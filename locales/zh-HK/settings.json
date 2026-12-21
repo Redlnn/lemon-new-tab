@@ -131,6 +131,8 @@
       "c": "背景圖片載入前會短暫出現白畫面，時間長短視乎你的網絡速度"
     },
     "parallax": "牆紙視差效果",
+    "parallaxPermissionDenied": "未取得動態感應器權限，無法開啟牆紙視差效果",
+    "parallaxUnsupported": "目前瀏覽器不支援方向感應器，無法使用牆紙視差效果",
     "pauseWhenBlur": "頁面失焦時暫停背景",
     "pauseWhenHidden": "頁面不可見時暫停背景",
     "permission": {

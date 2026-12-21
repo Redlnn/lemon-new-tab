@@ -131,6 +131,8 @@
       "c": "Duvar kağıdı yüklenene kadar boş bir ekran olacaktır ve bu süre internet hızınıza bağlıdır."
     },
     "parallax": "Duvar kağıdı paralaks efekti",
+    "parallaxPermissionDenied": "Hareket sensörü izni reddedildi, duvar kağıdı paralaks efekti etkinleştirilemiyor",
+    "parallaxUnsupported": "Bu tarayıcı yön sensörlerini desteklemiyor",
     "pauseWhenBlur": "Sayfa odağı kaybettiğinde arka planı duraklat",
     "pauseWhenHidden": "Sayfa görünmediğinde arka planı duraklat",
     "permission": {

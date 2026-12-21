@@ -131,6 +131,8 @@
       "c": "載入圖片前可能會短暫出現白畫面，時間長短取決於你的網路速度"
     },
     "parallax": "桌布視差效果",
+    "parallaxPermissionDenied": "未取得動態感測器權限，無法開啟桌布視差效果",
+    "parallaxUnsupported": "目前瀏覽器不支援方向感測器，無法使用桌布視差效果",
     "pauseWhenBlur": "頁面失焦時暫停背景",
     "pauseWhenHidden": "頁面不可見時暫停背景",
     "permission": {

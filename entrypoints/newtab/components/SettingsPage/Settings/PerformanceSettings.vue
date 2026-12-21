@@ -10,6 +10,10 @@ import {
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, EFFECT_SURFACES, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
+import {
+  applyBackgroundParallaxSetting,
+  isMotionParallaxSupported,
+} from '@newtab/composables/useBackgroundParallax'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { formatPercent } from '@newtab/shared/utils'
 
@@ -17,7 +21,9 @@ const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
 const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
-const parallaxDisabled = computed(() => meadowActive.value || isOnlyTouchDevice.value)
+const parallaxDisabled = computed(
+  () => meadowActive.value || (isOnlyTouchDevice.value && !isMotionParallaxSupported),
+)
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
 const MAX_WALLPAPER_BLUR = 100
@@ -69,7 +75,9 @@ function toggleAnimationSettings(enable: boolean) {
   if (!meadowActive.value) {
     settings.perf.focus.scale = enable
     settings.perf.focus.blur = enable
-    settings.background.parallax = enable && !isOnlyTouchDevice.value
+    if (!parallaxDisabled.value) {
+      void applyBackgroundParallaxSetting(enable, t)
+    }
   }
   settings.perf.searchBar.launchAnim = enable
   settings.perf.bgSwitchAnim = enable
@@ -102,14 +110,19 @@ const effects = computed(() =>
   })),
 )
 
-function toggle(label: string, model: Ref<boolean>, disabled = false, disabledTip?: string) {
-  return { label, model, disabled, disabledTip }
+function toggle(
+  label: string,
+  model: Ref<boolean>,
+  disabled = false,
+  disabledTip?: string,
+  onChange?: (value: boolean) => void,
+) {
+  return { label, model, disabled, disabledTip, onChange }
 }
 
 const animationGroups = computed(() => [
   {
     title: 'perf.wallpaper',
-    touchNote: true,
     items: [
       toggle('background.pauseWhenHidden', toRef(settings.background, 'pauseWhenHidden')),
       toggle(
@@ -135,7 +148,12 @@ const animationGroups = computed(() => [
         'background.parallax',
         toRef(settings.background, 'parallax'),
         parallaxDisabled.value,
-        !isOnlyTouchDevice.value ? t('background.dynamicUnsupportedTip') : undefined,
+        meadowActive.value
+          ? t('background.dynamicUnsupportedTip')
+          : isOnlyTouchDevice.value && !isMotionParallaxSupported
+            ? t('background.parallaxUnsupported')
+            : undefined,
+        (value) => void applyBackgroundParallaxSetting(value, t),
       ),
     ],
   },
@@ -146,9 +164,7 @@ const animationGroups = computed(() => [
       toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
       toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
       toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
-      ...(CAP_YIYAN
-        ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))]
-        : []),
+      ...(CAP_YIYAN ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))] : []),
       toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
     ],
   },
@@ -291,15 +307,21 @@ const animationGroups = computed(() => [
                 popper-class="settings-tip-popper"
               >
                 <span class="settings__switch-tooltip-trigger">
-                  <el-switch v-model="item.model.value" :disabled="item.disabled" />
+                  <el-switch
+                    v-model="item.model.value"
+                    :disabled="item.disabled"
+                    @change="(value) => item.onChange?.(Boolean(value))"
+                  />
                 </span>
               </el-tooltip>
-              <el-switch v-else v-model="item.model.value" :disabled="item.disabled" />
+              <el-switch
+                v-else
+                v-model="item.model.value"
+                :disabled="item.disabled"
+                @change="(value) => item.onChange?.(Boolean(value))"
+              />
             </div>
           </div>
-          <p v-if="group.touchNote && isOnlyTouchDevice" class="perf-touch-note">
-            {{ t('common.touchDeviceDisabledNote') }}
-          </p>
         </article>
       </div>
     </section>
@@ -435,16 +457,6 @@ const animationGroups = computed(() => [
 .perf-behavior-list {
   display: grid;
   gap: 8px;
-}
-
-.perf-touch-note {
-  padding: 8px 10px;
-  margin: 2px 0 0;
-  font-size: var(--el-font-size-extra-small);
-  line-height: 1.5;
-  color: var(--el-text-color-secondary);
-  background-color: var(--settings-items-background);
-  border-radius: var(--le-radius-small);
 }
 
 @media (width <= 720px) {

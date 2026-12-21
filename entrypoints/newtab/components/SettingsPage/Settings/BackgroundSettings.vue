@@ -1,14 +1,17 @@
 <script setup lang="ts">
+import { hasHostPermission } from '@platform/features'
 import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
-
-import { hasHostPermission } from '@platform/features'
 
 import { BgType, isDynamicBgType } from '@/shared/enums'
 import { CAP_PERMISSIONS } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import {
+  applyBackgroundParallaxSetting,
+  isMotionParallaxSupported,
+} from '@newtab/composables/useBackgroundParallax'
 import {
   PermissionContext,
   PermissionResult,
@@ -151,12 +154,20 @@ const beforeCacheChange = async () => {
         :label="t('background.fasterBgAnim')"
       />
       <SettingsSwitch
-        :class="{ 'settings__item--with-note': isOnlyTouchDevice }"
         v-model="settings.background.parallax"
-        :disabled="isOnlyTouchDevice || isDynamicBgType(settings.background.bgType)"
-        :disabled-tip="!isOnlyTouchDevice ? t('background.dynamicUnsupportedTip') : undefined"
+        :disabled="
+          isDynamicBgType(settings.background.bgType) ||
+          (isOnlyTouchDevice && !isMotionParallaxSupported)
+        "
+        :disabled-tip="
+          isDynamicBgType(settings.background.bgType)
+            ? t('background.dynamicUnsupportedTip')
+            : isOnlyTouchDevice && !isMotionParallaxSupported
+              ? t('background.parallaxUnsupported')
+              : undefined
+        "
         :label="t('background.parallax')"
-        :note="isOnlyTouchDevice ? t('common.touchDeviceDisabledNote') : undefined"
+        @change="(value) => void applyBackgroundParallaxSetting(Boolean(value), t)"
       />
     </SettingsSection>
 

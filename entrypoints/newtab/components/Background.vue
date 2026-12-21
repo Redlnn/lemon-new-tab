@@ -1,10 +1,5 @@
 <script lang="ts" setup>
-import {
-  promiseTimeout,
-  useDocumentVisibility,
-  useEventListener,
-  useThrottleFn,
-} from '@vueuse/core'
+import { promiseTimeout, useDocumentVisibility, useEventListener } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 
 import { hasAllHostPermission } from '@platform/features'
@@ -16,6 +11,10 @@ import { useSettingsStore } from '@/shared/settings'
 import { getAppliedMonetPageBg, subscribeMonetPageBg } from '@/shared/theme/monetStorage'
 
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
+import {
+  isMotionParallaxSupported,
+  useBackgroundParallax,
+} from '@newtab/composables/useBackgroundParallax'
 import { useFocusState } from '@newtab/composables/useFocus'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { beginAsyncProgress, defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
@@ -258,38 +257,20 @@ const backgroundCss = computed(() => ({
     !isDynamicBgType(renderedType.value) && focusStore.isFocused && settings.perf.focus.blur,
 }))
 
-// 视差效果
+// 视差效果（桌面端鼠标 / 移动端方向传感器）
 const backgroundParallaxEnabled = computed(
   () =>
     !isDynamicBgType(renderedType.value) &&
     settings.background.parallax &&
-    !isOnlyTouchDevice.value,
+    (!isOnlyTouchDevice.value || isMotionParallaxSupported),
 )
-const mouseX = ref(typeof window !== 'undefined' ? window.innerWidth / 2 : 960)
-const mouseY = ref(typeof window !== 'undefined' ? window.innerHeight / 2 : 540)
-
-watchEffect((onCleanup) => {
-  if (!backgroundParallaxEnabled.value || documentVisibility.value === 'hidden') return
-
-  const onMouseMove = useThrottleFn((e: MouseEvent) => {
-    mouseX.value = e.clientX
-    mouseY.value = e.clientY
-  }, 33)
-  const onMouseLeave = () => {
-    mouseX.value = window.innerWidth / 2
-    mouseY.value = window.innerHeight / 2
-  }
-
-  const moveCleanup = useEventListener('mousemove', onMouseMove)
-  const leaveCleanup = useEventListener('mouseleave', onMouseLeave)
-
-  onCleanup(() => {
-    moveCleanup()
-    leaveCleanup()
-    mouseX.value = window.innerWidth / 2
-    mouseY.value = window.innerHeight / 2
-  })
-})
+const backgroundParallaxPaused = computed(
+  () => focusStore.isFocused || documentVisibility.value === 'hidden',
+)
+const backgroundTranslate = useBackgroundParallax(
+  backgroundParallaxEnabled,
+  backgroundParallaxPaused,
+)
 
 const backgroundScale = computed(() => {
   if (focusStore.isFocused && settings.perf.focus.scale) {
@@ -299,14 +280,6 @@ const backgroundScale = computed(() => {
   } else {
     return 1
   }
-})
-
-const backgroundTranslate = computed(() => {
-  if (!backgroundParallaxEnabled.value || focusStore.isFocused) return ''
-  const strength = 20
-  const tx = (0.5 - mouseX.value / window.innerWidth) * 2 * strength
-  const ty = (0.5 - mouseY.value / window.innerHeight) * 2 * strength
-  return `${tx}px ${ty}px`
 })
 
 const isVideoWallpaper = computed(() => renderedVideo.value)
