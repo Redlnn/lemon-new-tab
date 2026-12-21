@@ -44,8 +44,16 @@
     color var(--el-transition-duration-fast) ease;
   animation: delayedFadeIn 0.25s;
 
-  &:hover {
-    transform: scale(1.1);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: scale(1.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      transform: scale(1.1);
+    }
   }
 
   &__time-container {
