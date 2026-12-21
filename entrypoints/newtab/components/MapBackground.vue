@@ -34,6 +34,7 @@ const { running, night, getRenderer, fail } = useDynamicWallpaper({
   ready: () =>
     !settings.quickLinks.enabled || settings.quickLinks.useScroll || props.quickLinksReady,
   fps: () => settings.background.dynamic.fps,
+  freezeBoundsOnSearchLift: true,
   onError: () => emit('error'),
 })
 watch(
