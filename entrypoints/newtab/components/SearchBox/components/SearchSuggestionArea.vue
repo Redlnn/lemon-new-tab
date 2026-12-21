@@ -13,6 +13,7 @@ import Search from '~icons/carbon/search'
 import TrashCan from '~icons/carbon/trash-can'
 import Open32Regular from '~icons/fluent/open-32-regular'
 
+import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { BgType } from '@/shared/enums'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import type { SearchSuggestionProviderId } from '@/shared/searchSuggestionProviders'
@@ -278,7 +279,11 @@ async function refreshSuggestions(text = props.searchText) {
       'quick-links': async () => {
         await quickLinksStore.init()
         if (signal.aborted) return []
-        return websiteSuggestions('quick-links', quickLinksStore.items, query)
+        return websiteSuggestions(
+          'quick-links',
+          quickLinksStore.items.filter((item) => !resolveBuiltInAppId(item)),
+          query,
+        )
       },
       'top-sites': async () => {
         const sites = await getTopSites()

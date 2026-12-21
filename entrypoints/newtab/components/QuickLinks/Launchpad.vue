@@ -21,6 +21,7 @@ import AddRound from '~icons/ic/round-add'
 import DeleteRound from '~icons/ic/round-delete'
 import SettingsRound from '~icons/ic/round-settings'
 
+import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -179,8 +180,9 @@ const pageSize = computed(() => COLS.value * ROWS.value)
 const allItems = computed(() => buildQuickLinkDisplayItems(quickLinks.value, topSites.value))
 const userGroups = computed(() => (settings.quickLinks.grouping ? quickLinksStore.groups : []))
 const topSitesItems = computed(() => buildTopSiteDisplayItems(topSites.value))
-const matchesQuery = (item: { title: string; url: string }, q: string) =>
-  item.title.toLowerCase().includes(q) || item.url.toLowerCase().includes(q)
+const matchesQuery = (item: { title: string; url: string; appId?: unknown }, q: string) =>
+  item.title.toLowerCase().includes(q) ||
+  (!resolveBuiltInAppId(item) && item.url.toLowerCase().includes(q))
 
 const filteredTopSitesItems = computed(() => {
   const q = query.value.trim().toLowerCase()
