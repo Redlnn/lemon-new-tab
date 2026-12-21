@@ -96,8 +96,15 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
     else scheduleRefresh()
   }
 
+  const handleWindowFocus = () => {
+    clearTimeout(refreshTimer)
+    requestId++
+    if (document.visibilityState === 'visible') onChange(true)
+    if (windowId === undefined) refreshFocus()
+  }
+
   browser.windows.onFocusChanged.addListener(onFocusChanged)
-  window.addEventListener('focus', scheduleRefresh)
+  window.addEventListener('focus', handleWindowFocus)
   window.addEventListener('blur', scheduleRefresh)
   document.addEventListener('visibilitychange', scheduleRefresh)
   refreshFocus()
@@ -106,7 +113,7 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
     disposed = true
     clearTimeout(refreshTimer)
     browser.windows.onFocusChanged.removeListener(onFocusChanged)
-    window.removeEventListener('focus', scheduleRefresh)
+    window.removeEventListener('focus', handleWindowFocus)
     window.removeEventListener('blur', scheduleRefresh)
     document.removeEventListener('visibilitychange', scheduleRefresh)
   }

@@ -39,17 +39,22 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
   const report = () => {
     onChange(document.visibilityState === 'visible' && document.hasFocus())
   }
+  const onFocus = () => {
+    onChange(document.visibilityState === 'visible')
+  }
 
-  window.addEventListener('focus', report)
+  window.addEventListener('focus', onFocus)
   window.addEventListener('blur', report)
   window.addEventListener('pageshow', report)
+  window.addEventListener('pointerdown', report, { capture: true, passive: true })
   document.addEventListener('visibilitychange', report)
   report()
 
   return () => {
-    window.removeEventListener('focus', report)
+    window.removeEventListener('focus', onFocus)
     window.removeEventListener('blur', report)
     window.removeEventListener('pageshow', report)
+    window.removeEventListener('pointerdown', report, { capture: true })
     document.removeEventListener('visibilitychange', report)
   }
 }
