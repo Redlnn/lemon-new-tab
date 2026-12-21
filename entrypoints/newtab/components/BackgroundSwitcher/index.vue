@@ -16,11 +16,7 @@ import MotionIcon from '~icons/ic/round-motion-photos-on'
 import { BgType, isDynamicBgType, MeadowCharacter, type DynamicBgType } from '@/shared/enums'
 import { createRandomId } from '@/shared/id'
 import { jsonEquals, sha256Hex } from '@/shared/json'
-import {
-  defaultSettings,
-  useSettingsStore,
-  type BingWallpaperResolution,
-} from '@/shared/settings'
+import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
 import {
   BEACH_WATER_TRANSPARENCY_RANGE,
   OCEAN_GLINT_DENSITY_RANGE,
@@ -107,7 +103,17 @@ function snapshotDraft() {
 }
 let initialDraft = snapshotDraft()
 let closing = false
+function applyPendingDynamicRandom() {
+  if (
+    source.value === 'dynamic' &&
+    settings.background.dynamic.random &&
+    !isDynamicBgType(settings.background.bgType)
+  ) {
+    dynamicSelection.selectRandom()
+  }
+}
 async function saveAndClose() {
+  applyPendingDynamicRandom()
   await settings.save()
   opened.value = false
 }
@@ -132,6 +138,7 @@ async function beforeClose(done: () => void) {
       distinguishCancelAndClose: true,
       type: 'warning',
     })
+    applyPendingDynamicRandom()
     await settings.save()
     done()
   } catch (reason) {
@@ -536,10 +543,7 @@ function open(url: string) {
     <el-scrollbar>
       <section class="bg-switcher-section">
         <h3>{{ t('background.source') }}</h3>
-        <div
-          class="bg-switcher-sources"
-          :style="{ '--bg-switcher-source-cols': sources.length }"
-        >
+        <div class="bg-switcher-sources" :style="{ '--bg-switcher-source-cols': sources.length }">
           <button
             v-for="item in sources"
             :key="item.key"
@@ -562,12 +566,7 @@ function open(url: string) {
               :aria-label="t('background.bingFrom')"
               @click="useBing"
             >
-              <img
-                v-if="bingSrc"
-                class="bg-switcher-bing-preview__img"
-                :src="bingSrc"
-                alt=""
-              />
+              <img v-if="bingSrc" class="bg-switcher-bing-preview__img" :src="bingSrc" alt="" />
               <el-skeleton v-else-if="bingPending" animated class="bg-switcher-bing-skeleton">
                 <template #template>
                   <el-skeleton-item variant="image" class="bg-switcher-bing-skeleton__img" />

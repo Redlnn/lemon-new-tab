@@ -38,6 +38,11 @@ export function useDynamicSelection() {
     }
   }
 
+  const selectRandom = () => {
+    const next = pickRandomDynamicType()
+    if (next) select(next)
+  }
+
   const setRandom = (enabled: boolean) => {
     const activeType = current.value
     failed.clear()
@@ -62,5 +67,5 @@ export function useDynamicSelection() {
     return false
   }
 
-  return { current, select, setRandom, retry }
+  return { current, select, selectRandom, setRandom, retry }
 }
