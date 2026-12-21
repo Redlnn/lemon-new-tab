@@ -82,7 +82,9 @@ html.dialog-acrylic .el-message-box {
   height: 100%;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left); // 移动端安全区
-  transition: opacity var(--el-transition-duration) ease-in-out;
+  transition:
+    opacity var(--el-transition-duration) ease-in-out,
+    padding var(--el-transition-duration-fast) ease-out;
 
   &--quick-links-scroll {
     justify-content: flex-start;
@@ -93,6 +95,16 @@ html.dialog-acrylic .el-message-box {
 
   &--bottom {
     justify-content: safe flex-end;
+  }
+
+  &--mobile-search-focus {
+    justify-content: flex-start;
+    padding-top: calc(env(safe-area-inset-top) + 16px);
+    padding-bottom: env(safe-area-inset-bottom);
+
+    .clock {
+      display: none;
+    }
   }
 
   &__content {

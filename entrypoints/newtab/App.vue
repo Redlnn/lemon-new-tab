@@ -2,9 +2,8 @@
 import { useIdle } from '@vueuse/core'
 import { type StyleValue } from 'vue'
 
-import { useTranslation } from 'i18next-vue'
-
 import { platformAsyncComponents } from '@platform/asyncComponents'
+import { useTranslation } from 'i18next-vue'
 
 import { BgType } from '@/shared/enums'
 import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
@@ -12,6 +11,7 @@ import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/share
 
 import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
+import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
 import DownloadBgBtn from './components/ActionBtn/DownloadBgBtn.vue'
 import RefreshBgBtn from './components/ActionBtn/RefreshBgBtn.vue'
@@ -159,6 +159,8 @@ watch(
   { immediate: true, flush: 'sync' },
 )
 
+const isMobileSearchFocus = computed(() => focusStore.isFocused && isDockedKeyboardOpen.value)
+
 const actionClass = computed(() => {
   const perf = settings.perf
   const enableTransparent = perf.actionBtns.transparent && perf.actionBtns.transparency > 0
@@ -167,6 +169,7 @@ const actionClass = computed(() => {
   return {
     'action-btn-container--tran': enableTransparent,
     'action-btn-container--blur': enableBlur,
+    'action-btn-container--hidden': isMobileSearchFocus.value,
     [`action-btn-container--${settings.layout.actionBtnPosition}`]: true,
   }
 })
@@ -189,11 +192,14 @@ watch(
 
 const mainClass = computed(() => ({
   'app--quick-links-scroll': quickLinksScrollEnabled.value,
-  'app--bottom': settings.layout.mainPosition.type.startsWith('bottom-'),
+  'app--bottom':
+    settings.layout.mainPosition.type.startsWith('bottom-') && !isMobileSearchFocus.value,
+  'app--mobile-search-focus': isMobileSearchFocus.value,
   'app--minimal': minimalMode.value,
 }))
 
 const mainStyle = computed<StyleValue>(() => {
+  if (isMobileSearchFocus.value) return undefined
   const pos = settings.layout.mainPosition
   if (pos.type === 'center') {
     return { justifyContent: 'center' }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useEventListener, useWindowSize } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 import '@newtab/styles/quick-links.scss'
 
 import { DragDropProvider } from '@dnd-kit/vue'
@@ -19,6 +19,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
+import { stableViewportHeight } from '@newtab/shared/viewport'
 
 import AddQuickLink from './components/AddQuickLink.vue'
 import FolderLink from './components/FolderLink.vue'
@@ -89,8 +90,6 @@ watch(folderView, () => {
 const quickLinksStore = useQuickLinksStore()
 const scrollDnd = useVirtualQuickLinkDnd()
 const { t } = useTranslation()
-
-const { height } = useWindowSize({ type: 'visual' })
 
 const props = defineProps<{
   ready: boolean
@@ -751,7 +750,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
     :style="{
       opacity: isHideQuickLink,
       // paddingTop: `${settings.quickLinks.marginTop / 2}px`,
-      marginTop: height > 500 ? `${settings.quickLinks.marginTop / 2}px` : undefined,
+      marginTop: stableViewportHeight > 500 ? `${settings.quickLinks.marginTop / 2}px` : undefined,
     }"
   >
     <DragDropProvider

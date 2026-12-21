@@ -24,6 +24,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isTouchEvent } from '@newtab/shared/touch'
+import { stableViewportHeight } from '@newtab/shared/viewport'
 
 import DockGroupFolder from './components/DockGroupFolder.vue'
 import FaviconImage from './components/FaviconImage.vue'
@@ -151,7 +152,7 @@ const isHideDock = computed(() => {
 })
 
 // ---- Dock 缩放逻辑（正弦波曲线，直接操作 DOM CSS 变量，不走响应式）----
-const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
 const CURVE_RANGE = computed(() => {
   if (windowWidth.value <= 600) return 130
@@ -176,7 +177,7 @@ onBeforeUnmount(() => {
 const launchpadLoaded = ref(false)
 const inlineDock = computed(() => settings.dock.replaceQuickLinks && !showLaunchpad.value)
 const replacementMarginTop = computed(() =>
-  windowHeight.value > 500 ? `${settings.quickLinks.marginTop}px` : undefined,
+  stableViewportHeight.value > 500 ? `${settings.quickLinks.marginTop}px` : undefined,
 )
 let positionAnimation: Animation | undefined
 

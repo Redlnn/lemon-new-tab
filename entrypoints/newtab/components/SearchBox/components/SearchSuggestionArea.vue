@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useEventListener } from '@vueuse/core'
 import type { Component } from 'vue'
 
+import { searchBrowserHistory } from '@platform/features'
 import { ElMessage } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Calculation from '~icons/carbon/calculation'
@@ -10,8 +12,6 @@ import RecentlyViewed from '~icons/carbon/recently-viewed'
 import Search from '~icons/carbon/search'
 import TrashCan from '~icons/carbon/trash-can'
 import Open32Regular from '~icons/fluent/open-32-regular'
-
-import { searchBrowserHistory } from '@platform/features'
 
 import { BgType } from '@/shared/enums'
 import { useQuickLinksStore } from '@/shared/quickLinks'
@@ -37,6 +37,7 @@ import {
   waitForSuggestionDelay,
 } from '@newtab/shared/search/suggestionRetry'
 import { parseNavigableUrl } from '@newtab/shared/search/url'
+import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
 import SuggestListItem from './SuggestListItem.vue'
 
@@ -64,8 +65,12 @@ const isShowSearchHistories = ref(false)
 const currentActiveSuggest = ref<number | null>(null)
 const navigationSourceText = ref<string | null>(null)
 const searchSuggestions = shallowRef<SearchSuggestion[]>([])
+const suggestionAreaRef = useTemplateRef('suggestionAreaRef')
+const maxAreaHeight = ref<number | null>(null)
 let requestVersion = 0
 let controller: AbortController | null = null
+let layoutMeasureTimer: ReturnType<typeof setTimeout> | null = null
+let layoutMeasureRaf: number | null = null
 
 type Presentation = { prefixKey?: string; actionLabelKey?: string; icon?: Component }
 const presentation: Partial<Record<SearchSuggestionProviderId, Presentation>> = {
@@ -106,9 +111,21 @@ const displayedSuggestions = computed(() =>
 )
 const perf = usePerfClasses(() => settings.perf.searchBar)
 const surfaceClass = perf('search-suggestion-area', { withoutPrefix: true })
+const isMobileSearchFocus = computed(() => focusStore.isFocused && isDockedKeyboardOpen.value)
+const isUpward = computed(
+  () => settings.layout.mainPosition.type.startsWith('bottom-') && !isMobileSearchFocus.value,
+)
+const naturalHeight = computed(() => {
+  const length = displayedSuggestions.value.length
+  return length ? (length + Number(isShowSearchHistories.value)) * 33 : 0
+})
+const isScrollable = computed(
+  () => maxAreaHeight.value !== null && naturalHeight.value > maxAreaHeight.value,
+)
 const suggestionAreaPerfClass = computed(() => [
   {
-    'search-suggestion-area--upward': settings.layout.mainPosition.type.startsWith('bottom-'),
+    'search-suggestion-area--upward': isUpward.value,
+    'search-suggestion-area--scrollable': isScrollable.value,
     'search-suggestion-area--shadow': settings.search.style.shadow,
     'search-suggestion-area--dark':
       settings.background.bgType === BgType.None && displayedSuggestions.value.length > 0,
@@ -116,9 +133,52 @@ const suggestionAreaPerfClass = computed(() => [
   surfaceClass.value,
 ])
 const areaHeight = computed(() => {
-  const length = displayedSuggestions.value.length
-  return length ? `${(length + Number(isShowSearchHistories.value)) * 33}px` : '0'
+  if (!naturalHeight.value) return '0'
+  const height =
+    maxAreaHeight.value !== null
+      ? Math.min(naturalHeight.value, maxAreaHeight.value)
+      : naturalHeight.value
+  return `${height}px`
 })
+
+function updateMaxAreaHeight() {
+  if (!focusStore.isFocused) {
+    maxAreaHeight.value = null
+    return
+  }
+  const el = suggestionAreaRef.value
+  if (!el) return
+  const rect = el.getBoundingClientRect()
+  const vv = window.visualViewport
+  const vpTop = vv ? vv.offsetTop : 0
+  const vpBottom = vv ? vv.offsetTop + vv.height : window.innerHeight
+  const edgeMargin = 12
+  const available = isUpward.value
+    ? rect.bottom - vpTop - edgeMargin
+    : vpBottom - rect.top - edgeMargin
+  maxAreaHeight.value = Math.max(0, Math.floor(available))
+}
+
+function scheduleMaxAreaHeightUpdate(includePostTransition = false) {
+  if (layoutMeasureRaf !== null) cancelAnimationFrame(layoutMeasureRaf)
+  layoutMeasureRaf = requestAnimationFrame(() => {
+    layoutMeasureRaf = null
+    updateMaxAreaHeight()
+  })
+  if (includePostTransition) {
+    if (layoutMeasureTimer !== null) clearTimeout(layoutMeasureTimer)
+    layoutMeasureTimer = setTimeout(() => {
+      layoutMeasureTimer = null
+      updateMaxAreaHeight()
+    }, 220)
+  }
+}
+
+useEventListener(window, 'resize', () => updateMaxAreaHeight())
+if (typeof window !== 'undefined' && window.visualViewport) {
+  useEventListener(window.visualViewport, 'resize', () => updateMaxAreaHeight())
+  useEventListener(window.visualViewport, 'scroll', () => updateMaxAreaHeight())
+}
 const activeOptionId = computed(() => {
   const index = currentActiveSuggest.value
   return index !== null && displayedSuggestions.value[index]
@@ -278,7 +338,31 @@ watch(
 watch(cachedHistories, () => {
   if (isShowSearchHistories.value && navigationSourceText.value === null) void showSearchHistories()
 })
-onUnmounted(cancelSuggestionRequest)
+watch(
+  [() => focusStore.isFocused, isUpward, isMobileSearchFocus, naturalHeight],
+  ([focused, , mobileFocused], [wasFocused, , wasMobileFocused]) => {
+    if (!focused) {
+      maxAreaHeight.value = null
+      return
+    }
+    void nextTick(() =>
+      scheduleMaxAreaHeightUpdate(focused !== wasFocused || mobileFocused !== wasMobileFocused),
+    )
+  },
+)
+watch(currentActiveSuggest, (index) => {
+  if (index === null || !isScrollable.value) return
+  void nextTick(() => {
+    suggestionAreaRef.value
+      ?.querySelector('.search-suggestion-area__item--active')
+      ?.scrollIntoView({ block: 'nearest' })
+  })
+})
+onUnmounted(() => {
+  cancelSuggestionRequest()
+  if (layoutMeasureRaf !== null) cancelAnimationFrame(layoutMeasureRaf)
+  if (layoutMeasureTimer !== null) clearTimeout(layoutMeasureTimer)
+})
 
 function activateSuggestion(item: SearchSuggestion) {
   if (item.action === 'navigate' && item.url) emit('navigateToUrl', item.url)
@@ -336,6 +420,7 @@ defineExpose({
 <template>
   <div
     :id="listId"
+    ref="suggestionAreaRef"
     class="search-suggestion-area"
     role="listbox"
     :aria-label="t('newtab:a11y.searchSuggestions')"
@@ -344,6 +429,7 @@ defineExpose({
       width: `${searchFormWidth}px`,
       height: areaHeight,
     }"
+    @mousedown.prevent
   >
     <suggest-list-item
       v-for="(item, index) in displayedSuggestions"
@@ -405,6 +491,12 @@ defineExpose({
   &--upward {
     top: auto;
     bottom: calc(100% + 16px);
+  }
+
+  &--scrollable {
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
   }
 
   &.search-suggestion-area--opacity {

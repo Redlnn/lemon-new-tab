@@ -3,6 +3,7 @@ import { useWindowSize } from '@vueuse/core'
 import { useSettingsStore } from '@/shared/settings'
 
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
+import { stableViewportHeight } from '@newtab/shared/viewport'
 
 /**
  * 列优先网格求解
@@ -20,7 +21,7 @@ export function solveGridColumnFirst(n: number, cMax: number, rMax: number) {
 
 export function usePagedGridLayout() {
   const settings = useSettingsStore()
-  const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
+  const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
   // 单个项目宽度（图标 + 左右内边距各15px）
   const getItemWidth = () => settings.quickLinks.iconSize + 30
@@ -56,7 +57,7 @@ export function usePagedGridLayout() {
 
   // 纯最大行数
   const maxFitRows = computed(() =>
-    windowHeight.value < 450 ? 1 : settings.quickLinks.layout.rows,
+    stableViewportHeight.value < 450 ? 1 : settings.quickLinks.layout.rows,
   )
 
   return { maxFitCols, maxFitRows }

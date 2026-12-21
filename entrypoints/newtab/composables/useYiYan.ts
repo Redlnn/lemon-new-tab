@@ -1,16 +1,14 @@
-import { useWindowSize } from '@vueuse/core'
-
 import { CAP_YIYAN } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useFocusState } from '@newtab/composables/useFocus'
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
+import { stableViewportHeight } from '@newtab/shared/viewport'
 import { getYiyanCache, isCacheFresh, setYiyanCache, yiyanProviders } from '@newtab/shared/yiyan'
 
 export function useYiYan() {
   const focusStore = useFocusState()
   const settings = useSettingsStore()
-  const { height } = useWindowSize({ type: 'visual' })
 
   const yiyan = ref<string>()
   const yiyanOrigin = ref<string>()
@@ -77,7 +75,7 @@ export function useYiYan() {
       }
 
       // 限制700px只能保证2行快速访问，再多就不行了
-      if (!focusStore.isFocused && height.value < 700) {
+      if (!focusStore.isFocused && stableViewportHeight.value < 700) {
         return false
       }
       return true

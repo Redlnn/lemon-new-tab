@@ -29,6 +29,11 @@
       calc(30px + env(safe-area-inset-left, 0px));
   }
 
+  &--hidden {
+    pointer-events: none;
+    opacity: 0;
+  }
+
   &:hover,
   &:focus-within {
     box-shadow: var(--el-box-shadow-lighter);
