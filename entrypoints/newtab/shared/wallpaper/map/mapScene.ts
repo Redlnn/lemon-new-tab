@@ -1,5 +1,7 @@
 import { createExtensionWorker } from '@/shared/worker'
 
+import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+
 import { sampleGrid } from '../dynamic/math'
 import { limitCanvasScale } from '../dynamic/viewport'
 
@@ -38,6 +40,11 @@ export function createMapScene(
     detailCtx = detailsCanvas.getContext('2d')!
   if (!ground || !ctx || !detailCtx) throw new Error('Canvas 2D unavailable')
   const worker = createExtensionWorker(mapWorkerUrl)
+  const endInitialLoad = beginAsyncProgress()
+  const reportError = () => {
+    endInitialLoad()
+    onError()
+  }
   // The WebGL coast layer exists only for the entrance transition. Without it
   // the worker paints the same shorelines into the map bitmap, which avoids
   // creating (and warming) a second WebGL context for static maps.
@@ -243,7 +250,7 @@ export function createMapScene(
       }
     } else if ('error' in frame) {
       console.error('[map]', frame.error)
-      onError()
+      reportError()
     } else {
       const firstFrame = !bitmap
       const expanded =
@@ -297,20 +304,23 @@ export function createMapScene(
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
       motion(ctx, lastTime, visibility(), revealVisibility)
-      if (firstFrame) onFirstFrame()
+      if (firstFrame) {
+        endInitialLoad()
+        onFirstFrame()
+      }
     }
     sendPending()
   }
   worker.onerror = () => {
     if (!disposed) {
       console.error('[map] Worker failed to load or execute')
-      onError()
+      reportError()
     }
   }
   worker.onmessageerror = (event) => {
     if (!disposed) {
       console.error('[map] Worker returned an unreadable message:', event)
-      onError()
+      reportError()
     }
   }
   const sendPending = () => {
@@ -327,7 +337,7 @@ export function createMapScene(
     } catch (error) {
       busy = false
       console.error('[map] Could not send map request to worker:', error)
-      onError()
+      reportError()
     }
   }
   const requestMap = (immediate = false) => {
@@ -526,6 +536,7 @@ export function createMapScene(
     },
     dispose() {
       disposed = true
+      endInitialLoad()
       clearTimeout(timer)
       cancelCoastWarmup?.()
       worker.terminate()

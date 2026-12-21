@@ -10,7 +10,6 @@ import {
   useTimeoutFn,
   useWindowSize,
 } from '@vueuse/core'
-import { defineAsyncComponent } from 'vue'
 
 import { useTranslation } from 'i18next-vue'
 import Apps24Regular from '~icons/fluent/apps-24-regular'
@@ -23,6 +22,7 @@ import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import DockGroupFolder from './components/DockGroupFolder.vue'
@@ -38,7 +38,7 @@ import { mergeTopSites } from './composables/useTopSitesMerge'
 import { tryOpenBuiltInApp } from './utils/quickLink'
 import { rawTopSites } from './utils/topSites'
 
-const Launchpad = defineAsyncComponent(() => import('./Launchpad.vue'))
+const Launchpad = defineTrackedAsyncComponent(() => import('./Launchpad.vue'))
 
 const props = defineProps<{
   ready: boolean

@@ -1,3 +1,4 @@
+import { platformAsyncComponents } from '@platform/asyncComponents'
 import ClockCircleOutlined from '~icons/ant-design/clock-circle-outlined'
 import ControlOutlined from '~icons/ant-design/control-outlined'
 import PictureOutlined from '~icons/ant-design/picture-outlined'
@@ -11,9 +12,9 @@ import CloudSyncRound from '~icons/ic/round-cloud-sync'
 import DashboardOutlined from '~icons/ic/round-dashboard'
 import FormatQuoteRound from '~icons/ic/round-format-quote'
 
-import { platformAsyncComponents } from '@platform/asyncComponents'
-
 import { isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
+
+import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 
 import ThemeSettings from '../Settings/ThemeSettings.vue'
 
@@ -38,32 +39,32 @@ export const SETTINGS_PAGES = {
   layout: page(
     DashboardOutlined,
     'layout.title',
-    defineAsyncComponent(() => import('../Settings/LayoutSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/LayoutSettings.vue')),
   ),
   clock: page(
     ClockCircleOutlined,
     'clock.title',
-    defineAsyncComponent(() => import('../Settings/ClockSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/ClockSettings.vue')),
   ),
   search: page(
     SearchOutlined,
     'search.title',
-    defineAsyncComponent(() => import('../Settings/SearchSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/SearchSettings.vue')),
   ),
   background: page(
     PictureOutlined,
     'background.title',
-    defineAsyncComponent(() => import('../Settings/BackgroundSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/BackgroundSettings.vue')),
   ),
   quickLinks: page(
     DockRow24Regular,
     'quickLinks.title',
-    defineAsyncComponent(() => import('../Settings/QuickLinksSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/QuickLinksSettings.vue')),
   ),
   dock: page(
     ExtendedDock24Regular,
     'dock.title',
-    defineAsyncComponent(() => import('../Settings/DockSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/DockSettings.vue')),
   ),
   bookmarkSidebar: page(
     BookmarkBorderRound,
@@ -75,7 +76,7 @@ export const SETTINGS_PAGES = {
   performance: page(
     ApiRound,
     'perf.title',
-    defineAsyncComponent(() => import('../Settings/PerformanceSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/PerformanceSettings.vue')),
   ),
   webdavSync: page(
     CloudSyncRound,
@@ -86,7 +87,7 @@ export const SETTINGS_PAGES = {
   other: page(
     ControlOutlined,
     'other.title',
-    defineAsyncComponent(() => import('../Settings/OtherSettings.vue')),
+    defineTrackedAsyncComponent(() => import('../Settings/OtherSettings.vue')),
   ),
 }
 

@@ -31,6 +31,7 @@ export function createAppDialogs() {
   const states = shallowReactive<Partial<Record<AppDialogName, { visible: boolean }>>>({})
   const quickLink = shallowReactive<{ request: QuickLinkDialogRequest | null }>({ request: null })
   const launchpadVisible = ref(false)
+  let prefetcher: ((name: AppDialogName) => void) | null = null
   const open = (...[name, request]: OpenArgs) => {
     if (name === 'bookmark' && !CAP_BOOKMARKS) return
     if (name === 'quickLink') quickLink.request = request
@@ -39,7 +40,16 @@ export function createAppDialogs() {
   const close = (name: AppDialogName) => {
     if (states[name]) states[name] = { visible: false }
   }
-  return { states, quickLink, launchpadVisible, open, close }
+  const reset = (name: AppDialogName) => {
+    delete states[name]
+  }
+  const setPrefetcher = (fn: ((name: AppDialogName) => void) | null) => {
+    prefetcher = fn
+  }
+  const prefetch = (name: AppDialogName) => {
+    prefetcher?.(name)
+  }
+  return { states, quickLink, launchpadVisible, open, close, reset, setPrefetcher, prefetch }
 }
 export const APP_DIALOGS: InjectionKey<ReturnType<typeof createAppDialogs>> = Symbol('appDialogs')
 export function useAppDialogs() {

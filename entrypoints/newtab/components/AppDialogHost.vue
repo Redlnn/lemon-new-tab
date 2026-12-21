@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 
-import {
-  appDialogComponents,
-  AddQuickLinkDialog,
-  PermissionDialog,
-  SyncRetirementDialog,
-} from '../composables/appDialogRegistry'
+import { createAppDialogRegistry } from '../composables/appDialogRegistry'
 import { useAppDialogs, type SimpleDialogName } from '../composables/appDialogs'
 import { usePermission } from '../composables/usePermission'
 import type { useRetiredCloudSync } from '../composables/useRetiredCloudSync'
@@ -14,6 +9,14 @@ import type { useRetiredCloudSync } from '../composables/useRetiredCloudSync'
 defineProps<{ retirement: ReturnType<typeof useRetiredCloudSync> }>()
 defineEmits<{ quickLinksSaved: [] }>()
 const dialogs = useAppDialogs()
+const registry = createAppDialogRegistry((name) => dialogs.reset(name))
+dialogs.setPrefetcher(registry.prefetch)
+onScopeDispose(() => dialogs.setPrefetcher(null))
+
+const appDialogComponents = registry.simple
+const AddQuickLinkDialog = registry.quickLink
+const PermissionDialog = registry.permission
+const SyncRetirementDialog = registry.syncRetirement
 const names = Object.keys(appDialogComponents) as SimpleDialogName[]
 const mountedDialogs = computed(() =>
   names.filter((name) => Boolean(dialogs.states[name] && appDialogComponents[name])),

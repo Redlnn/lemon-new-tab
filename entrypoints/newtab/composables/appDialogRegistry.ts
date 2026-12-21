@@ -1,25 +1,78 @@
-import { defineAsyncComponent, type Component } from 'vue'
+import type { Component } from 'vue'
 
 import { platformAsyncComponents } from '@platform/asyncComponents'
 
-import type { SimpleDialogName } from './appDialogs'
+import { createTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 
-// 只有宿主导入注册表；调用方不依赖组件。首次显示时加载，之后保留实例。
-export const appDialogComponents = {
-  settings: defineAsyncComponent(() => import('../components/SettingsPage/index.vue')),
-  changelog: defineAsyncComponent(() => import('../components/Changelog.vue')),
-  faq: defineAsyncComponent(() => import('../components/Faq.vue')),
-  about: defineAsyncComponent(() => import('../components/About.vue')),
-  searchEngines: defineAsyncComponent(
-    () => import('../components/SearchEnginesSwitcher/index.vue'),
-  ),
-  background: defineAsyncComponent(() => import('../components/BackgroundSwitcher/index.vue')),
-  bookmark: platformAsyncComponents.bookmarkDialog,
-  note: defineAsyncComponent(() => import('../components/Note/index.vue')),
-  builtinApps: defineAsyncComponent(() => import('../components/BuiltinAppsDialog.vue')),
-} satisfies Record<SimpleDialogName, Component | null>
-export const AddQuickLinkDialog = defineAsyncComponent(
-  () => import('../components/QuickLinks/components/AddQuickLinkDialog.vue'),
-)
-export const PermissionDialog = platformAsyncComponents.permissionDialog
-export const SyncRetirementDialog = platformAsyncComponents.syncRetirementDialog
+import type { AppDialogName, SimpleDialogName } from './appDialogs'
+
+export interface AppDialogRegistry {
+  simple: Record<SimpleDialogName, Component | null>
+  quickLink: Component
+  permission: Component | null
+  syncRetirement: Component | null
+  prefetch: (name: AppDialogName) => void
+}
+
+// 只有宿主导入注册表；调用方不依赖组件。首次显示时加载，之后保留实例；加载失败时重置状态以支持重试。
+export function createAppDialogRegistry(
+  onLoadError: (name: AppDialogName) => void,
+): AppDialogRegistry {
+  const tracked = {
+    settings: createTrackedAsyncComponent(() => import('../components/SettingsPage/index.vue'), {
+      onError: () => onLoadError('settings'),
+    }),
+    changelog: createTrackedAsyncComponent(() => import('../components/Changelog.vue'), {
+      onError: () => onLoadError('changelog'),
+    }),
+    faq: createTrackedAsyncComponent(() => import('../components/Faq.vue'), {
+      onError: () => onLoadError('faq'),
+    }),
+    about: createTrackedAsyncComponent(() => import('../components/About.vue'), {
+      onError: () => onLoadError('about'),
+    }),
+    searchEngines: createTrackedAsyncComponent(
+      () => import('../components/SearchEnginesSwitcher/index.vue'),
+      { onError: () => onLoadError('searchEngines') },
+    ),
+    background: createTrackedAsyncComponent(
+      () => import('../components/BackgroundSwitcher/index.vue'),
+      { onError: () => onLoadError('background') },
+    ),
+    note: createTrackedAsyncComponent(() => import('../components/Note/index.vue'), {
+      onError: () => onLoadError('note'),
+    }),
+    builtinApps: createTrackedAsyncComponent(() => import('../components/BuiltinAppsDialog.vue'), {
+      onError: () => onLoadError('builtinApps'),
+    }),
+    quickLink: createTrackedAsyncComponent(
+      () => import('../components/QuickLinks/components/AddQuickLinkDialog.vue'),
+      { onError: () => onLoadError('quickLink') },
+    ),
+  }
+
+  const simple: Record<SimpleDialogName, Component | null> = {
+    settings: tracked.settings.component,
+    changelog: tracked.changelog.component,
+    faq: tracked.faq.component,
+    about: tracked.about.component,
+    searchEngines: tracked.searchEngines.component,
+    background: tracked.background.component,
+    bookmark: platformAsyncComponents.bookmarkDialog,
+    note: tracked.note.component,
+    builtinApps: tracked.builtinApps.component,
+  }
+
+  const prefetch = (name: AppDialogName) => {
+    if (name === 'bookmark') return
+    tracked[name].preload()
+  }
+
+  return {
+    simple,
+    quickLink: tracked.quickLink.component,
+    permission: platformAsyncComponents.permissionDialog,
+    syncRetirement: platformAsyncComponents.syncRetirementDialog,
+    prefetch,
+  }
+}

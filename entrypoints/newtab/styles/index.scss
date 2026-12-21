@@ -136,3 +136,42 @@ html.launchpad-no-blur {
     opacity: 1;
   }
 }
+
+.le-nprogress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 9999;
+  height: 2.5px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  &--active {
+    opacity: 1;
+  }
+
+  &--done {
+    opacity: 0;
+  }
+
+  &__bar {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background-color: var(--el-color-primary);
+    transform: translate3d(-100%, 0, 0);
+    transition: transform 0.2s ease-out;
+  }
+
+  &__peg {
+    position: absolute;
+    right: 0;
+    width: 80px;
+    height: 100%;
+    box-shadow:
+      0 0 10px var(--el-color-primary),
+      0 0 5px var(--el-color-primary);
+    opacity: 0.9;
+    transform: rotate(3deg) translate(0, -3px);
+  }
+}

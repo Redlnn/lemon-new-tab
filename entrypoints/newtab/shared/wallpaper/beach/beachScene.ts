@@ -1,5 +1,7 @@
 import type { CURRENT_CONFIG_SCHEMA } from '@/shared/settings/current'
 
+import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+
 import { createActorTexture } from '../dynamic/actorTexture'
 import { createFieldTextures } from '../dynamic/fieldTextures'
 import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
@@ -172,12 +174,19 @@ function initializeBeachScene(
     }
   }
   const sprites: (PalmSprite | undefined)[] = []
+  const endImageProgress: (() => void)[] = []
   const images = treeUrls.map((url, index) => {
     const img = new Image()
     img.crossOrigin = 'anonymous'
+    const endProgress = beginAsyncProgress()
+    endImageProgress.push(endProgress)
     img.onload = () => {
+      endProgress()
       sprites[index] = preparePalm(img)
       treesDirty = true
+    }
+    img.onerror = () => {
+      endProgress()
     }
     img.src = url
     return img
@@ -712,6 +721,7 @@ function initializeBeachScene(
         img.onerror = null
         img.src = ''
       }
+      for (const end of endImageProgress) end()
       if (!contextLost) gl.getExtension('WEBGL_lose_context')?.loseContext()
       treesCanvas.width = treesCanvas.height = 1
     },

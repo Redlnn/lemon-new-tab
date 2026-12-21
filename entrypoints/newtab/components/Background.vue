@@ -6,11 +6,9 @@ import {
   useThrottleFn,
 } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
-import { defineAsyncComponent } from 'vue'
-
-import { useTranslation } from 'i18next-vue'
 
 import { hasAllHostPermission } from '@platform/features'
+import { useTranslation } from 'i18next-vue'
 
 import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
 import { MANIFEST_VERSION } from '@/shared/env'
@@ -19,6 +17,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
 import { useFocusState } from '@newtab/composables/useFocus'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
+import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isDark } from '@newtab/shared/colorMode'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import {
@@ -35,10 +34,10 @@ import { useDynamicWallpaperNightTheme } from '@newtab/shared/wallpaper/dynamic/
 
 let animationDuration = 1250
 let hasShortenedFade = false
-const MeadowBackground = defineAsyncComponent(() => import('./MeadowBackground.vue'))
-const BeachBackground = defineAsyncComponent(() => import('./BeachBackground.vue'))
-const OceanBackground = defineAsyncComponent(() => import('./OceanBackground.vue'))
-const MapBackground = defineAsyncComponent(() => import('./MapBackground.vue'))
+const MeadowBackground = defineTrackedAsyncComponent(() => import('./MeadowBackground.vue'))
+const BeachBackground = defineTrackedAsyncComponent(() => import('./BeachBackground.vue'))
+const OceanBackground = defineTrackedAsyncComponent(() => import('./OceanBackground.vue'))
+const MapBackground = defineTrackedAsyncComponent(() => import('./MapBackground.vue'))
 
 const focusStore = useFocusState()
 const settings = useSettingsStore()

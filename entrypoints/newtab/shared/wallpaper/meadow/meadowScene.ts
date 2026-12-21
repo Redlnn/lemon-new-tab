@@ -8,6 +8,7 @@ import { glslCommonHelpers, glslFieldSampling } from '../dynamic/shaderChunks'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import {
+  cancelPendingImages,
   createNoiseTexture,
   createSceneContext,
   createSceneProgram,
@@ -1462,17 +1463,13 @@ void main() {
       },
       dispose(contextLost = false) {
         disposed = true
-        for (const image of pendingImages) {
-          image.onload = null
-          image.onerror = null
-          image.src = ''
-        }
-        pendingImages.clear()
+        cancelPendingImages(pendingImages)
         if (!contextLost) gl.getExtension('WEBGL_lose_context')?.loseContext()
       },
     }
   } catch (error) {
     disposed = true
+    cancelPendingImages(pendingImages)
     gl.getExtension('WEBGL_lose_context')?.loseContext()
     throw error
   }

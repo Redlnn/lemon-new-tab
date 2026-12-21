@@ -82,6 +82,7 @@
     "enable": "Etkinleştir",
     "icon": "Simge",
     "itemUnavailable": "Bu öğe başka bir yerde silindi. Taslağınız korundu.",
+    "moduleLoadFailed": "Modül yüklenemedi. Lütfen ağınızı kontrol edip tekrar deneyin.",
     "name": "Ad",
     "no": "Hayır",
     "save": "Kaydet",

@@ -82,6 +82,7 @@
     "enable": "启用",
     "icon": "图标",
     "itemUnavailable": "此项目已在其他页面或设备上删除，已保留当前编辑内容。",
+    "moduleLoadFailed": "模块加载失败，请检查网络后重试",
     "name": "名称",
     "no": "算了",
     "save": "保存",

@@ -12,8 +12,9 @@ import WallpaperRound from '~icons/ic/round-wallpaper'
 import { IS_WEB } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
-import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { useAppDialogs, type AppDialogName } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 const dialogs = useAppDialogs()
 
@@ -38,15 +39,16 @@ function clickCurrentTarget(event: KeyboardEvent) {
   ;(event.currentTarget as HTMLElement | null)?.click()
 }
 
+function prefetchDialog(name: AppDialogName) {
+  if (!IS_WEB || isOnlyTouchDevice.value) return
+  dialogs.prefetch(name)
+}
+
 function sponsorMessage() {
-  ElMessageBox.alert(
-    t(IS_WEB ? 'sponsorWeb' : 'sponsor'),
-    t('newtab:menu.sponsor'),
-    {
-      closeOnPressEscape: true,
-      closeOnClickModal: true,
-    },
-  )
+  ElMessageBox.alert(t(IS_WEB ? 'sponsorWeb' : 'sponsor'), t('newtab:menu.sponsor'), {
+    closeOnPressEscape: true,
+    closeOnClickModal: true,
+  })
 }
 </script>
 
@@ -74,37 +76,61 @@ function sponsorMessage() {
     </div>
     <template #dropdown>
       <el-dropdown-menu class="noselect">
-        <el-dropdown-item :icon="SettingsRound" @click="dialogs.open('settings')">
+        <el-dropdown-item
+          :icon="SettingsRound"
+          @pointerenter="prefetchDialog('settings')"
+          @click="dialogs.open('settings')"
+        >
           <span>{{ t('settings:title') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item :icon="SearchRound" @click="dialogs.open('searchEngines')">
+        <el-dropdown-item
+          :icon="SearchRound"
+          @pointerenter="prefetchDialog('searchEngines')"
+          @click="dialogs.open('searchEngines')"
+        >
           <span>{{ t('menu.searchEnginePreference') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item :icon="WallpaperRound" @click="dialogs.open('background')">
+        <el-dropdown-item
+          :icon="WallpaperRound"
+          @pointerenter="prefetchDialog('background')"
+          @click="dialogs.open('background')"
+        >
           <span>{{ t('menu.backgroundPreference') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item :icon="Apps24Regular" @click="dialogs.open('builtinApps')">
+        <el-dropdown-item
+          :icon="Apps24Regular"
+          @pointerenter="prefetchDialog('builtinApps')"
+          @click="dialogs.open('builtinApps')"
+        >
           <span>{{ t('builtinApps.title') }}</span>
         </el-dropdown-item>
         <el-badge is-dot :offset="[-3, 17]" :hidden="settings.readChangeLog" style="width: 100%">
           <el-dropdown-item
             :icon="AccessTimeFilledRound"
             divided
+            @pointerenter="prefetchDialog('changelog')"
             @click="dialogs.open('changelog')"
           >
             <span>{{ t('changelog.title') }}</span>
           </el-dropdown-item>
         </el-badge>
-        <el-dropdown-item :icon="HelpFilled" @click="dialogs.open('faq')">
+        <el-dropdown-item
+          :icon="HelpFilled"
+          @pointerenter="prefetchDialog('faq')"
+          @click="dialogs.open('faq')"
+        >
           <span>{{ t('menu.help') }}</span>
         </el-dropdown-item>
         <el-dropdown-item :icon="HeartFilled" @click="sponsorMessage">
           <span>{{ t('menu.sponsor') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item :icon="InfoRound" divided @click="dialogs.open('about')">
-          <span>{{
-            t(IS_WEB ? 'menu.aboutWeb' : 'menu.about')
-          }}</span>
+        <el-dropdown-item
+          :icon="InfoRound"
+          divided
+          @pointerenter="prefetchDialog('about')"
+          @click="dialogs.open('about')"
+        >
+          <span>{{ t(IS_WEB ? 'menu.aboutWeb' : 'menu.about') }}</span>
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>

@@ -1,3 +1,18 @@
+import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+
+const pendingImageProgress = new WeakMap<HTMLImageElement, () => void>()
+
+export function cancelPendingImages(pendingImages: Set<HTMLImageElement>) {
+  for (const image of pendingImages) {
+    image.onload = null
+    image.onerror = null
+    image.src = ''
+    pendingImageProgress.get(image)?.()
+    pendingImageProgress.delete(image)
+  }
+  pendingImages.clear()
+}
+
 export const fullscreenVertexShader = `#version 300 es
 void main() {
   vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));
@@ -130,9 +145,13 @@ export function loadWebGLImageTexture(
   const image = new Image()
   // WXT serves these assets from the dev server rather than the extension origin.
   image.crossOrigin = 'anonymous'
+  const endProgress = beginAsyncProgress()
+  pendingImageProgress.set(image, endProgress)
   options.pendingImages.add(image)
   image.onload = () => {
     options.pendingImages.delete(image)
+    pendingImageProgress.delete(image)
+    endProgress()
     image.onload = null
     image.onerror = null
     if (options.isDisposed()) return
@@ -189,6 +208,8 @@ export function loadWebGLImageTexture(
   }
   image.onerror = () => {
     options.pendingImages.delete(image)
+    pendingImageProgress.delete(image)
+    endProgress()
     image.onload = null
     image.onerror = null
     if (!options.isDisposed()) options.onError?.()

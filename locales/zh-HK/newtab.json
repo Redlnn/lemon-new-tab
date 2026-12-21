@@ -82,6 +82,7 @@
     "enable": "啟用",
     "icon": "圖示",
     "itemUnavailable": "此項目已在其他頁面或裝置上刪除，已保留目前編輯內容。",
+    "moduleLoadFailed": "模組載入失敗，請檢查網絡後重試",
     "name": "名稱",
     "no": "算啦",
     "save": "儲存",

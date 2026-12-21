@@ -82,6 +82,7 @@
     "enable": "Enable",
     "icon": "Icon",
     "itemUnavailable": "This item was deleted elsewhere. Your draft has been kept.",
+    "moduleLoadFailed": "Failed to load module. Please check your network and try again.",
     "name": "Name",
     "no": "No",
     "save": "Save",
