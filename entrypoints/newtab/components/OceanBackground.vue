@@ -31,7 +31,16 @@ const { running, night, loseContext, restoreContext, getRenderer } = useDynamicW
 function ripple(x: number, y: number) {
   if (running.value) getRenderer()?.ripple(x, y)
 }
-defineExpose({ ripple })
+function startWaveTrail(x: number, y: number) {
+  getRenderer()?.startWaveTrail(x, y)
+}
+function moveWaveTrail(x: number, y: number) {
+  if (running.value) getRenderer()?.moveWaveTrail(x, y)
+}
+function endWaveTrail() {
+  getRenderer()?.endWaveTrail()
+}
+defineExpose({ ripple, startWaveTrail, moveWaveTrail, endWaveTrail })
 </script>
 
 <template>

@@ -97,11 +97,106 @@ function handleBackgroundContextMenu() {
 
 const focusStore = createFocusState()
 provide(FOCUS_STATE, focusStore)
+const WATER_DRAG_THRESHOLD = 5
+const QUICK_LINKS_INTERACTIVE_SELECTOR = [
+  '.quick-links__item',
+  '.quick-link-dnd-sortable',
+  '.quick-links__nav-btn',
+  '.quick-links__pagination-dot',
+  '.quick-links__category-item',
+  '.quick-links__category-input',
+  'a',
+  'button',
+  'input',
+  '[role="button"]',
+  '[role="link"]',
+].join(', ')
 let backgroundPressDismissesUi = false
 let backgroundPointerType = ''
+let suppressBackgroundClick = false
+let stopWaterDragListeners: (() => void) | null = null
+
+function isBackgroundTarget(target: EventTarget | null): boolean {
+  const element =
+    target instanceof Element ? target : target instanceof Node ? target.parentElement : null
+  if (!element) return false
+  if (element.classList.contains('app') || element.classList.contains('app__content')) return true
+  const quickLinks = element.closest('.quick-links')
+  if (!quickLinks || quickLinks.classList.contains('quick-links--dragging')) return false
+  return !element.closest(QUICK_LINKS_INTERACTIVE_SELECTOR)
+}
+
+function stopWaterDrag() {
+  stopWaterDragListeners?.()
+  stopWaterDragListeners = null
+}
+
+function startWaterDragTracking(event: PointerEvent) {
+  stopWaterDrag()
+  if (!event.isPrimary) return
+  if (event.pointerType !== 'touch' && event.button !== 0) return
+  if (!BackgroundRef.value?.isWaterInteractive()) return
+
+  const pointerId = event.pointerId
+  const startX = event.clientX
+  const startY = event.clientY
+  let dragging = false
+
+  const preventSelect = (selectEvent: Event) => {
+    selectEvent.preventDefault()
+  }
+  const preventNativeDrag = (dragEvent: DragEvent) => {
+    dragEvent.preventDefault()
+  }
+  const finish = (endEvent?: PointerEvent) => {
+    if (endEvent && endEvent.pointerId !== pointerId) return
+    if (dragging) BackgroundRef.value?.endWaterTrail()
+    stopWaterDrag()
+  }
+  const onPointerMove = (moveEvent: PointerEvent) => {
+    if (moveEvent.pointerId !== pointerId) return
+    if (moveEvent.pointerType === 'mouse' && (moveEvent.buttons & 1) === 0) {
+      finish(moveEvent)
+      return
+    }
+    const samples = moveEvent.getCoalescedEvents?.()
+    const points = samples?.length ? samples : [moveEvent]
+    for (const point of points) {
+      if (!dragging) {
+        if (Math.hypot(point.clientX - startX, point.clientY - startY) < WATER_DRAG_THRESHOLD)
+          continue
+        dragging = true
+        suppressBackgroundClick = true
+        BackgroundRef.value?.startWaterTrail(startX, startY)
+      }
+      BackgroundRef.value?.moveWaterTrail(point.clientX, point.clientY)
+    }
+  }
+  const onWindowBlur = () => finish()
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerup', finish)
+  window.addEventListener('pointercancel', finish)
+  window.addEventListener('blur', onWindowBlur)
+  document.addEventListener('selectstart', preventSelect)
+  document.addEventListener('dragstart', preventNativeDrag)
+
+  stopWaterDragListeners = () => {
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerup', finish)
+    window.removeEventListener('pointercancel', finish)
+    window.removeEventListener('blur', onWindowBlur)
+    document.removeEventListener('selectstart', preventSelect)
+    document.removeEventListener('dragstart', preventNativeDrag)
+  }
+}
+
+onBeforeUnmount(stopWaterDrag)
 
 function handleBackgroundPointerDown(event: PointerEvent) {
+  if (!isBackgroundTarget(event.target)) return
   backgroundPointerType = event.pointerType
+  suppressBackgroundClick = false
   // 点击外部会清除焦点、悬停或关闭浮层，需在按下时判断是否用于取消激活。
   backgroundPressDismissesUi =
     isOnlyTouchDevice.value &&
@@ -109,9 +204,15 @@ function handleBackgroundPointerDown(event: PointerEvent) {
       Array.from(document.querySelectorAll('.yiyan:hover, .yiyan:focus-within, .el-popper')).some(
         (element) => element.checkVisibility(),
       ))
+  startWaterDragTracking(event)
 }
 
 function handleBackgroundClick(event: MouseEvent) {
+  if (!isBackgroundTarget(event.target)) return
+  if (suppressBackgroundClick) {
+    suppressBackgroundClick = false
+    return
+  }
   if (isOnlyTouchDevice.value && !backgroundPressDismissesUi && !focusStore.isFocused) {
     handleBackgroundContextMenu()
   } else if (
@@ -215,9 +316,14 @@ async function refreshQuickLinks() {
   await Promise.all([QuickLinksRef.value?.refresh(), DockRef.value?.refresh()])
 }
 
-function toggleMinimalMode() {
+function toggleMinimalMode(event: MouseEvent) {
+  if (!isBackgroundTarget(event.target)) return
   if (!settings.layout.minimalModeOnDoubleClick) return
   minimalMode.value = !minimalMode.value
+}
+
+function handleQuickLinksContextMenu(event: MouseEvent) {
+  if (!isBackgroundTarget(event.target)) event.stopPropagation()
 }
 </script>
 
@@ -237,26 +343,23 @@ function toggleMinimalMode() {
       class="app"
       :class="mainClass"
       :aria-label="t('a11y.main')"
-      @pointerdown.self="handleBackgroundPointerDown"
-      @click.self="handleBackgroundClick"
+      @pointerdown="handleBackgroundPointerDown"
+      @click="handleBackgroundClick"
       @contextmenu.prevent="handleBackgroundContextMenu"
-      @dblclick.self="toggleMinimalMode"
+      @dblclick="toggleMinimalMode"
     >
       <clock v-if="settings.clock.enabled" @contextmenu.stop />
       <div
         class="app__content"
         :style="contentStyle"
         :inert="minimalMode || undefined"
-        @pointerdown.self="handleBackgroundPointerDown"
-        @click.self="handleBackgroundClick"
-        @dblclick.self="toggleMinimalMode"
       >
         <search-box v-if="settings.search.enabled" @contextmenu.stop />
         <quick-links
           v-if="settings.quickLinks.enabled"
           ref="QuickLinksRef"
           :ready="quickLinksReady"
-          @contextmenu.stop
+          @contextmenu="handleQuickLinksContextMenu"
         />
         <dock v-if="settings.dock.enabled" ref="DockRef" :ready="quickLinksReady" />
         <component :is="YiYan" v-if="YiYan && effective.yiyanEnabled.value" @contextmenu.stop />

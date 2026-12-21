@@ -1,6 +1,7 @@
 import { beachGullShader } from '../dynamic/gullShader'
 import { glslCommonHelpers, glslDoubleRingRipple, glslFieldSampling } from '../dynamic/shaderChunks'
 import { waterCausticsShader } from '../dynamic/waterCaustics'
+import { glslWaterTrailWave } from '../dynamic/waterTrail'
 
 const beachField = `
 uniform sampler2D uFA, uFB;
@@ -70,6 +71,9 @@ uniform vec4 uRip[6];
 uniform vec4 uWake[48]; // Twelve stern samples per kayak: position, heading, birth time.
 uniform int uBirdN;
 uniform highp sampler2D uBird; // x, y, 朝向, 翅膀展开程度
+uniform int uTrailN;
+uniform vec4 uTrailBounds;
+uniform highp sampler2D uTrail;
 ${beachField}
 ${waterCausticsShader}
 out vec4 o;
@@ -90,6 +94,7 @@ const vec3 WETSAND = vec3(0.93, 0.86, 0.72), NIGHT_WETSAND = vec3(0.10, 0.14, 0.
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 ${glslCommonHelpers}
 ${glslDoubleRingRipple}
+${glslWaterTrailWave}
 
 // Diffuse cobalt around the disturbed water, with brighter colonies inside the foam.
 vec3 plankton(vec2 p, float mist, float foam, float crest) {
@@ -288,6 +293,15 @@ void main() {
       float rad = r.z * 40.0, outer = rad + 3.0;
       if (dot(delta, delta) > outer * outer) continue;
       rip = max(rip, doubleRingRipple(length(delta), r.z) * r.w);
+    }
+    if (
+      uTrailN > 0 &&
+      p.x >= uTrailBounds.x &&
+      p.x <= uTrailBounds.z &&
+      p.y >= uTrailBounds.y &&
+      p.y <= uTrailBounds.w
+    ) {
+      rip = max(rip, waterTrailWave(p, uTrail, uTrailN));
     }
     col = mix(col, foamColor(), step(g2, rip * 0.95));
 

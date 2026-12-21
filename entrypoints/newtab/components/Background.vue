@@ -750,7 +750,30 @@ function rippleBeach(x: number, y: number) {
   beachRef.value?.ripple(x, y)
   oceanRef.value?.ripple(x, y)
 }
-defineExpose({ refreshBackground, moveMeadowCharacter, rippleBeach })
+function isWaterInteractive() {
+  return Boolean(beachRef.value || oceanRef.value)
+}
+function startWaterTrail(x: number, y: number) {
+  beachRef.value?.startWaveTrail(x, y)
+  oceanRef.value?.startWaveTrail(x, y)
+}
+function moveWaterTrail(x: number, y: number) {
+  beachRef.value?.moveWaveTrail(x, y)
+  oceanRef.value?.moveWaveTrail(x, y)
+}
+function endWaterTrail() {
+  beachRef.value?.endWaveTrail()
+  oceanRef.value?.endWaveTrail()
+}
+defineExpose({
+  refreshBackground,
+  moveMeadowCharacter,
+  rippleBeach,
+  isWaterInteractive,
+  startWaterTrail,
+  moveWaterTrail,
+  endWaterTrail,
+})
 
 useEventListener('pageshow', async (e) => {
   if (e.persisted) {

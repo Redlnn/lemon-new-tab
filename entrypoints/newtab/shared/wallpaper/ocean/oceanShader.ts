@@ -1,5 +1,6 @@
 import { beachGullShader } from '../dynamic/gullShader'
 import { glslDoubleRingRipple } from '../dynamic/shaderChunks'
+import { glslWaterTrailWave } from '../dynamic/waterTrail'
 
 // Small, scissored detail passes all composite the same scene, so overlapping
 // subjects keep their correct order instead of erasing each other.
@@ -39,6 +40,9 @@ float oceanGlint(vec2 p) {
 #ifdef OCEAN_DETAIL
 uniform highp sampler2D uOceanActors; // two texels per actor: pose and extra data
 uniform int uOceanCount;
+uniform highp sampler2D uOceanTrail;
+uniform int uOceanTrailN;
+uniform vec4 uOceanTrailBounds;
 uniform sampler2D uOceanWhale;
 float oceanEllipse(vec2 p, vec2 r) { return (length(p / r) - 1.) * min(r.x, r.y); }
 float oceanBox(vec2 p, vec2 halfSize, float r) {
@@ -63,6 +67,7 @@ float oceanHull(vec2 q, float length, float width) {
 }
 ${beachGullShader}
 ${glslDoubleRingRipple}
+${glslWaterTrailWave}
 vec3 oceanOne(vec3 col, vec2 p, vec4 actor, vec3 extra) {
   vec2 d = p - actor.xy;
   float kind = actor.w;
@@ -139,6 +144,16 @@ vec3 oceanOne(vec3 col, vec2 p, vec4 actor, vec3 extra) {
   return col;
 }
 vec3 oceanDetail(vec3 col, vec2 p) {
+  if (
+    uOceanTrailN > 0 &&
+    p.x >= uOceanTrailBounds.x &&
+    p.x <= uOceanTrailBounds.z &&
+    p.y >= uOceanTrailBounds.y &&
+    p.y <= uOceanTrailBounds.w
+  ) {
+    float wave = waterTrailWave(p, uOceanTrail, uOceanTrailN);
+    col = mix(col, vec3(.92, .98, 1.), wave * .6);
+  }
   for (int i = 0; i < uOceanCount; i++) {
     vec4 actor = texelFetch(uOceanActors, ivec2(i * 2, 0), 0);
     vec3 extra = texelFetch(uOceanActors, ivec2(i * 2 + 1, 0), 0).xyz;

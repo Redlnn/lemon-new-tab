@@ -9,6 +9,10 @@ export function createActorTexture(gl: WebGL2RenderingContext, unit: number) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
   return {
+    bind() {
+      gl.activeTexture(gl.TEXTURE0 + unit)
+      gl.bindTexture(gl.TEXTURE_2D, texture)
+    },
     reserve(texels: number) {
       if (texels * 4 > data.length) data = new Float32Array(texels * 4)
       return data

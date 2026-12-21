@@ -7,6 +7,7 @@ import { easeInOutQuad, sampleBlendedField, smoothstep } from '../dynamic/math'
 import { glslCommonHelpers, glslFieldSampling } from '../dynamic/shaderChunks'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import { createWaterTrail } from '../dynamic/waterTrail'
 import {
   cancelPendingImages,
   createNoiseTexture,
@@ -207,10 +208,14 @@ export function createDynamicScene(
     regions: MeadowRegion[] = [],
     lastBounds: MeadowBounds | null = null
   const ripples: { x: number; y: number; start: number }[] = []
+  const waterTrail = ocean ? createWaterTrail() : null
   const oceanMotion = scene.ocean?.createMotion() ?? null
   const oceanCounts = [0, 0, 0, 0]
   try {
     const oceanActors = ocean ? createActorTexture(gl, 10) : null
+    oceanActors?.upload(0)
+    const oceanTrail = ocean ? createActorTexture(gl, 11) : null
+    oceanTrail?.upload(0)
     const seed = (Math.random() * 1e6) | 0
     const randomCharacter: MeadowCharacterKind = seed % 2 === 0 ? 'boy' : 'girl'
 
@@ -1182,6 +1187,7 @@ void main() {
         }
         if (actorCount) oceanActors.upload(actorCount * 2)
       }
+      const trail = ocean && waterTrail && oceanTrail ? waterTrail.pack(t, oceanTrail, true) : null
       const configurePass = (renderer: MeadowProgram) => {
         const { program: p, uniforms: U } = renderer
         gl.useProgram(p)
@@ -1224,8 +1230,19 @@ void main() {
             gl.activeTexture(gl.TEXTURE6)
             gl.bindTexture(gl.TEXTURE_2D, whaleTexture)
             gl.uniform1i(U.uOceanWhale!, 6)
+            oceanActors?.bind()
             gl.uniform1i(U.uOceanActors!, 10)
             gl.uniform1i(U.uOceanCount!, actorCount)
+            oceanTrail?.bind()
+            gl.uniform1i(U.uOceanTrail!, 11)
+            gl.uniform1i(U.uOceanTrailN!, trail?.count ?? 0)
+            gl.uniform4f(
+              U.uOceanTrailBounds!,
+              trail ? trail.bounds[0] : 0,
+              trail ? trail.bounds[1] : 0,
+              trail ? trail.bounds[2] : 0,
+              trail ? trail.bounds[3] : 0,
+            )
           }
         }
         if (actor?.rect) {
@@ -1240,7 +1257,7 @@ void main() {
       }
       configurePass(actor ? meadowPass(true, false) : PR)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
-      if (ocean && actorCount) {
+      if (ocean && (actorCount || (trail?.count ?? 0) > 0)) {
         oceanPR ??= program(
           source.replace('#version 300 es', '#version 300 es\n#define OCEAN_DETAIL'),
         )
@@ -1266,6 +1283,10 @@ void main() {
             else paint(subject.x, subject.y, subject.kind === 2 ? 220 : 46)
           }
           for (const ripple of ripples) paint(ripple.x, ripple.y, (t - ripple.start) * 40 + 4)
+          for (const rect of trail?.scissorRects ?? []) {
+            if (setSceneScissor(gl, resolution.scale, rect.left, rect.top, rect.right, rect.bottom))
+              gl.drawArrays(gl.TRIANGLES, 0, 3)
+          }
         } finally {
           gl.disable(gl.SCISSOR_TEST)
         }
@@ -1455,6 +1476,8 @@ void main() {
         entranceDone = true
       }
     }
+    const isOceanWater = (x: number, y: number) =>
+      Boolean(ocean && x >= 0 && y >= 0 && x < W && y < H && cloudClearance(x, y) >= 0)
     const noiseTex = createNoiseTexture(gl, makeNoiseImage())
     return {
       // Context loss can invalidate a lazy shader before the canvas dispatches its loss event.
@@ -1467,9 +1490,18 @@ void main() {
         characters?.moveCharacter(x, y)
       },
       ripple(x: number, y: number) {
-        if (!ocean || x < 0 || y < 0 || x >= W || y >= H || cloudClearance(x, y) < 0) return
+        if (!isOceanWater(x, y)) return
         if (ripples.length === 6) ripples.shift()
         ripples.push({ x, y, start: sceneNow / 1000 })
+      },
+      startWaveTrail(x: number, y: number) {
+        waterTrail?.start(x, y, sceneNow / 1000, isOceanWater)
+      },
+      moveWaveTrail(x: number, y: number) {
+        waterTrail?.move(x, y, sceneNow / 1000, isOceanWater)
+      },
+      endWaveTrail() {
+        waterTrail?.end()
       },
       dispose(contextLost = false) {
         disposed = true

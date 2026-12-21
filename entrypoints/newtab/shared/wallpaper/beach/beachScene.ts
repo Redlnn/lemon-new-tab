@@ -9,6 +9,7 @@ import { easeInOutQuad, sampleBlendedField } from '../dynamic/math'
 import { createTerrain } from '../dynamic/terrain'
 import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import { createWaterCaustics } from '../dynamic/waterCaustics'
+import { createWaterTrail } from '../dynamic/waterTrail'
 import {
   createNoiseTexture,
   createSceneContext,
@@ -95,6 +96,8 @@ function initializeBeachScene(
   const noise = createNoiseTexture(gl, makeNoiseImage())
   const fieldStorage = createFieldTextures(gl)
   const birdTexture = createActorTexture(gl, 8)
+  const trailTexture = createActorTexture(gl, 9)
+  trailTexture.upload(0)
   let causticsTexture: WebGLTexture | null = null
   const fieldTextures = fieldStorage.textures
   let current: Field | null = null,
@@ -394,6 +397,17 @@ function initializeBeachScene(
   }
   let pendingField: { sigma: number; warp: number; palms: number; since: number } | undefined
   const activeRipples: { x: number; y: number; start: number }[] = []
+  const waterTrail = createWaterTrail()
+  const isWaterPoint = (x: number, y: number) =>
+    Boolean(
+      previous &&
+      current &&
+      x >= 0 &&
+      y >= 0 &&
+      x < W &&
+      y < H &&
+      sampleBlendedField(previous.s, current.s, currentMix, sampleArr, x, y) > 2,
+    )
   const fish = createBeachFish()
   const createFishPass = () => {
     const { program, uniforms } = createSceneProgram(gl, beachFishVertex, beachFishFragment)
@@ -581,6 +595,7 @@ function initializeBeachScene(
         ripples[offset + 3] = 1
       }
     }
+    const trail = waterTrail.pack(time, trailTexture)
     const causticsOpacity = options.waterCaustics ? 1 - options.waterTransparency / 100 : 0
     if (causticsOpacity > 0 && !causticsTexture) causticsTexture = createWaterCaustics(gl)
     birdTexture.upload(P.birds)
@@ -622,7 +637,12 @@ function initializeBeachScene(
     gl.uniform1f(u.uKayN!, 0)
     gl.uniform1i(u.uBirdN!, 0)
     gl.uniform4fv(u.uKay!, kay)
+    birdTexture.bind()
     gl.uniform1i(u.uBird!, 8)
+    trailTexture.bind()
+    gl.uniform1i(u.uTrail!, 9)
+    gl.uniform1i(u.uTrailN!, trail.count)
+    gl.uniform4f(u.uTrailBounds!, ...trail.bounds)
     gl.uniform4fv(u.uRip!, ripples)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     // Only shade boats, birds and their shadows where they can affect the image.
@@ -712,11 +732,18 @@ function initializeBeachScene(
     resizeViewport,
     draw,
     ripple(x: number, y: number) {
-      if (!previous || !current || x < 0 || y < 0 || x >= W || y >= H) return
-      const distance = sampleBlendedField(previous.s, current.s, currentMix, sampleArr, x, y)
-      if (distance <= 2) return
+      if (!isWaterPoint(x, y)) return
       if (activeRipples.length === 6) activeRipples.shift()
       activeRipples.push({ x, y, start: sceneTime / 1000 })
+    },
+    startWaveTrail(x: number, y: number) {
+      waterTrail.start(x, y, sceneTime / 1000, isWaterPoint)
+    },
+    moveWaveTrail(x: number, y: number) {
+      waterTrail.move(x, y, sceneTime / 1000, isWaterPoint)
+    },
+    endWaveTrail() {
+      waterTrail.end()
     },
     dispose(contextLost = false) {
       for (const img of images) {
