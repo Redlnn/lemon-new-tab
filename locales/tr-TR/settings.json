@@ -31,7 +31,9 @@
       "duration": "Önbellek geçerlilik süresi",
       "label": "Çevrimiçi duvar kağıdı önbelleği",
       "nextStartup": "Sonraki başlangıçta geçerli olur",
-      "noExpires": "Önbellek asla sona ermez"
+      "noExpires": "Önbellek asla sona ermez",
+      "webAskNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapalı bırakmanız veya uzantı sürümünü kullanmanız önerilir.",
+      "webNextStartupNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapatmanız veya uzantı sürümünü kullanmanız önerilir"
     },
     "change": "Arka planı değiştir",
     "changesApplyImmediately": "Değişiklikler hemen uygulanır",

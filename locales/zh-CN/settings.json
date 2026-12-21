@@ -31,7 +31,9 @@
       "duration": "缓存有效期",
       "label": "在线壁纸缓存",
       "nextStartup": "下次启动生效",
-      "noExpires": "缓存永不过期"
+      "noExpires": "缓存永不过期",
+      "webAskNote": "网页版部分图床可能不兼容，建议不开启或使用扩展版。",
+      "webNextStartupNote": "网页版部分图床可能不兼容，建议关闭或使用扩展版"
     },
     "change": "更改背景",
     "changesApplyImmediately": "更改会立即生效",

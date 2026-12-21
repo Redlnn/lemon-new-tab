@@ -81,7 +81,10 @@ const beforeCacheChange = async () => {
   if (!settings.background.online.url) return false
 
   if (!CAP_PERMISSIONS) {
-    ElMessage.success(t('settings:background.cache.nextStartup'))
+    ElMessage.success({
+      message: `${t('settings:background.cache.nextStartup')} · ${t('settings:background.cache.webNextStartupNote')}`,
+      duration: 5000,
+    })
     return true
   }
 

@@ -31,7 +31,9 @@
       "duration": "快取有效期",
       "label": "線上桌布快取",
       "nextStartup": "將於下次啟動時生效",
-      "noExpires": "快取永不過期"
+      "noExpires": "快取永不過期",
+      "webAskNote": "網頁版部分圖床可能不相容，建議不開啟或使用擴充功能版。",
+      "webNextStartupNote": "網頁版部分圖床可能不相容，建議關閉或使用擴充功能版"
     },
     "change": "更改背景",
     "changesApplyImmediately": "變更會立即生效",

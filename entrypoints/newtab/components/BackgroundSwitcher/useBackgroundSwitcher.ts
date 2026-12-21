@@ -22,9 +22,12 @@ export default function useBackgroundSwitcher() {
   const offerEnableOnlineWallpaperCache = async (hostname: string) => {
     if (settings.background.online.cache.enabled) return
 
+    const askMessage = i18next.t('settings:background.cache.askEnable.message')
     try {
       await ElMessageBox.confirm(
-        i18next.t('settings:background.cache.askEnable.message'),
+        CAP_PERMISSIONS
+          ? askMessage
+          : `${askMessage} ${i18next.t('settings:background.cache.webAskNote')}`,
         i18next.t('settings:background.cache.askEnable.title'),
         { type: 'info' },
       )

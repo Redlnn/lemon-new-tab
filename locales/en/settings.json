@@ -31,7 +31,9 @@
       "duration": "Cache expiration duration",
       "label": "Online wallpaper cache",
       "nextStartup": "Effective on next startup",
-      "noExpires": "Cache never expires"
+      "noExpires": "Cache never expires",
+      "webAskNote": "Some image hosts may not be compatible on the web version; consider leaving this off or using the extension.",
+      "webNextStartupNote": "Some image hosts may not be compatible on the web version; consider turning this off or using the extension."
     },
     "change": "Change background",
     "changesApplyImmediately": "Changes apply immediately",
