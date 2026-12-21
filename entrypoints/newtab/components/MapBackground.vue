@@ -13,7 +13,7 @@ const details = useTemplateRef('details')
 const settings = useSettingsStore()
 const disableEntrance = settings.background.dynamic.disableEntrance
 const firstFrameReady = ref(false)
-const { running, night, getRenderer, fail } = useDynamicWallpaper({
+const { running, night, getRenderer, fail, getParallaxInset } = useDynamicWallpaper({
   name: 'map',
   create: (): ReturnType<typeof createMapScene> => {
     if (!canvas.value || !background.value || !coast.value || !details.value)
@@ -28,6 +28,7 @@ const { running, night, getRenderer, fail } = useDynamicWallpaper({
       fail,
       disableEntrance,
       () => (firstFrameReady.value = true),
+      getParallaxInset,
     )
   },
   draw: (renderer, time, bounds) => renderer.draw(time, bounds),

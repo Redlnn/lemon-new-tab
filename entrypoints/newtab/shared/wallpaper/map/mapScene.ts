@@ -34,6 +34,7 @@ export function createMapScene(
   onError: () => void,
   disableEntrance: boolean,
   onFirstFrame: () => void,
+  getInset: () => number = () => 0,
 ) {
   const ground = background.getContext('2d', { alpha: false })!,
     ctx = canvas.getContext('2d')!,
@@ -354,6 +355,7 @@ export function createMapScene(
     const send = () => {
       const { width: viewWidth, height: viewHeight } = getCanvasHostSize(background)
       const counts = getCounts()
+      const inset = getInset()
       const quiet = [
         ...document.querySelectorAll(
           '.clock, .search-box, .quick-links__category-groups, .action-btn-container, .dock',
@@ -361,7 +363,12 @@ export function createMapScene(
       ]
         .map((element) => {
           const r = element.getBoundingClientRect()
-          return { x: r.left - 15, y: r.top - 12, width: r.width + 30, height: r.height + 24 }
+          return {
+            x: r.left + inset - 15,
+            y: r.top + inset - 12,
+            width: r.width + 30,
+            height: r.height + 24,
+          }
         })
         .filter((r) => r.width > 30 && r.height > 24)
       const lakeSize = counts.showNavigationLake ? counts.navigationLakeSize : 0

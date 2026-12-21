@@ -3,6 +3,14 @@ import { glslCommonHelpers, glslDoubleRingRipple, glslFieldSampling } from '../d
 import { waterCausticsShader } from '../dynamic/waterCaustics'
 import { glslWaterTrailWave } from '../dynamic/waterTrail'
 
+export const BEACH_PARALLAX = {
+  bird: 0.3,
+  canopy: 0.72,
+  surface: 0.85,
+  fish: 1,
+  seabed: 1.15,
+} as const
+
 const beachField = `
 uniform sampler2D uFA, uFB;
 uniform vec2 uGrid;
@@ -14,7 +22,7 @@ const fishShadowOffset = 'vec2(6., 10.)'
 export const beachFishVertex = `#version 300 es
 layout(location=0) in vec4 aFish; // Screen position, heading, size.
 layout(location=1) in float aPhase;
-uniform vec2 uRes;
+uniform vec2 uRes, uParallax;
 uniform bool uFishShadow;
 out vec2 vLocal, vPoint;
 flat out float vPhase;
@@ -25,7 +33,8 @@ void main() {
   vPoint = aFish.xy + mat2(c, s, -s, c) * vLocal * aFish.w;
   if (uFishShadow) vPoint += ${fishShadowOffset};
   vPhase = aPhase;
-  gl_Position = vec4(vPoint / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
+  vec2 offset = uParallax * (uFishShadow ? float(${BEACH_PARALLAX.seabed}) : float(${BEACH_PARALLAX.fish}));
+  gl_Position = vec4((vPoint + offset) / uRes * vec2(2., -2.) + vec2(-1., 1.), 0., 1.);
 }`
 
 export const beachFishFragment = `#version 300 es
@@ -63,7 +72,7 @@ void main() {
 export const beachFragmentShader = `#version 300 es
 precision highp float;
 uniform sampler2D uNoise;
-uniform vec2 uRes;
+uniform vec2 uRes, uParallax;
 uniform float uScale, uSeed, uTime, uSpeed, uRunup, uShallow, uShoal, uGrain, uWave, uSigma, uSpacing, uWaves, uNight;
 uniform float uKayN;
 uniform vec4 uKay[4];          // x, y, 朝向, 划桨相位
@@ -186,7 +195,10 @@ vec4 beachBed(vec2 p, float s, float shoreE, float g1, float g2, float gAmt) {
 }
 
 void main() {
-  vec2 p = vec2(gl_FragCoord.x, uRes.y * uScale - gl_FragCoord.y) / uScale;
+  vec2 screenP = vec2(gl_FragCoord.x, uRes.y * uScale - gl_FragCoord.y) / uScale;
+  vec2 p = screenP - uParallax * float(${BEACH_PARALLAX.surface});
+  vec2 pSeabed = screenP - uParallax * float(${BEACH_PARALLAX.seabed});
+  vec2 pBird = screenP - uParallax * float(${BEACH_PARALLAX.bird});
   float t = uTime;
   // 喷绘颗粒：约 1.3px 的随机点（静止，像印刷纸面上的颗粒）
   vec2 gp = floor(p * (0.78 * max(uScale, 1.0)));   // 按屏幕的实际像素取颗粒（高分屏上不会变成一块块的小方块）
@@ -266,7 +278,7 @@ void main() {
     col = mix(col, mix(vec3(0.95, 1.0, 1.0), vec3(.42, .53, .68), uNight), spark * 0.85);
     float causticsDepth = ss(10., 80., s);
     if (causticsDepth > 0.0)
-      col = mix(col, mix(vec3(.72, .97, 1.), vec3(.19, .32, .48), uNight), waterCaustics(p, t) * causticsDepth);
+      col = mix(col, mix(vec3(.72, .97, 1.), vec3(.19, .32, .48), uNight), waterCaustics(pSeabed, t) * causticsDepth);
 
     col = bedLayer.rgb + col * bedLayer.a;
 
@@ -275,7 +287,7 @@ void main() {
     for (int i = 0; i < 4; i++) {
       if (float(i) >= uKayN) break;
       vec4 k = uKay[i];
-      vec2 delta = p - k.xy - vec2(8.0, 13.0);
+      vec2 delta = pSeabed - k.xy - vec2(8.0, 13.0);
       if (dot(delta, delta) > 960.0) continue;
       vec2 q2 = rot(-k.z) * delta;
       float sd = hullSD(q2);
@@ -455,7 +467,7 @@ void main() {
   // ---------- 海鸟：白身子、浅灰翅膀、黑翅尖的海鸥，飞得高，影子落得远 ----------
   for (int i = 0; i < uBirdN; i++) {
     vec4 b = texelFetch(uBird, ivec2(i, 0), 0);
-    vec2 d0 = p - b.xy, d1 = d0 - vec2(34.0, 55.0);
+    vec2 d0 = pBird - b.xy, d1 = p - b.xy - vec2(34.0, 55.0);
     if (dot(d1, d1) < 400.0) {
       col = applyGullShadow(col, gullSD(rot(-b.z) * d1, b.w));
     }

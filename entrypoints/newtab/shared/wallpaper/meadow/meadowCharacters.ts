@@ -119,6 +119,9 @@ const BOY_DRAW_REGIONS: [Vec4[], Vec4[]] = [
     [12, 65, 514, 476],
   ],
 ]
+const BOY_ACTOR_PASS = 1
+const BOY_STRING_REGION = 1
+const BOY_KITE_REGION = 2
 type Activity = {
   frame: number
   back: boolean
@@ -410,16 +413,16 @@ export function createMeadowCharacters({
     }
   }
 
-  const prepareMeadowBoy = (now: number, visible = true) => {
+  const prepareMeadowBoy = (now: number, visible = true, kiteParallax: Vec2 = [0, 0]) => {
     if (!meadowBoyScene) meadowBoyScene = createMeadowBoyScene()
-    return meadowBoyScene.draw(now, visible)
+    return meadowBoyScene.draw(now, visible, kiteParallax)
   }
 
   const createMeadowBoyScene = () => {
     const shader = program(`#version 300 es
 precision highp float;
 uniform sampler2D uCharacter, uRunSprite, uFrontRunSprite, uBackRunSprite;
-uniform vec2 uRes, uOffset, uKite, uBody, uLegs, uHand, uTug;
+uniform vec2 uRes, uOffset, uKite, uKiteParallax, uBody, uLegs, uHand, uTug;
 uniform vec4 uMotion, uRunCrop;
 uniform vec2 uGround, uRunCellSize;
 uniform vec3 uContactL, uContactR, uSleeveColor;
@@ -474,10 +477,10 @@ float ribbon(vec2 p,float offset,float phase) {
 float kiteAngle() {
   return -.23+sin(uTime*.7)*.09+sin(uTime*4.8+.7)*uRunWind*.24+uKiteRock;
 }
-vec4 kiteColor(vec2 p,vec2 screen) {
+vec4 kiteColor(vec2 p,vec2 screen,vec2 kitePos) {
   vec4 result=vec4(0.);
   float angle=kiteAngle();
-  vec2 delta=p-uKite;
+  vec2 delta=p-kitePos;
   vec2 q=vec2(cos(angle)*delta.x+sin(angle)*delta.y,-sin(angle)*delta.x+cos(angle)*delta.y);
   vec2 tail=q-vec2(2.,65.);
   result=over(result,vec4(.88,.65,.37,ribbon(tail,0.,0.)));
@@ -548,9 +551,10 @@ void main() {
                    max(characterColor(personPoint+vec2(0.,r)).a,characterColor(personPoint-vec2(0.,r)).a));
     person=over(vec4(.20,.15,.12,edge*.85),person);
   }
-  // 风筝较高：整只风筝与三条尾带一起投影，方向和云影一致。
-  vec4 kite=kiteColor(p-uShadow*vec2(98.,134.),screen);
-  vec2 hand=uHand,attach=uKite+turn(vec2(-41.,-16.),kiteAngle());
+  // 风筝较高：整只风筝与三条尾带一起投影，方向和云影一致；本体相对地面叠加景深偏移，风筝线随之连到偏移后的挂点。
+  vec2 kitePos=uKite+(1.-uShadow)*uKiteParallax;
+  vec4 kite=kiteColor(p-uShadow*vec2(98.,134.),screen,kitePos);
+  vec2 hand=uHand,attach=kitePos+turn(vec2(-41.,-16.),kiteAngle());
   vec2 control=mix(hand,attach,.5)+vec2(-13.+sin(uTime*.8)*6.,18.)*(1.-uTension*.85);
   float line=1e5;vec2 previous=hand;
   for(int i=1;i<=6;i++) {
@@ -707,7 +711,7 @@ void main() {
       moveTo(x: number, y: number) {
         pendingMove = { x, y }
       },
-      draw(now: number, visible = true): Boy | null {
+      draw(now: number, visible = true, kiteParallax: Vec2 = [0, 0]): Boy | null {
         const sprites = visible ? ensureSpriteSet(activeCharacter) : null
         const metrics = CHARACTER_METRICS[activeCharacter]
         if (
@@ -960,6 +964,7 @@ void main() {
         gl.uniform2f(shader.uniforms.uOffset!, left / k, top / k)
         gl.uniform3f(shader.uniforms.uPlace!, position.x, position.y, s)
         gl.uniform2f(shader.uniforms.uKite!, kx, ky)
+        gl.uniform2f(shader.uniforms.uKiteParallax!, kiteParallax[0], kiteParallax[1])
         gl.uniform1f(shader.uniforms.uReel!, pose.reel)
         gl.uniform4f(
           shader.uniforms.uMotion!,
@@ -997,7 +1002,20 @@ void main() {
             gl.uniform1f(shader.uniforms.uShadow!, i === 0 ? 1 : 0)
             gl.enable(gl.SCISSOR_TEST)
             // 空白处不执行人物着色器；重叠小块直接覆盖同一结果，不会叠深。
-            for (const [x0, y0, x1, y1] of BOY_DRAW_REGIONS[i]!) {
+            const [kpx, kpy] = kiteParallax
+            for (let regionIndex = 0; regionIndex < BOY_DRAW_REGIONS[i]!.length; regionIndex++) {
+              let [x0, y0, x1, y1] = BOY_DRAW_REGIONS[i]![regionIndex]!
+              if (i === BOY_ACTOR_PASS && regionIndex === BOY_STRING_REGION) {
+                x0 += Math.min(0, kpx)
+                y0 += Math.min(0, kpy)
+                x1 += Math.max(0, kpx)
+                y1 += Math.max(0, kpy)
+              } else if (i === BOY_ACTOR_PASS && regionIndex === BOY_KITE_REGION) {
+                x0 += kpx
+                y0 += kpy
+                x1 += kpx
+                y1 += kpy
+              }
               const l = Math.max(0, Math.floor((position.x + x0 * s) * k) - left - 2)
               const r = Math.min(width, Math.ceil((position.x + x1 * s) * k) - left + 2)
               const t = Math.max(0, Math.floor((position.y + y0 * s) * k) - top - 2)
@@ -1221,9 +1239,9 @@ void main() {
       if (!meadowBoyScene) meadowBoyScene = createMeadowBoyScene()
       meadowBoyScene.moveTo(x, y)
     },
-    prepareCharacter(now: number, visible: boolean) {
+    prepareCharacter(now: number, visible: boolean, kiteParallax: Vec2 = [0, 0]) {
       syncScene()
-      return prepareMeadowBoy(now, visible)
+      return prepareMeadowBoy(now, visible, kiteParallax)
     },
     prepareCat(boy: Boy | null, now: number) {
       syncScene()

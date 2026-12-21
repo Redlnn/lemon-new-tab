@@ -12,7 +12,11 @@ import { getAppliedMonetPageBg, subscribeMonetPageBg } from '@/shared/theme/mone
 
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
 import {
+  DYNAMIC_PARALLAX_INSET,
   isMotionParallaxSupported,
+  MAP_PARALLAX_STRENGTH,
+  PARALLAX_STRENGTH,
+  provideDynamicParallax,
   useBackgroundParallax,
 } from '@newtab/composables/useBackgroundParallax'
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -258,19 +262,45 @@ const backgroundCss = computed(() => ({
 }))
 
 // 视差效果（桌面端鼠标 / 移动端方向传感器）
+const isLayeredDynamicBg = computed(
+  () => isDynamicBgType(renderedType.value) && renderedType.value !== BgType.Map,
+)
 const backgroundParallaxEnabled = computed(
   () =>
-    !isDynamicBgType(renderedType.value) &&
+    renderedType.value !== BgType.None &&
     settings.background.parallax &&
     (!isOnlyTouchDevice.value || isMotionParallaxSupported),
 )
 const backgroundParallaxPaused = computed(
   () => focusStore.isFocused || documentVisibility.value === 'hidden',
 )
-const backgroundTranslate = useBackgroundParallax(
+const cssParallaxStrength = computed(() =>
+  isLayeredDynamicBg.value
+    ? 0
+    : renderedType.value === BgType.Map
+      ? MAP_PARALLAX_STRENGTH
+      : PARALLAX_STRENGTH,
+)
+const { offset: backgroundParallaxOffset, translate: backgroundTranslate } = useBackgroundParallax(
   backgroundParallaxEnabled,
   backgroundParallaxPaused,
+  cssParallaxStrength,
 )
+const dynamicParallaxInset = computed(() =>
+  !backgroundParallaxEnabled.value || !isDynamicBgType(renderedType.value)
+    ? 0
+    : isLayeredDynamicBg.value
+      ? DYNAMIC_PARALLAX_INSET
+      : MAP_PARALLAX_STRENGTH,
+)
+const containerParallaxInset = computed(() =>
+  isDynamicBgType(renderedType.value)
+    ? dynamicParallaxInset.value
+    : backgroundParallaxEnabled.value && settings.background.blur < 10
+      ? PARALLAX_STRENGTH
+      : 0,
+)
+provideDynamicParallax(backgroundParallaxOffset, dynamicParallaxInset)
 
 const backgroundScale = computed(() => {
   if (focusStore.isFocused && settings.perf.focus.scale) {
@@ -815,6 +845,7 @@ onUnmounted(() => {
         :class="[
           backgroundCss,
           {
+            'background-container--dynamic': isDynamicBgType(renderedType),
             'background-container--map-direct':
               renderedType === BgType.Map && settings.background.dynamic.disableEntrance,
           },
@@ -822,8 +853,7 @@ onUnmounted(() => {
         :style="{
           scale: isDynamicBgType(renderedType) ? 1 : backgroundScale,
           translate: backgroundTranslate,
-          '--parallax-inset':
-            backgroundParallaxEnabled && settings.background.blur < 10 ? '20px' : '0px',
+          '--parallax-inset': `${containerParallaxInset}px`,
         }"
       >
         <MeadowBackground
@@ -920,6 +950,10 @@ html.dark .background-wrapper {
     filter var(--el-transition-duration-fast) cubic-bezier(0.65, 0.05, 0.1, 1),
     opacity var(--bg-opacity-duration),
     inset var(--el-transition-duration-fast);
+
+  &--dynamic {
+    transition: opacity var(--bg-opacity-duration);
+  }
 
   &--focused {
     &__blur {

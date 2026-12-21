@@ -1,5 +1,9 @@
 import type { CURRENT_CONFIG_SCHEMA } from '@/shared/settings/current'
 
+import {
+  DYNAMIC_PARALLAX_STRENGTH,
+  type ParallaxOffset,
+} from '@newtab/composables/useBackgroundParallax'
 import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
 
 import { createActorTexture } from '../dynamic/actorTexture'
@@ -25,9 +29,15 @@ import {
   shouldRepositionBeachIslands,
   type BeachRect,
 } from './beachIslands'
-import { beachFishFragment, beachFishVertex, beachFragmentShader } from './beachShaders'
+import {
+  BEACH_PARALLAX,
+  beachFishFragment,
+  beachFishVertex,
+  beachFragmentShader,
+} from './beachShaders'
 
 const STEP = 5
+const ZERO_PARALLAX: ParallaxOffset = { x: 0, y: 0 }
 type BeachOptions = CURRENT_CONFIG_SCHEMA['background']['beach'] & { night: boolean }
 type Field = { s: Float32Array }
 type Bounds = { left: number; top: number; width: number; height: number }
@@ -117,6 +127,10 @@ function initializeBeachScene(
   let islands: BeachRect[] = []
   let groups: BeachRect[] = []
   let treesDirty = true
+  let px = 0,
+    py = 0,
+    lastTreePx = 0,
+    lastTreePy = 0
   type Tree = { x: number; y: number; variant: number; mirror: number; size: number }
   let trees: Tree[] = [],
     previousTrees: Tree[] = []
@@ -124,19 +138,21 @@ function initializeBeachScene(
     ripples = new Float32Array(24)
   type PalmSprite = {
     image: HTMLImageElement
+    nightImage: HTMLImageElement | HTMLCanvasElement
     shadow: HTMLCanvasElement
+    shadowPad: number
     footX: number
     footY: number
     extent: number
   }
   const preparePalm = (image: HTMLImageElement): PalmSprite => {
-    const shadow = document.createElement('canvas')
-    shadow.width = image.naturalWidth
-    shadow.height = image.naturalHeight
-    const ctx = shadow.getContext('2d', { willReadFrequently: true })
+    const rawShadow = document.createElement('canvas')
+    rawShadow.width = image.naturalWidth
+    rawShadow.height = image.naturalHeight
+    const ctx = rawShadow.getContext('2d', { willReadFrequently: true })
     if (!ctx) throw new Error('Could not prepare palm shadow')
     ctx.drawImage(image, 0, 0)
-    const { data, width, height } = ctx.getImageData(0, 0, shadow.width, shadow.height)
+    const { data, width, height } = ctx.getImageData(0, 0, rawShadow.width, rawShadow.height)
     let left = width,
       right = -1,
       top = height
@@ -170,12 +186,34 @@ function initializeBeachScene(
     ctx.globalCompositeOperation = 'source-in'
     ctx.fillStyle = '#456759'
     ctx.fillRect(0, 0, width, height)
+    const extent =
+      bottom < 0 ? Math.max(width, height) : Math.max(right - left + 1, bottom - top + 1)
+    // 预烘焙阴影模糊与夜间色调，避免视差逐帧重绘树木时反复执行 2D Canvas 滤镜。
+    const shadowPad = Math.ceil(extent * 0.08)
+    const shadow = document.createElement('canvas')
+    shadow.width = width + shadowPad * 2
+    shadow.height = height + shadowPad * 2
+    const shadowCtx = shadow.getContext('2d')
+    if (shadowCtx) {
+      shadowCtx.filter = `blur(${(extent * 0.015).toFixed(1)}px)`
+      shadowCtx.drawImage(rawShadow, shadowPad, shadowPad)
+    }
+    const nightImage = document.createElement('canvas')
+    nightImage.width = width
+    nightImage.height = height
+    const nightCtx = nightImage.getContext('2d')
+    if (nightCtx) {
+      nightCtx.filter = 'grayscale(1) sepia(1) hue-rotate(182deg) saturate(2.2) brightness(0.31)'
+      nightCtx.drawImage(image, 0, 0)
+    }
     return {
       image,
-      shadow,
+      nightImage: nightCtx ? nightImage : image,
+      shadow: shadowCtx ? shadow : rawShadow,
+      shadowPad: shadowCtx ? shadowPad : 0,
       footX: count ? sumX / count : width / 2,
       footY: bottom < 0 ? height : bottom + 1,
-      extent: bottom < 0 ? Math.max(width, height) : Math.max(right - left + 1, bottom - top + 1),
+      extent,
     }
   }
   const sprites: (PalmSprite | undefined)[] = []
@@ -438,6 +476,7 @@ function initializeBeachScene(
     gl.uniform1i(u.uFA!, 1)
     gl.uniform1i(u.uFB!, 2)
     gl.uniform2f(u.uRes!, cv.width / scale, cv.height / scale)
+    gl.uniform2f(u.uParallax!, px, py)
     gl.uniform2f(u.uGrid!, Gw, Gh)
     gl.uniform1f(u.uStep!, STEP)
     gl.uniform1f(u.uMix!, currentMix)
@@ -454,8 +493,15 @@ function initializeBeachScene(
     gl.disable(gl.BLEND)
   }
 
-  const draw = (time: number, bounds: Bounds | null, options: BeachOptions) => {
+  const draw = (
+    time: number,
+    bounds: Bounds | null,
+    options: BeachOptions,
+    parallax: ParallaxOffset = ZERO_PARALLAX,
+  ) => {
     sceneTime = time * 1000
+    px = parallax.x * DYNAMIC_PARALLAX_STRENGTH
+    py = parallax.y * DYNAMIC_PARALLAX_STRENGTH
     if (P.night !== options.night) {
       if (!options.night) wake.fill(-1)
       P.night = options.night
@@ -613,6 +659,7 @@ function initializeBeachScene(
     gl.uniform1i(u.uFA!, 1)
     gl.uniform1i(u.uFB!, 2)
     gl.uniform2f(u.uRes!, cv.width / scale, cv.height / scale)
+    gl.uniform2f(u.uParallax!, px, py)
     gl.uniform2f(u.uGrid!, Gw, Gh)
     gl.activeTexture(gl.TEXTURE7)
     gl.bindTexture(gl.TEXTURE_2D, causticsTexture ?? noise)
@@ -650,26 +697,37 @@ function initializeBeachScene(
     gl.uniform1f(u.uKayN!, P.kayaks)
     if (options.night) gl.uniform4fv(u.uWake!, wake)
     gl.uniform1i(u.uBirdN!, P.birds)
+    const surfaceOffX = px * BEACH_PARALLAX.surface,
+      surfaceOffY = py * BEACH_PARALLAX.surface
+    const birdOffX = px * BEACH_PARALLAX.bird,
+      birdOffY = py * BEACH_PARALLAX.bird
     gl.enable(gl.SCISSOR_TEST)
     try {
       for (let i = 0; i < agents.length; i++) {
         const agent = agents[i]!
         if (!agent.bird && i >= P.kayaks) continue
         if (agent.bird) {
-          drawRegion(agent.x, agent.y, -22, -22, 22, 22)
-          drawRegion(agent.x + 34, agent.y + 55, -22, -22, 22, 22)
-        } else if (options.night) drawRegion(agent.x, agent.y, -125, -125, 125, 125)
-        else drawRegion(agent.x, agent.y, -36, -36, 48, 52)
+          drawRegion(agent.x + birdOffX, agent.y + birdOffY, -22, -22, 22, 22)
+          drawRegion(agent.x + 34 + surfaceOffX, agent.y + 55 + surfaceOffY, -22, -22, 22, 22)
+        } else if (options.night)
+          drawRegion(agent.x + surfaceOffX, agent.y + surfaceOffY, -135, -135, 135, 135)
+        else drawRegion(agent.x + surfaceOffX, agent.y + surfaceOffY, -44, -44, 56, 60)
       }
     } finally {
       gl.disable(gl.SCISSOR_TEST)
     }
     drawFish(fishCount, time, options.night)
     if (!entranceDone && currentMix >= 1) entranceDone = true
-    if (!treesDirty && currentMix >= 1) return
+    const treeParallaxMoved = Math.abs(px - lastTreePx) > 1e-3 || Math.abs(py - lastTreePy) > 1e-3
+    if (!treesDirty && currentMix >= 1 && !treeParallaxMoved) return
     treesDirty = false
+    lastTreePx = px
+    lastTreePy = py
+    const canopyDeltaX = px * (BEACH_PARALLAX.canopy - BEACH_PARALLAX.surface)
+    const canopyDeltaY = py * (BEACH_PARALLAX.canopy - BEACH_PARALLAX.surface)
+    const hasCanopyShift = canopyDeltaX !== 0 || canopyDeltaY !== 0
     treeContext.setTransform(scale, 0, 0, scale, 0, 0)
-    treeContext.clearRect(0, 0, W, H)
+    treeContext.clearRect(0, 0, treesCanvas.width / scale, treesCanvas.height / scale)
     for (let i = 0; i < previousTrees.length + trees.length; i++) {
       const old = i < previousTrees.length
       const tree = old ? previousTrees[i]! : trees[i - previousTrees.length]!
@@ -686,24 +744,30 @@ function initializeBeachScene(
       if (visibleOpacity <= 0) continue
       const sprite = sprites[tree.variant]
       if (!sprite) continue
-      const { image, shadow, footX, footY, extent } = sprite
+      const { image, nightImage, shadow, shadowPad, footX, footY, extent } = sprite
       const factor = tree.size / extent
       const x = -footX * factor,
         y = -footY * factor
       const width = image.naturalWidth * factor
       const height = image.naturalHeight * factor
+      const baseX = tree.x + surfaceOffX
+      const baseY = tree.y + surfaceOffY
       treeContext.save()
-      treeContext.translate(tree.x, tree.y)
+      treeContext.translate(baseX, baseY)
       treeContext.scale(tree.mirror, 1)
       treeContext.globalAlpha = 0.2 * visibleOpacity
-      treeContext.filter = 'blur(1.2px)'
       // Project around the actual opaque foot so the shadow starts at the trunk.
       treeContext.transform(0.85, 0.08, 0, -0.5, 0, 0)
-      treeContext.drawImage(shadow, x, y, width, height)
+      treeContext.drawImage(
+        shadow,
+        x - shadowPad * factor,
+        y - shadowPad * factor,
+        shadow.width * factor,
+        shadow.height * factor,
+      )
       treeContext.restore()
       treeContext.save()
-      treeContext.translate(tree.x, tree.y)
-      treeContext.scale(tree.mirror, 1)
+      treeContext.translate(baseX, baseY)
       treeContext.globalAlpha = visibleOpacity
       treeContext.fillStyle = options.night ? 'rgba(8, 17, 30, 0.34)' : 'rgba(69, 103, 89, 0.25)'
       treeContext.beginPath()
@@ -717,10 +781,14 @@ function initializeBeachScene(
         Math.PI * 2,
       )
       treeContext.fill()
-      treeContext.filter = options.night
-        ? 'grayscale(1) sepia(1) hue-rotate(182deg) saturate(2.2) brightness(0.31)'
-        : 'none'
-      treeContext.drawImage(image, x, y, width, height)
+      if (hasCanopyShift) {
+        const crownHeight = Math.max(20, footY * factor)
+        const shearX = Math.max(-0.1, Math.min(0.1, -canopyDeltaX / crownHeight))
+        const scaleY = Math.max(0.92, Math.min(1.08, 1 - (canopyDeltaY * 0.5) / crownHeight))
+        treeContext.transform(1, 0, shearX, scaleY, 0, 0)
+      }
+      treeContext.scale(tree.mirror, 1)
+      treeContext.drawImage(options.night ? nightImage : image, x, y, width, height)
       treeContext.restore()
     }
     if (currentMix >= 1) previousTrees = []
@@ -732,15 +800,27 @@ function initializeBeachScene(
     resizeViewport,
     draw,
     ripple(x: number, y: number) {
-      if (!isWaterPoint(x, y)) return
+      const wx = x - px * BEACH_PARALLAX.surface,
+        wy = y - py * BEACH_PARALLAX.surface
+      if (!isWaterPoint(wx, wy)) return
       if (activeRipples.length === 6) activeRipples.shift()
-      activeRipples.push({ x, y, start: sceneTime / 1000 })
+      activeRipples.push({ x: wx, y: wy, start: sceneTime / 1000 })
     },
     startWaveTrail(x: number, y: number) {
-      waterTrail.start(x, y, sceneTime / 1000, isWaterPoint)
+      waterTrail.start(
+        x - px * BEACH_PARALLAX.surface,
+        y - py * BEACH_PARALLAX.surface,
+        sceneTime / 1000,
+        isWaterPoint,
+      )
     },
     moveWaveTrail(x: number, y: number) {
-      waterTrail.move(x, y, sceneTime / 1000, isWaterPoint)
+      waterTrail.move(
+        x - px * BEACH_PARALLAX.surface,
+        y - py * BEACH_PARALLAX.surface,
+        sceneTime / 1000,
+        isWaterPoint,
+      )
     },
     endWaveTrail() {
       waterTrail.end()

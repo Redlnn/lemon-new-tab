@@ -11,31 +11,32 @@ const emit = defineEmits<{ error: [] }>()
 const settings = useSettingsStore()
 const canvas = useTemplateRef('canvas')
 const treeCanvas = useTemplateRef('trees')
-const { running, night, loseContext, restoreContext, getRenderer } = useDynamicWallpaper({
-  name: 'beach',
-  create: () => {
-    if (!canvas.value || !treeCanvas.value) throw new Error('Missing canvas')
-    return createBeachScene(
-      canvas.value,
-      treeCanvas.value,
-      [palm1, palm2, palm3],
-      settings.background.dynamic.disableEntrance,
-      settings.background.beach.showMainIsland,
-    )
-  },
-  draw: (renderer, time, bounds) =>
-    renderer.draw(time, bounds, { ...settings.background.beach, night: night.value }),
-  fps: () => settings.background.dynamic.fps,
-  onError: () => emit('error'),
-})
+const { running, night, loseContext, restoreContext, getRenderer, toCanvasPoint } =
+  useDynamicWallpaper({
+    name: 'beach',
+    create: () => {
+      if (!canvas.value || !treeCanvas.value) throw new Error('Missing canvas')
+      return createBeachScene(
+        canvas.value,
+        treeCanvas.value,
+        [palm1, palm2, palm3],
+        settings.background.dynamic.disableEntrance,
+        settings.background.beach.showMainIsland,
+      )
+    },
+    draw: (renderer, time, bounds, parallax) =>
+      renderer.draw(time, bounds, { ...settings.background.beach, night: night.value }, parallax),
+    fps: () => settings.background.dynamic.fps,
+    onError: () => emit('error'),
+  })
 function ripple(x: number, y: number) {
-  if (running.value) getRenderer()?.ripple(x, y)
+  if (running.value) getRenderer()?.ripple(...toCanvasPoint(x, y))
 }
 function startWaveTrail(x: number, y: number) {
-  getRenderer()?.startWaveTrail(x, y)
+  getRenderer()?.startWaveTrail(...toCanvasPoint(x, y))
 }
 function moveWaveTrail(x: number, y: number) {
-  if (running.value) getRenderer()?.moveWaveTrail(x, y)
+  if (running.value) getRenderer()?.moveWaveTrail(...toCanvasPoint(x, y))
 }
 function endWaveTrail() {
   getRenderer()?.endWaveTrail()

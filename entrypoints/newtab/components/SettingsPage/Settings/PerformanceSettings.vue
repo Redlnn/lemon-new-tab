@@ -22,7 +22,7 @@ const { t } = useTranslation('settings')
 const settings = useSettingsStore()
 const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
 const parallaxDisabled = computed(
-  () => meadowActive.value || (isOnlyTouchDevice.value && !isMotionParallaxSupported),
+  () => isOnlyTouchDevice.value && !isMotionParallaxSupported,
 )
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
@@ -75,9 +75,9 @@ function toggleAnimationSettings(enable: boolean) {
   if (!meadowActive.value) {
     settings.perf.focus.scale = enable
     settings.perf.focus.blur = enable
-    if (!parallaxDisabled.value) {
-      void applyBackgroundParallaxSetting(enable, t)
-    }
+  }
+  if (!parallaxDisabled.value) {
+    void applyBackgroundParallaxSetting(enable, t)
   }
   settings.perf.searchBar.launchAnim = enable
   settings.perf.bgSwitchAnim = enable
@@ -148,11 +148,7 @@ const animationGroups = computed(() => [
         'background.parallax',
         toRef(settings.background, 'parallax'),
         parallaxDisabled.value,
-        meadowActive.value
-          ? t('background.dynamicUnsupportedTip')
-          : isOnlyTouchDevice.value && !isMotionParallaxSupported
-            ? t('background.parallaxUnsupported')
-            : undefined,
+        parallaxDisabled.value ? t('background.parallaxUnsupported') : undefined,
         (value) => void applyBackgroundParallaxSetting(value, t),
       ),
     ],

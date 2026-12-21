@@ -1,5 +1,5 @@
-import { useEventListener, useThrottleFn } from '@vueuse/core'
-import type { Ref } from 'vue'
+import { useEventListener } from '@vueuse/core'
+import { inject, provide, type InjectionKey, type Ref } from 'vue'
 
 import { ElMessage } from 'element-plus'
 
@@ -11,7 +11,35 @@ type DeviceOrientationPermissionConstructor = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<'granted' | 'denied'>
 }
 
-const PARALLAX_STRENGTH = 20
+export interface ParallaxOffset {
+  x: number
+  y: number
+}
+
+export interface DynamicParallaxContext {
+  offset: Readonly<ParallaxOffset>
+  inset: Ref<number>
+}
+
+const DYNAMIC_PARALLAX_KEY: InjectionKey<DynamicParallaxContext> = Symbol('dynamic-parallax')
+
+export function provideDynamicParallax(offset: Readonly<ParallaxOffset>, inset: Ref<number>) {
+  provide(DYNAMIC_PARALLAX_KEY, { offset, inset })
+}
+
+export function injectDynamicParallax(): DynamicParallaxContext | null {
+  return inject(DYNAMIC_PARALLAX_KEY, null)
+}
+
+export const PARALLAX_STRENGTH = 20
+export const MAP_PARALLAX_STRENGTH = 10
+export const DYNAMIC_PARALLAX_STRENGTH = 24
+export const DYNAMIC_PARALLAX_INSET = 28
+
+function formatParallaxTranslate(offset: ParallaxOffset, strength: number): string {
+  if (strength <= 0 || (offset.x === 0 && offset.y === 0)) return ''
+  return `${(offset.x * strength).toFixed(2)}px ${(offset.y * strength).toFixed(2)}px`
+}
 const MAX_TILT_DEG = 20
 const BASELINE_FOLLOW = 0.015
 const TILT_SMOOTHING = 0.18
@@ -96,23 +124,85 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value))
 }
 
-export function useBackgroundParallax(enabled: Ref<boolean>, paused: Ref<boolean>) {
-  const offsetX = ref(0)
-  const offsetY = ref(0)
+export function useBackgroundParallax(
+  enabled: Ref<boolean>,
+  paused: Ref<boolean>,
+  cssStrength?: Ref<number>,
+) {
+  // 纯可变对象供动态壁纸 RAF 直接读取，避免鼠标/传感器高频更新触发 Vue 组件树重渲染。
+  const offset: ParallaxOffset = { x: 0, y: 0 }
+  const translate = ref('')
 
-  const commitOffset = useThrottleFn(
-    (nx: number, ny: number) => {
-      if (Math.abs(nx - offsetX.value) > 0.002) offsetX.value = nx
-      if (Math.abs(ny - offsetY.value) > 0.002) offsetY.value = ny
-    },
-    33,
-    true,
-  )
+  let throttleTimer: ReturnType<typeof setTimeout> | null = null
+  let pendingX = 0
+  let pendingY = 0
+  let hasPending = false
+  let lastCommitTime = 0
+
+  const cancelPendingCommit = () => {
+    if (throttleTimer !== null) {
+      clearTimeout(throttleTimer)
+      throttleTimer = null
+    }
+    hasPending = false
+  }
+
+  const syncTranslate = () => {
+    const strength = cssStrength ? cssStrength.value : PARALLAX_STRENGTH
+    translate.value =
+      !enabled.value || paused.value ? '' : formatParallaxTranslate(offset, strength)
+  }
+
+  const resetOffset = () => {
+    cancelPendingCommit()
+    offset.x = 0
+    offset.y = 0
+    translate.value = ''
+  }
+
+  const applyOffset = (nx: number, ny: number) => {
+    if (!enabled.value || paused.value) return
+    let changed = false
+    if (Math.abs(nx - offset.x) > 0.002) {
+      offset.x = nx
+      changed = true
+    }
+    if (Math.abs(ny - offset.y) > 0.002) {
+      offset.y = ny
+      changed = true
+    }
+    if (changed) syncTranslate()
+  }
+
+  const commitOffset = (nx: number, ny: number) => {
+    if (!enabled.value || paused.value) return
+    const now = performance.now()
+    const remaining = 33 - (now - lastCommitTime)
+    if (remaining <= 0) {
+      cancelPendingCommit()
+      lastCommitTime = now
+      applyOffset(nx, ny)
+      return
+    }
+    pendingX = nx
+    pendingY = ny
+    hasPending = true
+    if (throttleTimer === null) {
+      throttleTimer = setTimeout(() => {
+        throttleTimer = null
+        if (!hasPending) return
+        hasPending = false
+        lastCommitTime = performance.now()
+        applyOffset(pendingX, pendingY)
+      }, remaining)
+    }
+  }
+
+  if (cssStrength) watch(cssStrength, syncTranslate)
 
   watchEffect((onCleanup) => {
     if (!enabled.value || paused.value) {
-      offsetX.value = 0
-      offsetY.value = 0
+      resetOffset()
       return
     }
 
@@ -122,19 +212,14 @@ export function useBackgroundParallax(enabled: Ref<boolean>, paused: Ref<boolean
         const ny = (0.5 - event.clientY / window.innerHeight) * 2
         commitOffset(nx, ny)
       }
-      const onMouseLeave = () => {
-        offsetX.value = 0
-        offsetY.value = 0
-      }
 
       const stopMove = useEventListener(window, 'mousemove', onMouseMove, { passive: true })
-      const stopLeave = useEventListener(document, 'mouseleave', onMouseLeave)
+      const stopLeave = useEventListener(document, 'mouseleave', resetOffset)
 
       onCleanup(() => {
         stopMove()
         stopLeave()
-        offsetX.value = 0
-        offsetY.value = 0
+        resetOffset()
       })
       return
     }
@@ -151,8 +236,7 @@ export function useBackgroundParallax(enabled: Ref<boolean>, paused: Ref<boolean
       baseY = null
       smoothX = 0
       smoothY = 0
-      offsetX.value = 0
-      offsetY.value = 0
+      resetOffset()
     }
 
     const onOrientation = (event: DeviceOrientationEvent) => {
@@ -208,14 +292,9 @@ export function useBackgroundParallax(enabled: Ref<boolean>, paused: Ref<boolean
     onCleanup(() => {
       stopOrientation()
       stopRotate()
-      offsetX.value = 0
-      offsetY.value = 0
+      resetOffset()
     })
   })
 
-  return computed(() => {
-    if (!enabled.value || paused.value) return ''
-    if (offsetX.value === 0 && offsetY.value === 0) return ''
-    return `${(offsetX.value * PARALLAX_STRENGTH).toFixed(2)}px ${(offsetY.value * PARALLAX_STRENGTH).toFixed(2)}px`
-  })
+  return { offset: offset as Readonly<ParallaxOffset>, translate: readonly(translate) }
 }

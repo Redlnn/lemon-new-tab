@@ -2,6 +2,12 @@ import { beachGullShader } from '../dynamic/gullShader'
 import { glslDoubleRingRipple } from '../dynamic/shaderChunks'
 import { glslWaterTrailWave } from '../dynamic/waterTrail'
 
+export const OCEAN_PARALLAX = {
+  whale: 1.15,
+  sea: 0.9,
+  bird: 0.55,
+} as const
+
 // Small, scissored detail passes all composite the same scene, so overlapping
 // subjects keep their correct order instead of erasing each other.
 export const oceanShader = `
@@ -68,9 +74,21 @@ float oceanHull(vec2 q, float length, float width) {
 ${beachGullShader}
 ${glslDoubleRingRipple}
 ${glslWaterTrailWave}
-vec3 oceanOne(vec3 col, vec2 p, vec4 actor, vec3 extra) {
-  vec2 d = p - actor.xy;
+vec3 oceanOne(vec3 col, vec2 p, vec2 pSea, vec4 actor, vec3 extra) {
   float kind = actor.w;
+  if (kind > 2.5 && kind < 3.5) {
+    vec2 dShadow = pSea - actor.xy - vec2(34., 55.);
+    if (dot(dShadow, dShadow) < 400.) {
+      col = applyGullShadow(col, gullSD(rot(-actor.z) * dShadow, .8));
+    }
+    vec2 dBody = (p - uParallax * float(${OCEAN_PARALLAX.bird})) - actor.xy;
+    if (dot(dBody, dBody) < 400.) {
+      col = applyGullBody(col, gullSD(rot(-actor.z) * dBody, .68 + .32 * cos(uOceanTime * 4.)));
+    }
+    return col;
+  }
+  vec2 pLayer = kind > 1.5 && kind < 2.5 ? p - uParallax * float(${OCEAN_PARALLAX.whale}) : pSea;
+  vec2 d = pLayer - actor.xy;
   if (kind < 4. && dot(d,d) > (kind > 1.5 && kind < 2.5 ? 48400. : 12000.)) return col;
   vec2 q = rot(-actor.z) * d;
   if (kind < 1.5) {
@@ -133,31 +151,27 @@ vec3 oceanOne(vec3 col, vec2 p, vec4 actor, vec3 extra) {
     ));
     col = mix(col, vec3(.035,.14,.34), whale.a * inside * .32);
     col += whale.rgb * whale.a * inside * .045;
-  } else if (kind < 3.5) {
-    vec2 sq = rot(-actor.z) * (d - vec2(34.,55.));
-    col = applyGullShadow(col, gullSD(sq, .8));
-    col = applyGullBody(col, gullSD(q, .68 + .32 * cos(uOceanTime * 4.)));
   } else {
     float ripple = doubleRingRipple(length(q), extra.x);
     col = mix(col,vec3(.92,.98,1.),ripple*.6);
   }
   return col;
 }
-vec3 oceanDetail(vec3 col, vec2 p) {
+vec3 oceanDetail(vec3 col, vec2 p, vec2 pSea) {
   if (
     uOceanTrailN > 0 &&
-    p.x >= uOceanTrailBounds.x &&
-    p.x <= uOceanTrailBounds.z &&
-    p.y >= uOceanTrailBounds.y &&
-    p.y <= uOceanTrailBounds.w
+    pSea.x >= uOceanTrailBounds.x &&
+    pSea.x <= uOceanTrailBounds.z &&
+    pSea.y >= uOceanTrailBounds.y &&
+    pSea.y <= uOceanTrailBounds.w
   ) {
-    float wave = waterTrailWave(p, uOceanTrail, uOceanTrailN);
+    float wave = waterTrailWave(pSea, uOceanTrail, uOceanTrailN);
     col = mix(col, vec3(.92, .98, 1.), wave * .6);
   }
   for (int i = 0; i < uOceanCount; i++) {
     vec4 actor = texelFetch(uOceanActors, ivec2(i * 2, 0), 0);
     vec3 extra = texelFetch(uOceanActors, ivec2(i * 2 + 1, 0), 0).xyz;
-    col = oceanOne(col,p,actor,extra);
+    col = oceanOne(col, p, pSea, actor, extra);
   }
   return col;
 }

@@ -2,6 +2,10 @@ import { useEventListener, useRafFn } from '@vueuse/core'
 
 import { useSettingsStore } from '@/shared/settings'
 
+import {
+  injectDynamicParallax,
+  type ParallaxOffset,
+} from '@newtab/composables/useBackgroundParallax'
 import { useFocusState } from '@newtab/composables/useFocus'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
@@ -31,7 +35,7 @@ type DynamicRenderer = {
 export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   name: string
   create: () => T
-  draw: (renderer: T, time: number, bounds: DOMRect | null) => void
+  draw: (renderer: T, time: number, bounds: DOMRect | null, parallax: ParallaxOffset) => void
   ready?: () => boolean
   fps: () => number
   freezeBoundsOnSearchLift?: boolean
@@ -39,6 +43,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
 }) {
   const settings = useSettingsStore()
   const focusStore = useFocusState()
+  const dynamicParallax = injectDynamicParallax()
   const isSearchLifted = computed(() => focusStore.isFocused && isDockedKeyboardOpen.value)
   const entranceDone = ref(false)
   const running = useWallpaperActivity({
@@ -54,6 +59,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   let mutationObserver: MutationObserver | undefined
   let observed: Element | null = null
   let bounds: DOMRect | null = null
+  const smoothParallax: ParallaxOffset = { x: 0, y: 0 }
   let elapsed = 0
   let lastTick = 0
   let nextFrame = 0
@@ -98,7 +104,11 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       if (observed) resizeObserver?.observe(observed)
     }
     const rect = target?.getBoundingClientRect()
-    bounds = rect && rect.width > 0 && rect.height > 0 ? rect : null
+    const inset = dynamicParallax?.inset.value ?? 0
+    bounds =
+      rect && rect.width > 0 && rect.height > 0
+        ? new DOMRect(rect.left + inset, rect.top + inset, rect.width, rect.height)
+        : null
   }
   const scheduleLayoutAfter = (delay: number) => {
     clearTimeout(layoutTimer)
@@ -122,9 +132,23 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
             deadline +
             Math.max(1, Math.floor((now + 0.1 - deadline) / frameInterval) + 1) * frameInterval
         }
-        if (lastTick) elapsed += Math.min((now - lastTick) / 1000, 0.1)
+        const stepDt = lastTick ? Math.min((now - lastTick) / 1000, 0.1) : 0
+        elapsed += stepDt
         lastTick = now
-        options.draw(renderer, elapsed, bounds)
+        const target = dynamicParallax?.offset
+        if (target && (target.x !== 0 || target.y !== 0 || smoothParallax.x !== 0 || smoothParallax.y !== 0)) {
+          if (stepDt > 0) {
+            const blend = 1 - Math.exp(-stepDt * 12)
+            smoothParallax.x += (target.x - smoothParallax.x) * blend
+            smoothParallax.y += (target.y - smoothParallax.y) * blend
+            if (target.x === 0 && Math.abs(smoothParallax.x) < 1e-4) smoothParallax.x = 0
+            if (target.y === 0 && Math.abs(smoothParallax.y) < 1e-4) smoothParallax.y = 0
+          } else {
+            smoothParallax.x = target.x
+            smoothParallax.y = target.y
+          }
+        }
+        options.draw(renderer, elapsed, bounds, smoothParallax)
         syncEntranceDone()
       } catch (error) {
         if (renderer?.isContextLost?.()) return
@@ -145,7 +169,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       locate()
       renderer.resize(bounds)
       scheduleLayout()
-      options.draw(renderer, elapsed, bounds)
+      options.draw(renderer, elapsed, bounds, smoothParallax)
       syncEntranceDone()
     } catch (error) {
       if (renderer?.isContextLost?.()) return
@@ -210,6 +234,19 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       scheduleLayout()
   })
   watch(canDraw, updateRunning, { flush: 'post' })
+  if (dynamicParallax) {
+    watch(
+      dynamicParallax.inset,
+      (inset) => {
+        if (inset === 0) {
+          smoothParallax.x = 0
+          smoothParallax.y = 0
+        }
+        resize()
+      },
+      { flush: 'post' },
+    )
+  }
   watch(options.fps, (fps) => {
     frameInterval = 1000 / fps
     nextFrame = 0
@@ -285,5 +322,10 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       }
     },
     getRenderer: () => (failed ? undefined : renderer),
+    getParallaxInset: () => dynamicParallax?.inset.value ?? 0,
+    toCanvasPoint(x: number, y: number): [number, number] {
+      const inset = dynamicParallax?.inset.value ?? 0
+      return [x + inset, y + inset]
+    },
   }
 }

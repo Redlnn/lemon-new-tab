@@ -155,16 +155,11 @@ const beforeCacheChange = async () => {
       />
       <SettingsSwitch
         v-model="settings.background.parallax"
-        :disabled="
-          isDynamicBgType(settings.background.bgType) ||
-          (isOnlyTouchDevice && !isMotionParallaxSupported)
-        "
+        :disabled="isOnlyTouchDevice && !isMotionParallaxSupported"
         :disabled-tip="
-          isDynamicBgType(settings.background.bgType)
-            ? t('background.dynamicUnsupportedTip')
-            : isOnlyTouchDevice && !isMotionParallaxSupported
-              ? t('background.parallaxUnsupported')
-              : undefined
+          isOnlyTouchDevice && !isMotionParallaxSupported
+            ? t('background.parallaxUnsupported')
+            : undefined
         "
         :label="t('background.parallax')"
         @change="(value) => void applyBackgroundParallaxSetting(Boolean(value), t)"

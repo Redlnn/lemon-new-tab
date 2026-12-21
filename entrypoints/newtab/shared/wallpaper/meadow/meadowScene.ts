@@ -1,5 +1,10 @@
 import { MeadowCharacter } from '@/shared/enums'
 
+import {
+  DYNAMIC_PARALLAX_STRENGTH,
+  type ParallaxOffset,
+} from '@newtab/composables/useBackgroundParallax'
+
 import { createActorTexture } from '../dynamic/actorTexture'
 import { createFieldTextures } from '../dynamic/fieldTextures'
 import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
@@ -31,11 +36,15 @@ export type MeadowAssets = {
 type OceanDependencies = {
   shader: string
   whale: string
+  parallax: { readonly whale: number; readonly sea: number; readonly bird: number }
   createMotion: typeof import('../ocean/oceanMotion').createOceanMotion
   createWake: typeof import('../ocean/oceanWake').createOceanWake
   createWhaleTexture: typeof import('../ocean/oceanWhale').createOceanWhaleTexture
 }
 const oceanDrawOrder = [2, 0, 1, 3] as const
+const ZERO_PARALLAX: ParallaxOffset = { x: 0, y: 0 }
+const CLOUD_DEPTH = 0.25
+const MEADOW_KITE_LOCAL_SHIFT = 36
 const emptyOceanSubjects: ReturnType<ReturnType<OceanDependencies['createMotion']>['step']> = []
 type MeadowDependencies = {
   assets: MeadowAssets
@@ -211,6 +220,12 @@ export function createDynamicScene(
   const waterTrail = ocean ? createWaterTrail() : null
   const oceanMotion = scene.ocean?.createMotion() ?? null
   const oceanCounts = [0, 0, 0, 0]
+  const groundDepth = scene.ocean ? scene.ocean.parallax.sea : 1
+  const whaleDepth = scene.ocean?.parallax.whale ?? 0
+  const birdDepth = scene.ocean?.parallax.bird ?? 0
+  let px = 0,
+    py = 0
+  const kiteParallax: [number, number] = [0, 0]
   try {
     const oceanActors = ocean ? createActorTexture(gl, 10) : null
     oceanActors?.upload(0)
@@ -239,7 +254,7 @@ export function createDynamicScene(
 precision highp float;
 precision highp int;
 uniform sampler2D uNoise, uFA, uFB, uMeadowGround;
-uniform vec2 uRes, uGrid;
+uniform vec2 uRes, uGrid, uParallax;
 uniform float uScale, uSeed, uStep, uMix, uEdge;
 uniform float uNight;
 #ifdef MEADOW_ACTOR
@@ -375,24 +390,26 @@ void main() {
 #endif
   o = vec4(col, 1.0);
 #else
-  vec3 col = texelFetch(uMeadowGround, ivec2(gl_FragCoord.xy), 0).rgb;
+  vec2 pGround = p - uParallax * float(${groundDepth});
+  vec2 pCloud = p - uParallax * float(${CLOUD_DEPTH});
+  vec3 col = texture(uMeadowGround, vec2(pGround.x / uRes.x, 1.0 - pGround.y / uRes.y)).rgb;
 
 #ifdef OCEAN
   vec2 drift = vec2(uOceanTime * 2.2, uOceanTime * .9);
-  col *= 1. + (N(p + drift * 4., 1600.).r - .5) * .02;
-  col = mix(col, mix(vec3(.81, .96, 1.), vec3(.38, .54, .79), uNight), oceanGlint(p));
+  col *= 1. + (N(pGround + drift * 4., 1600.).r - .5) * .02;
+  col = mix(col, mix(vec3(.81, .96, 1.), vec3(.38, .54, .79), uNight), oceanGlint(pGround));
   float wake = 0.;
-  if (p.x >= 0. && p.y >= 0. && p.x < uOceanWakeSize.x && p.y < uOceanWakeSize.y)
-    wake = texture(uOceanWake, vec2(p.x / uOceanWakeSize.x, 1. - p.y / uOceanWakeSize.y)).r;
+  if (pGround.x >= 0. && pGround.y >= 0. && pGround.x < uOceanWakeSize.x && pGround.y < uOceanWakeSize.y)
+    wake = texture(uOceanWake, vec2(pGround.x / uOceanWakeSize.x, 1. - pGround.y / uOceanWakeSize.y)).r;
   col = mix(col, vec3(.88, .95, 1.), wake);
 #ifdef OCEAN_DETAIL
-  col = oceanDetail(col, p);
+  col = oceanDetail(col, p, pGround);
 #endif
 #endif
 
 #ifdef MEADOW_ACTOR
   // 人物、风筝和完整投影都先落在草地上，随后由同一层云影和白云覆盖。
-  vec2 actorUV=(p-uActorRect.xy)/uActorRect.zw;
+  vec2 actorUV=(pGround-uActorRect.xy)/uActorRect.zw;
   actorUV.y=1.0-actorUV.y;
   if (all(greaterThanEqual(actorUV, vec2(0.))) && all(lessThanEqual(actorUV, vec2(1.)))) {
     vec4 actor = textureLod(uActor, actorUV, 0.);
@@ -404,8 +421,8 @@ void main() {
 
 #ifdef MEADOW_CAT
   // 只在猫所在的小矩形内启用这份着色器，猫与贴地阴影同样位于云层之下。
-  vec2 catUV=(p-uCatRect.xy)/uCatRect.zw;
-  vec2 catShadowUV=(p-uCatShadow-uCatRect.xy)/uCatRect.zw;
+  vec2 catUV=(pGround-uCatRect.xy)/uCatRect.zw;
+  vec2 catShadowUV=(pGround-uCatShadow-uCatRect.xy)/uCatRect.zw;
   float inCat=step(0.,catUV.x)*step(0.,catUV.y)*step(catUV.x,1.)*step(catUV.y,1.);
   float inShadow=step(0.,catShadowUV.x)*step(0.,catShadowUV.y)*step(catShadowUV.x,1.)*step(catShadowUV.y,1.);
   catUV.x=mix(catUV.x,1.-catUV.x,uCatMirror);
@@ -417,16 +434,16 @@ void main() {
 #endif
 
   // ---------- 云投在草地上的影子（右下方）：一整块深绿 ----------
-  float sd = cloudDist(p - SHADOW_OFF);
+  float sd = cloudDist(pGround - SHADOW_OFF);
   col = mix(col, col * ${ocean ? 'mix(vec3(.60, .68, .86), vec3(.20, .27, .43), uNight)' : 'mix(SHADOW, NIGHT_SHADOW, uNight)'}, ss(3.0, -3.0, sd) * 0.85);
 
   // ---------- 云：卡通画法（和大海主题一样）——一个个圆合起来，每个圆色调略有不同，
   //            只有朝光（左上）的外轮廓一道亮白，里面没有亮面；边缘干净 ----------
   vec4 fc = vec4(0.0, -1e9, 0.0, 0.0);
-  float d = cloudDist(p, true, fc);
+  float d = cloudDist(pCloud, true, fc);
   if (d < 1.5) {
     // 往光那边走一小段就出云了 → 这里是朝光的外沿（离外轮廓超过 21px 的地方不用算）
-    float hi = d > -21.0 ? ss(-1.0, 1.0, cloudDist(p + LIGHT * 20.0)) : 0.0;
+    float hi = d > -21.0 ? ss(-1.0, 1.0, cloudDist(pCloud + LIGHT * 20.0)) : 0.0;
     vec3 cloudBody = mix(CLOUD_BODY, NIGHT_CLOUD_BODY, uNight);
     vec3 cloudShade = mix(CLOUD_SH, NIGHT_CLOUD_SH, uNight);
     vec3 cloudHighlight = mix(CLOUD_HI, NIGHT_CLOUD_HI, uNight);
@@ -1139,7 +1156,7 @@ void main() {
       // 隐藏人物时只保留路线状态，小猫仍能独立显示并避开人物再次出现的路线。
       const character =
         P.showCharacter || P.showCat
-          ? characters?.prepareCharacter(now, P.showCharacter === 1)
+          ? characters?.prepareCharacter(now, P.showCharacter === 1, kiteParallax)
           : null
       const actor = P.showCharacter === 1 && character?.rect ? character : null
       const cats = P.showCat === 1 ? (characters?.prepareCat(character ?? null, now) ?? []) : []
@@ -1203,6 +1220,7 @@ void main() {
         gl.uniform1i(U.uFB!, 2)
         gl.uniform2f(U.uRes!, cv.width / resolution.scale, cv.height / resolution.scale) // 和画布的实际像素对齐（innerWidth、innerHeight 是取整过的）
         gl.uniform2f(U.uGrid!, Gw, Gh)
+        gl.uniform2f(U.uParallax!, px, py)
         gl.uniform1f(U.uScale!, resolution.scale)
         gl.uniform1f(U.uStep!, STEP)
         gl.uniform1f(U.uMix!, curMix)
@@ -1257,6 +1275,8 @@ void main() {
       }
       configurePass(actor ? meadowPass(true, false) : PR)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
+      const groundOffX = px * groundDepth,
+        groundOffY = py * groundDepth
       if (ocean && (actorCount || (trail?.count ?? 0) > 0)) {
         oceanPR ??= program(
           source.replace('#version 300 es', '#version 300 es\n#define OCEAN_DETAIL'),
@@ -1264,27 +1284,34 @@ void main() {
         configurePass(oceanPR)
         gl.enable(gl.SCISSOR_TEST)
         try {
-          const paint = (x: number, y: number, radius: number, dx = 0, dy = 0) => {
-            if (
-              setSceneScissor(
-                gl,
-                resolution.scale,
-                x - radius,
-                y - radius,
-                x + radius + dx,
-                y + radius + dy,
-              )
-            )
+          const paint = (x: number, y: number, radius: number) => {
+            if (setSceneScissor(gl, resolution.scale, x - radius, y - radius, x + radius, y + radius))
               gl.drawArrays(gl.TRIANGLES, 0, 3)
           }
           for (const subject of subjects) {
             // Include the displaced gull shadow and the rotated boat hull, rig and shadow.
-            if (subject.kind === 3) paint(subject.x, subject.y, 22, 34, 55)
-            else paint(subject.x, subject.y, subject.kind === 2 ? 220 : 46)
+            if (subject.kind === 3) {
+              paint(subject.x + px * birdDepth, subject.y + py * birdDepth, 22)
+              paint(subject.x + 34 + groundOffX, subject.y + 55 + groundOffY, 22)
+            } else if (subject.kind === 2) {
+              paint(subject.x + px * whaleDepth, subject.y + py * whaleDepth, 220)
+            } else {
+              paint(subject.x + groundOffX, subject.y + groundOffY, 46)
+            }
           }
-          for (const ripple of ripples) paint(ripple.x, ripple.y, (t - ripple.start) * 40 + 4)
+          for (const ripple of ripples)
+            paint(ripple.x + groundOffX, ripple.y + groundOffY, (t - ripple.start) * 40 + 4)
           for (const rect of trail?.scissorRects ?? []) {
-            if (setSceneScissor(gl, resolution.scale, rect.left, rect.top, rect.right, rect.bottom))
+            if (
+              setSceneScissor(
+                gl,
+                resolution.scale,
+                rect.left + groundOffX,
+                rect.top + groundOffY,
+                rect.right + groundOffX,
+                rect.bottom + groundOffY,
+              )
+            )
               gl.drawArrays(gl.TRIANGLES, 0, 3)
           }
         } finally {
@@ -1301,7 +1328,17 @@ void main() {
         try {
           for (const cat of cats) {
             const [x, y, w, h] = cat.bounds
-            if (!setSceneScissor(gl, resolution.scale, x, y, x + w, y + h)) continue
+            if (
+              !setSceneScissor(
+                gl,
+                resolution.scale,
+                x + groundOffX,
+                y + groundOffY,
+                x + w + groundOffX,
+                y + h + groundOffY,
+              )
+            )
+              continue
             gl.bindTexture(gl.TEXTURE_2D, cat.texture)
             gl.uniform4f(U.uCatRect!, ...cat.rect)
             gl.uniform2f(U.uCatShadow!, ...cat.shadow)
@@ -1348,8 +1385,10 @@ void main() {
         gl.UNSIGNED_BYTE,
         null,
       )
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST)
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
       gl.bindFramebuffer(gl.FRAMEBUFFER, groundFramebuffer)
       gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, groundTexture, 0)
       if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE)
@@ -1410,8 +1449,13 @@ void main() {
       bounds: MeadowBounds | null,
       options: MeadowOptions,
       avoidCenter: boolean,
+      parallax: ParallaxOffset = ZERO_PARALLAX,
     ) => {
       sceneNow = time * 1000
+      px = parallax.x * DYNAMIC_PARALLAX_STRENGTH
+      py = parallax.y * DYNAMIC_PARALLAX_STRENGTH
+      kiteParallax[0] = -parallax.x * MEADOW_KITE_LOCAL_SHIFT
+      kiteParallax[1] = -parallax.y * MEADOW_KITE_LOCAL_SHIFT
       const nextNight = options.night ? 1 : 0
       if (P.night !== nextNight && initialized) {
         P.night = nextNight
@@ -1477,7 +1521,17 @@ void main() {
       }
     }
     const isOceanWater = (x: number, y: number) =>
-      Boolean(ocean && x >= 0 && y >= 0 && x < W && y < H && cloudClearance(x, y) >= 0)
+      Boolean(
+        ocean &&
+        x >= 0 &&
+        y >= 0 &&
+        x < W &&
+        y < H &&
+        cloudClearance(
+          x + px * (groundDepth - CLOUD_DEPTH),
+          y + py * (groundDepth - CLOUD_DEPTH),
+        ) >= 0,
+      )
     const noiseTex = createNoiseTexture(gl, makeNoiseImage())
     return {
       // Context loss can invalidate a lazy shader before the canvas dispatches its loss event.
@@ -1487,18 +1541,20 @@ void main() {
       resizeViewport,
       draw,
       moveCharacter(x: number, y: number) {
-        characters?.moveCharacter(x, y)
+        characters?.moveCharacter(x - px * groundDepth, y - py * groundDepth)
       },
       ripple(x: number, y: number) {
-        if (!isOceanWater(x, y)) return
+        const wx = x - px * groundDepth,
+          wy = y - py * groundDepth
+        if (!isOceanWater(wx, wy)) return
         if (ripples.length === 6) ripples.shift()
-        ripples.push({ x, y, start: sceneNow / 1000 })
+        ripples.push({ x: wx, y: wy, start: sceneNow / 1000 })
       },
       startWaveTrail(x: number, y: number) {
-        waterTrail?.start(x, y, sceneNow / 1000, isOceanWater)
+        waterTrail?.start(x - px * groundDepth, y - py * groundDepth, sceneNow / 1000, isOceanWater)
       },
       moveWaveTrail(x: number, y: number) {
-        waterTrail?.move(x, y, sceneNow / 1000, isOceanWater)
+        waterTrail?.move(x - px * groundDepth, y - py * groundDepth, sceneNow / 1000, isOceanWater)
       },
       endWaveTrail() {
         waterTrail?.end()
