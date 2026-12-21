@@ -504,6 +504,7 @@ void main() {
    当前的场（图标挪动时在新旧两张之间过渡）
    ====================================================================== */
     let curMix = 1
+    let entranceDone = false
     const curS = (x: number, y: number) => {
       if (!FA || !FB) return 999
       return sampleBlendedField(FA.s, FB.s, curMix, sampleArr, x, y)
@@ -1445,11 +1446,20 @@ void main() {
       curMix = easeInOutQuad((sceneNow - morphT0) / morphDur)
       stepSkyClouds(dt)
       drawScene(sceneNow, dt)
+      if (
+        !entranceDone &&
+        curMix >= 1 &&
+        !firstClouds &&
+        skyClouds.every((cloud) => cloud.dying || cloud.grow >= 1)
+      ) {
+        entranceDone = true
+      }
     }
     const noiseTex = createNoiseTexture(gl, makeNoiseImage())
     return {
       // Context loss can invalidate a lazy shader before the canvas dispatches its loss event.
       isContextLost: () => gl.isContextLost(),
+      isEntranceDone: () => entranceDone,
       resize,
       resizeViewport,
       draw,

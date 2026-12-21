@@ -18,6 +18,7 @@ const isNonLayoutTransition = (property: string) =>
 
 type DynamicRenderer = {
   isContextLost?: () => boolean
+  isEntranceDone?: () => boolean
   startResize?: () => void
   resizeViewport: () => boolean
   resize: (bounds: DOMRect | null) => void
@@ -33,7 +34,10 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   onError: () => void
 }) {
   const settings = useSettingsStore()
-  const running = useWallpaperActivity()
+  const entranceDone = ref(false)
+  const running = useWallpaperActivity({
+    ignoreBlurPause: () => !entranceDone.value,
+  })
   const contextLost = ref(false)
   const canDraw = computed(() => !contextLost.value && running.value && (options.ready?.() ?? true))
   const night = useDynamicWallpaperNightTheme()
@@ -56,6 +60,11 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   let disposed = false
   let failed = false
 
+  const syncEntranceDone = () => {
+    if (!entranceDone.value && renderer && (renderer.isEntranceDone?.() ?? true)) {
+      entranceDone.value = true
+    }
+  }
   const fail = () => {
     if (disposed || failed) return
     failed = true
@@ -102,6 +111,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
         if (lastTick) elapsed += Math.min((now - lastTick) / 1000, 0.1)
         lastTick = now
         options.draw(renderer, elapsed, bounds)
+        syncEntranceDone()
       } catch (error) {
         if (renderer?.isContextLost?.()) return
         console.error(`[${options.name}] Could not render:`, error)
@@ -122,6 +132,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       renderer.resize(bounds)
       scheduleLayout()
       options.draw(renderer, elapsed, bounds)
+      syncEntranceDone()
     } catch (error) {
       if (renderer?.isContextLost?.()) return
       console.error(`[${options.name}] Could not resize:`, error)
@@ -135,7 +146,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
     drawActive = Boolean(canDraw.value && renderer && !failed)
     if (drawActive) {
       resize()
-      resumeFrames()
+      if (canDraw.value && !failed) resumeFrames()
+      else drawActive = false
     }
   }
   const scheduleResize = () => {

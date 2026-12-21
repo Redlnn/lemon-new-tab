@@ -101,6 +101,7 @@ function initializeBeachScene(
   let fromIndex = 0,
     toIndex = 1,
     currentMix = 1,
+    entranceDone = false,
     transitionStart = 0,
     transitionDuration = 1800,
     sceneTime = 0
@@ -644,6 +645,7 @@ function initializeBeachScene(
       gl.disable(gl.SCISSOR_TEST)
     }
     drawFish(fishCount, time, options.night)
+    if (!entranceDone && currentMix >= 1) entranceDone = true
     if (!treesDirty && currentMix >= 1) return
     treesDirty = false
     treeContext.setTransform(scale, 0, 0, scale, 0, 0)
@@ -705,6 +707,7 @@ function initializeBeachScene(
   }
   return {
     isContextLost: () => gl.isContextLost(),
+    isEntranceDone: () => entranceDone,
     resize,
     resizeViewport,
     draw,

@@ -1,10 +1,11 @@
 import { useDocumentVisibility } from '@vueuse/core'
+import { toValue, type MaybeRefOrGetter } from 'vue'
 
 import { subscribeWindowFocus } from '@platform/runtime'
 
 import { useSettingsStore } from '@/shared/settings'
 
-export function useWallpaperActivity() {
+export function useWallpaperActivity(options?: { ignoreBlurPause?: MaybeRefOrGetter<boolean> }) {
   const settings = useSettingsStore()
   const visibility = useDocumentVisibility()
   const windowFocused = ref(true)
@@ -21,9 +22,10 @@ export function useWallpaperActivity() {
     stopWindowFocus = null
   })
 
-  return computed(
-    () =>
-      !settings.background.pauseWhenHidden ||
-      (visibility.value === 'visible' && (!settings.background.pauseOnBlur || windowFocused.value)),
-  )
+  return computed(() => {
+    if (!settings.background.pauseWhenHidden) return true
+    if (visibility.value !== 'visible') return false
+    if (!settings.background.pauseOnBlur || toValue(options?.ignoreBlurPause)) return true
+    return windowFocused.value
+  })
 }

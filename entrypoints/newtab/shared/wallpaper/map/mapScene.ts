@@ -75,7 +75,8 @@ export function createMapScene(
     timer: ReturnType<typeof setTimeout> | undefined
   let motion: ReturnType<typeof createMapMotion> | null = null
   let detailsBitmap: ImageBitmap | null = null,
-    introActive = false
+    introActive = false,
+    entranceDone = false
   let lastTime = 0
   let revealStart = 0,
     revealPainted = -1,
@@ -230,6 +231,11 @@ export function createMapScene(
   }
   const visibility = () =>
     coast?.available() && coast.isActive() ? coast.visibility : (fieldVisibility ?? fullVisibility)
+  const updateEntranceDone = (moving: boolean) => {
+    if (!entranceDone && bitmap && !resizing && !moving && !introActive && !detailsBitmap) {
+      entranceDone = true
+    }
+  }
   worker.onmessage = (event: MessageEvent<MapFrame | MapPreview | MapError>) => {
     const frame = event.data
     if ('preview' in frame) {
@@ -305,6 +311,7 @@ export function createMapScene(
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
       motion(ctx, lastTime, visibility(), revealVisibility)
       if (firstFrame) {
+        updateEntranceDone(moving)
         endInitialLoad()
         onFirstFrame()
       }
@@ -506,6 +513,7 @@ export function createMapScene(
       finishTransition()
       sendPending()
     }
+    updateEntranceDone(moving)
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     const currentBitmap = bitmap
     const clipMotion =
@@ -522,6 +530,7 @@ export function createMapScene(
     if (clipMotion) ctx.restore()
   }
   return {
+    isEntranceDone: () => entranceDone,
     startResize,
     resizeViewport,
     resize,

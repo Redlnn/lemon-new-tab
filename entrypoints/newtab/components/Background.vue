@@ -101,7 +101,10 @@ function shortenBgFadeDuration() {
 
 // 视频壁纸相关逻辑
 
-const wallpaperActive = useWallpaperActivity()
+const initialEntrancePending = ref(true)
+const wallpaperActive = useWallpaperActivity({
+  ignoreBlurPause: initialEntrancePending,
+})
 const documentVisibility = useDocumentVisibility()
 
 function reportVideoPlaybackError(action: 'pause' | 'play', error: unknown) {
@@ -441,6 +444,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
       requestedSource = undefined
       console.error('Failed to update background URL:', error)
       isSwitching.value = false
+      initialEntrancePending.value = false
       return
     }
     if (!source) return
@@ -452,6 +456,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
     if (source.url === bgURL.value && type === renderedType.value) {
       // 新请求可能在旧请求的切换动画期间切回当前壁纸；此时要主动结束旧切换状态。
       isSwitching.value = false
+      initialEntrancePending.value = false
       hasDisplayedBackground = true
       activeMonetSourceKey.value = source.sourceKey
       if (source.url !== lastBlobUrl.value) revokeDiscardedSource(source)
@@ -484,6 +489,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
       await promiseTimeout(animationDuration)
       if (requestVersion !== backgroundRequestVersion) return
     }
+    initialEntrancePending.value = false
     shortenBgFadeDuration()
   } finally {
     backgroundLoads--
