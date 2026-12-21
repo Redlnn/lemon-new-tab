@@ -5,6 +5,7 @@ import { DrawerDirection } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
 import { BOOKMARK_SORT_MODE_OPTIONS } from '@newtab/components/Bookmark/sortOptions'
+import { isHasTouchDevice } from '@newtab/shared/touch'
 
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
@@ -63,7 +64,14 @@ const directionOptions = [
         v-model="settings.bookmark.rightClickToOpen"
         :disabled="settings.dock.launchpad.rightClickToOpen"
         :disabled-tip="t('bookmark.rightClickDisabledNote')"
-        :label="t('bookmark.rightClickToOpen')"
+        :label="
+          isHasTouchDevice ? t('bookmark.swipeOrRightClickToOpen') : t('bookmark.rightClickToOpen')
+        "
+        :tip="
+          isHasTouchDevice
+            ? t('bookmark.swipeOrRightClickToOpenTip')
+            : t('bookmark.rightClickToOpenTip')
+        "
       />
     </SettingsSection>
   </div>

@@ -191,7 +191,10 @@
     },
     "rightClickDisabledNote": "「背景を右クリックして Launchpad を開く」が有効になっています。先にオフにしてください。",
     "rightClickToOpen": "背景を右クリックして開く",
+    "rightClickToOpenTip": "背景の空白部分を右クリックするとブックマークバーが開きます。",
     "showBtn": "右下のボタンを表示",
+    "swipeOrRightClickToOpen": "背景をスワイプまたは右クリックして開く",
+    "swipeOrRightClickToOpenTip": "背景の空白部分を右クリックするか、タッチ操作で開く方向にスワイプ（右から左なら左へ、左から右なら右へ）するとブックマークバーが開きます。",
     "syncNote": "ブックマークはブラウザ側で管理されるため、WebDAV では同期されません。",
     "title": "ブックマークバー"
   },

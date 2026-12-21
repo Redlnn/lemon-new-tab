@@ -191,7 +191,10 @@
     },
     "rightClickDisabledNote": "Başlatıcı'yı açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
     "rightClickToOpen": "Açmak için arka plana sağ tıklayın",
+    "rightClickToOpenTip": "Yer imleri çubuğunu açmak için arka planın boş bir alanına sağ tıklayın.",
     "showBtn": "Sağ alt düğmesini göster",
+    "swipeOrRightClickToOpen": "Açmak için arka planı kaydırın veya sağ tıklayın",
+    "swipeOrRightClickToOpenTip": "Yer imleri çubuğunu açmak için arka planın boş bir alanına sağ tıklayın veya dokunmatik ekranda açılış yönünde kaydırın (sağdan sola için sola, soldan sağa için sağa).",
     "syncNote": "Tarayıcı yer imleri tarayıcı tarafından yönetilir ve WebDAV üzerinden eşitlenmez.",
     "title": "Yer imleri çubuğu"
   },

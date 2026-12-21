@@ -5,7 +5,7 @@ import { type StyleValue } from 'vue'
 import { platformAsyncComponents } from '@platform/asyncComponents'
 import { useTranslation } from 'i18next-vue'
 
-import { BgType } from '@/shared/enums'
+import { BgType, DrawerDirection } from '@/shared/enums'
 import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
@@ -83,12 +83,18 @@ watch(
   },
 )
 
-function handleBackgroundContextMenu() {
-  if (
+const launchpadRightClickEnabled = computed(
+  () =>
     settings.dock.enabled &&
     settings.dock.launchpad.enabled &&
-    settings.dock.launchpad.rightClickToOpen
-  ) {
+    settings.dock.launchpad.rightClickToOpen,
+)
+const bookmarkSwipeEnabled = computed(
+  () => !launchpadRightClickEnabled.value && effective.bookmarkRightClickToOpen.value,
+)
+
+function handleBackgroundContextMenu() {
+  if (launchpadRightClickEnabled.value) {
     DockRef.value?.toggleLaunchpad()
   } else if (effective.bookmarkRightClickToOpen.value) {
     dialogs.open('bookmark')
@@ -98,6 +104,9 @@ function handleBackgroundContextMenu() {
 const focusStore = createFocusState()
 provide(FOCUS_STATE, focusStore)
 const WATER_DRAG_THRESHOLD = 5
+const TOUCH_WATER_DRAG_THRESHOLD = 14
+const BOOKMARK_SWIPE_THRESHOLD = 64
+const BOOKMARK_SWIPE_VERTICAL_CANCEL = 24
 const QUICK_LINKS_INTERACTIVE_SELECTOR = [
   '.quick-links__item',
   '.quick-link-dnd-sortable',
@@ -115,6 +124,15 @@ let backgroundPressDismissesUi = false
 let backgroundPointerType = ''
 let suppressBackgroundClick = false
 let stopWaterDragListeners: (() => void) | null = null
+let stopBookmarkSwipeListeners: (() => void) | null = null
+
+function isBlankBackgroundTarget(target: EventTarget | null): boolean {
+  const element =
+    target instanceof Element ? target : target instanceof Node ? target.parentElement : null
+  return Boolean(
+    element && (element.classList.contains('app') || element.classList.contains('app__content')),
+  )
+}
 
 function isBackgroundTarget(target: EventTarget | null): boolean {
   const element =
@@ -131,15 +149,40 @@ function stopWaterDrag() {
   stopWaterDragListeners = null
 }
 
+function stopBookmarkSwipe() {
+  stopBookmarkSwipeListeners?.()
+  stopBookmarkSwipeListeners = null
+}
+
 function startWaterDragTracking(event: PointerEvent) {
   stopWaterDrag()
   if (!event.isPrimary) return
-  if (event.pointerType !== 'touch' && event.button !== 0) return
+  const isTouch = event.pointerType === 'touch'
+  if (!isTouch && event.button !== 0) return
   if (!BackgroundRef.value?.isWaterInteractive()) return
+  const targetEl =
+    event.target instanceof Element
+      ? event.target
+      : event.target instanceof Node
+        ? event.target.parentElement
+        : null
+  // 触屏在分页快速导航容器内滑动用于左右翻页，不触发水波拖尾。
+  if (isTouch && targetEl?.closest('.quick-links__slide-viewport')) return
 
   const pointerId = event.pointerId
   const startX = event.clientX
   const startY = event.clientY
+  const threshold = isTouch ? TOUCH_WATER_DRAG_THRESHOLD : WATER_DRAG_THRESHOLD
+  const isScrollable = isTouch && settings.quickLinks.enabled && settings.quickLinks.useScroll
+  const deferForBookmarkSwipe =
+    isTouch &&
+    bookmarkSwipeEnabled.value &&
+    !backgroundPressDismissesUi &&
+    !focusStore.isFocused &&
+    !minimalMode.value &&
+    !dialogs.states.bookmark?.visible &&
+    isBlankBackgroundTarget(event.target)
+  const expectBookmarkRight = settings.bookmark.direction === DrawerDirection.ltr
   let dragging = false
 
   const preventSelect = (selectEvent: Event) => {
@@ -150,7 +193,6 @@ function startWaterDragTracking(event: PointerEvent) {
   }
   const finish = (endEvent?: PointerEvent) => {
     if (endEvent && endEvent.pointerId !== pointerId) return
-    if (dragging) BackgroundRef.value?.endWaterTrail()
     stopWaterDrag()
   }
   const onPointerMove = (moveEvent: PointerEvent) => {
@@ -163,8 +205,21 @@ function startWaterDragTracking(event: PointerEvent) {
     const points = samples?.length ? samples : [moveEvent]
     for (const point of points) {
       if (!dragging) {
-        if (Math.hypot(point.clientX - startX, point.clientY - startY) < WATER_DRAG_THRESHOLD)
-          continue
+        const dx = point.clientX - startX
+        const dy = point.clientY - startY
+        if (Math.hypot(dx, dy) < threshold) continue
+        if (isTouch) {
+          const absX = Math.abs(dx)
+          const absY = Math.abs(dy)
+          // 滚动模式下纵向手势交给页面滚动；空白处按书签滑出方向拖动时避免提前划出水痕。
+          if (isScrollable && absY >= absX) {
+            finish(moveEvent)
+            return
+          }
+          if (deferForBookmarkSwipe && (expectBookmarkRight ? dx : -dx) > 0 && absX > absY * 1.5) {
+            continue
+          }
+        }
         dragging = true
         suppressBackgroundClick = true
         BackgroundRef.value?.startWaterTrail(startX, startY)
@@ -182,6 +237,10 @@ function startWaterDragTracking(event: PointerEvent) {
   document.addEventListener('dragstart', preventNativeDrag)
 
   stopWaterDragListeners = () => {
+    if (dragging) {
+      dragging = false
+      BackgroundRef.value?.endWaterTrail()
+    }
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerup', finish)
     window.removeEventListener('pointercancel', finish)
@@ -191,7 +250,72 @@ function startWaterDragTracking(event: PointerEvent) {
   }
 }
 
-onBeforeUnmount(stopWaterDrag)
+function startBookmarkSwipeTracking(event: PointerEvent) {
+  stopBookmarkSwipe()
+  if (
+    !event.isPrimary ||
+    event.pointerType !== 'touch' ||
+    !bookmarkSwipeEnabled.value ||
+    backgroundPressDismissesUi ||
+    focusStore.isFocused ||
+    minimalMode.value ||
+    dialogs.states.bookmark?.visible ||
+    !isBlankBackgroundTarget(event.target)
+  ) {
+    return
+  }
+
+  const pointerId = event.pointerId
+  const startX = event.clientX
+  const startY = event.clientY
+  const expectRight = settings.bookmark.direction === DrawerDirection.ltr
+
+  const finish = (endEvent?: PointerEvent) => {
+    if (endEvent && endEvent.pointerId !== pointerId) return
+    stopBookmarkSwipe()
+  }
+
+  const onPointerMove = (moveEvent: PointerEvent) => {
+    if (moveEvent.pointerId !== pointerId) return
+    const dx = moveEvent.clientX - startX
+    const dy = moveEvent.clientY - startY
+    const absX = Math.abs(dx)
+    const absY = Math.abs(dy)
+
+    // 纵向滚动尽早取消追踪，避免滚动末段轻微横偏误触书签栏。
+    if (absY > BOOKMARK_SWIPE_VERTICAL_CANCEL && absY >= absX) {
+      stopBookmarkSwipe()
+      return
+    }
+
+    const matchedDistance = expectRight ? dx : -dx
+    if (matchedDistance >= BOOKMARK_SWIPE_THRESHOLD && absX > absY * 1.5) {
+      suppressBackgroundClick = true
+      stopWaterDrag()
+      stopBookmarkSwipe()
+      dialogs.open('bookmark')
+    }
+  }
+
+  const onWindowBlur = () => stopBookmarkSwipe()
+
+  window.addEventListener('pointermove', onPointerMove, { passive: true })
+  window.addEventListener('pointerup', finish)
+  window.addEventListener('pointercancel', finish)
+  window.addEventListener('blur', onWindowBlur)
+
+  stopBookmarkSwipeListeners = () => {
+    window.removeEventListener('pointermove', onPointerMove)
+    window.removeEventListener('pointerup', finish)
+    window.removeEventListener('pointercancel', finish)
+    window.removeEventListener('blur', onWindowBlur)
+  }
+}
+
+onBeforeUnmount(() => {
+  stopWaterDrag()
+  stopBookmarkSwipe()
+})
 
 function handleBackgroundPointerDown(event: PointerEvent) {
   if (!isBackgroundTarget(event.target)) return
@@ -199,12 +323,13 @@ function handleBackgroundPointerDown(event: PointerEvent) {
   suppressBackgroundClick = false
   // 点击外部会清除焦点、悬停或关闭浮层，需在按下时判断是否用于取消激活。
   backgroundPressDismissesUi =
-    isOnlyTouchDevice.value &&
+    event.pointerType === 'touch' &&
     (focusStore.isFocused ||
       Array.from(document.querySelectorAll('.yiyan:hover, .yiyan:focus-within, .el-popper')).some(
-        (element) => element.checkVisibility(),
+        (element) => element.checkVisibility?.() ?? true,
       ))
   startWaterDragTracking(event)
+  startBookmarkSwipeTracking(event)
 }
 
 function handleBackgroundClick(event: MouseEvent) {
@@ -213,8 +338,13 @@ function handleBackgroundClick(event: MouseEvent) {
     suppressBackgroundClick = false
     return
   }
-  if (isOnlyTouchDevice.value && !backgroundPressDismissesUi && !focusStore.isFocused) {
-    handleBackgroundContextMenu()
+  if (
+    isOnlyTouchDevice.value &&
+    !backgroundPressDismissesUi &&
+    !focusStore.isFocused &&
+    launchpadRightClickEnabled.value
+  ) {
+    DockRef.value?.toggleLaunchpad()
   } else if (
     !isOnlyTouchDevice.value &&
     backgroundPointerType !== 'touch' &&
@@ -349,11 +479,7 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       @dblclick="toggleMinimalMode"
     >
       <clock v-if="settings.clock.enabled" @contextmenu.stop />
-      <div
-        class="app__content"
-        :style="contentStyle"
-        :inert="minimalMode || undefined"
-      >
+      <div class="app__content" :style="contentStyle" :inert="minimalMode || undefined">
         <search-box v-if="settings.search.enabled" @contextmenu.stop />
         <quick-links
           v-if="settings.quickLinks.enabled"

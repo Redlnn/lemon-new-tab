@@ -191,7 +191,10 @@
     },
     "rightClickDisabledNote": "已啟用右鍵背景開啟啟動台，請先關閉。",
     "rightClickToOpen": "右鍵背景開啟",
+    "rightClickToOpenTip": "在背景空白處右鍵即可開啟書籤欄",
     "showBtn": "顯示右下角按鈕",
+    "swipeOrRightClickToOpen": "滑動或右鍵背景開啟",
+    "swipeOrRightClickToOpenTip": "在背景空白處右鍵，或觸控螢幕順著開啟方向滑動（從右到左時向左滑，從左到右時向右滑）即可開啟書籤欄",
     "syncNote": "瀏覽器書籤由瀏覽器管理，不透過 WebDAV 同步。",
     "title": "書籤欄"
   },

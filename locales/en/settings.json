@@ -191,7 +191,10 @@
     },
     "rightClickDisabledNote": "Right-click to open Launchpad is enabled. Turn it off first.",
     "rightClickToOpen": "Right click on background to open",
+    "rightClickToOpenTip": "Right-click an empty area of the background to open the bookmarks bar.",
     "showBtn": "Show bottom-right button",
+    "swipeOrRightClickToOpen": "Swipe or right-click background to open",
+    "swipeOrRightClickToOpenTip": "Right-click an empty area of the background, or swipe on touch in the open direction (swipe left for right-to-left, swipe right for left-to-right) to open the bookmarks bar.",
     "syncNote": "Browser bookmarks are managed by the browser and are not synced through WebDAV.",
     "title": "Bookmarks bar"
   },
