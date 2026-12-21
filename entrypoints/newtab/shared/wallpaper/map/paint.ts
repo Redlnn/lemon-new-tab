@@ -1,3 +1,5 @@
+import { getCanvasHostSize } from '../dynamic/viewport'
+
 import { paintCompass, paintLabel } from './annotations'
 import {
   noise,
@@ -488,8 +490,7 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts, nig
     }
     dirtyCount = 0
     const { trains, ships: shipLimit, showNavigationLake, navigationLakeSize } = getCounts()
-    const viewportWidth = window.innerWidth,
-      viewportHeight = window.innerHeight
+    const { width: viewportWidth, height: viewportHeight } = getCanvasHostSize(ctx.canvas)
     const visible = (p: Point, margin: number) =>
       p.x >= -margin &&
       p.x <= viewportWidth + margin &&

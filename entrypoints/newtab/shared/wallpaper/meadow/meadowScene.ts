@@ -6,7 +6,7 @@ import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/f
 import { easeInOutQuad, sampleBlendedField, smoothstep } from '../dynamic/math'
 import { glslCommonHelpers, glslFieldSampling } from '../dynamic/shaderChunks'
 import { createTerrain } from '../dynamic/terrain'
-import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import {
   cancelPendingImages,
   createNoiseTexture,
@@ -221,8 +221,9 @@ export function createDynamicScene(
       () => P.warp,
     )
     const { hash2, makeNoiseImage, computeField, sampleArr } = terrain
-    let W = innerWidth,
-      H = innerHeight,
+    const initialSize = getCanvasHostSize(cv)
+    let W = initialSize.width,
+      H = initialSize.height,
       Gw = 1,
       Gh = 1
 
@@ -1353,8 +1354,7 @@ void main() {
 
     const resize = (bounds: MeadowBounds | null) => {
       resizeViewport(true)
-      const width = window.innerWidth,
-        height = window.innerHeight
+      const { width, height } = getCanvasHostSize(cv)
       if (FA && FB && W === width && H === height) return
       const oldGw = Gw,
         oldGh = Gh,

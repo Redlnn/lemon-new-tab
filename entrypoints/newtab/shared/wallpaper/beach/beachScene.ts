@@ -7,7 +7,7 @@ import { createFieldTextures } from '../dynamic/fieldTextures'
 import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
 import { easeInOutQuad, sampleBlendedField } from '../dynamic/math'
 import { createTerrain } from '../dynamic/terrain'
-import { canvasViewportSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
 import { createWaterCaustics } from '../dynamic/waterCaustics'
 import {
   createNoiseTexture,
@@ -83,8 +83,9 @@ function initializeBeachScene(
     () => P.warp,
   )
   const { makeNoiseImage, computeField, sampleArr } = terrain
-  let W = innerWidth,
-    H = innerHeight,
+  const initialSize = getCanvasHostSize(cv)
+  let W = initialSize.width,
+    H = initialSize.height,
     Gw = 1,
     Gh = 1
 
@@ -350,8 +351,7 @@ function initializeBeachScene(
   }
   const resize = (bounds: Bounds | null) => {
     resizeViewport(true)
-    const widthCss = window.innerWidth,
-      heightCss = window.innerHeight
+    const { width: widthCss, height: heightCss } = getCanvasHostSize(cv)
     if (current && W === widthCss && H === heightCss) return
     const oldWidth = Gw,
       oldHeight = Gh,

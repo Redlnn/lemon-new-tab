@@ -12,6 +12,14 @@ export function limitCanvasScale(width: number, height: number, scale: number, m
   )
 }
 
+export function getCanvasHostSize(canvas: HTMLCanvasElement) {
+  const box = canvas.parentElement?.getBoundingClientRect()
+  return {
+    width: Math.max(1, Math.round(box?.width || window.innerWidth)),
+    height: Math.max(1, Math.round(box?.height || window.innerHeight)),
+  }
+}
+
 export function canvasViewportSize(
   canvas: HTMLCanvasElement,
   scale: number,
@@ -19,9 +27,7 @@ export function canvasViewportSize(
   trim = false,
   maxSize = Infinity,
 ) {
-  const box = canvas.parentElement?.getBoundingClientRect()
-  const width = box?.width || window.innerWidth
-  const height = box?.height || window.innerHeight
+  const { width, height } = getCanvasHostSize(canvas)
   const bufferedWidth = trim
     ? width
     : Math.max(1, Math.ceil(width / VIEWPORT_BUFFER) * VIEWPORT_BUFFER)

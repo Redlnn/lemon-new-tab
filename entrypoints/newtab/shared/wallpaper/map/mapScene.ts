@@ -3,7 +3,7 @@ import { createExtensionWorker } from '@/shared/worker'
 import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
 
 import { sampleGrid } from '../dynamic/math'
-import { limitCanvasScale } from '../dynamic/viewport'
+import { getCanvasHostSize, limitCanvasScale } from '../dynamic/viewport'
 
 import { createCoastAnimation } from './coastAnimation'
 import type { MapFrame, MapPreview, MapError } from './map.worker'
@@ -55,8 +55,9 @@ export function createMapScene(
   detailsCanvas.hidden = true
   detailsCanvas.width = detailsCanvas.height = 1
   const seed = Math.floor(Math.random() * 0x7fffffff)
-  const anchorWidth = window.innerWidth,
-    anchorHeight = window.innerHeight
+  const initialSize = getCanvasHostSize(background)
+  const anchorWidth = initialSize.width,
+    anchorHeight = initialSize.height
   let width = 0,
     height = 0,
     scale = 1,
@@ -351,8 +352,7 @@ export function createMapScene(
     if (resizing) return
     clearTimeout(timer)
     const send = () => {
-      const viewWidth = window.innerWidth,
-        viewHeight = window.innerHeight
+      const { width: viewWidth, height: viewHeight } = getCanvasHostSize(background)
       const counts = getCounts()
       const quiet = [
         ...document.querySelectorAll(
@@ -423,22 +423,24 @@ export function createMapScene(
     if (immediate) send()
     else timer = setTimeout(send, 80)
   }
-  const viewportKey = () => `${window.innerWidth},${window.innerHeight},${devicePixelRatio}`
+  const viewportKey = () => {
+    const { width: hostWidth, height: hostHeight } = getCanvasHostSize(background)
+    return `${hostWidth},${hostHeight},${devicePixelRatio}`
+  }
   const resizeViewport = (trim = false) => {
+    const { width: hostWidth, height: hostHeight } = getCanvasHostSize(background)
     const desiredScale = resizing
       ? scale
       : Math.round(Math.min(devicePixelRatio || 1, 1.5) * 100) / 100
     if (
       !trim &&
-      width >= window.innerWidth &&
-      height >= window.innerHeight &&
+      width >= hostWidth &&
+      height >= hostHeight &&
       scale === limitCanvasScale(width, height, desiredScale)
     )
       return false
-    const bufferedWidth = trim ? window.innerWidth : Math.ceil(window.innerWidth / 256) * 256 + 128
-    const bufferedHeight = trim
-      ? window.innerHeight
-      : Math.ceil(window.innerHeight / 256) * 256 + 128
+    const bufferedWidth = trim ? hostWidth : Math.ceil(hostWidth / 256) * 256 + 128
+    const bufferedHeight = trim ? hostHeight : Math.ceil(hostHeight / 256) * 256 + 128
     const nextScale = limitCanvasScale(bufferedWidth, bufferedHeight, desiredScale)
     const reuse = !trim && nextScale === scale
     const reuseWidth = Math.max(width, bufferedWidth)

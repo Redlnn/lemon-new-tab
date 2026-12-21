@@ -139,7 +139,7 @@ html.launchpad-no-blur {
 
 .le-nprogress {
   position: fixed;
-  inset: 0 0 auto;
+  inset: env(safe-area-inset-top, 0) 0 auto;
   z-index: 9999;
   height: 2.5px;
   pointer-events: none;

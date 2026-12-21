@@ -681,8 +681,16 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     .el-drawer__header,
     .el-drawer__body,
     .el-drawer__footer {
-      padding-right: 22px;
-      padding-left: 22px;
+      padding-right: calc(22px + env(safe-area-inset-right, 0px));
+      padding-left: calc(22px + env(safe-area-inset-left, 0px));
+    }
+
+    .el-drawer__header {
+      padding-top: calc(20px + env(safe-area-inset-top, 0px));
+    }
+
+    .el-drawer__footer {
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
     }
   }
 

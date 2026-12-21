@@ -13,6 +13,7 @@ import { useTranslation } from 'i18next-vue'
 import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
 import { MANIFEST_VERSION } from '@/shared/env'
 import { useSettingsStore } from '@/shared/settings'
+import { getAppliedMonetPageBg, subscribeMonetPageBg } from '@/shared/theme/monetStorage'
 
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
 import { useFocusState } from '@newtab/composables/useFocus'
@@ -82,6 +83,114 @@ const videoRef = useTemplateRef('videoRef')
 const bgURL = ref<string>('')
 const lastBlobUrl = ref<string>('')
 const activeMonetSourceKey = ref('')
+const monetPageBg = ref(getAppliedMonetPageBg())
+let colorCompositeCtx: CanvasRenderingContext2D | null = null
+
+const stopMonetPageBg = subscribeMonetPageBg((colors) => {
+  monetPageBg.value = colors
+})
+
+function toHexByte(n: number) {
+  return Math.max(0, Math.min(255, Math.round(n)))
+    .toString(16)
+    .padStart(2, '0')
+}
+
+function resolveOpaqueHexColor(baseColor: string, overlayColor?: string): string {
+  if (!overlayColor && /^#[0-9a-f]{6}$/i.test(baseColor)) return baseColor.toLowerCase()
+  const fallback = isDark.value ? '#0a0a0a' : '#f2f3f5'
+  if (typeof document === 'undefined') return fallback
+  if (!colorCompositeCtx) {
+    const canvas = document.createElement('canvas')
+    canvas.width = 1
+    canvas.height = 1
+    colorCompositeCtx = canvas.getContext('2d', { willReadFrequently: true })
+  }
+  const ctx = colorCompositeCtx
+  if (!ctx) return fallback
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.fillStyle = fallback
+  ctx.fillRect(0, 0, 1, 1)
+  ctx.fillStyle = baseColor
+  ctx.fillRect(0, 0, 1, 1)
+  if (overlayColor) {
+    ctx.fillStyle = overlayColor
+    ctx.fillRect(0, 0, 1, 1)
+  }
+  const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data
+  return `#${toHexByte(r!)}${toHexByte(g!)}${toHexByte(b!)}`
+}
+
+const chromeThemeColor = computed(() => {
+  const type = renderedType.value
+  const defaultBg = isDark.value ? '#0a0a0a' : '#f2f3f5'
+  if (isDynamicBgType(type)) {
+    const overlay = settings.background.mask.enabled
+      ? settings.background.mask[isDark.value ? 'night' : 'light']
+      : undefined
+    return resolveOpaqueHexColor(wallpaperCanvasBaseColor.value, overlay)
+  }
+  if (settings.theme.monetColor) {
+    const monetColor = monetPageBg.value?.[isDark.value ? 'dark' : 'light']
+    if (monetColor) return resolveOpaqueHexColor(monetColor)
+  }
+  return defaultBg
+})
+
+watch(
+  [
+    chromeThemeColor,
+    isDark,
+    () => settings.background.bgType,
+    () => settings.background.dynamic.random,
+    () => settings.background.dynamic.autoNightTheme,
+    () => settings.background.dynamic.nightByTime,
+    () => settings.background.mask.enabled,
+    () => settings.background.mask.light,
+    () => settings.background.mask.night,
+  ],
+  ([
+    color,
+    dark,
+    bgType,
+    dynamicRandom,
+    autoNightTheme,
+    nightByTime,
+    maskEnabled,
+    maskLight,
+    maskNight,
+  ]) => {
+    if (typeof document === 'undefined') return
+    document.documentElement.style.backgroundColor = color
+    let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!meta) {
+      meta = document.createElement('meta')
+      meta.name = 'theme-color'
+      document.head.appendChild(meta)
+    }
+    meta.setAttribute('content', color)
+    try {
+      localStorage.setItem(`lemon-theme-color:${dark ? 'dark' : 'light'}`, color)
+      if (isDynamicBgType(bgType) && dynamicRandom) {
+        localStorage.setItem(
+          'lemon-theme-hint',
+          JSON.stringify({
+            mode: 'dynamic-random',
+            autoNightTheme,
+            nightByTime,
+            maskLight: maskEnabled ? maskLight : '',
+            maskNight: maskEnabled ? maskNight : '',
+          }),
+        )
+      } else {
+        localStorage.removeItem('lemon-theme-hint')
+      }
+    } catch {
+      // 忽略存储写入失败。
+    }
+  },
+  { immediate: true },
+)
 
 function revokeLastBlobUrl() {
   if (lastBlobUrl.value) {
@@ -603,6 +712,7 @@ useEventListener('pageshow', async (e) => {
 
 // 组件卸载时清理watch
 onUnmounted(() => {
+  stopMonetPageBg()
   // 卸载时释放 Blob URL
   revokeLastBlobUrl()
   localLibrary.displayed = null
@@ -720,11 +830,11 @@ onUnmounted(() => {
   --background-mask-color: var(--mask-color__light);
 
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0;
   z-index: -1;
   width: 100%;
-  height: 100%;
+  height: 100lvh;
+  min-height: 100%;
   overflow: hidden;
 }
 

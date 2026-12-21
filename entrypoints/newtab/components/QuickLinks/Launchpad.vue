@@ -1145,10 +1145,12 @@ onBeforeUnmount(() => {
   width: 100%;
   height: 100%;
   max-height: 100dvh;
-  padding: 60px 40px 90px;
+  padding: calc(60px + env(safe-area-inset-top, 0px)) calc(40px + env(safe-area-inset-right, 0px))
+    calc(90px + env(safe-area-inset-bottom, 0px)) calc(40px + env(safe-area-inset-left, 0px));
 
   @media (width <= 500px) {
-    padding: 40px 20px 90px;
+    padding: calc(40px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))
+      calc(90px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
   }
 }
 

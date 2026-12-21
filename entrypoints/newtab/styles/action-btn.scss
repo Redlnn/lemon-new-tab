@@ -4,8 +4,8 @@
   --action-btn-container-background: var(--el-bg-color-overlay);
 
   position: fixed;
-  right: 30px;
-  bottom: 20px;
+  right: calc(30px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: row-reverse;
   padding: 5px;
@@ -15,15 +15,18 @@
   transition: var(--el-transition-duration-fast) ease-in-out;
 
   &--top-right {
-    inset: 20px 30px auto auto;
+    inset: calc(20px + env(safe-area-inset-top, 0px)) calc(30px + env(safe-area-inset-right, 0px))
+      auto auto;
   }
 
   &--top-left {
-    inset: 20px auto auto 30px;
+    inset: calc(20px + env(safe-area-inset-top, 0px)) auto auto
+      calc(30px + env(safe-area-inset-left, 0px));
   }
 
   &--bottom-left {
-    inset: auto auto 20px 30px;
+    inset: auto auto calc(20px + env(safe-area-inset-bottom, 0px))
+      calc(30px + env(safe-area-inset-left, 0px));
   }
 
   &:hover,

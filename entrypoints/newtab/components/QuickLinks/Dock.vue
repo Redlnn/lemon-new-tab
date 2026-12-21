@@ -613,7 +613,7 @@ defineExpose({ refresh, toggleLaunchpad })
   --dock-icon-radius: max(0px, calc(var(--dock-item-radius) - var(--dock-icon-inset)));
 
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   z-index: 2;
   display: flex;
@@ -660,7 +660,7 @@ html.colorful .dock:not(.dock--opacity) {
 .app:has(.yiyan) {
   .dock:not(.dock--replace-quick-links) {
     @media (height <= 800px) {
-      bottom: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
     }
   }
 }

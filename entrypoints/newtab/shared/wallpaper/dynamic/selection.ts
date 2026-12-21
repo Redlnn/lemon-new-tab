@@ -11,8 +11,18 @@ function pickRandomDynamicType(excluded?: ReadonlySet<DynamicBgType>): DynamicBg
   return candidates[Math.floor(Math.random() * candidates.length)]!
 }
 
+function readInitialDynamicScene(): DynamicBgType | null {
+  if (typeof window === 'undefined') return null
+  const candidate = (window as Window & { __LEMON_INITIAL_DYNAMIC_SCENE__?: unknown })
+    .__LEMON_INITIAL_DYNAMIC_SCENE__
+  return typeof candidate === 'string' && isDynamicBgType(candidate as BgType)
+    ? (candidate as DynamicBgType)
+    : null
+}
+
 // 页面内状态不写入共享设置，每个新标签页各自选择场景。
-const sessionScene = ref<DynamicBgType>(pickRandomDynamicType()!)
+// 优先复用 theme-init.js 在首帧前抽中的场景，确保启动瞬间的状态栏着色与实际壁纸一致。
+const sessionScene = ref<DynamicBgType>(readInitialDynamicScene() ?? pickRandomDynamicType()!)
 const failed = new Set<DynamicBgType>()
 const fallbackNone = ref(false)
 

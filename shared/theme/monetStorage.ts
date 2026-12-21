@@ -26,6 +26,34 @@ export interface MonetColorsMeta {
   paletteVersion?: number
 }
 
+export interface MonetPageBgColors {
+  light: string
+  dark: string
+}
+
+let currentMonetPageBg: MonetPageBgColors | null = null
+const monetPageBgListeners = new Set<(colors: MonetPageBgColors | null) => void>()
+
+export function getAppliedMonetPageBg(): MonetPageBgColors | null {
+  return currentMonetPageBg
+}
+
+export function subscribeMonetPageBg(listener: (colors: MonetPageBgColors | null) => void) {
+  monetPageBgListeners.add(listener)
+  return () => {
+    monetPageBgListeners.delete(listener)
+  }
+}
+
+function updateAppliedMonetPageBg(colors: MonetColors | null) {
+  const light = colors?.cssLight['--el-bg-color-page']
+  const dark = colors?.cssDark['--el-bg-color-page']
+  const next = light && dark ? { light, dark } : null
+  if (currentMonetPageBg?.light === next?.light && currentMonetPageBg?.dark === next?.dark) return
+  currentMonetPageBg = next
+  for (const listener of monetPageBgListeners) listener(next)
+}
+
 // 使用 wxt storage 存储莫奈颜色
 const monetColorsStorage = defineStorageItem<MonetColors | null>('local:monetColors', {
   fallback: null,
@@ -60,6 +88,7 @@ export async function getMonetColors(): Promise<MonetColors | null> {
  */
 export function applyStoredMonetColors(colors: MonetColors | null) {
   const STYLE_ID = 'monet'
+  updateAppliedMonetPageBg(colors)
 
   if (!colors) {
     // 如果没有颜色数据，移除 monet 样式
