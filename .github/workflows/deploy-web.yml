@@ -1,0 +1,76 @@
+name: Deploy Web to Cloudflare Pages
+
+on:
+  push:
+    tags:
+      - 'v*' # 匹配以 v 开头的 tag，例如 v1.0.0
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: '推送部署到 Cloudflare Pages（不勾选则仅执行构建校验）'
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: deploy-web-cloudflare-pages
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+          cache: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web edition
+        env:
+          VITE_BASE: ${{ vars.VITE_BASE || './' }}
+          VITE_BING_API_URL: ${{ vars.VITE_BING_API_URL }}
+        run: pnpm build:web
+
+      - name: Check Cloudflare credentials
+        id: cf_creds
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Verify Cloudflare credentials on manual deploy
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy && steps.cf_creds.outputs.ready != 'true' }}
+        run: |
+          echo "::error::Missing CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID secret."
+          exit 1
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ (github.event_name == 'push' || inputs.deploy) && steps.cf_creds.outputs.ready == 'true' }}
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+          command: pages deploy .output/web --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'lemon-new-tab-web' }} --branch=${{ vars.CLOUDFLARE_PAGES_BRANCH || 'main' }} --commit-dirty=true
