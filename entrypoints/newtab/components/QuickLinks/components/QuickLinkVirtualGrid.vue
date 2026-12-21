@@ -140,6 +140,14 @@ function measure(cached = false) {
   const view = viewport(root, cached)
   const top = view.top - rect.top
   const bottom = view.bottom - rect.top
+  if (
+    !nearViewport.value &&
+    rect.width > 0 &&
+    rect.bottom >= view.top - 300 &&
+    rect.top <= view.bottom + 300
+  ) {
+    nearViewport.value = true
+  }
   if (top !== bounds.value.top || bottom !== bounds.value.bottom) bounds.value = { top, bottom }
 }
 function schedule() {

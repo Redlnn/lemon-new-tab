@@ -34,6 +34,8 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
+import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
 import FolderLink from './components/FolderLink.vue'
 import LaunchpadLink from './components/LaunchpadLink.vue'
@@ -137,12 +139,27 @@ const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
 // ---- 状态 ----
 const query = ref('')
+const searchFocused = ref(false)
 const page = ref(0)
 
 const folderPageKey = ref(0)
 const suppressFolderTransition = ref(false)
 const containerRef = useTemplateRef<HTMLElement>('container')
 const { height: containerHeight } = useElementSize(containerRef)
+const stableContainerHeight = ref(0)
+const freezeContainerHeight = computed(
+  () => isDockedKeyboardOpen.value || (isOnlyTouchDevice.value && searchFocused.value),
+)
+watch(
+  [containerHeight, freezeContainerHeight],
+  ([h, frozen]) => {
+    if (h <= 0) return
+    if (!frozen || stableContainerHeight.value === 0 || h > stableContainerHeight.value) {
+      stableContainerHeight.value = h
+    }
+  },
+  { immediate: true },
+)
 
 const COLS = computed(() => {
   if (windowWidth.value <= 700) return 4
@@ -152,7 +169,7 @@ const COLS = computed(() => {
 })
 const ROWS = computed(() => {
   const isSmall = windowWidth.value <= 500
-  const h = containerHeight.value - (isSmall ? 70 : 88) - 64
+  const h = stableContainerHeight.value - (isSmall ? 70 : 88) - 64
   const rowHeight = settings.dock.launchpad.iconSize + 50
   return Math.max(1, Math.floor((h + 8) / rowHeight))
 })
@@ -598,6 +615,8 @@ onBeforeUnmount(() => {
                 clearable
                 size="large"
                 class="launchpad-search__input"
+                @focus="searchFocused = true"
+                @blur="searchFocused = false"
               >
                 <template #prefix>
                   <el-icon :size="16">
@@ -1156,6 +1175,7 @@ onBeforeUnmount(() => {
 
 .launchpad-search {
   display: flex;
+  flex-shrink: 0;
   gap: 5px;
   align-items: center;
   width: 320px;
@@ -1201,8 +1221,10 @@ onBeforeUnmount(() => {
 
 .launchpad-search-results {
   flex: 1;
-  width: 100%;
-  max-width: 1000px;
+  width: calc(100% + 12px);
+  max-width: 1012px;
+  min-height: 0;
+  margin: -6px;
 }
 
 /* Leave room inside the scrollport for the 1.06 hover/focus scale. */
