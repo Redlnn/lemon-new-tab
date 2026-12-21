@@ -669,7 +669,7 @@ function open(url: string) {
               {{ label(managing ? 'done' : 'manage') }}
             </el-button>
           </div>
-          <DragDropProvider @dragend="dragEnd">
+          <DragDropProvider @dragEnd="dragEnd">
             <div ref="grid" class="bg-switcher-grid" :style="{ '--wallpaper-columns': columns }">
               <WallpaperSortableItem
                 v-for="({ item, pressed }, index) in visibleTiles"
