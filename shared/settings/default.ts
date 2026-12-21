@@ -108,7 +108,7 @@ export const defaultSettings = {
     rotation: { enabled: false, order: 'random' },
     dynamic: {
       random: false,
-      fps: 30,
+      fps: 60,
       navigationCloudSize: 72,
       autoNightTheme: true,
       nightByTime: false,
@@ -315,7 +315,7 @@ export const defaultSettings = {
 
   layout: {
     mainPosition: {
-      type: 'center',
+      type: 'dvh',
       value: 30,
     },
     actionBtnPosition: 'bottom-right',
