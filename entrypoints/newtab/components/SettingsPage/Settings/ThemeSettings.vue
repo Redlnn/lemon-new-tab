@@ -1,15 +1,15 @@
 <script setup lang="ts">
+import { hasAllHostPermission } from '@platform/features'
 import { useTranslation } from 'i18next-vue'
 import ComputerRound from '~icons/ic/round-computer'
 import DarkModeRound from '~icons/ic/round-dark-mode'
 import LightModeRound from '~icons/ic/round-light-mode'
 
-import { hasAllHostPermission } from '@platform/features'
-
 import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
 import { CAP_PERMISSIONS, CAP_YIYAN } from '@/shared/platform/capabilities'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 
+import { requestMonetAutoColorful } from '@newtab/composables/useBackgroundMonet'
 import {
   PermissionContext,
   PermissionResult,
@@ -134,7 +134,7 @@ const beforeMonetChange = async () => {
 }
 
 const onMonetChange = (enabled: string | number | boolean) => {
-  if (enabled) settings.theme.colorfulMode = true
+  if (enabled && !settings.theme.colorfulMode) requestMonetAutoColorful()
 }
 
 const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))

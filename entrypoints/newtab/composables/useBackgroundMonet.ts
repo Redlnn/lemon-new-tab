@@ -6,6 +6,7 @@ import {
   MONET_PALETTE_VERSION,
   MONET_SPEC_VERSION,
   saveMonetColors,
+  type MonetColors,
 } from '@/shared/theme/monetStorage'
 
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
@@ -25,6 +26,13 @@ interface DirectSeedSource {
   sourceKey: string
   lightColor: string
   darkColor: string
+}
+
+let pendingAutoColorful = false
+
+/** 开启莫奈取色后，延后到色板就绪时同步开启全局色彩，避免先闪过默认主题色。 */
+export function requestMonetAutoColorful() {
+  pendingAutoColorful = true
 }
 
 function normalizeSolidHex(value: string, fallback: string) {
@@ -75,6 +83,21 @@ export function useBackgroundMonet(options: {
     pending = undefined
   }
 
+  const activateMonetClasses = () => {
+    if (!settings.theme.monetColor) return
+    document.documentElement.classList.add('monet')
+    if (pendingAutoColorful) {
+      pendingAutoColorful = false
+      document.documentElement.classList.add('colorful')
+      settings.theme.colorfulMode = true
+    }
+  }
+
+  const applyMonetPalette = (colors: MonetColors) => {
+    applyStoredMonetColors(colors)
+    activateMonetClasses()
+  }
+
   const applyFromSource = async (
     sourceColorInput: number | string,
     sourceKey: string,
@@ -102,10 +125,13 @@ export function useBackgroundMonet(options: {
       cachedSource = { sourceKey, sourceColor }
       await saveMonetColors(cssLight, cssDark, meta)
       if (!isCurrent()) return
-      applyStoredMonetColors({ cssLight, cssDark, ...meta, timestamp: Date.now() })
+      applyMonetPalette({ cssLight, cssDark, ...meta, timestamp: Date.now() })
       appliedCacheKey = cacheKey
     } catch (error) {
-      if (isCurrent()) console.error('Failed to apply Monet colors:', error)
+      if (isCurrent()) {
+        pendingAutoColorful = false
+        console.error('Failed to apply Monet colors:', error)
+      }
     } finally {
       if (pending?.request === currentRequest) pending = undefined
     }
@@ -139,7 +165,7 @@ export function useBackgroundMonet(options: {
       if (typeof storedColors.sourceColor === 'number') {
         cachedSource = { sourceKey: seed.sourceKey, sourceColor: storedColors.sourceColor }
       }
-      applyStoredMonetColors(storedColors)
+      applyMonetPalette(storedColors)
       appliedCacheKey = cacheKey
       return
     }
@@ -156,10 +182,16 @@ export function useBackgroundMonet(options: {
 
   const ensure = async (ensureOptions: { force?: boolean; immediate?: boolean } = {}) => {
     if (!settings.theme.monetColor || options.isVideo.value) return
-    if (options.backgroundUrl.value.startsWith('http')) return
+    if (options.backgroundUrl.value.startsWith('http')) {
+      pendingAutoColorful = false
+      return
+    }
 
     const sourceKey = options.sourceKey.value
-    if (!sourceKey) return
+    if (!sourceKey) {
+      pendingAutoColorful = false
+      return
+    }
     const scheme = settings.theme.monetScheme
     const cacheKey = `${sourceKey}:${scheme}`
     if (!ensureOptions.force && pending?.cacheKey === cacheKey) return
@@ -195,7 +227,7 @@ export function useBackgroundMonet(options: {
       if (typeof storedColors.sourceColor === 'number') {
         cachedSource = { sourceKey, sourceColor: storedColors.sourceColor }
       }
-      applyStoredMonetColors(storedColors)
+      applyMonetPalette(storedColors)
       appliedCacheKey = cacheKey
       return
     }
@@ -217,7 +249,7 @@ export function useBackgroundMonet(options: {
     const apply = async () => {
       if (!isCurrent()) return
       const image = options.image.value
-      if (!image) return
+      if (!image || !image.complete || !image.naturalWidth) return
 
       pending = { cacheKey, request: currentRequest }
       try {
@@ -233,10 +265,13 @@ export function useBackgroundMonet(options: {
         }
         await saveMonetColors(cssLight, cssDark, meta)
         if (!isCurrent() || image !== options.image.value) return
-        applyStoredMonetColors({ cssLight, cssDark, ...meta, timestamp: Date.now() })
+        applyMonetPalette({ cssLight, cssDark, ...meta, timestamp: Date.now() })
         appliedCacheKey = cacheKey
       } catch (error) {
-        if (isCurrent()) console.error('Failed to apply Monet colors:', error)
+        if (isCurrent()) {
+          pendingAutoColorful = false
+          console.error('Failed to apply Monet colors:', error)
+        }
       } finally {
         if (pending?.request === currentRequest) pending = undefined
       }
@@ -248,20 +283,30 @@ export function useBackgroundMonet(options: {
 
   watch(
     () => settings.theme.monetColor,
-    async (enabled) => {
+    async (enabled, wasEnabled) => {
       invalidate()
       if (!enabled) {
+        pendingAutoColorful = false
         appliedCacheKey = ''
         disposeMonetWorker()
-      }
-      document.documentElement.classList.toggle('monet', enabled)
-      if (
-        !enabled ||
-        directSeedSource.value ||
-        !options.backgroundUrl.value ||
-        options.isVideo.value
-      )
+        applyStoredMonetColors(null)
+        document.documentElement.classList.remove('monet')
         return
+      }
+      // 初次挂载时（wasEnabled === undefined）若启动阶段已注入缓存色板，立即启用 html.monet；
+      // 运行时从关闭切换到开启时，等本次色板计算并注入后再同步启用 html.monet 与全局色彩。
+      if (wasEnabled === undefined) {
+        document.documentElement.classList.add('monet')
+      }
+      if (directSeedSource.value) return
+      if (options.isVideo.value) {
+        activateMonetClasses()
+        return
+      }
+      if (!options.backgroundUrl.value) {
+        pendingAutoColorful = false
+        return
+      }
       if (dynamicSelection.current.value === BgType.Online) await options.refreshOnline()
       await ensure({ force: true, immediate: true })
     },
@@ -283,12 +328,7 @@ export function useBackgroundMonet(options: {
   )
 
   watch(
-    () =>
-      [
-        settings.theme.monetColor,
-        settings.theme.monetScheme,
-        directSeedSource.value,
-      ] as const,
+    () => [settings.theme.monetColor, settings.theme.monetScheme, directSeedSource.value] as const,
     ([enabled, , seed]) => {
       if (!enabled || !seed) return
       invalidate()
