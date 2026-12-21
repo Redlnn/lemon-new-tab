@@ -347,7 +347,25 @@ function createOnlineWallpaperBlobUrl(
   }
 }
 
-const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
+function withCacheBust(rawUrl: string): string {
+  try {
+    const url = new URL(rawUrl)
+    url.searchParams.set('_t', String(Date.now()))
+    return url.toString()
+  } catch {
+    return rawUrl
+  }
+}
+
+function createRawOnlineWallpaperSource(rawUrl: string, bustCache: boolean): BackgroundSource {
+  return {
+    url: bustCache ? withCacheBust(rawUrl) : rawUrl,
+    sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
+    ownedObjectUrl: false,
+  }
+}
+
+const bgTypeProviders: Record<BgType, (bustCache: boolean) => Promise<BackgroundSource>> = {
   [BgType.Bing]: async () => {
     return {
       url: bingUrl.value,
@@ -396,7 +414,7 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
     if (items.length) throw new Error('No local wallpaper could be loaded')
     return { url: '', sourceKey: '', ownedObjectUrl: false }
   },
-  [BgType.Online]: async () => {
+  [BgType.Online]: async (bustCache) => {
     const rawUrl = settings.background.online.url
     if (!rawUrl) {
       return { url: '', sourceKey: '', ownedObjectUrl: false }
@@ -404,22 +422,14 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
 
     // 如果没有开启缓存且没有开启莫奈，直接返回原始URL
     if (!settings.background.online.cache.enabled && !settings.theme.monetColor) {
-      return {
-        url: rawUrl,
-        sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
-        ownedObjectUrl: false,
-      }
+      return createRawOnlineWallpaperSource(rawUrl, bustCache)
     }
 
     // MV3才需要检查全站权限，MV2的Firefox不需要
     if (MANIFEST_VERSION === 3) {
       const allGranted = await hasAllHostPermission()
       if (!allGranted) {
-        return {
-          url: rawUrl,
-          sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
-          ownedObjectUrl: false,
-        }
+        return createRawOnlineWallpaperSource(rawUrl, bustCache)
       }
     }
 
@@ -442,8 +452,8 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
     // 如果没有命中缓存或没有开启缓存
     const endOnlineFetchProgress = beginAsyncProgress()
     try {
-      // 下载新的图像
-      const res = await fetch(rawUrl, { signal })
+      // 跳过浏览器本地 HTTP 缓存，避免复用此前无 crossorigin 的 <img> 缓存或旧重定向响应。
+      const res = await fetch(rawUrl, { signal, cache: 'no-store' })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       blob = await res.blob()
     } catch (e) {
@@ -452,20 +462,18 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
         // updateBackgroundURL's version guard will discard the aborted result.
         return { url: '', sourceKey: '', ownedObjectUrl: false }
       }
-      ElNotification.error({
-        title: t('newtab:notification.wallpaperCache.title'),
-        message: t('newtab:notification.wallpaperCache.message', { error: e }),
-      })
+      if (useCache) {
+        ElNotification.error({
+          title: t('newtab:notification.wallpaperCache.title'),
+          message: t('newtab:notification.wallpaperCache.message', { error: e }),
+        })
+      }
       if (cached) {
         return createOnlineWallpaperBlobUrl(rawUrl, cached) // 如果下载失败，不管缓存是否过期都继续使用缓存
       }
       // Download failed and no cache is available. Return the raw URL as explicit degraded
       // behavior: Monet will not be applied (onImgLoaded already guards against HTTP URLs).
-      return {
-        url: rawUrl,
-        sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
-        ownedObjectUrl: false,
-      }
+      return createRawOnlineWallpaperSource(rawUrl, bustCache)
     } finally {
       endOnlineFetchProgress()
     }
@@ -544,7 +552,7 @@ function trackRemoteImageLoad(type: BgType, url: string, isVideo: boolean) {
 
 let backgroundLoads = 0
 let hasDisplayedBackground = false
-async function loadBackgroundSource(type: BgType, requestVersion: number) {
+async function loadBackgroundSource(type: BgType, requestVersion: number, bustCache: boolean) {
   const provider = bgTypeProviders[type]
   if (!provider) return
 
@@ -558,10 +566,10 @@ async function loadBackgroundSource(type: BgType, requestVersion: number) {
   // 初始化可能更新 URL 或选中项，先让统一入口接收最新来源，再准备媒体。
   await nextTick()
   if (requestVersion !== backgroundRequestVersion) return
-  return provider()
+  return provider(bustCache)
 }
 
-async function updateBackgroundURL(type: BgType): Promise<void> {
+async function updateBackgroundURL(type: BgType, bustCache = false): Promise<void> {
   backgroundLoads++
   try {
     const requestVersion = ++backgroundRequestVersion
@@ -569,7 +577,7 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
 
     let source: BackgroundSource | undefined
     try {
-      source = await loadBackgroundSource(type, requestVersion)
+      source = await loadBackgroundSource(type, requestVersion, bustCache)
     } catch (error) {
       if (requestVersion !== backgroundRequestVersion) return
       requestedSource = undefined
@@ -669,10 +677,10 @@ const backgroundSource = computed(() => {
 let requestedSource: string | undefined
 let backgroundTask = Promise.resolve()
 
-function requestBackgroundUpdate(force = false) {
+function requestBackgroundUpdate(force = false, bustCache = false) {
   if (!force && requestedSource === backgroundSource.value) return backgroundTask
   requestedSource = backgroundSource.value
-  backgroundTask = updateBackgroundURL(effectiveBgType.value)
+  backgroundTask = updateBackgroundURL(effectiveBgType.value, bustCache)
   return backgroundTask
 }
 
@@ -723,7 +731,7 @@ async function refreshBackground() {
       // Clear IDB cache only; the current blob URL is revoked through
       // updateBackgroundURL's normal revokeLastBlobUrl() path.
       await clearAllOnlineWallpaperCache()
-      await requestBackgroundUpdate(true)
+      await requestBackgroundUpdate(true, true)
     }
   } catch (error) {
     console.error('[background] Failed to refresh background:', error)
