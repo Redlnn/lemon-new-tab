@@ -4,12 +4,11 @@ import { useTranslation } from 'i18next-vue'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
-import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import CompactDialog from '@newtab/components/CompactDialog.vue'
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
-const { isComposing } = useImeAwareDialog()
 
 const visible = ref(false)
 const selectedGroupId = ref(DEFAULT_QUICK_LINK_GROUP_ID)
@@ -52,14 +51,12 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-dialog
+  <CompactDialog
     v-model="visible"
     :title="title"
-    width="360"
-    class="quick-link-group-select-dialog noselect"
-    append-to-body
+    width="min(360px, 92vw)"
+    dialog-class="quick-link-group-select-dialog"
     destroy-on-close
-    :close-on-press-escape="!isComposing"
     @closed="cancel"
   >
     <el-select v-model="selectedGroupId" style="width: 100%">
@@ -74,17 +71,5 @@ defineExpose({ open })
       <el-button round @click="cancel">{{ t('common.cancel') }}</el-button>
       <el-button type="primary" round @click="confirm">{{ t('common.confirm') }}</el-button>
     </template>
-  </el-dialog>
+  </CompactDialog>
 </template>
-
-<style lang="scss">
-.quick-link-group-select-dialog {
-  --quick-link-group-dialog-background: var(--el-dialog-bg-color);
-
-  background-color: var(--le-dialog-background, var(--quick-link-group-dialog-background));
-}
-
-html.colorful .quick-link-group-select-dialog {
-  --quick-link-group-dialog-background: var(--el-color-primary-light-9);
-}
-</style>

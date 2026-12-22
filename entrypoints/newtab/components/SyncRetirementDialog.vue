@@ -2,6 +2,8 @@
 import { useTranslation } from 'i18next-vue'
 import DownloadRound from '~icons/ic/round-download'
 
+import CompactDialog from '@newtab/components/CompactDialog.vue'
+
 const model = defineModel<boolean>({ required: true })
 const emit = defineEmits<{
   download: []
@@ -12,11 +14,11 @@ const { t } = useTranslation('settings')
 </script>
 
 <template>
-  <el-dialog
+  <CompactDialog
     v-model="model"
     :title="t('other.syncRetirement.title')"
-    width="430px"
-    class="sync-retirement-dialog noselect"
+    width="min(430px, 92vw)"
+    dialog-class="sync-retirement-dialog"
     :show-close="false"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
@@ -37,14 +39,10 @@ const { t } = useTranslation('settings')
         </el-button>
       </el-space>
     </template>
-  </el-dialog>
+  </CompactDialog>
 </template>
 
 <style lang="scss">
-.sync-retirement-dialog.el-dialog {
-  padding: 25px;
-}
-
 .sync-retirement-dialog__message,
 .sync-retirement-dialog__backup-note {
   line-height: 1.5;

@@ -3,7 +3,7 @@ import { useTranslation } from 'i18next-vue'
 
 import { browser } from 'wxt/browser'
 
-import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import CompactDialog from '@newtab/components/CompactDialog.vue'
 import { PermissionContext, PermissionResult } from '@newtab/composables/usePermission'
 
 const props = defineProps<{
@@ -17,7 +17,6 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useTranslation('settings')
-const { isComposing } = useImeAwareDialog()
 
 const contextMessage = computed(() => {
   switch (props.context) {
@@ -60,12 +59,11 @@ function onDeny() {
 </script>
 
 <template>
-  <el-dialog
+  <CompactDialog
     v-model="model"
     :title="t('background.permission.request.title')"
-    width="400px"
-    class="permission-dialog noselect"
-    :close-on-press-escape="!isComposing"
+    width="min(400px, 92vw)"
+    dialog-class="permission-dialog"
   >
     <div class="permission-dialog-content">
       <p>{{ contextMessage }}</p>
@@ -100,14 +98,10 @@ function onDeny() {
         </el-button>
       </div>
     </div>
-  </el-dialog>
+  </CompactDialog>
 </template>
 
 <style lang="scss">
-.permission-dialog.el-dialog {
-  padding: 25px;
-}
-
 .permission-dialog-content {
   ul {
     padding-left: 1em;
