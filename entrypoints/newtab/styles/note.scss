@@ -9,8 +9,8 @@
   display: flex;
   flex-direction: column;
   max-width: 93%;
-  min-height: 560px;
-  max-height: 93%;
+  min-height: min(560px, 90dvh);
+  max-height: 93dvh;
   padding: 0;
   overflow: hidden;
   background-color: var(--le-dialog-background, var(--note-dialog-background));

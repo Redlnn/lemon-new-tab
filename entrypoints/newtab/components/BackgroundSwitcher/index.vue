@@ -708,7 +708,7 @@ function open(url: string) {
             <span class="bg-switcher-meta" style="margin-top: 0">
               {{ label(managing ? 'sortHint' : 'dragAddHint') }}
             </span>
-            <el-space>
+            <el-space wrap>
               <el-button
                 v-if="items.length > columns * 2 - 1 && !managing"
                 text

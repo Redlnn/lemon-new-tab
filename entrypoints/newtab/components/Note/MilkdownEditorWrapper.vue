@@ -187,4 +187,62 @@ const readonly = defineModel<boolean>('readonly', { default: false })
     font-weight: 300;
   }
 }
+
+@media (width <= 599px) {
+  .note-content-container .milkdown .milkdown-top-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+
+    .top-bar-item {
+      flex-shrink: 0;
+      padding: 3px;
+    }
+  }
+
+  .note-content-container .milkdown .editor {
+    padding: 40px 24px 104px;
+  }
+
+  .note-content-container .milkdown .editor::before {
+    inset: 14px 10px 64px;
+  }
+
+  .note-editor-corner {
+    &[data-index='1'] {
+      bottom: calc(anchor(bottom) + 58px);
+      left: calc(anchor(left) + 4px);
+    }
+
+    &[data-index='2'] {
+      top: calc(anchor(top) + 8px);
+      left: calc(anchor(left) + 4px);
+    }
+
+    &[data-index='3'] {
+      right: calc(anchor(right) + 4px);
+      bottom: calc(anchor(bottom) + 58px);
+    }
+
+    &[data-index='4'] {
+      top: calc(anchor(top) + 8px);
+      right: calc(anchor(right) + 4px);
+    }
+  }
+
+  .note-editor-footer {
+    right: calc(anchor(right) + 18px);
+    bottom: calc(anchor(bottom) + 34px);
+    left: calc(anchor(left) + 18px);
+    gap: 6px;
+    justify-content: space-between;
+    font-size: 12px;
+
+    .note-editor-footer__subtitle {
+      margin-left: 0;
+      font-size: 10px;
+    }
+  }
+}
 </style>

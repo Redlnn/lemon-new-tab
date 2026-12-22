@@ -77,8 +77,8 @@ defineExpose({
   <el-dialog
     v-model="showDialog"
     :title="t('common.edit')"
-    class="link-form-dialog noselect"
-    width="450"
+    class="link-form-dialog bookmark-edit-dialog noselect"
+    width="min(450px, 93%)"
     append-to-body
     destroy-on-close
     :close-on-press-escape="!isComposing"
@@ -101,3 +101,11 @@ defineExpose({
     </template>
   </el-dialog>
 </template>
+
+<style>
+.bookmark-edit-dialog.el-dialog {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+</style>

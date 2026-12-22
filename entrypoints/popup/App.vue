@@ -306,13 +306,18 @@ function reloadPage() {
 
 <style>
 .popup {
-  width: 360px;
+  width: min(360px, calc(100vw - 24px));
   padding: 20px;
   margin: 20px;
   color: var(--el-text-color-primary);
   background: var(--el-bg-color);
   border-radius: var(--el-border-radius-round);
   box-shadow: var(--el-box-shadow-light);
+
+  @media (width <= 400px) {
+    padding: 14px;
+    margin: 12px auto;
+  }
 }
 
 .popup__header {

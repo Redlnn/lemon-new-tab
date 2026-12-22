@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useDebounceFn, useElementSize, useTimeoutFn } from '@vueuse/core'
+import { useDebounceFn, useElementSize, useTimeoutFn, useWindowSize } from '@vueuse/core'
 
 import {
   DragDropProvider,
@@ -66,6 +66,8 @@ const bookmarkMenuPopperClass = perf('bookmark__menu-popper')
 const store = useBookmarkStore()
 store._setSortMode(settings.bookmark.defaultSortMode)
 
+const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const isFullWidthDrawer = computed(() => windowWidth.value <= 600)
 const drawerWidth = ref(settings.bookmark.drawerWidth)
 const editDialogRef = ref<InstanceType<typeof BookmarkEditDialog>>()
 const groupSelectDialogRef = ref<InstanceType<typeof QuickLinkGroupSelectDialog>>()
@@ -476,7 +478,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
     :close-on-press-escape="!isImeComposing"
   >
     <Transition name="el-fade-in" mode="out-in">
-      <section style="height: 100%" v-if="drawerWidth >= 360">
+      <section style="height: 100%" v-if="isFullWidthDrawer || drawerWidth >= 360">
         <div class="bookmark-search">
           <el-input
             v-model="searchQuery"
@@ -702,9 +704,49 @@ html.colorful .bookmark {
       height: 100%;
     }
 
+    .el-drawer__header {
+      padding-top: calc(20px + env(safe-area-inset-top, 0px));
+      padding-right: calc(20px + env(safe-area-inset-right, 0px));
+      padding-left: calc(20px + env(safe-area-inset-left, 0px));
+    }
+
+    .el-drawer__body {
+      padding-right: env(safe-area-inset-right, 0);
+      padding-bottom: env(safe-area-inset-bottom, 0);
+      padding-left: env(safe-area-inset-left, 0);
+    }
+
     .el-drawer__dragger {
       display: none;
     }
+  }
+
+  .bookmark-folder-item {
+    padding-left: min(var(--depth), 120px);
+  }
+
+  .bookmark-link-item {
+    padding-left: calc(min(var(--depth), 120px) + 20px);
+  }
+
+  .bookmark-dnd-item {
+    &--drop-before::before,
+    &--drop-after::after {
+      left: calc(min(var(--depth), 120px) + 20px);
+    }
+  }
+}
+
+@media (width <= 420px) {
+  .bookmark-search .el-select {
+    width: 124px;
+  }
+}
+
+@media (height <= 420px) {
+  .bookmark-404--desc,
+  .bookmark-small__desc {
+    padding-bottom: 16px;
   }
 }
 
@@ -972,7 +1014,10 @@ html.colorful .bookmark {
   }
 
   .el-dropdown-menu {
+    max-height: calc(100dvh - 32px);
     padding: var(--le-menu-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: initial;
   }
 

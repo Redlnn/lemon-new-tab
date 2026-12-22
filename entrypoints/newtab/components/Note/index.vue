@@ -36,7 +36,7 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { exportNoteFrameToPng } from './exportNoteImage'
 import MilkdownEditorWrapper from './MilkdownEditorWrapper.vue'
 
-const COLLAPSE_BREAKPOINT = 850
+const COLLAPSE_BREAKPOINT = 640
 type NoteMode = 'idle' | 'list' | 'view' | 'edit'
 
 const { t, i18next } = useTranslation('newtab')
@@ -375,7 +375,9 @@ watch(
 )
 
 watch(isCompact, (compact) => {
-  if (opened.value && compact && mode.value === 'idle') mode.value = 'list'
+  if (!opened.value) return
+  if (compact && mode.value === 'idle') mode.value = 'list'
+  else if (!compact && mode.value === 'list') mode.value = 'idle'
 })
 
 const unwatchNotes = noteStorage.watch(() => {
@@ -399,7 +401,7 @@ onScopeDispose(unwatchNotes)
 <template>
   <el-dialog
     v-model="opened"
-    :width="isCompact ? 400 : 850"
+    :width="isCompact ? 'min(460px, 93%)' : 850"
     class="note__dialog"
     :class="{ 'is-compact': isCompact }"
     draggable
@@ -785,6 +787,7 @@ onScopeDispose(unwatchNotes)
 
 @media (width <= 599px) {
   .note-actions-container {
+    flex-direction: column;
     align-items: stretch;
   }
 
