@@ -551,6 +551,7 @@ watch(
   .base-dialog-container {
     display: flex;
     flex-direction: column;
+    min-height: 0;
   }
 
   .setup-steps {
@@ -559,11 +560,40 @@ watch(
 
   .el-scrollbar {
     flex: 0 1 auto;
+    min-height: 0;
     padding-right: 15px;
 
     .el-scrollbar__wrap {
       min-height: 250px;
       max-height: min(500px, calc(100dvh - 250px));
+
+      @media (height <= 560px) {
+        min-height: 0;
+        max-height: calc(90dvh - 190px);
+      }
+    }
+  }
+
+  .el-checkbox,
+  .el-radio {
+    align-items: flex-start;
+    height: auto;
+
+    .el-checkbox__label,
+    .el-radio__label {
+      line-height: 1.4;
+      white-space: normal;
+    }
+  }
+
+  @media (width <= 480px) {
+    .setup-columns {
+      grid-template-columns: 1fr;
+    }
+
+    .setup-steps .el-step__title {
+      font-size: 11px;
+      line-height: 1.2;
     }
   }
 

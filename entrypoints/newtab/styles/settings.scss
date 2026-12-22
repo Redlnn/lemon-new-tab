@@ -163,7 +163,11 @@ html.colorful.dialog-transparent .settings__dialog {
 
   .base-dialog-title {
     flex-grow: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 16px;
+    white-space: nowrap;
   }
 
   .settings-back-btn {
@@ -457,6 +461,12 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
+@media (width <= 760px) {
+  .settings__dialog .settings-page-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (width <= 720px) {
   .settings-control-grid {
     grid-template-columns: 1fr;
@@ -464,6 +474,13 @@ html.colorful.dialog-transparent .settings__dialog {
     > .settings-control-wide {
       grid-column: auto;
     }
+  }
+}
+
+@media (width <= 420px) {
+  .settings__item--horizontal:has(.el-switch__label) {
+    flex-wrap: wrap;
+    row-gap: 8px;
   }
 }
 

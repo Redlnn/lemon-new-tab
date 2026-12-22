@@ -91,8 +91,7 @@ function onDeny() {
           type="danger"
           plain
           @click="onDeny"
-          class="permission-btn"
-          style="grid-area: deny"
+          class="permission-btn permission-btn--deny"
         >
           {{ t('background.permission.deny') }}
         </el-button>
@@ -125,10 +124,23 @@ function onDeny() {
   &.permission-dialog-actions--only-all {
     grid-template: '.' 1fr 'deny' 1fr / 1fr;
   }
+
+  @media (width <= 420px) {
+    grid-template: none;
+    grid-template-columns: 1fr;
+  }
 }
 
 .permission-btn.el-button {
   width: 100%;
   margin-left: 0;
+}
+
+.permission-btn--deny {
+  grid-area: deny;
+
+  @media (width <= 420px) {
+    grid-area: auto;
+  }
 }
 </style>

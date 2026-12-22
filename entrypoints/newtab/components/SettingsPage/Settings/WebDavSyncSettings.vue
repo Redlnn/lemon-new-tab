@@ -288,7 +288,7 @@ onMounted(() => void refresh())
         </div>
       </section>
 
-      <div class="settings__item settings__item--horizontal">
+      <div class="settings__item settings__item--horizontal settings-section--wide">
         <div class="settings__label">{{ t('webdavSync.enabled') }}</div>
         <el-switch
           :model-value="state.enabled"
@@ -367,6 +367,7 @@ onMounted(() => void refresh())
       v-model="credentialsVisible"
       :title="t('webdavSync.credentials.title')"
       width="min(480px, 95vw)"
+      append-to-body
       @closed="credentials.password = ''"
     >
       <el-form label-position="top">

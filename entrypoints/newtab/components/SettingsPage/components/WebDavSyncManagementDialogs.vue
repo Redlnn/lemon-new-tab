@@ -427,7 +427,7 @@ watch(
   <el-dialog
     v-model="conflictVisible"
     :title="t('webdavSync.conflicts.title')"
-    width="820px"
+    width="min(820px, 93%)"
     :close-on-click-modal="false"
     destroy-on-close
     append-to-body
@@ -446,7 +446,7 @@ watch(
         {{ source.label }}：{{ source.name }}
       </el-tag>
     </div>
-    <el-space v-if="canBatchResolve" class="conflict-batch-actions">
+    <el-space v-if="canBatchResolve" wrap class="conflict-batch-actions">
       <div style="color: var(--el-text-color-secondary)">
         {{ t('webdavSync.conflicts.batch.prefer') }}:
       </div>
@@ -533,7 +533,7 @@ watch(
   <el-dialog
     v-model="historyVisible"
     :title="t('webdavSync.history.title')"
-    width="720px"
+    width="min(720px, 93%)"
     destroy-on-close
     append-to-body
   >
@@ -611,7 +611,7 @@ watch(
   <el-dialog
     v-model="devicesVisible"
     :title="t('webdavSync.devices.title')"
-    width="650px"
+    width="min(650px, 93%)"
     destroy-on-close
     append-to-body
   >
@@ -645,7 +645,7 @@ watch(
   <el-dialog
     v-model="encryptionVisible"
     :title="t('webdavSync.encryption.title')"
-    width="600px"
+    width="min(600px, 93%)"
     destroy-on-close
     append-to-body
   >
@@ -689,7 +689,7 @@ watch(
   <el-dialog
     v-model="remoteDeletedVisible"
     :title="t('webdavSync.remoteDeleted.title')"
-    width="560px"
+    width="min(560px, 93%)"
     destroy-on-close
     append-to-body
   >
@@ -709,7 +709,7 @@ watch(
   <el-dialog
     v-model="repairVisible"
     :title="repairTitle"
-    width="650px"
+    width="min(650px, 93%)"
     destroy-on-close
     append-to-body
   >
@@ -805,7 +805,7 @@ watch(
   <el-dialog
     v-model="disconnectVisible"
     :title="t('webdavSync.disconnect.title')"
-    width="620px"
+    width="min(620px, 93%)"
     :close-on-click-modal="false"
     destroy-on-close
     append-to-body
@@ -843,7 +843,7 @@ watch(
           <p>
             {{ t('webdavSync.disconnect.typePrompt', { text: DELETE_REMOTE_CONFIRMATION }) }}
           </p>
-          <el-space>
+          <el-space wrap>
             <el-input v-model="deleteConfirmation" autocomplete="off" />
             <el-button
               type="danger"
@@ -1027,16 +1027,38 @@ watch(
 
 .repair-options {
   display: grid;
+
+  .el-radio {
+    align-items: flex-start;
+    height: auto;
+
+    .el-radio__label {
+      line-height: 1.4;
+      white-space: normal;
+    }
+  }
 }
 
 .dialog-actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   justify-content: flex-end;
 }
 
 .disconnect-actions {
   display: grid;
   gap: 10px;
+
+  .el-checkbox {
+    align-items: flex-start;
+    height: auto;
+
+    .el-checkbox__label {
+      line-height: 1.4;
+      white-space: normal;
+    }
+  }
 
   .disconnect-actions-section {
     display: flex;

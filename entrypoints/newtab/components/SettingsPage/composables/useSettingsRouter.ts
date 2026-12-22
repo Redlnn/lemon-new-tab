@@ -41,6 +41,10 @@ export function useSettingsRouter() {
     state.value.history = []
   }
 
+  const pruneMenuHistory = () => {
+    state.value.history = state.value.history.filter((route) => route !== 'menu')
+  }
+
   return {
     currentRoute,
     canGoBack,
@@ -49,5 +53,6 @@ export function useSettingsRouter() {
     push,
     back,
     reset,
+    pruneMenuHistory,
   }
 }

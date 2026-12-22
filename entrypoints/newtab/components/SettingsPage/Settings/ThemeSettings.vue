@@ -191,7 +191,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
         <el-select
           v-model="settings.theme.monetScheme"
-          style="width: 183px"
+          class="settings__theme-select"
           popper-class="settings-item-popper"
           :show-arrow="false"
           fit-input-width
@@ -216,7 +216,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         <div class="settings__theme">
           <el-select
             v-model="settings.theme.primaryColor"
-            style="width: 183px"
+            class="settings__theme-select"
             popper-class="settings-item-popper"
             :show-arrow="false"
             :disabled="settings.theme.monetColor"
@@ -302,6 +302,26 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
   display: flex;
   column-gap: 8px;
   align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.settings__theme-select {
+  width: min(183px, 100%);
+}
+
+@media (width <= 599px) {
+  .settings__theme {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .settings__theme-select {
+    flex: 1 1 110px;
+    width: auto;
+    min-width: 0;
+    max-width: 183px;
+  }
 }
 
 .settings__theme-item {

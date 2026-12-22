@@ -80,5 +80,11 @@ function handleClose() {
   .el-switch {
     transform: scale(0.95);
   }
+
+  @media (width <= 500px) {
+    position: static;
+    justify-content: flex-end;
+    margin-bottom: 10px;
+  }
 }
 </style>

@@ -462,14 +462,14 @@ const animationGroups = computed(() => [
   }
 }
 
-@media (width <= 600px) {
+@media (width <= 599px) {
   .perf-panel--compact {
     grid-template-columns: 1fr;
   }
 
   .perf-action-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   }
 
   .perf-action-grid .el-button {

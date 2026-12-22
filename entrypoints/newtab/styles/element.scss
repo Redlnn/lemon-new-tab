@@ -32,6 +32,12 @@ body {
 
 .el-input:not(.el-input--small, .el-input--large) {
   font-size: var(--el-font-size-small);
+
+  @media (pointer: coarse) {
+    .el-input__inner {
+      font-size: 16px;
+    }
+  }
 }
 
 .el-badge .el-badge__content {
@@ -46,6 +52,23 @@ body {
     font-size: var(--el-font-size-medium);
     font-weight: bold;
   }
+
+  .el-radio,
+  .el-checkbox {
+    align-items: flex-start;
+    height: auto;
+
+    .el-radio__label,
+    .el-checkbox__label {
+      line-height: 1.4;
+      white-space: normal;
+    }
+  }
+}
+
+.el-overlay-dialog {
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0)
+    env(safe-area-inset-left, 0);
 }
 
 .el-dialog {

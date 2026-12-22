@@ -52,8 +52,15 @@
   }
 
   &-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: var(--el-font-size-large);
+    white-space: nowrap;
     transition: opacity 0.1s ease;
+  }
+
+  .el-dialog__header &-title {
+    padding-inline: 44px;
   }
 
   &-close-btn {

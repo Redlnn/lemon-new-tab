@@ -94,7 +94,10 @@ watch(windowWidth, (newWidth, oldWidth) => {
     const isNowMobile = newWidth < MOBILE_BREAKPOINT
     if (wasMobile !== isNowMobile) {
       if (opened.value) rememberScrollPositions()
-      if (!isNowMobile && router.isAtMenu.value) router.reset('theme')
+      if (!isNowMobile) {
+        if (router.isAtMenu.value) router.reset('theme')
+        else router.pruneMenuHistory()
+      }
       if (opened.value) void restoreScrollPositions()
     }
   }
