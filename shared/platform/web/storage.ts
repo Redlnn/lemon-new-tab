@@ -16,7 +16,14 @@ import {
 
 const KV_CHANNEL_NAME = 'lemon-storage-kv'
 const SESSION_PREFIX = 'lemon:session:'
-const APP_LOCAL_STORAGE_KEYS = ['vueuse-color-scheme', 'i18nextLng', 'jinrishici-token'] as const
+const APP_LOCAL_STORAGE_KEYS = [
+  'vueuse-color-scheme',
+  'i18nextLng',
+  'jinrishici-token',
+  'lemon-theme-color:light',
+  'lemon-theme-color:dark',
+  'lemon-theme-hint',
+] as const
 const STORAGE_EPOCH_KEY = '__lemonStorageEpoch__'
 
 type StorageArea = 'local' | 'session'
@@ -283,8 +290,13 @@ async function ensureMigrated<T>(
       migratedVersions.set(name, targetVersion)
       return
     }
-    // 已处于目标版本但缺少 $ 元数据时（例如本地导入直接写入），交由调用方补齐元数据，避免重跑历史迁移。
-    if (meta.v === undefined && isPlainRecord(raw) && raw.version === targetVersion) {
+    // 已处于目标或更高版本但缺少 $ 元数据时（例如本地导入直接写入），交由调用方处理，避免重跑迁移或回写旧版本。
+    if (
+      meta.v === undefined &&
+      isPlainRecord(raw) &&
+      typeof raw.version === 'number' &&
+      raw.version >= targetVersion
+    ) {
       migratedVersions.set(name, targetVersion)
       return
     }
@@ -516,11 +528,11 @@ export async function removeSessionValue(key: string): Promise<void> {
 }
 
 async function bumpStorageEpochAndNotifyReload(suspendCurrentTab = true): Promise<void> {
-  if (suspendCurrentTab) suspendWebWrites()
   const nextEpoch = createRandomId()
   const db = await getDB()
   const tx = db.transaction('kv', 'readwrite')
   await Promise.all([tx.store.put(nextEpoch, STORAGE_EPOCH_KEY), tx.done])
+  if (suspendCurrentTab) suspendWebWrites()
   knownStorageEpoch = nextEpoch
   migratedVersions.clear()
   broadcastWebAppReload()
