@@ -65,12 +65,12 @@ const { isDragging, isDropTarget } = props.manual
     }
   : useSortable(input)
 
-const { handleClickCapture, suppressClicks } = useDragClickGuard(isDragging)
+const { handleClickCapture, suppressUntilPointerUp } = useDragClickGuard(isDragging)
 
 function handleTouchContextMenu(event: Event) {
   const nativeEvent = (event as CustomEvent<{ event?: PointerEvent }>).detail?.event
   if (!nativeEvent) return
-  suppressClicks()
+  suppressUntilPointerUp()
   emit('touchMenu', nativeEvent, props.data)
 }
 </script>

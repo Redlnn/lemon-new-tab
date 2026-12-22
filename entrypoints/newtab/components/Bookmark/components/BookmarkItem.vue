@@ -90,7 +90,7 @@ const { isDropTarget } = useDroppable({
   data: bookmarkDndData,
   disabled: itemDndDisabled,
 })
-const { handleClickCapture } = useDragClickGuard(isDragging)
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard(isDragging)
 
 const { isDropTarget: isChildrenDropTarget } = useDroppable({
   id: computed(() => bookmarkContainerDndId(props.node.id)),
@@ -114,8 +114,14 @@ function handleContextmenu(event: MouseEvent | TouchEvent | PointerEvent): void 
   })
 }
 
+function handleNativeContextmenu(event: MouseEvent): void {
+  if (isSuppressed()) return
+  handleContextmenu(event)
+}
+
 onLongPress(itemRef, (event) => {
   if (isHasTouchDevice.value && isTouchEvent(event)) {
+    suppressUntilPointerUp()
     handleContextmenu(event)
   }
 })
@@ -157,7 +163,7 @@ function toggleFolder() {
     }"
     :style="{ '--depth': `${depth * 20}px` }"
     @click.capture="handleClickCapture"
-    @contextmenu.stop.prevent="handleContextmenu"
+    @contextmenu.stop.prevent="handleNativeContextmenu"
     @dragstart.prevent
   >
     <button
@@ -177,7 +183,7 @@ function toggleFolder() {
         v-if="!isTopLevel"
         ref="dragHandleRef"
         class="bookmark-drag-handle-container"
-        @click.stop
+        @click.stop.prevent
       >
         <el-icon v-if="!isDragDisabled" class="bookmark-drag-handle">
           <drag-indicator-round />
@@ -196,7 +202,7 @@ function toggleFolder() {
       <el-text line-clamp="2">
         {{ node.title }}
       </el-text>
-      <div ref="dragHandleRef" class="bookmark-drag-handle-container" @click.stop>
+      <div ref="dragHandleRef" class="bookmark-drag-handle-container" @click.stop.prevent>
         <el-icon v-if="!isDragDisabled" class="bookmark-drag-handle">
           <drag-indicator-round />
         </el-icon>

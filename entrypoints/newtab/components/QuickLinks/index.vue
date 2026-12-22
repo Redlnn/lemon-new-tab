@@ -907,6 +907,7 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                         :item="item"
                         :open-in-new-tab="settings.quickLinks.openInNewTab"
                         :editing="batchEditing"
+                        :touch-menu="!item.isPinned"
                         @edit="editBatchLink"
                         @remove="removeBatchLink"
                         @menu="openCtxMenu"

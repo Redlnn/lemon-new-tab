@@ -188,6 +188,7 @@
   }
 
   &__pagination-dot {
+    position: relative;
     width: 8px;
     height: 8px;
     padding: 0;
@@ -200,6 +201,14 @@
       opacity 0.2s ease,
       background-color 0.2s ease,
       transform 0.2s ease;
+
+    @media (pointer: coarse) {
+      &::before {
+        position: absolute;
+        inset: -10px;
+        content: '';
+      }
+    }
 
     &:hover {
       opacity: 0.8;

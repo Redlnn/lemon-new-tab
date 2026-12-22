@@ -448,7 +448,8 @@ function handleBackgroundClick(event: MouseEvent) {
     return
   }
   if (
-    isOnlyTouchDevice.value &&
+    backgroundPointerType === 'touch' &&
+    !minimalMode.value &&
     !backgroundPressDismissesUi &&
     !focusStore.isFocused &&
     launchpadRightClickEnabled.value

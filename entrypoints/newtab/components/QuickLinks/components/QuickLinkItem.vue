@@ -6,6 +6,7 @@ import Pin12Regular from '~icons/fluent/pin-12-regular'
 import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayItems'
@@ -33,11 +34,21 @@ const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLink
 )
 const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
 
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
+
 const longPressProps = {
   as: 'a',
   onTrigger(event: PointerEvent) {
-    if (isTouchEvent(event)) emit('menu', event, props.item)
+    if (isTouchEvent(event)) {
+      suppressUntilPointerUp()
+      emit('menu', event, props.item)
+    }
   },
+}
+
+function handleContextMenu(event: MouseEvent) {
+  if (isSuppressed()) return
+  emit('menu', event, props.item)
 }
 
 function openLink(event: MouseEvent) {
@@ -83,7 +94,8 @@ function openFocusedLink(event: KeyboardEvent) {
       :target="presentation.linkTarget"
       :rel="presentation.linkRel"
       :aria-label="item.title"
-      @contextmenu.stop.prevent="emit('menu', $event, item)"
+      @click.capture="handleClickCapture"
+      @contextmenu.stop.prevent="handleContextMenu"
       @click="openLink"
     >
       <div class="quick-links__icon-container" :style="{ marginBottom: presentation.iconTitleGap }">

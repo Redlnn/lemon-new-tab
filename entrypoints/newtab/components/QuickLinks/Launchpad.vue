@@ -303,9 +303,11 @@ function close() {
 }
 
 // ---- 滑动翻页（移动端）----
+let launchpadDragCooldownUntil = 0
+
 useSwipe(containerRef, {
   onSwipeEnd(_e, dir) {
-    if (activeDndData.value || folder.value) return
+    if (activeDndData.value || Date.now() < launchpadDragCooldownUntil || folder.value) return
     if (dir === 'left') nextPage()
     else if (dir === 'right') prevPage()
   },
@@ -569,6 +571,10 @@ const {
   },
   onPersistError: refreshDebounced,
   onTouchMenu: openCtxMenu,
+})
+
+watch(activeDndData, (active, prev) => {
+  if (!active && prev) launchpadDragCooldownUntil = Date.now() + 350
 })
 
 watch(
@@ -858,6 +864,7 @@ onBeforeUnmount(() => {
                                 :item="item"
                                 :open-in-new-tab="settings.quickLinks.openInNewTab"
                                 :editing="batchEditing"
+                                :touch-menu="!item.isPinned"
                                 @edit="editBatchLink"
                                 @remove="removeBatchLink"
                                 @menu="openCtxMenu"
@@ -968,6 +975,7 @@ onBeforeUnmount(() => {
                               :item="item"
                               :open-in-new-tab="settings.quickLinks.openInNewTab"
                               :editing="batchEditing"
+                              touch-menu
                               @edit="editBatchLink"
                               @remove="removeBatchLink"
                               @menu="openCtxMenu"
@@ -976,6 +984,7 @@ onBeforeUnmount(() => {
                               v-else
                               :item="item"
                               :open-in-new-tab="settings.quickLinks.openInNewTab"
+                              touch-menu
                               @menu="openCtxMenu"
                             />
                           </quick-link-sortable-item>
@@ -1007,6 +1016,7 @@ onBeforeUnmount(() => {
                       :open-in-new-tab="settings.quickLinks.openInNewTab"
                       :show-pin="effective.launchpadTopSites.value"
                       :editing="batchEditing"
+                      touch-menu
                       @edit="editBatchLink"
                       @remove="removeBatchLink"
                       @menu="openCtxMenu"
@@ -1072,6 +1082,7 @@ onBeforeUnmount(() => {
                       :open-in-new-tab="settings.quickLinks.openInNewTab"
                       :show-pin="item.isPinned && effective.launchpadTopSites.value"
                       :editing="batchEditing"
+                      :touch-menu="!item.isPinned"
                       @edit="editBatchLink"
                       @remove="removeBatchLink"
                       @menu="openCtxMenu"
@@ -1505,6 +1516,7 @@ onBeforeUnmount(() => {
 }
 
 .launchpad-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   cursor: pointer;
@@ -1513,6 +1525,14 @@ onBeforeUnmount(() => {
   transition:
     background-color 0.2s ease,
     transform 0.2s ease;
+
+  @media (pointer: coarse) {
+    &::before {
+      position: absolute;
+      inset: -10px;
+      content: '';
+    }
+  }
 
   &:hover {
     background-color: rgb(255 255 255 / 65%);

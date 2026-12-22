@@ -147,13 +147,17 @@ html.colorful.dialog-transparent .settings__dialog {
   color: var(--el-text-color-primary);
   cursor: move;
 
+  @media (pointer: coarse) {
+    cursor: auto;
+  }
+
   .is-mobile & {
     grid-row: auto;
     grid-column: auto;
   }
 
   .base-dialog-close-btn {
-    position: static;
+    position: relative;
 
     &:hover {
       background-color: var(--settings-close-hover-background);

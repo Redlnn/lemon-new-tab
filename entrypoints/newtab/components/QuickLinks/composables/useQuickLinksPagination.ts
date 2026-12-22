@@ -146,8 +146,15 @@ export function useQuickLinksPagination(
   ) => {
     const SWIPE_PAGE_THRESHOLD = 50 // px
     const transX = ref(0)
+    let dragCooldownUntil = 0
 
-    const { isSwiping, lengthX } = useSwipe(containerRef, {
+    if (isDragging) {
+      watch(isDragging, (dragging, wasDragging) => {
+        if (!dragging && wasDragging) dragCooldownUntil = Date.now() + 350
+      })
+    }
+
+    const { isSwiping, lengthX, lengthY } = useSwipe(containerRef, {
       threshold: 10,
       onSwipeStart() {
         noTransition.value = true
@@ -158,18 +165,30 @@ export function useQuickLinksPagination(
       },
     })
 
-    watch([lengthX, isSwiping], () => {
-      if (isDragging?.value || canSwipe?.value === false) {
+    watch([lengthX, lengthY, isSwiping], () => {
+      if (
+        isDragging?.value ||
+        Date.now() < dragCooldownUntil ||
+        canSwipe?.value === false ||
+        totalPages.value <= 1
+      ) {
         transX.value = 0
         return
       }
       if (lengthX.value === 0 || isAnimating.value) return
 
+      const absX = Math.abs(lengthX.value)
+      const absY = Math.abs(lengthY.value)
+
       if (isSwiping.value) {
+        if (absY > absX * 0.85) {
+          transX.value = 0
+          return
+        }
         transX.value = -lengthX.value
-      } else if (lengthX.value > SWIPE_PAGE_THRESHOLD) {
+      } else if (absX > absY * 1.2 && lengthX.value > SWIPE_PAGE_THRESHOLD) {
         nextPage()
-      } else if (lengthX.value < -SWIPE_PAGE_THRESHOLD) {
+      } else if (absX > absY * 1.2 && lengthX.value < -SWIPE_PAGE_THRESHOLD) {
         prevPage()
       }
     })

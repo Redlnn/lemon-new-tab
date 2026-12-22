@@ -43,6 +43,10 @@
     color: rgb(from var(--el-text-color-secondary) r g b / 30%);
     background-color: var(--le-bg-color-overlay-action-btns);
 
+    @media (hover: none) {
+      color: rgb(from var(--el-text-color-secondary) r g b / 75%);
+    }
+
     &:hover,
     &:focus-within {
       color: var(--el-text-color-regular);

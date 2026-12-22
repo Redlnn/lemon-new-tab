@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { useElementBounding, useElementHover, useEventListener } from '@vueuse/core'
+import {
+  onClickOutside,
+  useElementBounding,
+  useElementHover,
+  useEventListener,
+} from '@vueuse/core'
 
 import { ElMessage } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
@@ -9,6 +14,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useYiYan } from '@newtab/composables/useYiYan'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 const { yiyan, yiyanOrigin, load, isEnabled } = useYiYan()
 const settings = useSettingsStore()
@@ -31,8 +37,19 @@ interface Ripple {
 
 const yiyanRef = useTemplateRef('yiyan')
 const ripples = ref<Ripple[]>([])
+const touchRevealed = ref(false)
 const { left, top, width, height } = useElementBounding(yiyanRef)
 const isHovered = useElementHover(yiyanRef)
+
+onClickOutside(yiyanRef, () => {
+  touchRevealed.value = false
+})
+
+function onTouchToggle() {
+  if (isOnlyTouchDevice.value) {
+    touchRevealed.value = !touchRevealed.value
+  }
+}
 
 /**
  * 动画结束判断（会多次触发）
@@ -92,8 +109,9 @@ function onPointerDown(e: PointerEvent) {
     }
   }
 
-  // 监听 pointerup，触发 leave
+  // 监听 pointerup / pointercancel，触发 leave，避免触屏滚动打断后残留涟漪
   useEventListener(window, 'pointerup', handleLeave, { once: true })
+  useEventListener(window, 'pointercancel', handleLeave, { once: true })
   // 如果鼠标离开一言区域也触发消失
   watch(isHovered, handleLeave, { once: true })
 }
@@ -117,18 +135,20 @@ async function copyToClipboard() {
           'yiyan--shadow': settings.yiyan.style.shadow,
           'yiyan--invert yiyan--light': settings.yiyan.style.invertColor.light,
           'yiyan--invert yiyan--night': settings.yiyan.style.invertColor.night,
+          'yiyan--touch-revealed': touchRevealed,
         },
         yiyanPerfClass,
       ]"
       ref="yiyan"
       :style="{ '--yiyan-border-radius': `${settings.yiyan.borderRadius}px` }"
       @pointerdown="onPointerDown"
+      @click="onTouchToggle"
     >
       <button
         type="button"
         class="yiyan__copy-btn"
         :aria-label="t('newtab:a11y.copyYiyan')"
-        @click="copyToClipboard"
+        @click.stop="copyToClipboard"
       >
         <el-icon>
           <content-copy-twotone />
@@ -193,6 +213,7 @@ async function copyToClipboard() {
     height: 25px;
     padding: 0;
     color: var(--el-text-color-secondary);
+    pointer-events: none;
     cursor: pointer;
     background: transparent;
     border: none;
@@ -248,7 +269,8 @@ async function copyToClipboard() {
   }
 
   &:hover,
-  &:focus-within {
+  &:focus-within,
+  &.yiyan--touch-revealed {
     color: var(--yiyan-hover-color);
     background-color: var(--yiyan-hover-background);
 
@@ -266,6 +288,7 @@ async function copyToClipboard() {
     }
 
     .yiyan__copy-btn {
+      pointer-events: auto;
       opacity: 1;
     }
   }

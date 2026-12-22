@@ -5,6 +5,7 @@ import type { QuickLink } from '@/shared/quickLinks'
 import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import { handleBatchEditableLinkClick, isQuickLinkBatchEditable } from '../utils/quickLink'
@@ -26,11 +27,19 @@ const emit = defineEmits<{
 }>()
 const dialogs = useAppDialogs()
 const editable = computed(() => isQuickLinkBatchEditable(props.item, props.editing))
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
 const longPressProps = {
   as: 'a',
   onTrigger(event: PointerEvent) {
-    if (isTouchEvent(event)) emit('menu', event, props.item)
+    if (isTouchEvent(event)) {
+      suppressUntilPointerUp()
+      emit('menu', event, props.item)
+    }
   },
+}
+function handleContextMenu(event: MouseEvent) {
+  if (isSuppressed()) return
+  emit('menu', event, props.item)
 }
 function open(event: MouseEvent) {
   handleBatchEditableLinkClick(event, props.item, editable.value, {
@@ -56,8 +65,9 @@ function open(event: MouseEvent) {
       :target="openInNewTab ? '_blank' : '_self'"
       :rel="openInNewTab ? 'noopener noreferrer' : undefined"
       draggable="false"
+      @click.capture="handleClickCapture"
       @click="open"
-      @contextmenu.stop.prevent="emit('menu', $event, item)"
+      @contextmenu.stop.prevent="handleContextMenu"
     >
       <span class="dock-folder-panel__favicon">
         <favicon-image

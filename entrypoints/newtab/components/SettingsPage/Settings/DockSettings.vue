@@ -10,6 +10,7 @@ import {
 } from '@/shared/settings'
 
 import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuickLinksLayout'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
 import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
@@ -136,6 +137,7 @@ const dockGroupId = computed({
               :content="t('dock.showOtherGroupsDisabledTip')"
               :disabled="dockGroupId !== ''"
               placement="top"
+              :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
               popper-class="settings-tip-popper"
             >
               <span class="settings__switch-tooltip-trigger">

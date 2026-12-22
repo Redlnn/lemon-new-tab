@@ -20,6 +20,7 @@ import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickL
 import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
@@ -343,6 +344,8 @@ const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ct
 const groupSelectDialogRef =
   useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
 
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
+
 function openDockItemMenu(
   event: MouseEvent | TouchEvent | PointerEvent,
   item: { url: string; title?: string },
@@ -359,6 +362,16 @@ function openDockItemMenu(
   })
 }
 
+function handleDockContextMenu(
+  event: MouseEvent,
+  item: { url: string; title?: string },
+  isPinned: boolean,
+  originalIndex: number,
+): void {
+  if (isSuppressed()) return
+  openDockItemMenu(event, item, isPinned, originalIndex)
+}
+
 function onItemLongPress(
   event: PointerEvent,
   item: { url: string; title?: string },
@@ -366,6 +379,7 @@ function onItemLongPress(
   originalIndex: number,
 ): void {
   if (isTouchEvent(event)) {
+    suppressUntilPointerUp()
     openDockItemMenu(event, item, isPinned, originalIndex)
   }
 }
@@ -491,17 +505,20 @@ defineExpose({ refresh, toggleLaunchpad })
       </template>
       <template v-for="(item, idx) in visibleQuickLinksData" :key="item.id ?? item.url">
         <el-tooltip v-bind="dockTooltipProps" :content="item.title">
-          <a
+          <OnLongPress
+            as="a"
             class="dock-item"
             draggable="false"
             :href="item.url"
             :aria-label="item.title"
             :target="settings.dock.openInNewTab ? '_blank' : '_self'"
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
+            @click.capture="handleClickCapture"
             @contextmenu.stop.prevent="
-              openDockItemMenu($event, item, true, quickLinks.indexOf(item))
+              handleDockContextMenu($event, item, true, quickLinks.indexOf(item))
             "
             @click="openBuiltInItem($event, item)"
+            @trigger="onItemLongPress($event, item, true, quickLinks.indexOf(item))"
           >
             <favicon-image
               :url="item.url"
@@ -509,7 +526,7 @@ defineExpose({ refresh, toggleLaunchpad })
               :icon="item.icon"
               :title="item.title"
             />
-          </a>
+          </OnLongPress>
         </el-tooltip>
         <div v-if="idx !== visibleQuickLinksData.length - 1" class="dock-gap"></div>
       </template>
@@ -552,7 +569,8 @@ defineExpose({ refresh, toggleLaunchpad })
             :aria-label="item.title"
             :target="settings.dock.openInNewTab ? '_blank' : '_self'"
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
-            @contextmenu.stop.prevent="openDockItemMenu($event, item, false, j)"
+            @click.capture="handleClickCapture"
+            @contextmenu.stop.prevent="handleDockContextMenu($event, item, false, j)"
             @click="openBuiltInItem($event, item)"
             @trigger="onItemLongPress($event, item, false, j)"
           >

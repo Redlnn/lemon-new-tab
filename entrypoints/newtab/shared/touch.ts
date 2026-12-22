@@ -7,8 +7,11 @@ export function isTouchEvent(
   event: MouseEvent | TouchEvent | PointerEvent | Event,
 ): event is TouchEvent | PointerEvent {
   if (window.PointerEvent && event instanceof PointerEvent) {
-    return (event as PointerEvent).pointerType === 'touch'
+    return event.pointerType === 'touch' || event.pointerType === 'pen'
   }
 
-  return 'touches' in event && (event as TouchEvent).touches.length > 0
+  return (
+    'touches' in event &&
+    ((event as TouchEvent).touches.length > 0 || (event as TouchEvent).changedTouches.length > 0)
+  )
 }

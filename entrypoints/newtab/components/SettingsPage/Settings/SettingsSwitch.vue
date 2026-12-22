@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
+
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 
 defineProps<{
@@ -24,6 +26,7 @@ const emit = defineEmits<{ change: [value: string | number | boolean] }>()
       :content="disabledTip"
       :disabled="!disabled"
       placement="top"
+      :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
       popper-class="settings-tip-popper"
     >
       <span class="settings__switch-tooltip-trigger">

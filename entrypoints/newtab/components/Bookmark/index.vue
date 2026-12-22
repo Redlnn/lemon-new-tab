@@ -1051,6 +1051,7 @@ html.colorful .bookmark {
     align-items: center;
     height: 100%;
     margin-left: 10px;
+    touch-action: none;
   }
 }
 </style>

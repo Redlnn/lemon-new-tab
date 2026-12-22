@@ -36,13 +36,17 @@ html.colorful .note__dialog.el-dialog {
   color: var(--el-text-color-primary);
   cursor: move;
 
+  @media (pointer: coarse) {
+    cursor: auto;
+  }
+
   .is-mobile & {
     grid-row: auto;
     grid-column: auto;
   }
 
   .base-dialog-close-btn {
-    position: static;
+    position: relative;
 
     &:hover {
       background-color: var(--note-close-hover-background);

@@ -10,6 +10,7 @@ import {
   PermissionResult,
   usePermission,
 } from '@newtab/composables/usePermission'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import SyncAvailabilityIcon from './SyncAvailabilityIcon.vue'
 
@@ -68,6 +69,7 @@ const beforeCacheChange = async (): Promise<boolean> => {
       :content="t('background.cache.disabledTip')"
       :disabled="!isDisabled || showNote"
       placement="top"
+      :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
       popper-class="settings-tip-popper"
     >
       <span class="settings__switch-tooltip-trigger">

@@ -224,6 +224,7 @@ const animationGroups = computed(() => [
               "
               :disabled="item.model.transparent && item.model.transparency !== 0"
               placement="top"
+              :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
               popper-class="settings-tip-popper"
             >
               <span class="settings__switch-tooltip-trigger">
@@ -300,6 +301,7 @@ const animationGroups = computed(() => [
                 :content="item.disabledTip"
                 :disabled="!item.disabled"
                 placement="top"
+                :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
                 popper-class="settings-tip-popper"
               >
                 <span class="settings__switch-tooltip-trigger">

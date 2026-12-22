@@ -39,13 +39,22 @@ const { isDragging, isDropTarget } = useSortable({
   transition: { duration: 150, easing: 'ease' },
 })
 
-const { handleClickCapture: suppressDragClick, suppressClicks } = useDragClickGuard(isDragging)
+const {
+  handleClickCapture: suppressDragClick,
+  suppressUntilPointerUp,
+  isSuppressed,
+} = useDragClickGuard(isDragging)
 
 function openTouchMenu(event: Event) {
   const pointerEvent = (event as CustomEvent<{ event?: PointerEvent }>).detail?.event
   if (!pointerEvent) return
-  suppressClicks()
+  suppressUntilPointerUp()
   emit('openMenu', pointerEvent)
+}
+
+function handleContextMenu(event: MouseEvent) {
+  if (isSuppressed()) return
+  emit('openMenu', event)
 }
 </script>
 
@@ -65,7 +74,7 @@ function openTouchMenu(event: Event) {
     @click.capture="suppressDragClick"
     @click="emit('select', id)"
     @keydown.enter.prevent="emit('select', id)"
-    @contextmenu.stop.prevent="emit('openMenu', $event)"
+    @contextmenu.stop.prevent="handleContextMenu"
     @[TOUCH_CONTEXT_MENU_EVENT].stop="openTouchMenu"
   >
     <div class="se-switcher-item__icon">

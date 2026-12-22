@@ -1,8 +1,13 @@
 <script setup lang="ts">
+import { onLongPress } from '@vueuse/core'
+
 import { useTranslation } from 'i18next-vue'
 
 import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
+
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
+import { isTouchEvent } from '@newtab/shared/touch'
 
 import FolderLink from './FolderLink.vue'
 import FolderPanelHeader from './FolderPanelHeader.vue'
@@ -13,7 +18,7 @@ defineProps<{
   popperClass: string
 }>()
 const emit = defineEmits<{
-  folderMenu: [event: MouseEvent]
+  folderMenu: [event: MouseEvent | PointerEvent]
   itemMenu: [event: MouseEvent | PointerEvent, item: QuickLink, index: number]
   add: []
   show: []
@@ -24,6 +29,19 @@ const settings = useSettingsStore()
 const visible = ref(false)
 const triggerRef = useTemplateRef<HTMLElement>('trigger')
 const panelRef = useTemplateRef<HTMLElement>('panel')
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
+
+onLongPress(triggerRef, (event) => {
+  if (!isTouchEvent(event)) return
+  suppressUntilPointerUp()
+  emit('folderMenu', event)
+})
+
+function handleFolderContextMenu(event: MouseEvent) {
+  if (isSuppressed()) return
+  emit('folderMenu', event)
+}
+
 async function onShow() {
   await nextTick()
   panelRef.value?.focus({ preventScroll: true })
@@ -69,7 +87,8 @@ function addLink() {
         :aria-label="group.name"
         aria-haspopup="dialog"
         :aria-expanded="visible"
-        @contextmenu.stop.prevent="emit('folderMenu', $event)"
+        @click.capture="handleClickCapture"
+        @contextmenu.stop.prevent="handleFolderContextMenu"
         @keydown.enter.prevent="visible = !visible"
         @keydown.space.prevent="visible = !visible"
         @keydown.esc.stop.prevent="close"

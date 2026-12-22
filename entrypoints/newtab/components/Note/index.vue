@@ -2,6 +2,7 @@
 import 'element-plus/theme-chalk/src/dialog.scss'
 import '@newtab/styles/dialog.scss'
 import '@newtab/styles/note.scss'
+import { OnLongPress } from '@vueuse/components'
 import { useEventListener, useWindowSize } from '@vueuse/core'
 
 import { useLocale, type DropdownInstance, type InputInstance } from 'element-plus'
@@ -15,6 +16,7 @@ import DeleteOutline from '~icons/ic/round-delete-outline'
 import FileDownload from '~icons/ic/round-file-download'
 import KeyboardArrowLeftRound from '~icons/ic/round-keyboard-arrow-left'
 import RoundModeEditIcon from '~icons/ic/round-mode-edit'
+import MoreVertRound from '~icons/ic/round-more-vert'
 import Pin from '~icons/ic/round-push-pin'
 
 import { downloadBlob } from '@/shared/download'
@@ -31,7 +33,9 @@ import {
 } from '@/shared/notes'
 import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 
+import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
 import { exportNoteFrameToPng } from './exportNoteImage'
 import MilkdownEditorWrapper from './MilkdownEditorWrapper.vue'
@@ -227,11 +231,27 @@ async function beforeClose(done: () => void) {
   if (await resolveUnsaved()) done()
 }
 
-function openMenu(event: MouseEvent, note: NoteRecord) {
+const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
+
+function openMenu(event: MouseEvent | PointerEvent, note: NoteRecord) {
   menuNote.value = note
-  const position = DOMRect.fromRect({ x: event.clientX, y: event.clientY })
-  menuTrigger.value = { getBoundingClientRect: () => position }
+  const rect =
+    event.clientX === 0 && event.clientY === 0 && event.currentTarget instanceof HTMLElement
+      ? event.currentTarget.getBoundingClientRect()
+      : DOMRect.fromRect({ x: event.clientX, y: event.clientY })
+  menuTrigger.value = { getBoundingClientRect: () => rect }
   menuRef.value?.handleOpen()
+}
+
+function handleNoteContextMenu(event: MouseEvent, note: NoteRecord) {
+  if (isSuppressed()) return
+  openMenu(event, note)
+}
+
+function handleNoteLongPress(event: PointerEvent, note: NoteRecord) {
+  if (!isTouchEvent(event)) return
+  suppressUntilPointerUp()
+  openMenu(event, note)
 }
 
 function closeMenu() {
@@ -404,7 +424,7 @@ onScopeDispose(unwatchNotes)
     :width="isCompact ? 'min(460px, 93%)' : 850"
     class="note__dialog"
     :class="{ 'is-compact': isCompact }"
-    draggable
+    :draggable="!isOnlyTouchDevice"
     :show-close="false"
     :close-on-press-escape="!isComposing"
     :before-close="beforeClose"
@@ -442,21 +462,33 @@ onScopeDispose(unwatchNotes)
           </el-button>
           <el-scrollbar @scroll="closeMenu">
             <div class="note-aside-list">
-              <button
+              <OnLongPress
                 v-for="{ note, title, preview, time } in noteItems"
                 :key="note.id"
+                as="div"
                 class="note-aside-item"
                 :class="{ 'is-active': selected?.id === note.id }"
-                @click="selectNote(note)"
-                @contextmenu.stop.prevent="openMenu($event, note)"
+                @click.capture="handleClickCapture"
+                @contextmenu.stop.prevent="handleNoteContextMenu($event, note)"
+                @trigger="handleNoteLongPress($event, note)"
               >
-                <span class="note-aside-title">
-                  <component :is="Pin" v-if="note.pinned" class="note-pin-icon" />
-                  {{ title }}
-                </span>
-                <span v-if="preview" class="note-aside-preview">{{ preview }}</span>
-                <span class="note-aside-modified-time">{{ time }}</span>
-              </button>
+                <button type="button" class="note-aside-main" @click="selectNote(note)">
+                  <span class="note-aside-title">
+                    <component :is="Pin" v-if="note.pinned" class="note-pin-icon" />
+                    {{ title }}
+                  </span>
+                  <span v-if="preview" class="note-aside-preview">{{ preview }}</span>
+                  <span class="note-aside-modified-time">{{ time }}</span>
+                </button>
+                <button
+                  type="button"
+                  class="note-aside-more"
+                  :aria-label="t('a11y.openActionsMenu')"
+                  @click.stop="openMenu($event, note)"
+                >
+                  <el-icon><MoreVertRound /></el-icon>
+                </button>
+              </OnLongPress>
               <p v-if="notes.length === 0" class="note-list-empty">{{ t('note.listEmpty') }}</p>
             </div>
           </el-scrollbar>
@@ -618,13 +650,25 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-aside-item {
+  display: flex;
+  gap: 4px;
+  align-items: center;
   width: 100%;
+  background: var(--note-item-background);
+  border-radius: 15px;
+}
+
+.note-aside-main {
+  flex: 1;
+  min-width: 0;
   padding: 10px 18px;
+  font: inherit;
+  color: inherit;
   text-align: left;
   cursor: pointer;
-  background: var(--note-item-background);
+  background: transparent;
   border: 0;
-  border-radius: 15px;
+  border-radius: inherit;
 
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
@@ -632,11 +676,36 @@ onScopeDispose(unwatchNotes)
   }
 }
 
+.note-aside-more {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 6px;
+  color: inherit;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  opacity: 0.72;
+
+  @media (hover: none) {
+    display: inline-flex;
+  }
+
+  &:active {
+    background: rgb(0 0 0 / 8%);
+    opacity: 1;
+  }
+}
+
 .note-aside-item.is-active {
   color: white;
   background: var(--el-color-primary);
 
-  &:focus-visible {
+  .note-aside-main:focus-visible {
     outline: 2px solid var(--el-color-primary-light-7);
   }
 

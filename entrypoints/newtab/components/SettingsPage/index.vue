@@ -13,6 +13,7 @@ import { CAP_YIYAN } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import SettingsDetailView from './components/SettingsDetailView.vue'
 import SettingsMenuView from './components/SettingsMenuView.vue'
@@ -114,7 +115,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
       { 'is-collapse': isCollapse },
       { 'is-mobile-main-menu': isMobile && router.isAtMenu.value },
     ]"
-    draggable
+    :draggable="!isOnlyTouchDevice"
     :show-close="false"
     :close-on-press-escape="!isComposing"
     header-class="settings-header noselect"

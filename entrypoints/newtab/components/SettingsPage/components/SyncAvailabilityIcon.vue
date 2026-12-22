@@ -9,6 +9,8 @@ import {
   type WallpaperAvailabilityContext,
 } from '@/shared/webdavSync/catalog'
 
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
+
 import { useWebDavSyncState } from '../composables/useWebDavSyncState'
 
 const props = defineProps<{
@@ -38,17 +40,34 @@ const label = computed(() =>
 </script>
 
 <template>
-  <el-tooltip v-if="availability.state !== 'included'" :content="label" placement="top">
-    <cloud-off-round class="sync-availability-icon" role="img" :aria-label="label" />
+  <el-tooltip
+    v-if="availability.state !== 'included'"
+    :content="label"
+    placement="top"
+    :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
+  >
+    <button type="button" class="sync-availability-btn" :aria-label="label">
+      <cloud-off-round class="sync-availability-icon" aria-hidden="true" />
+    </button>
   </el-tooltip>
 </template>
 
 <style scoped>
-.sync-availability-icon {
-  width: 1em;
-  height: 1em;
+.sync-availability-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   margin-inline-start: 0.3em;
   vertical-align: -0.14em;
   color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+}
+
+.sync-availability-icon {
+  width: 1em;
+  height: 1em;
 }
 </style>

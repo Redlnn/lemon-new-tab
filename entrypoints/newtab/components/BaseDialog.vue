@@ -7,6 +7,7 @@ import { useLocale, type ScrollbarInstance } from 'element-plus'
 import CloseRound from '~icons/ic/round-close'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 interface Props {
   title?: string
@@ -64,7 +65,7 @@ function onScroll(e: { scrollLeft: number; scrollTop: number }) {
     :class="[containerClass, 'base-dialog']"
     :style="style"
     :show-close="false"
-    draggable
+    :draggable="!isOnlyTouchDevice"
     :append-to-body="appendToBody"
     :destroy-on-close="destroyOnClose"
     :header-class="headerClass"
