@@ -16,6 +16,7 @@ import {
   adoptBootProgress,
   beginAsyncProgress,
   completeBootProgress,
+  installWebChunkErrorRecovery,
 } from '@newtab/shared/asyncProgress'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
@@ -52,6 +53,7 @@ function registerWebServiceWorker() {
 export const main = async (hasSettings: boolean) => {
   try {
     if (IS_WEB) {
+      installWebChunkErrorRecovery()
       adoptBootProgress()
       setI18nResourceLoadTracker(beginAsyncProgress)
     }

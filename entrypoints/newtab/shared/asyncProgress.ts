@@ -12,6 +12,45 @@ const FINISH_HIDE_MS = 220
 const INITIAL_PROGRESS = 0.08
 const MAX_REAL_PROGRESS = 0.88
 const MAX_TRICKLE_PROGRESS = 0.84
+const STALE_CHUNK_RELOAD_KEY = 'lemon-web-chunk-reload-at'
+const STALE_CHUNK_RELOAD_COOLDOWN_MS = 30_000
+const STALE_CHUNK_ERROR_RE =
+  /Failed to fetch dynamically imported module|Importing a module script failed|Unable to preload CSS|error loading dynamically imported module/i
+
+let chunkRecoveryInstalled = false
+
+function tryReloadForStaleChunk(): boolean {
+  if (!IS_WEB || !import.meta.env.PROD || typeof window === 'undefined') return false
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false
+  try {
+    const now = Date.now()
+    const last = Number(sessionStorage.getItem(STALE_CHUNK_RELOAD_KEY) || 0)
+    if (last > 0 && now - last < STALE_CHUNK_RELOAD_COOLDOWN_MS) return false
+    sessionStorage.setItem(STALE_CHUNK_RELOAD_KEY, String(now))
+  } catch {
+    return false
+  }
+  window.location.reload()
+  return true
+}
+
+function isStaleChunkError(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error ?? '')
+  return STALE_CHUNK_ERROR_RE.test(message)
+}
+
+/** 网页生产环境监听 Vite 预加载失败，在旧标签页跨版本发版后自动重载一次恢复最新分包。 */
+export function installWebChunkErrorRecovery() {
+  if (!IS_WEB || !import.meta.env.PROD || chunkRecoveryInstalled || typeof window === 'undefined') {
+    return
+  }
+  chunkRecoveryInstalled = true
+  window.addEventListener('vite:preloadError', (event) => {
+    if (tryReloadForStaleChunk()) {
+      event.preventDefault()
+    }
+  })
+}
 
 interface BootProgressSnapshot {
   rootEl: HTMLDivElement | null
@@ -282,6 +321,9 @@ export function createTrackedAsyncComponent<T extends Component = Component>(
     try {
       return await runLoader()
     } catch (error) {
+      if (isStaleChunkError(error) && tryReloadForStaleChunk()) {
+        throw error
+      }
       if (options?.notifyOnError !== false) {
         ElMessage.error({
           message: i18next.t('newtab:common.moduleLoadFailed'),

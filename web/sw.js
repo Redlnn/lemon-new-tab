@@ -2,6 +2,7 @@ const BUILD_ID = '__LEMON_SW_BUILD_ID__'
 const SHELL_URL_REL = './'
 const PRECACHE_RELS = ['__LEMON_SW_PRECACHE_RELS__']
 const MAX_RUNTIME_ENTRIES = 160
+const NAVIGATION_TIMEOUT_MS = 3000
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self))
 
@@ -157,18 +158,32 @@ sw.addEventListener('fetch', (event) => {
       (async () => {
         const cache = await caches.open(currentCacheName)
         const shellUrl = resolveScopedUrl(SHELL_URL_REL)
-        const cached = await cache.match(shellUrl)
-        if (cached) return cached
-        const res = await fetch(request)
-        if (isCacheableHtmlResponse(res)) {
-          const copy = res.clone()
-          event.waitUntil(
-            normalizeNavigationResponse(copy)
-              .then((clean) => cache.put(shellUrl, clean))
-              .catch(() => {}),
-          )
+        const cached = (await cache.match(shellUrl)) ?? (await caches.match(shellUrl))
+
+        const networkTask = (async () => {
+          const res = await fetch(shellUrl, { cache: 'no-cache' })
+          if (!isCacheableHtmlResponse(res)) return null
+          const clean = await normalizeNavigationResponse(res)
+          await cache.put(shellUrl, clean.clone()).catch(() => {})
+          return clean
+        })().catch(() => null)
+
+        if (!cached) {
+          const fresh = await networkTask
+          return fresh ?? fetch(request)
         }
-        return res
+
+        let timeoutId
+        const fresh = await Promise.race([
+          networkTask,
+          new Promise((resolve) => {
+            timeoutId = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS)
+          }),
+        ])
+        clearTimeout(timeoutId)
+        if (fresh) return fresh
+        event.waitUntil(networkTask)
+        return cached
       })(),
     )
     return
