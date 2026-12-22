@@ -4,7 +4,7 @@ import { TranslationComponent as i18next, useTranslation } from 'i18next-vue'
 import Github from '~icons/fa7-brands/github'
 import EmailRound from '~icons/ic/round-email'
 
-import { CAP_WEBDAV_SYNC, IS_WEB } from '@/shared/platform/capabilities'
+import { CAP_TOP_SITES, CAP_WEBDAV_SYNC, IS_WEB } from '@/shared/platform/capabilities'
 
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
@@ -89,7 +89,7 @@ function handleEmailClick() {
           </ul>
         </div>
       </div>
-      <div class="faq-item">
+      <div v-if="CAP_TOP_SITES" class="faq-item">
         <div class="faq-item__title">{{ t('items.restoreQuickLinks.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.restoreQuickLinks.content') }}</p>

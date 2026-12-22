@@ -85,8 +85,7 @@ function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void)
         {
           style: { marginLeft: '20px', color: 'var(--el-color-primary)', cursor: 'pointer' },
           onClick: async () => {
-            invalidateTopSitesCache()
-            await blockedTopSitesStorage.setValue([])
+            await restoreAllBlockedSites()
             await reloadFunc()
             ElMessage.success({
               message: i18next.t('newtab:quickLinks.hideTopMessage.restoreSuccess'),
@@ -107,8 +106,23 @@ async function blockSite(url: string, reloadFunc: () => Promise<void> | void) {
 }
 
 async function restoreBlockedSite(url: string) {
+  if (!CAP_TOP_SITES) return
   await blockedTopSitesStorage.updateValue((list) => list.filter((item) => item !== url))
   invalidateTopSitesCache()
+  await getTopSites(true)
 }
 
-export { blockSite, getTopSites, invalidateTopSitesCache }
+async function restoreAllBlockedSites() {
+  if (!CAP_TOP_SITES) return
+  invalidateTopSitesCache()
+  await blockedTopSitesStorage.setValue([])
+  await getTopSites(true)
+}
+
+export {
+  blockSite,
+  getTopSites,
+  invalidateTopSitesCache,
+  restoreAllBlockedSites,
+  restoreBlockedSite,
+}

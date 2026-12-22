@@ -43,8 +43,8 @@
       "title": "Interface lag or stuttering, high CPU/GPU usage"
     },
     "restoreQuickLinks": {
-      "content": "After removing a Quick Links item, you can restore it from the notification that pops up.",
-      "title": "How to restore deleted/default Quick Links items"
+      "content": "When you hide a most visited site, you can undo or restore defaults from the notification that pops up. You can also restore all hidden most visited sites anytime in Settings → Quick Links / Dock → General. Note: manually deleted custom links cannot be recovered.",
+      "title": "How to restore hidden most visited sites"
     },
     "webdavProxy": {
       "content": {

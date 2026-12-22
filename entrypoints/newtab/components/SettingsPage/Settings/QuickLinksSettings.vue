@@ -71,6 +71,7 @@ const hoverAnimOptions = computed(() => [
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           :label="t('quickLinks.topSites')"
         />
+        <RestoreTopSitesSetting show-sync />
         <QuickLinksGroupingSettings />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">
@@ -215,13 +216,6 @@ const hoverAnimOptions = computed(() => [
         :max="150"
         :label="t('quickLinks.marginTop')"
       />
-    </SettingsSection>
-
-    <SettingsSection
-      v-if="settings.quickLinks.enabled && CAP_TOP_SITES"
-      section="data"
-    >
-      <RestoreTopSitesSetting show-sync />
     </SettingsSection>
   </div>
 </template>

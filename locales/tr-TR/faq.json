@@ -43,8 +43,8 @@
       "title": "Arayüzde gecikme veya takılma, yüksek CPU/GPU kullanımı"
     },
     "restoreQuickLinks": {
-      "content": "Bir Hızlı Bağlantı öğesini kaldırdıktan sonra, açılan bildirimden geri yükleyebilirsiniz.",
-      "title": "Silinen/varsayılan Hızlı Bağlantı öğeleri nasıl geri yüklenir?"
+      "content": "Bir en çok ziyaret edilen siteyi gizlediğinizde açılan bildirimden geri alabilir veya varsayılanları geri yükleyebilirsiniz. Ayrıca dilediğiniz zaman Ayarlar → Hızlı Bağlantılar / Dock → Genel bölümünden gizlenen tüm en çok ziyaret edilen siteleri geri yükleyebilirsiniz. Not: Elle silinen özel bağlantılar geri yüklenemez.",
+      "title": "Gizlenen en çok ziyaret edilen siteler nasıl geri yüklenir?"
     },
     "webdavProxy": {
       "content": {

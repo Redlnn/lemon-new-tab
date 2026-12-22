@@ -102,6 +102,7 @@ const dockGroupId = computed({
           v-model="settings.dock.topSites"
           :label="t('quickLinks.topSites')"
         />
+        <RestoreTopSitesSetting />
         <FallbackIconSwitch />
         <div class="settings__item settings__item--horizontal settings-control-wide">
           <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
@@ -246,10 +247,6 @@ const dockGroupId = computed({
           @change="handleLaunchpadRightClickChange"
         />
       </template>
-    </SettingsSection>
-
-    <SettingsSection v-if="settings.dock.enabled && CAP_TOP_SITES" section="data">
-      <RestoreTopSitesSetting />
     </SettingsSection>
   </div>
 </template>
