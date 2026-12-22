@@ -27,7 +27,14 @@ const changeLanguage = async (lng: string) => {
   if (!loader && normalized.startsWith('zh')) {
     loader = dayjsLocales['/node_modules/dayjs/esm/locale/zh-cn.js']
   }
-  const mod = await loader?.()
+  let mod: { default: ILocale } | undefined
+  if (loader) {
+    try {
+      mod = await loader()
+    } catch (error) {
+      console.warn('[clock] Failed to load date language, falling back to en:', error)
+    }
+  }
   if (version !== languageVersion) return
   const localeData = mod?.default
   if (localeData?.name) {

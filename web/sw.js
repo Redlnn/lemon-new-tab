@@ -203,7 +203,7 @@ sw.addEventListener('fetch', (event) => {
         const cached = await cache.match(request)
         if (cached) {
           event.waitUntil(
-            fetch(request)
+            fetch(new Request(request, { cache: 'no-cache' }))
               .then((res) =>
                 isCacheableStaticAssetResponse(res) ? cache.put(request, res) : undefined,
               )

@@ -22,6 +22,7 @@ interface WebStartupPreloadAssets {
   entryJs: string | null
   preloadJs: string[]
   preloadCss: string[]
+  offlineLocaleJs: string[]
 }
 
 function renderWebServiceWorker(buildId: string, precacheRels: string[]): string {
@@ -44,6 +45,7 @@ function webEntryAndPublicPlugin(): Plugin {
     entryJs: null,
     preloadJs: [],
     preloadCss: [],
+    offlineLocaleJs: [],
   }
   return {
     name: 'lemon-web-entry-and-public',
@@ -87,6 +89,7 @@ function webEntryAndPublicPlugin(): Plugin {
         string,
         {
           fileName: string
+          facadeModuleId: string | null
           isEntry: boolean
           imports: string[]
           dynamicImports: string[]
@@ -99,6 +102,7 @@ function webEntryAndPublicPlugin(): Plugin {
         const viteMeta = (item as { viteMetadata?: { importedCss?: Set<string> } }).viteMetadata
         chunks.set(item.fileName, {
           fileName: item.fileName,
+          facadeModuleId: item.facadeModuleId,
           isEntry: item.isEntry,
           imports: item.imports,
           dynamicImports: item.dynamicImports,
@@ -128,10 +132,26 @@ function webEntryAndPublicPlugin(): Plugin {
         walkStatic(startupDynamicDep)
       }
 
+      // 收集启动期按语言动态加载的 dayjs 与 newtab 翻译分包供 SW 预缓存（不注入 HTML modulepreload），确保任意语言离线可启动。
+      const offlineLocaleJs = new Set<string>()
+      for (const chunk of chunks.values()) {
+        const id = chunk.facadeModuleId?.replace(/\\/g, '/') ?? ''
+        if (
+          /\/dayjs\/esm\/locale\/[^/]+\.js$/.test(id) ||
+          /\/locales\/[^/]+\/newtab\.json$/.test(id)
+        ) {
+          offlineLocaleJs.add(chunk.fileName)
+          for (const dep of chunk.imports) {
+            if (!visitedJs.has(dep)) offlineLocaleJs.add(dep)
+          }
+        }
+      }
+
       startupAssets = {
         entryJs: entryFileName,
         preloadJs: [...visitedJs].filter((file) => file !== entryFileName).sort(),
         preloadCss: [...collectedCss].sort(),
+        offlineLocaleJs: [...offlineLocaleJs].filter((file) => !visitedJs.has(file)).sort(),
       }
     },
     closeBundle() {
@@ -163,20 +183,33 @@ function webEntryAndPublicPlugin(): Plugin {
         writeFileSync(path.join(outDir, 'index.html'), html, 'utf8')
         rmSync(nestedDir, { recursive: true, force: true })
 
-        const precacheRels = [
-          './',
+        const rootStaticPrecache = [
           './theme-init.js',
           './icon-64.png',
+          './favicon.png',
+          './note-icon.png',
+        ].filter((rel) => existsSync(path.join(outDir, rel.slice(2))))
+        const precacheRels = [
+          './',
+          ...rootStaticPrecache,
           ...(startupAssets.entryJs ? [`./${startupAssets.entryJs}`] : []),
           ...startupAssets.preloadJs.map((file) => `./${file}`),
           ...startupAssets.preloadCss.map((file) => `./${file}`),
+          ...startupAssets.offlineLocaleJs.map((file) => `./${file}`),
         ]
-        const buildId = createHash('sha256')
+        const buildHash = createHash('sha256')
           .update(html)
           .update('\n')
           .update(precacheRels.join('\n'))
-          .digest('hex')
-          .slice(0, 12)
+        // 非内容哈希命名的根静态文件（如 theme-init.js）纳入 buildId 计算，避免仅修改此类文件时 SW 不更新。
+        for (const rel of rootStaticPrecache) {
+          buildHash
+            .update('\n')
+            .update(rel)
+            .update('\n')
+            .update(readFileSync(path.join(outDir, rel.slice(2))))
+        }
+        const buildId = buildHash.digest('hex').slice(0, 12)
         writeFileSync(
           path.join(outDir, 'sw.js'),
           renderWebServiceWorker(buildId, precacheRels),
