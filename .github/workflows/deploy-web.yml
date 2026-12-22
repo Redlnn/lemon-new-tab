@@ -18,7 +18,6 @@ concurrency:
 
 permissions:
   contents: read
-  deployments: write
 
 jobs:
   deploy:
@@ -46,7 +45,9 @@ jobs:
         env:
           VITE_BASE: ${{ vars.VITE_BASE || './' }}
           VITE_BING_API_URL: ${{ vars.VITE_BING_API_URL }}
-        run: pnpm build:web
+        run: |
+          pnpm vite build --config vite.web.config.ts
+          node scripts/verifyWebBundle.ts
 
       - name: Check Cloudflare credentials
         id: cf_creds
@@ -68,9 +69,9 @@ jobs:
 
       - name: Deploy to Cloudflare Pages
         if: ${{ (github.event_name == 'push' || inputs.deploy) && steps.cf_creds.outputs.ready == 'true' }}
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
-          command: pages deploy .output/web --project-name=${{ vars.CLOUDFLARE_PAGES_PROJECT || 'lemon-new-tab-web' }} --branch=${{ vars.CLOUDFLARE_PAGES_BRANCH || 'main' }} --commit-dirty=true
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'lemon-new-tab-web' }}
+          PAGES_BRANCH: ${{ vars.CLOUDFLARE_PAGES_BRANCH || 'main' }}
+        run: npx --yes wrangler@4 pages deploy .output/web --project-name="$PAGES_PROJECT" --branch="$PAGES_BRANCH" --commit-dirty=true
