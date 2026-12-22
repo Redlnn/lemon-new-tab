@@ -277,7 +277,7 @@
       "invalidUrlError": "有効な URL を入力してください",
       "nameRequiredError": "名前を入力してください",
       "uploadFaviconAlert": "画像をアップロードしない場合は、「設定 → その他 → アイコンキャッシュ」を有効にするとアイコンを自動取得できます。",
-      "uploadFaviconAlertWeb": "クリックしてカスタムアイコン画像をアップロード；内蔵または既定アイコンに戻すには「既定」に切り替えてください"
+      "uploadFaviconAlertWeb": "クリックしてカスタムアイコン画像をアップロード；内蔵または既定アイコンに戻すには「デフォルト」に切り替えてください"
     },
     "addLink": "リンクを追加",
     "bookmark": {

@@ -277,7 +277,7 @@
       "invalidUrlError": "網址無效，請重新輸入",
       "nameRequiredError": "名稱不能為空~",
       "uploadFaviconAlert": "如未上載圖示，建議開啟「設定 - 其他 - 圖示快取」以自動取得圖示",
-      "uploadFaviconAlertWeb": "點擊上傳自訂圖示圖片；如需使用內建或預設圖示，請切換到「預設」"
+      "uploadFaviconAlertWeb": "點擊上傳自訂圖示圖片；如需使用內置或預設圖示，請切換到「預設」"
     },
     "addLink": "新增連結",
     "bookmark": {
