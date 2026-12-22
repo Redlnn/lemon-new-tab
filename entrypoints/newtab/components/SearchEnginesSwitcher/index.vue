@@ -426,7 +426,7 @@ html.colorful .se-switcher__dialog {
   gap: 10px;
 
   @media (width <= 480px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

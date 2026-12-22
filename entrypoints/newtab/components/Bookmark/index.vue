@@ -737,12 +737,6 @@ html.colorful .bookmark {
   }
 }
 
-@media (width <= 420px) {
-  .bookmark-search .el-select {
-    width: 124px;
-  }
-}
-
 @media (height <= 420px) {
   .bookmark-404--desc,
   .bookmark-small__desc {
@@ -758,6 +752,12 @@ html.colorful .bookmark {
   .el-select {
     flex-shrink: 0;
     width: 150px;
+  }
+
+  @media (width <= 420px) {
+    .el-select {
+      width: 124px;
+    }
   }
 }
 

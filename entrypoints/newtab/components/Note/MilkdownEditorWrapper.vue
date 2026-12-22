@@ -190,14 +190,15 @@ const readonly = defineModel<boolean>('readonly', { default: false })
 
 @media (width <= 599px) {
   .note-content-container .milkdown .milkdown-top-bar {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scrollbar-width: none;
+    padding: 4px 6px;
+
+    .top-bar-inner {
+      gap: 2px;
+    }
 
     .top-bar-item {
-      flex-shrink: 0;
       padding: 3px;
+      margin: 1px;
     }
   }
 
@@ -235,12 +236,15 @@ const readonly = defineModel<boolean>('readonly', { default: false })
     right: calc(anchor(right) + 18px);
     bottom: calc(anchor(bottom) + 34px);
     left: calc(anchor(left) + 18px);
-    gap: 6px;
-    justify-content: space-between;
     font-size: 12px;
 
+    img {
+      height: 16px;
+      margin-right: 6px;
+    }
+
     .note-editor-footer__subtitle {
-      margin-left: 0;
+      margin-left: 8px;
       font-size: 10px;
     }
   }

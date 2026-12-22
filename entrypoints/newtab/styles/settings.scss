@@ -158,6 +158,8 @@ html.colorful.dialog-transparent .settings__dialog {
 
   .base-dialog-close-btn {
     position: relative;
+    top: auto;
+    right: auto;
 
     &:hover {
       background-color: var(--settings-close-hover-background);

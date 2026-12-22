@@ -307,7 +307,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
 }
 
 .settings__theme-select {
-  width: min(183px, 100%);
+  width: 183px;
 }
 
 @media (width <= 599px) {

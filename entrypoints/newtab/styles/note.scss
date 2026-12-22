@@ -47,6 +47,8 @@ html.colorful .note__dialog.el-dialog {
 
   .base-dialog-close-btn {
     position: relative;
+    top: auto;
+    right: auto;
 
     &:hover {
       background-color: var(--note-close-hover-background);
