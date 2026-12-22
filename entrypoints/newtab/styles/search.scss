@@ -27,6 +27,7 @@
     align-items: center;
     justify-content: space-between;
     width: var(--width);
+    max-width: calc(100vw - 32px);
     height: var(--height);
     font-size: 15px;
     color: transparent;
@@ -188,8 +189,15 @@ html.light:not(.colorful) .search-box {
     --width: 75vw;
 
     &:hover:not(.search-box__form--focus),
-    &.search-box__form--focus {
+    &.search-box__form--focus,
+    &.search-box__form--expand {
       --width: 85vw;
     }
+  }
+}
+
+@media (pointer: coarse) {
+  .search-box__form {
+    font-size: 16px;
   }
 }

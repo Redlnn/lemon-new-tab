@@ -135,7 +135,10 @@ html.colorful .action-btn-container {
     --el-popper-border-radius: var(--le-action-btn-container-border-radius, 20px);
 
     .el-dropdown-menu {
+      max-height: calc(100dvh - 80px);
       padding: 8px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background-color: transparent;
     }
 

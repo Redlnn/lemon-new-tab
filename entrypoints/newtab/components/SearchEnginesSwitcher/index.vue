@@ -424,6 +424,10 @@ html.colorful .se-switcher__dialog {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+
+  @media (width <= 480px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .se-switcher-item {
@@ -435,6 +439,11 @@ html.colorful .se-switcher__dialog {
   cursor: pointer;
   background-color: var(--se-item-background);
   border-radius: var(--le-radius-surface);
+
+  @media (width <= 480px) {
+    height: 56px;
+    padding: 12px 14px;
+  }
 
   &:hover {
     background-color: var(--se-item-hover-background);

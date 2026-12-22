@@ -196,7 +196,11 @@ defineExpose({ hide, showEngineToast })
 
     left: -5px !important; // 覆盖 element-plus 的 popper 样式 0px
     min-width: 210px;
+    max-width: calc(100vw - 24px);
+    max-height: min(360px, calc(100dvh - 100px));
     padding: var(--search-engine-menu-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: var(--el-bg-color-overlay);
     transition:
       background-color var(--el-transition-duration-fast) ease,

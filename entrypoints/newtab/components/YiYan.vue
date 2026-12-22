@@ -167,7 +167,7 @@ async function copyToClipboard() {
   --yiyan-night-hover-color: var(--yiyan-hover-color);
 
   position: absolute;
-  bottom: 100px;
+  bottom: calc(100px + env(safe-area-inset-bottom, 0px));
   width: 500px;
   padding: 20px 26px;
   overflow: hidden;
@@ -275,7 +275,7 @@ async function copyToClipboard() {
   }
 
   @media (height <= 800px) {
-    bottom: 70px;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
   }
 }
 

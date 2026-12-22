@@ -74,13 +74,20 @@ export function useYiYan() {
         return true
       }
 
-      // 限制700px只能保证2行快速访问，再多就不行了
-      if (!focusStore.isFocused && stableViewportHeight.value < 700) {
-        return false
+      if (focusStore.isFocused) {
+        return stableViewportHeight.value >= 500
       }
-      return true
+
+      // 同时开启快速导航与底部 Dock 时需要更高视口，避免一言与底部分页点重叠
+      const minHeight =
+        settings.quickLinks.enabled &&
+        settings.dock.enabled &&
+        !settings.dock.replaceQuickLinks
+          ? 760
+          : 700
+      return stableViewportHeight.value >= minHeight
     } else {
-      return focusStore.isFocused
+      return focusStore.isFocused && stableViewportHeight.value >= 500
     }
   })
 

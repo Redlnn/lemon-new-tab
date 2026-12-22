@@ -440,5 +440,20 @@ function handleDialogClosed() {
   .link-form-dialog__fixed {
     flex-shrink: 0;
   }
+
+  @media (height <= 500px) {
+    max-height: calc(100dvh - 20px);
+    margin-block: 10px;
+  }
+
+  @media (width <= 420px) {
+    .link-icon-panel {
+      flex-wrap: wrap;
+    }
+
+    .link-icon-fields {
+      min-width: min(180px, 100%);
+    }
+  }
 }
 </style>

@@ -85,7 +85,7 @@ const clockRootStyle = computed(() => ({
 const clockStyle = computed(() => {
   return {
     fontWeight: CLOCK_WEIGHT_VALUES[settings.clock.weight.time],
-    fontSize: settings.clock.size + 'px',
+    fontSize: `min(${settings.clock.size}px, 24vw)`,
     marginBottom: settings.clock.showDate ? `${5 + settings.clock.dateGap}px` : undefined,
   }
 })

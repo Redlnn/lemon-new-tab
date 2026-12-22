@@ -121,7 +121,7 @@ onClickOutside(searchBox, (e) => {
   }
 
   const target = e.target as Element | null
-  if (target?.closest('.yiyan')) {
+  if (target?.closest('.yiyan, .search-engine-menu')) {
     return
   }
   resetSearch()

@@ -90,7 +90,7 @@ function addLink() {
       <folder-panel-header :name="group.name" add @add="addLink" />
       <el-scrollbar
         v-if="group.items.length"
-        max-height="min(calc(var(--dock-folder-row-height) * 3 + var(--dock-folder-grid-gap) * 2), 50dvh)"
+        max-height="min(calc(var(--dock-folder-row-height) * 3 + var(--dock-folder-grid-gap) * 2), calc(100dvh - 150px))"
         wrap-class="dock-folder-panel__scroll"
         view-class="dock-folder-panel__grid"
       >
@@ -110,6 +110,10 @@ function addLink() {
 </template>
 
 <style>
+.dock-folder-popper.el-popper {
+  max-width: calc(100vw - 24px);
+}
+
 .dock-folder .dock-folder__preview {
   width: 76%;
   height: 76%;

@@ -522,7 +522,10 @@ html.light .quick-links {
   }
 
   .el-dropdown-menu {
+    max-height: calc(100dvh - 32px);
     padding: var(--le-menu-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background-color: initial;
   }
 
@@ -537,8 +540,12 @@ html.light .quick-links {
 .quick-links__category {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  max-width: 92vw;
   margin: 10px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
   opacity: 0;
   transition: opacity 0.2s ease;
 
@@ -588,6 +595,7 @@ html.light .quick-links {
 
   &-groups {
     display: flex;
+    flex-shrink: 0;
     gap: 8px;
     align-items: center;
   }

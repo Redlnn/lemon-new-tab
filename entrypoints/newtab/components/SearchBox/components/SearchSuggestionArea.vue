@@ -473,7 +473,7 @@ defineExpose({
 
   position: absolute;
   top: 60px;
-  z-index: 1;
+  z-index: 3;
   overflow: hidden;
   font-size: var(--el-font-size-small);
   background-color: var(--search-suggestion-background);

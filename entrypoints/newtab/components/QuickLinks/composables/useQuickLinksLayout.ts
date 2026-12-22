@@ -23,8 +23,9 @@ export function usePagedGridLayout() {
   const settings = useSettingsStore()
   const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
-  // 单个项目宽度（图标 + 左右内边距各15px）
-  const getItemWidth = () => settings.quickLinks.iconSize + 30
+  // 单个项目宽度（图标 + 标题额外宽度，至少保留左右内边距共 30px）
+  const getItemWidth = () =>
+    settings.quickLinks.iconSize + Math.max(30, settings.quickLinks.title.extraWidth)
 
   // 计算在当前窗口宽度下可容纳的最大列数
   const computeFitColumns = () => {

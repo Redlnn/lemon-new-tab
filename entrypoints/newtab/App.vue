@@ -501,6 +501,10 @@ watch(
 
 const isMobileSearchFocus = computed(() => focusStore.isFocused && isDockedKeyboardOpen.value)
 
+watch(isMobileSearchFocus, (focused) => {
+  if (focused) window.scrollTo(0, 0)
+})
+
 const actionClass = computed(() => {
   const perf = settings.perf
   const enableTransparent = perf.actionBtns.transparent && perf.actionBtns.transparency > 0
@@ -532,6 +536,7 @@ watch(
 
 const mainClass = computed(() => ({
   'app--quick-links-scroll': quickLinksScrollEnabled.value,
+  'app--bottom-dock': bottomDockEnabled.value,
   'app--bottom':
     settings.layout.mainPosition.type.startsWith('bottom-') && !isMobileSearchFocus.value,
   'app--mobile-search-focus': isMobileSearchFocus.value,
@@ -544,11 +549,9 @@ const mainStyle = computed<StyleValue>(() => {
   if (pos.type === 'center') {
     return { justifyContent: 'center' }
   }
-  const padding = pos.type.startsWith('bottom-') ? 'paddingBottom' : 'paddingTop'
-  if (pos.type.endsWith('dvh')) {
-    return [{ [padding]: `${pos.value}vh` }, { [padding]: `${pos.value}dvh` }]
-  }
-  return { [padding]: `${pos.value}px` }
+  const paddingVar = pos.type.startsWith('bottom-') ? '--main-pad-bottom' : '--main-pad-top'
+  const unit = pos.type.endsWith('dvh') ? 'dvh' : 'px'
+  return { [paddingVar]: `${pos.value}${unit}` }
 })
 
 async function refreshQuickLinks() {

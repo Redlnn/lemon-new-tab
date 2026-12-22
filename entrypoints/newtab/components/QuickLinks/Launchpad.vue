@@ -136,7 +136,7 @@ const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const { isComposing: isImeComposing } = useImeAwareDialog()
 
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
 
 // ---- 状态 ----
 const query = ref('')
@@ -163,14 +163,26 @@ watch(
 )
 
 const COLS = computed(() => {
-  if (windowWidth.value <= 700) return 4
-  else if (windowWidth.value <= 900) return 5
-  else if (windowWidth.value <= 1000) return 6
-  else return 7
+  const maxCols =
+    windowWidth.value <= 700
+      ? 4
+      : windowWidth.value <= 900
+        ? 5
+        : windowWidth.value <= 1000
+          ? 6
+          : 7
+  const hPad = windowWidth.value <= 500 ? 40 : 80
+  const availableWidth = Math.min(1000, windowWidth.value - hPad)
+  const minCellWidth = settings.dock.launchpad.iconSize + 16
+  const fitCols = Math.floor((availableWidth + 8) / (minCellWidth + 8))
+  return Math.max(3, Math.min(maxCols, fitCols))
 })
 const ROWS = computed(() => {
   const isSmall = windowWidth.value <= 500
-  const h = stableContainerHeight.value - (isSmall ? 70 : 88) - 64
+  const isShort = windowHeight.value <= 500
+  const headerAllowance = isShort ? 56 : isSmall ? 70 : 88
+  const footerAllowance = isShort ? 44 : 64
+  const h = stableContainerHeight.value - headerAllowance - footerAllowance
   const rowHeight = settings.dock.launchpad.iconSize + 50
   return Math.max(1, Math.floor((h + 8) / rowHeight))
 })
@@ -538,7 +550,7 @@ const {
       element: containerRef.value,
       currentPage: page.value,
       totalPages: pageCount.value,
-      threshold: 72,
+      threshold: Math.min(72, Math.round(windowWidth.value * 0.12)),
       onSwitch(target) {
         if (target > page.value) nextPage()
         else prevPage()
@@ -1173,6 +1185,11 @@ onBeforeUnmount(() => {
     padding: calc(40px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))
       calc(90px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
   }
+
+  @media (height <= 500px) {
+    padding: calc(16px + env(safe-area-inset-top, 0px)) calc(20px + env(safe-area-inset-right, 0px))
+      calc(82px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px));
+  }
 }
 
 .launchpad-search {
@@ -1188,6 +1205,10 @@ onBeforeUnmount(() => {
     margin-bottom: 30px;
   }
 
+  @media (height <= 500px) {
+    margin-bottom: 14px;
+  }
+
   &__input {
     --el-input-bg-color: rgb(255 255 255 / 20%);
     --el-input-border-color: rgb(255 255 255 / 30%);
@@ -1201,23 +1222,33 @@ onBeforeUnmount(() => {
 
 .launchpad-settings {
   position: absolute;
-  top: 25px;
-  right: 35px;
+  top: calc(25px + env(safe-area-inset-top, 0px));
+  right: calc(35px + env(safe-area-inset-right, 0px));
   color: rgb(255 255 255 / 30%);
 
-  @media (width <= 480px) {
+  @media (width <= 520px) {
     position: static;
+    flex-shrink: 0;
+  }
+
+  @media (height <= 500px) and (width > 520px) {
+    top: calc(16px + env(safe-area-inset-top, 0px));
   }
 }
 
 .launchpad-group-add {
   position: absolute;
-  top: 25px;
-  right: 82px;
+  top: calc(25px + env(safe-area-inset-top, 0px));
+  right: calc(82px + env(safe-area-inset-right, 0px));
   color: rgb(255 255 255 / 30%);
 
-  @media (width <= 480px) {
+  @media (width <= 520px) {
     position: static;
+    flex-shrink: 0;
+  }
+
+  @media (height <= 500px) and (width > 520px) {
+    top: calc(16px + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -1368,8 +1399,9 @@ onBeforeUnmount(() => {
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    width: var(--launchpad-icon-size);
-    height: var(--launchpad-icon-size);
+    width: min(var(--launchpad-icon-size), 100%);
+    height: auto;
+    aspect-ratio: 1;
     margin-bottom: 8px;
     overflow: hidden;
     border-radius: calc(var(--le-radius-base) * 0.9);
@@ -1422,12 +1454,16 @@ onBeforeUnmount(() => {
 
 .launchpad-done {
   position: absolute;
-  top: 25px;
-  right: 35px;
+  top: calc(25px + env(safe-area-inset-top, 0px));
+  right: calc(35px + env(safe-area-inset-right, 0px));
 
-  @media (width <= 480px) {
+  @media (width <= 520px) {
     position: static;
     flex-shrink: 0;
+  }
+
+  @media (height <= 500px) and (width > 520px) {
+    top: calc(16px + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -1457,6 +1493,10 @@ onBeforeUnmount(() => {
   gap: 12px;
   align-items: center;
   margin-top: 32px;
+
+  @media (height <= 500px) {
+    margin-top: 10px;
+  }
 }
 
 .launchpad-dots {

@@ -67,6 +67,14 @@ body {
 
   background-color: var(--le-message-background);
   backdrop-filter: var(--le-message-backdrop-filter);
+
+  @media (width <= 600px) {
+    max-width: calc(100vw - 24px);
+
+    &[style*='top:'] {
+      margin-top: calc(52px + env(safe-area-inset-top, 0px));
+    }
+  }
 }
 
 html.dialog-transparent .el-message {

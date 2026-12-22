@@ -41,8 +41,12 @@ function updateViewport(allowBlurReset = false) {
     baselineHeight = fullHeight
   }
 
+  const hasTouchCapability =
+    isOnlyTouchDevice.value ||
+    navigator.maxTouchPoints > 0 ||
+    window.matchMedia('(any-pointer: coarse)').matches
   const baselineInset =
-    isOnlyTouchDevice.value && sameWidth && active ? baselineHeight - visualHeight : 0
+    hasTouchCapability && sameWidth && active ? baselineHeight - visualHeight : 0
   const open = Math.max(visualInset, baselineInset) >= KEYBOARD_MIN_INSET
 
   dockedKeyboardOpenRef.value = open
