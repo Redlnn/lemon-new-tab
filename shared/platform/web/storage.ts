@@ -22,6 +22,8 @@ const APP_LOCAL_STORAGE_KEYS = [
   'jinrishici-token',
   'lemon-theme-color:light',
   'lemon-theme-color:dark',
+  'lemon-primary-color:light',
+  'lemon-primary-color:dark',
   'lemon-theme-hint',
 ] as const
 const STORAGE_EPOCH_KEY = '__lemonStorageEpoch__'

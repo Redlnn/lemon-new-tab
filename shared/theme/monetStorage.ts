@@ -2,7 +2,7 @@ import { defineStorageItem } from '@platform/storage'
 
 import type { MonetScheme } from '@/shared/enums'
 
-import { getOrCreateStyleElement } from './utils'
+import { cacheBootPrimaryColors, getOrCreateStyleElement } from './utils'
 
 export const MONET_SPEC_VERSION = '2025' as const
 export const MONET_PALETTE_VERSION = 2 as const
@@ -110,5 +110,11 @@ export function applyStoredMonetColors(colors: MonetColors | null) {
   const cssText = `html.monet,html.light.monet{${toCssText(colors.cssLight)}}html.dark.monet{${toCssText(colors.cssDark)}}`
   if (styleTag.textContent !== cssText) {
     styleTag.textContent = cssText
+  }
+
+  const primaryLight = colors.cssLight['--el-color-primary']
+  const primaryDark = colors.cssDark['--el-color-primary']
+  if (primaryLight && primaryDark) {
+    cacheBootPrimaryColors(primaryLight, primaryDark)
   }
 }

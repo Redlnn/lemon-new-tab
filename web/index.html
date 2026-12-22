@@ -9,6 +9,148 @@
     <meta name="theme-color" content="#f2f3f5" />
     <script src="/theme-init.js" data-default-dynamic-random="1"></script>
     <style>
+      .le-nprogress {
+        position: fixed;
+        inset: env(safe-area-inset-top, 0) 0 auto;
+        z-index: 9999;
+        height: 3px;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+      }
+
+      .le-nprogress--active {
+        opacity: 1;
+      }
+
+      .le-nprogress--done {
+        opacity: 0;
+      }
+
+      .le-nprogress__bar {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        background-color: var(--el-color-primary, #f5b800);
+        border-radius: 999px;
+        transform: translate3d(-100%, 0, 0);
+        transition:
+          transform 0.2s ease-out,
+          background-color 0.2s ease;
+      }
+
+      .le-nprogress__peg {
+        position: absolute;
+        right: 0;
+        width: 80px;
+        height: 100%;
+        border-radius: 999px;
+        box-shadow:
+          0 0 10px var(--el-color-primary, #f5b800),
+          0 0 5px var(--el-color-primary, #f5b800);
+        opacity: 0.9;
+        transform: rotate(3deg) translate(0, -3px);
+        transition: box-shadow 0.2s ease;
+      }
+
+      @media (pointer: coarse), (width <= 768px) {
+        .le-nprogress {
+          inset: calc(env(safe-area-inset-top, 0px) + 12px) 0 auto;
+          width: min(180px, 46vw);
+          height: 3.5px;
+          margin-inline: auto;
+          overflow: hidden;
+          background-color: rgb(128 128 128 / 22%);
+          border-radius: 999px;
+        }
+
+        .le-nprogress__peg {
+          display: none;
+        }
+      }
+    </style>
+    <script>
+      ;(function () {
+        var startedAt = Date.now()
+        var progress = 0
+        var visible = false
+        var showTimer = null
+        var trickleTimer = null
+        var rootEl = null
+        var barEl = null
+
+        function ensureDom() {
+          if (rootEl) return barEl
+          rootEl = document.createElement('div')
+          rootEl.className = 'le-nprogress'
+          rootEl.setAttribute('aria-hidden', 'true')
+          barEl = document.createElement('div')
+          barEl.className = 'le-nprogress__bar'
+          var peg = document.createElement('div')
+          peg.className = 'le-nprogress__peg'
+          barEl.appendChild(peg)
+          rootEl.appendChild(barEl)
+          document.documentElement.appendChild(rootEl)
+          return barEl
+        }
+
+        function setProgress(next) {
+          progress = Math.max(0, Math.min(1, next))
+          var bar = ensureDom()
+          bar.style.transform = 'translate3d(' + (progress - 1) * 100 + '%, 0, 0)'
+        }
+
+        showTimer = setTimeout(function () {
+          showTimer = null
+          var bar = ensureDom()
+          visible = true
+          rootEl.classList.add('le-nprogress--active')
+          void bar.offsetWidth
+          setProgress(0.08)
+          trickleTimer = setInterval(function () {
+            var remaining = 0.65 - progress
+            if (remaining <= 0.004) return
+            var base =
+              progress < 0.25 ? 0.025 + Math.random() * 0.02 : 0.012 + Math.random() * 0.012
+            setProgress(progress + Math.min(base, remaining * 0.3))
+          }, 280)
+        }, 200)
+
+        function stopTimers() {
+          if (showTimer !== null) {
+            clearTimeout(showTimer)
+            showTimer = null
+          }
+          if (trickleTimer !== null) {
+            clearInterval(trickleTimer)
+            trickleTimer = null
+          }
+        }
+
+        window.__LEMON_BOOT_PROGRESS__ = {
+          claim: function () {
+            stopTimers()
+            delete window.__LEMON_BOOT_PROGRESS__
+            return {
+              rootEl: rootEl,
+              barEl: barEl,
+              visible: visible,
+              progress: progress,
+              elapsedMs: Date.now() - startedAt,
+            }
+          },
+          abort: function () {
+            stopTimers()
+            delete window.__LEMON_BOOT_PROGRESS__
+            if (rootEl) rootEl.remove()
+            rootEl = null
+            barEl = null
+            visible = false
+          },
+        }
+      })()
+    </script>
+    <style>
       :root,
       :root.light {
         color-scheme: light;

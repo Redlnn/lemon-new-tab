@@ -1,10 +1,9 @@
 import type { App } from 'vue'
 
+import { getAppName, getDefaultUiLanguage } from '@platform/runtime'
 import i18next, { type BackendModule } from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import I18NextVue from 'i18next-vue'
-
-import { getAppName, getDefaultUiLanguage } from '@platform/runtime'
 
 import {
   getUiPreferences,
@@ -44,6 +43,12 @@ const resources = import.meta.glob<Record<string, unknown>>('/locales/*/*.json',
   import: 'default',
 })
 
+let onResourceLoad: (() => () => void) | null = null
+
+export function setI18nResourceLoadTracker(tracker: (() => () => void) | null) {
+  onResourceLoad = tracker
+}
+
 // 交给 i18next 等待当前语言及回退资源，语言切换完成前不发布新语言。
 const resourceBackend: BackendModule = {
   type: 'backend',
@@ -51,7 +56,9 @@ const resourceBackend: BackendModule = {
   init() {},
   read(language, namespace) {
     const load = resources[`/locales/${language}/${namespace}.json`]
-    return load ? load() : Promise.resolve({})
+    if (!load) return Promise.resolve({})
+    const end = onResourceLoad?.()
+    return end ? load().finally(end) : load()
   },
 }
 

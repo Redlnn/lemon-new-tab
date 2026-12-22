@@ -6,11 +6,33 @@ import i18next from 'i18next'
 import { IS_WEB } from '@/shared/platform/capabilities'
 
 const SHOW_DELAY_MS = 200
-const TRICKLE_INTERVAL_MS = 180
+const TRICKLE_INTERVAL_MS = 280
 const FINISH_DEBOUNCE_MS = 50
 const FINISH_HIDE_MS = 220
+const INITIAL_PROGRESS = 0.08
+const MAX_REAL_PROGRESS = 0.88
+const MAX_TRICKLE_PROGRESS = 0.84
+
+interface BootProgressSnapshot {
+  rootEl: HTMLDivElement | null
+  barEl: HTMLDivElement | null
+  visible: boolean
+  progress: number
+  elapsedMs: number
+}
+
+interface BootProgressController {
+  claim: () => BootProgressSnapshot
+  abort: () => void
+}
+
+type BootProgressWindow = Window & {
+  __LEMON_BOOT_PROGRESS__?: BootProgressController
+}
 
 let activeLoads = 0
+let batchTotal = 0
+let batchCompleted = 0
 let progress = 0
 let visible = false
 let showTimer: ReturnType<typeof setTimeout> | null = null
@@ -19,9 +41,10 @@ let finishTimer: ReturnType<typeof setTimeout> | null = null
 let hideTimer: ReturnType<typeof setTimeout> | null = null
 let rootEl: HTMLDivElement | null = null
 let barEl: HTMLDivElement | null = null
+let endBootProgress: (() => void) | null = null
 
 function ensureDom(): HTMLDivElement | null {
-  if (typeof document === 'undefined' || !document.body) return null
+  if (typeof document === 'undefined' || !document.documentElement) return null
   if (!rootEl) {
     rootEl = document.createElement('div')
     rootEl.className = 'le-nprogress'
@@ -32,9 +55,41 @@ function ensureDom(): HTMLDivElement | null {
     peg.className = 'le-nprogress__peg'
     barEl.appendChild(peg)
     rootEl.appendChild(barEl)
-    document.body.appendChild(rootEl)
+    document.documentElement.appendChild(rootEl)
   }
   return barEl
+}
+
+function getRealProgress(): number {
+  if (batchTotal <= 0) return INITIAL_PROGRESS
+  return Math.min(MAX_REAL_PROGRESS, (batchCompleted / batchTotal) * MAX_REAL_PROGRESS)
+}
+
+function computeTrickleCap(): number {
+  if (batchTotal <= 1) return MAX_TRICKLE_PROGRESS
+  // 多任务并发时，假进度最多超前当前完成量约 0.85 个任务格，避免大量资源未完就冲到末尾。
+  const nextSlot = ((batchCompleted + 0.85) / batchTotal) * MAX_REAL_PROGRESS
+  return Math.min(MAX_TRICKLE_PROGRESS, Math.max(INITIAL_PROGRESS + 0.04, nextSlot))
+}
+
+function computeTrickleStep(current: number, cap: number): number {
+  const remaining = cap - current
+  if (remaining <= 0.004) return 0
+  let base: number
+  if (current < 0.25) base = 0.025 + Math.random() * 0.02
+  else if (current < 0.55) base = 0.012 + Math.random() * 0.014
+  else if (current < 0.75) base = 0.005 + Math.random() * 0.007
+  else base = 0.002 + Math.random() * 0.003
+  return Math.min(base, remaining * 0.35)
+}
+
+function startTrickle() {
+  if (trickleTimer !== null) return
+  trickleTimer = setInterval(() => {
+    if (!visible || activeLoads <= 0) return
+    const step = computeTrickleStep(progress, computeTrickleCap())
+    if (step > 0) setProgress(progress + step)
+  }, TRICKLE_INTERVAL_MS)
 }
 
 function setProgress(next: number) {
@@ -58,21 +113,15 @@ function showBar() {
   rootEl.classList.remove('le-nprogress--done')
   rootEl.classList.add('le-nprogress--active')
   void bar.offsetWidth
-  setProgress(0.14)
-  if (trickleTimer === null) {
-    trickleTimer = setInterval(() => {
-      if (!visible || activeLoads <= 0) return
-      const remaining = 0.94 - progress
-      if (remaining <= 0.01) return
-      const step = Math.max(0.015, remaining * (0.12 + Math.random() * 0.14))
-      setProgress(progress + step)
-    }, TRICKLE_INTERVAL_MS)
-  }
+  setProgress(Math.max(INITIAL_PROGRESS, getRealProgress()))
+  startTrickle()
 }
 
 function finishBar() {
   finishTimer = null
   if (activeLoads > 0) return
+  batchTotal = 0
+  batchCompleted = 0
   if (showTimer !== null) {
     clearTimeout(showTimer)
     showTimer = null
@@ -93,6 +142,30 @@ function finishBar() {
   }, FINISH_HIDE_MS)
 }
 
+function finishOneLoad() {
+  activeLoads = Math.max(0, activeLoads - 1)
+  batchCompleted += 1
+  if (activeLoads === 0) {
+    if (finishTimer === null) {
+      // 给异步组件挂载后立即触发的次级资源加载（如动态壁纸素材/Worker）留出无缝衔接窗口。
+      finishTimer = setTimeout(finishBar, FINISH_DEBOUNCE_MS)
+    }
+    return
+  }
+  if (!visible || batchTotal <= 0) return
+  const realTarget = getRealProgress()
+  if (realTarget > progress) {
+    setProgress(realTarget)
+  } else if (progress < MAX_REAL_PROGRESS) {
+    // 级联新增子任务使分母增大时保持单调不倒退，仅给予轻微正反馈。
+    const softCap = Math.min(
+      MAX_REAL_PROGRESS,
+      ((batchCompleted + 0.5) / batchTotal) * MAX_REAL_PROGRESS,
+    )
+    if (softCap > progress) setProgress(Math.min(softCap, progress + 0.015))
+  }
+}
+
 /**
  * 网页端异步模块加载顶部细进度条（NProgress 风格，延迟 200ms 出现，避免已缓存/快网闪烁）。
  * 返回幂等的结束回调；在扩展版中编译期裁剪为空操作。
@@ -101,6 +174,7 @@ export function beginAsyncProgress(): () => void {
   if (!IS_WEB) return () => {}
   let ended = false
   activeLoads += 1
+  batchTotal += 1
   if (finishTimer !== null) {
     clearTimeout(finishTimer)
     finishTimer = null
@@ -115,12 +189,43 @@ export function beginAsyncProgress(): () => void {
   return () => {
     if (ended) return
     ended = true
-    activeLoads = Math.max(0, activeLoads - 1)
-    if (activeLoads === 0 && finishTimer === null) {
-      // 给异步组件挂载后立即触发的次级资源加载（如动态壁纸素材/Worker）留出无缝衔接窗口。
-      finishTimer = setTimeout(finishBar, FINISH_DEBOUNCE_MS)
-    }
+    finishOneLoad()
   }
+}
+
+export function adoptBootProgress() {
+  if (!IS_WEB || typeof window === 'undefined') return
+  const boot = (window as BootProgressWindow).__LEMON_BOOT_PROGRESS__
+  if (!boot) return
+  const snapshot = boot.claim()
+  if (snapshot.rootEl && snapshot.barEl) {
+    rootEl = snapshot.rootEl
+    barEl = snapshot.barEl
+  }
+  visible = snapshot.visible
+  progress = snapshot.progress
+
+  let ended = false
+  activeLoads += 1
+  batchTotal += 1
+  if (visible) {
+    startTrickle()
+  } else if (showTimer === null) {
+    const remainingDelay = Math.max(0, SHOW_DELAY_MS - snapshot.elapsedMs)
+    showTimer = setTimeout(showBar, remainingDelay)
+  }
+  endBootProgress = () => {
+    if (ended) return
+    ended = true
+    finishOneLoad()
+  }
+}
+
+/** 通知首屏主包启动链已完成，结束或无缝衔接至后续动态壁纸/异步资源加载。 */
+export function completeBootProgress() {
+  if (!IS_WEB) return
+  endBootProgress?.()
+  endBootProgress = null
 }
 
 export interface TrackedAsyncComponentOptions {

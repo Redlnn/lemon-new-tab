@@ -52,6 +52,15 @@
   }
 
   let themeColor = fallbackBg
+  let primaryColor = '#f5b800'
+  try {
+    const cachedPrimary = localStorage.getItem('lemon-primary-color:' + theme)
+    if (cachedPrimary && /^#([0-9a-f]{6}|[0-9a-f]{8})$/i.test(cachedPrimary)) {
+      primaryColor = cachedPrimary
+    }
+  } catch {
+    // 忽略存储读取失败。
+  }
   try {
     const rawHint = localStorage.getItem('lemon-theme-hint')
     if (rawHint) {
@@ -80,9 +89,10 @@
   }
 
   root.classList.add(theme)
-  // 在样式解析前确定画布颜色与状态栏色，避免首帧闪白或与壁纸断层。
+  // 在样式解析前确定画布颜色、主色与状态栏色，避免首帧闪白或被 Element Plus 默认蓝色主色短暂覆盖。
   root.style.colorScheme = theme
   root.style.backgroundColor = themeColor
+  root.style.setProperty('--el-color-primary', primaryColor)
   const meta = document.querySelector('meta[name="theme-color"]')
   if (meta) meta.setAttribute('content', themeColor)
 })()

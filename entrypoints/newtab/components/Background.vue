@@ -18,7 +18,7 @@ import { getAppliedMonetPageBg, subscribeMonetPageBg } from '@/shared/theme/mone
 import { useBackgroundMonet } from '@newtab/composables/useBackgroundMonet'
 import { useFocusState } from '@newtab/composables/useFocus'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
-import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
+import { beginAsyncProgress, defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isDark } from '@newtab/shared/colorMode'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import {
@@ -365,7 +365,12 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
         const isVideo = item.mediaType === 'video'
         // 首次启动尚无旧壁纸需要防闪烁，视频直接交给页面 <video> 解码，避免离屏重复解码首帧。
         if (localLibrary.displayed?.url !== url && (hasDisplayedBackground || !isVideo)) {
-          await prepareWallpaper(url, isVideo)
+          const endPrepareProgress = beginAsyncProgress()
+          try {
+            await prepareWallpaper(url, isVideo)
+          } finally {
+            endPrepareProgress()
+          }
         }
         return {
           url,
@@ -435,6 +440,7 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
     let blob: Blob | null = null
 
     // 如果没有命中缓存或没有开启缓存
+    const endOnlineFetchProgress = beginAsyncProgress()
     try {
       // 下载新的图像
       const res = await fetch(rawUrl, { signal })
@@ -460,6 +466,8 @@ const bgTypeProviders: Record<BgType, () => Promise<BackgroundSource>> = {
         sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
         ownedObjectUrl: false,
       }
+    } finally {
+      endOnlineFetchProgress()
     }
 
     const newCache = { blob, timestamp: now }
@@ -519,6 +527,20 @@ watch(
 
 let backgroundRequestVersion = 0
 let onlineFetchController: AbortController | null = null
+let endRemoteImageProgress: (() => void) | null = null
+
+function clearRemoteImageProgress() {
+  endRemoteImageProgress?.()
+  endRemoteImageProgress = null
+}
+
+function trackRemoteImageLoad(type: BgType, url: string, isVideo: boolean) {
+  clearRemoteImageProgress()
+  if (isDynamicBgType(type) || type === BgType.None || isVideo || !/^https?:\/\//i.test(url)) {
+    return
+  }
+  endRemoteImageProgress = beginAsyncProgress()
+}
 
 let backgroundLoads = 0
 let hasDisplayedBackground = false
@@ -587,12 +609,22 @@ async function updateBackgroundURL(type: BgType): Promise<void> {
     trackBackgroundBlobUrl(source)
     activeMonetSourceKey.value = source.sourceKey
     renderedType.value = type
-    renderedVideo.value = source.local?.item.mediaType === 'video'
+    const nextIsVideo = source.local?.item.mediaType === 'video'
+    renderedVideo.value = nextIsVideo
     localLibrary.displayed = source.local ?? null
+    trackRemoteImageLoad(type, source.url, nextIsVideo)
     bgURL.value = source.url
     hasDisplayedBackground = true
-    if (isSwitching.value) await nextTick()
+    await nextTick()
     if (requestVersion !== backgroundRequestVersion) return
+    if (
+      imageRef.value &&
+      imageRef.value.getAttribute('src') === source.url &&
+      imageRef.value.complete &&
+      imageRef.value.naturalWidth > 0
+    ) {
+      clearRemoteImageProgress()
+    }
     isSwitching.value = false
     if (animate) {
       await promiseTimeout(animationDuration)
@@ -651,6 +683,15 @@ const { invalidate: invalidateMonet, onImageLoaded: onImgLoaded } = useBackgroun
   sourceKey: activeMonetSourceKey,
   refreshOnline: () => requestBackgroundUpdate(true),
 })
+
+function handleBgImageLoad() {
+  clearRemoteImageProgress()
+  onImgLoaded()
+}
+
+function handleBgImageError() {
+  clearRemoteImageProgress()
+}
 
 function handleDynamicError(type: DynamicBgType) {
   if (effectiveBgType.value !== type) return
@@ -712,6 +753,7 @@ useEventListener('pageshow', async (e) => {
 
 // 组件卸载时清理watch
 onUnmounted(() => {
+  clearRemoteImageProgress()
   stopMonetPageBg()
   // 卸载时释放 Blob URL
   revokeLastBlobUrl()
@@ -818,7 +860,8 @@ onUnmounted(() => {
           ref="imageRef"
           :src="bgURL"
           alt=""
-          @load="onImgLoaded"
+          @load="handleBgImageLoad"
+          @error="handleBgImageError"
         />
       </div>
     </Transition>

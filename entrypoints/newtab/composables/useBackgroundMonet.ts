@@ -2,12 +2,13 @@ import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import {
   applyStoredMonetColors,
+  cacheBootPrimaryColors,
   getMonetColors,
   MONET_PALETTE_VERSION,
   MONET_SPEC_VERSION,
   saveMonetColors,
   type MonetColors,
-} from '@/shared/theme/monetStorage'
+} from '@/shared/theme'
 
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
 import { disposeMonetWorker, extractMonetColors, generateMonetColors } from '@newtab/shared/theme'
@@ -291,6 +292,7 @@ export function useBackgroundMonet(options: {
         disposeMonetWorker()
         applyStoredMonetColors(null)
         document.documentElement.classList.remove('monet')
+        cacheBootPrimaryColors(settings.theme.primaryColor)
         return
       }
       // 初次挂载时（wasEnabled === undefined）若启动阶段已注入缓存色板，立即启用 html.monet；

@@ -8,6 +8,8 @@ import enhancedFetch from '@/shared/network/fetch'
 import { type BingWallpaperResolution, useSettingsStore } from '@/shared/settings'
 import { idbDelete, idbSet } from '@/shared/storage/idb'
 
+import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+
 import { type BingWallpaperInfo, bingInfoCache } from './bingInfoCache'
 import { useWallpaperUrlStore } from './wallpaperUrlStore'
 
@@ -332,41 +334,46 @@ class BingWallpaperURLGetter {
     resolution: BingWallpaperResolution,
   ): Promise<Blob | null> {
     // Bing 的 UHD 图片没有 WebP 版本；1080P 保留 JPG 作为兼容回退。
+    const endProgress = beginAsyncProgress()
     let lastError: unknown = null
 
-    for (const url of this.getImageUrls(image, resolution)) {
-      const controller = new AbortController()
-      let timedOut = false
-      this.activeImageRequest = controller
-      const timeoutId = setTimeout(() => {
-        timedOut = true
-        controller.abort()
-      }, this.IMAGE_TIMEOUT_MS)
+    try {
+      for (const url of this.getImageUrls(image, resolution)) {
+        const controller = new AbortController()
+        let timedOut = false
+        this.activeImageRequest = controller
+        const timeoutId = setTimeout(() => {
+          timedOut = true
+          controller.abort()
+        }, this.IMAGE_TIMEOUT_MS)
 
-      try {
-        const response = await fetch(url, { signal: controller.signal })
-        if (!response.ok) {
-          lastError = new Error(`HTTP ${response.status}`)
-          continue
-        }
+        try {
+          const response = await fetch(url, { signal: controller.signal })
+          if (!response.ok) {
+            lastError = new Error(`HTTP ${response.status}`)
+            continue
+          }
 
-        const blob = await response.blob()
-        if (!isImageFile(blob)) {
-          lastError = new Error(`Unexpected content type: ${blob.type || 'unknown'}`)
-          continue
+          const blob = await response.blob()
+          if (!isImageFile(blob)) {
+            lastError = new Error(`Unexpected content type: ${blob.type || 'unknown'}`)
+            continue
+          }
+          return blob
+        } catch (error) {
+          if (controller.signal.aborted && !timedOut) return null
+          lastError = error
+        } finally {
+          clearTimeout(timeoutId)
+          if (this.activeImageRequest === controller) this.activeImageRequest = null
         }
-        return blob
-      } catch (error) {
-        if (controller.signal.aborted && !timedOut) return null
-        lastError = error
-      } finally {
-        clearTimeout(timeoutId)
-        if (this.activeImageRequest === controller) this.activeImageRequest = null
       }
-    }
 
-    console.error('[bing-wallpaper] Failed to download wallpaper:', lastError)
-    return null
+      console.error('[bing-wallpaper] Failed to download wallpaper:', lastError)
+      return null
+    } finally {
+      endProgress()
+    }
   }
 
   private async cacheWallpaper(
@@ -499,15 +506,21 @@ class BingWallpaperURLGetter {
         const cache = cachedInfo ?? (await bingInfoCache.getValue())
         await bingInfoCache.setValue({ ...cache, lastCheckTime: checkTime })
 
-        const image = __LEMON_IS_WEB__
-          ? await fetchWebBingWallpaperImage()
-          : (
-              await enhancedFetch<BingWallpaperResp>(
-                'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
-                // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
-                { timeout: 1000 },
-              )
-            ).images[0]
+        const endMetaProgress = beginAsyncProgress()
+        let image: BingWallpaperImage | undefined
+        try {
+          image = __LEMON_IS_WEB__
+            ? await fetchWebBingWallpaperImage()
+            : (
+                await enhancedFetch<BingWallpaperResp>(
+                  'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
+                  // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
+                  { timeout: 1000 },
+                )
+              ).images[0]
+        } finally {
+          endMetaProgress()
+        }
         if (!image) throw new Error('Bing returned no wallpaper')
         if (!isLatest()) return hasRequestedCache()
 

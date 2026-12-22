@@ -49,3 +49,31 @@ export function getOrCreateStyleElement(id: string): HTMLStyleElement {
   }
   return style
 }
+
+const BOOT_PRIMARY_COLOR_KEYS = {
+  light: 'lemon-primary-color:light',
+  dark: 'lemon-primary-color:dark',
+} as const
+
+function writeBootPrimaryColor(key: string, color: string) {
+  const trimmed = color.trim()
+  if (!isValidHexColor(trimmed)) return
+  const normalized = normalizeTo6Hex(trimmed)
+  try {
+    if (localStorage.getItem(key) !== normalized) {
+      localStorage.setItem(key, normalized)
+    }
+  } catch {
+    // 忽略存储写入失败。
+  }
+}
+
+/**
+ * 缓存浅/深色模式当前生效的主色，供 theme-init.js 首帧直接写入 --el-color-primary，
+ * 避免启动进度条在加载主样式期间先显示默认黄再闪过 Element Plus 默认蓝。
+ */
+export function cacheBootPrimaryColors(light: string, dark = light) {
+  if (typeof localStorage === 'undefined') return
+  writeBootPrimaryColor(BOOT_PRIMARY_COLOR_KEYS.light, light)
+  writeBootPrimaryColor(BOOT_PRIMARY_COLOR_KEYS.dark, dark)
+}

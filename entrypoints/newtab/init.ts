@@ -1,4 +1,12 @@
+function abortBootProgress() {
+  if (typeof window === 'undefined') return
+  const boot = (window as Window & { __LEMON_BOOT_PROGRESS__?: { abort?: () => void } })
+    .__LEMON_BOOT_PROGRESS__
+  boot?.abort?.()
+}
+
 function renderStartupError(error: unknown) {
+  abortBootProgress()
   const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error)
   const fallback = document.getElementById('startup-fallback')
   const detail = fallback?.querySelector('pre')
@@ -34,6 +42,7 @@ async function bootstrapNewtab() {
     preferences.then(initColorModePreference),
   ])
   if (!startup.canStart) {
+    abortBootProgress()
     void mainModuleTask.catch(() => {})
     return
   }

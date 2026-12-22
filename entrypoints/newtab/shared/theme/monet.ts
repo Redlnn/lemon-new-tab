@@ -1,6 +1,8 @@
 import { MonetScheme } from '@/shared/enums'
 import { createExtensionWorker } from '@/shared/worker'
 
+import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+
 import monetWorkerUrl from './monet.worker?worker&url'
 import type { MonetExtractionResult } from './monetScheme'
 
@@ -12,12 +14,16 @@ const pending = new Map<
     resolve: (colors: MonetExtractionResult) => void
     reject: (error: Error) => void
     timer: ReturnType<typeof setTimeout>
+    endProgress: () => void
   }
 >()
 
 function takeRequest(id: number) {
   const request = pending.get(id)
-  if (request) clearTimeout(request.timer)
+  if (request) {
+    clearTimeout(request.timer)
+    request.endProgress()
+  }
   pending.delete(id)
   return request
 }
@@ -109,11 +115,12 @@ export function generateMonetColors(
 ): Promise<MonetExtractionResult> {
   const id = msgId++
   return new Promise((resolve, reject) => {
+    const endProgress = beginAsyncProgress()
     const timer = setTimeout(
       () => disposeMonetWorker(new Error('Monet generation timed out')),
       10_000,
     )
-    pending.set(id, { resolve, reject, timer })
+    pending.set(id, { resolve, reject, timer, endProgress })
     try {
       getWorker().postMessage({ id, type: 'source', sourceColor, darkSourceColor, scheme })
     } catch (error) {
@@ -129,11 +136,12 @@ export function extractMonetColors(
 ): Promise<MonetExtractionResult> {
   const id = msgId++
   return new Promise((resolve, reject) => {
+    const endProgress = beginAsyncProgress()
     const timer = setTimeout(
       () => disposeMonetWorker(new Error('Monet extraction timed out')),
       10_000,
     )
-    pending.set(id, { resolve, reject, timer })
+    pending.set(id, { resolve, reject, timer, endProgress })
     void prepareBitmap(image, cropCenter)
       .then((bitmap) => {
         // 关闭功能或超时后，异步解码结果只能释放，不能重新创建 Worker。

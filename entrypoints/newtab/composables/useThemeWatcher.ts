@@ -1,5 +1,5 @@
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
-import { changeTheme, toggleDocumentClass } from '@/shared/theme'
+import { cacheBootPrimaryColors, changeTheme, toggleDocumentClass } from '@/shared/theme'
 
 type Surface = 'bookmark' | 'dialog' | 'searchBar' | 'quickLinks' | 'yiyan' | 'actionBtns'
 type TransparencyRule = [
@@ -129,6 +129,9 @@ export function useThemeWatcher() {
     (color) => {
       if (color === null) return
       changeTheme(color)
+      if (!settings.theme.monetColor) {
+        cacheBootPrimaryColors(color)
+      }
     },
   )
 
