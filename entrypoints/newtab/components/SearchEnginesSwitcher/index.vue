@@ -6,6 +6,7 @@ import Plus from '~icons/fa7-solid/plus'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 import BlockRound from '~icons/ic/round-block'
+import RestoreRound from '~icons/ic/round-restore'
 
 import type { BuiltInSearchEngineKey } from '@/shared/searchEngines'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
@@ -17,6 +18,7 @@ import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { useCustomEngineFavicon } from '@newtab/shared/customSearchEngine/useCustomEngineFavicon'
 import { dndSensors } from '@newtab/shared/dnd'
 import {
+  BUILT_IN_SEARCH_ENGINE_KEYS,
   getAvailableSearchEngineIds,
   getVisibleBuiltInSearchEngineKeys,
   isBuiltInSearchEngineKey,
@@ -52,6 +54,16 @@ const availableEngineIds = computed(() =>
     customSearchEngineStore.items.map((engine) => engine.id),
   ),
 )
+const canRestoreBuiltInEngines = computed(() => {
+  if (settings.search.hiddenBuiltInEngines.length > 0) return true
+  const order = normalizeBuiltInSearchEngineOrder(settings.search.builtInEngineOrder)
+  return BUILT_IN_SEARCH_ENGINE_KEYS.some((key, index) => order[index] !== key)
+})
+
+function restoreBuiltInSearchEngines() {
+  settings.search.builtInEngineOrder = [...BUILT_IN_SEARCH_ENGINE_KEYS]
+  settings.search.hiddenBuiltInEngines = []
+}
 
 function selectCustomEngine(engineId: string) {
   settings.search.engine = engineId
@@ -208,6 +220,26 @@ async function handleDragEnd(event: DragEndEvent) {
           />
         </div>
 
+        <div v-if="canRestoreBuiltInEngines" class="se-switcher-restore noselect">
+          <el-popconfirm
+            width="230"
+            placement="top"
+            :confirm-button-text="t('common.confirm')"
+            :cancel-button-text="t('common.no')"
+            :icon="RestoreRound"
+            icon-color="var(--el-color-warning)"
+            :title="t('settings:search.restoreHiddenEnginesTitle')"
+            @confirm="restoreBuiltInSearchEngines"
+          >
+            <template #reference>
+              <button type="button" class="se-switcher-restore__btn">
+                <RestoreRound class="se-switcher-restore__icon" aria-hidden="true" />
+                <span>{{ t('settings:background.resetDefaults') }}</span>
+              </button>
+            </template>
+          </el-popconfirm>
+        </div>
+
         <div class="se-switcher-divider noselect">
           {{ t('customSearchEngine.title') }}
         </div>
@@ -335,6 +367,57 @@ html.colorful .se-switcher__dialog {
   &::after {
     margin-left: 0.75em;
   }
+}
+
+.se-switcher-restore {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.se-switcher-restore + .se-switcher-divider {
+  margin-top: 14px;
+}
+
+.se-switcher-restore__btn {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 12px;
+  font-family: inherit;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+  border-radius: 999px;
+  transition:
+    color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-color-danger);
+    background-color: color-mix(in oklch, var(--el-color-danger) 12%, transparent);
+  }
+
+  &:active {
+    background-color: color-mix(in oklch, var(--el-color-danger) 18%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.se-switcher-restore__icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 
 .se-switcher-container {
