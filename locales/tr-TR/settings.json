@@ -252,6 +252,11 @@
     "openInIncognitoWindow": "Gizli Pencerede Aç",
     "openInNewTab": "Yeni Sekmede Aç",
     "openInNewWindow": "Yeni Pencerede Aç",
+    "resetPage": {
+      "confirmTitle": "Bu sayfadaki ayarlar varsayılana sıfırlansın mı?",
+      "label": "Bu sayfayı varsayılana sıfırla",
+      "success": "Sayfa ayarları varsayılana sıfırlandı"
+    },
     "sections": {
       "appearance": "Görünüm",
       "behavior": "Etkileşim ve davranış",
@@ -398,7 +403,7 @@
           "syncQuestion": "Eşitleme açık. Bu sıfırlama nasıl işlenmeli?",
           "title": "Bu uzantının tüm verilerini temizlemek istediğinizden emin misiniz?",
           "webTitle": "Tüm yerel verileri temizlemek istediğinizden emin misiniz?",
-          "webMessage": "Bu işlem tüm yerel ayarları, hızlı bağlantıları, notları, özel arama motorlarını ve eklenen yerel duvar kağıtlarını sıfırlar; aynı kökendeki diğer uygulamaların verilerini etkilemez.",
+          "webMessage": "Bu işlem çevrimdışı önbelleği temizler ve tüm yerel ayarları, hızlı bağlantıları, notları, özel arama motorlarını ve eklenen yerel duvar kağıtlarını sıfırlar; aynı kökendeki diğer uygulamaların verilerini etkilemez.",
           "webPurging": "Yerel veriler temizleniyor..."
         },
         "icon": {
@@ -413,13 +418,15 @@
         }
       },
       "data": "Tüm verileri temizle",
+      "dataNote": "Tüm uzantı verilerini temizler ve varsayılan ayarları geri yükler",
       "failed": {
         "refresh": "Sayfayı yenile",
         "title": "Veriler temizlenemiyor"
       },
       "icon": "Simge önbelleğini temizle",
       "wallpaper": "Duvar kağıdı önbelleğini temizle",
-      "webData": "Yerel verileri temizle"
+      "webData": "Yerel verileri temizle",
+      "webDataNote": "Tüm yerel verileri ve çevrimdışı önbelleği temizler, varsayılan ayarları geri yükler"
     },
     "syncRetirement": {
       "acknowledge": "Tamam",

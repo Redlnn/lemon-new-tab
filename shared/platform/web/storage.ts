@@ -540,6 +540,67 @@ async function bumpStorageEpochAndNotifyReload(suspendCurrentTab = true): Promis
   broadcastWebAppReload()
 }
 
+const SW_CACHE_PREFIX = 'lemon-web-'
+
+function resolveAppScopeUrl(): URL | null {
+  if (typeof location === 'undefined') return null
+  const rawBase = import.meta.env.BASE_URL || './'
+  const isAbsoluteBase = rawBase.startsWith('/')
+  const normalizedBase = isAbsoluteBase ? (rawBase.endsWith('/') ? rawBase : `${rawBase}/`) : './'
+  try {
+    return new URL(normalizedBase, location.href)
+  } catch {
+    return null
+  }
+}
+
+async function clearWebServiceWorkerCache(): Promise<void> {
+  const scopeUrl = resolveAppScopeUrl()
+  const prefixes = new Set<string>()
+  if (scopeUrl) {
+    prefixes.add(`${SW_CACHE_PREFIX}${encodeURIComponent(scopeUrl.pathname)}-`)
+  }
+
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && scopeUrl) {
+    try {
+      const expectedSwHref = new URL('sw.js', scopeUrl).href
+      const registration = await navigator.serviceWorker.getRegistration(scopeUrl.href)
+      if (registration) {
+        const regScopePath = new URL(registration.scope).pathname
+        const workerUrls = [
+          registration.active?.scriptURL,
+          registration.waiting?.scriptURL,
+          registration.installing?.scriptURL,
+        ].filter((url): url is string => Boolean(url))
+        const isOwnRegistration =
+          workerUrls.length === 0
+            ? regScopePath === scopeUrl.pathname
+            : workerUrls.some((url) => url === expectedSwHref)
+        if (isOwnRegistration) {
+          prefixes.add(`${SW_CACHE_PREFIX}${encodeURIComponent(regScopePath)}-`)
+          await registration.unregister().catch(() => false)
+        }
+      }
+    } catch {
+      // 非安全上下文或受限环境可能禁止访问 Service Worker。
+    }
+  }
+
+  if (typeof caches !== 'undefined' && prefixes.size > 0) {
+    try {
+      const keys = await caches.keys()
+      const prefixList = [...prefixes]
+      await Promise.all(
+        keys
+          .filter((key) => prefixList.some((prefix) => key.startsWith(prefix)))
+          .map((key) => caches.delete(key).catch(() => false)),
+      )
+    } catch {
+      // 忽略隐私模式或受限环境的 Cache Storage 异常。
+    }
+  }
+}
+
 /** 仅清除本应用自有数据，禁止清空同源其他应用的 localStorage / sessionStorage。 */
 export const clearLocalAppStorage: (options?: {
   includeLegacySync?: boolean
@@ -580,6 +641,7 @@ export const clearLocalAppStorage: (options?: {
     ops.push(tx.objectStore('kv').put(nextEpoch, STORAGE_EPOCH_KEY))
     await Promise.all([...ops, tx.done])
     knownStorageEpoch = nextEpoch
+    await clearWebServiceWorkerCache()
     broadcastWebAppReload()
   })
 }

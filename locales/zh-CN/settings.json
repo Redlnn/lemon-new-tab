@@ -252,6 +252,11 @@
     "openInIncognitoWindow": "在无痕窗口中打开",
     "openInNewTab": "在新标签页中打开",
     "openInNewWindow": "在新窗口中打开",
+    "resetPage": {
+      "confirmTitle": "确定恢复本页的默认设置吗？",
+      "label": "恢复本页默认",
+      "success": "已恢复本页默认设置"
+    },
     "sections": {
       "appearance": "外观",
       "behavior": "交互与行为",
@@ -398,7 +403,7 @@
           "syncQuestion": "同步已开启。如何处理这次重置？",
           "title": "确定要清除所有数据吗？",
           "webTitle": "确定要清除所有本地数据吗？",
-          "webMessage": "该操作将会重置所有本地设置、快速导航、便签、自定义搜索引擎及已添加的本地壁纸，不会影响同源其他应用的数据。",
+          "webMessage": "该操作将会清除离线缓存，并重置所有本地设置、快速导航、便签、自定义搜索引擎及已添加的本地壁纸，不会影响同源其他应用的数据。",
           "webPurging": "正在清除本地数据..."
         },
         "icon": {
@@ -413,13 +418,15 @@
         }
       },
       "data": "清除扩展数据",
+      "dataNote": "清除全部扩展数据并恢复默认设置",
       "failed": {
         "refresh": "刷新页面",
         "title": "清除失败"
       },
       "icon": "清除图标缓存",
       "wallpaper": "清除壁纸缓存",
-      "webData": "清除本地数据"
+      "webData": "清除本地数据",
+      "webDataNote": "清除全部本地数据与离线缓存，并恢复默认设置"
     },
     "syncRetirement": {
       "acknowledge": "好的",

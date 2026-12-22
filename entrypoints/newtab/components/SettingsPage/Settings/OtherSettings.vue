@@ -40,6 +40,7 @@ import {
   usePermission,
 } from '@newtab/composables/usePermission'
 
+import OnlineWallpaperCacheSwitch from '../components/OnlineWallpaperCacheSwitch.vue'
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
@@ -557,6 +558,7 @@ function changeLanguage(lang: string) {
         />
         <p class="settings__item-note">{{ t('other.faviconCache.description') }}</p>
       </div>
+      <OnlineWallpaperCacheSwitch class="settings-control-wide" show-note />
     </SettingsSection>
 
     <SettingsSection section="danger" grid>
@@ -579,11 +581,18 @@ function changeLanguage(lang: string) {
           {{ t('other.purge.btn') }}
         </el-button>
       </div>
-      <div class="settings__item settings__item--horizontal settings-control-wide">
-        <div class="settings__label">{{ t(isWeb ? 'other.purge.webData' : 'other.purge.data') }}</div>
+      <div
+        class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
+      >
+        <div class="settings__label">
+          {{ t(isWeb ? 'other.purge.webData' : 'other.purge.data') }}
+        </div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearExtensionData">
           {{ t('other.purge.btn') }}
         </el-button>
+        <p class="settings__item-note">
+          {{ t(isWeb ? 'other.purge.webDataNote' : 'other.purge.dataNote') }}
+        </p>
       </div>
     </SettingsSection>
     <input

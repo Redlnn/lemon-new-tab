@@ -6,6 +6,12 @@ import {
   SETTINGS_PAGES,
   type SettingsRoute,
 } from '../composables/SettingsAsyncViews'
+import {
+  isResettableSettingsPage,
+  type ResettableSettingsPage,
+} from '../composables/useSettingsPageReset'
+
+import SettingsPageResetFooter from './SettingsPageResetFooter.vue'
 
 interface Props {
   currentRoute: SettingsRoute
@@ -20,7 +26,26 @@ const activeView = computed(() =>
     ? null
     : SETTINGS_PAGES[props.currentRoute].view,
 )
+const resettablePage = computed<ResettableSettingsPage | null>(() =>
+  activeView.value && isResettableSettingsPage(props.currentRoute) ? props.currentRoute : null,
+)
+const isTransitioning = ref(false)
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
+
+watch(
+  () => props.disableTransition,
+  (disabled) => {
+    if (disabled) isTransitioning.value = false
+  },
+)
+
+function handleBeforeLeave() {
+  if (!props.disableTransition) isTransitioning.value = true
+}
+
+function handleEnter() {
+  isTransitioning.value = false
+}
 
 defineExpose({
   getScrollTop: () => scrollbarRef.value?.wrapRef?.scrollTop ?? 0,
@@ -31,11 +56,21 @@ defineExpose({
 <template>
   <el-main class="settings-main noselect" :aria-label="title">
     <el-scrollbar ref="scrollbar" class="settings-content">
-      <Transition :name="disableTransition ? undefined : 'settings-fade'" mode="out-in">
+      <Transition
+        :name="disableTransition ? undefined : 'settings-fade'"
+        mode="out-in"
+        @before-leave="handleBeforeLeave"
+        @enter="handleEnter"
+      >
         <KeepAlive>
           <component v-if="activeView" :is="activeView" :key="currentRoute" />
         </KeepAlive>
       </Transition>
+      <SettingsPageResetFooter
+        v-if="resettablePage"
+        v-show="!isTransitioning"
+        :page="resettablePage"
+      />
     </el-scrollbar>
   </el-main>
 </template>

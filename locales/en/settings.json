@@ -252,6 +252,11 @@
     "openInIncognitoWindow": "Open in Incognito Window",
     "openInNewTab": "Open in New Tab",
     "openInNewWindow": "Open in New Window",
+    "resetPage": {
+      "confirmTitle": "Reset settings on this page to defaults?",
+      "label": "Reset this page",
+      "success": "Page settings reset to defaults"
+    },
     "sections": {
       "appearance": "Appearance",
       "behavior": "Interaction and behavior",
@@ -398,7 +403,7 @@
           "syncQuestion": "Sync is enabled. How should this reset be handled?",
           "title": "Are you sure you want to purge all data of this extension?",
           "webTitle": "Are you sure you want to clear all local data?",
-          "webMessage": "This will reset all local settings, quick links, notes, custom search engines, and added local wallpapers without affecting other apps on the same origin.",
+          "webMessage": "This will clear the offline cache and reset all local settings, quick links, notes, custom search engines, and added local wallpapers without affecting other apps on the same origin.",
           "webPurging": "Clearing local data..."
         },
         "icon": {
@@ -413,13 +418,15 @@
         }
       },
       "data": "Purge all data",
+      "dataNote": "Clear all extension data and restore default settings",
       "failed": {
         "refresh": "Refresh page",
         "title": "Unable to clear data"
       },
       "icon": "Purge icon cache",
       "wallpaper": "Purge wallpaper cache",
-      "webData": "Clear local data"
+      "webData": "Clear local data",
+      "webDataNote": "Clear all local data and offline cache, and restore default settings"
     },
     "syncRetirement": {
       "acknowledge": "OK",

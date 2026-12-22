@@ -331,7 +331,7 @@ const animationGroups = computed(() => [
   margin-bottom: 10px;
 
   .is-mobile & {
-    margin-bottom: 25px;
+    margin-bottom: 8px;
   }
 }
 

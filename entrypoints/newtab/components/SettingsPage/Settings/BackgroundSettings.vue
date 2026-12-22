@@ -12,14 +12,10 @@ import {
   applyBackgroundParallaxSetting,
   isMotionParallaxSupported,
 } from '@newtab/composables/useBackgroundParallax'
-import {
-  PermissionContext,
-  PermissionResult,
-  usePermission,
-} from '@newtab/composables/usePermission'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
+import OnlineWallpaperCacheSwitch from '../components/OnlineWallpaperCacheSwitch.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
@@ -33,7 +29,6 @@ const predefineMaskColor = ['#f2f3f5', '#000']
 
 const dialogs = useAppDialogs()
 
-const { checkAndRequestPermission } = usePermission()
 const library = useLocalWallpaperStore()
 const onlinePermissionPending = ref(false)
 
@@ -74,30 +69,6 @@ watch(
   refreshBackgroundAvailability,
   { immediate: true },
 )
-
-const beforeCacheChange = async () => {
-  // 已经开了就是想要关，所以允许关
-  if (settings.background.online.cache.enabled) return true
-  // 不是在线壁纸不允许开
-  if (settings.background.bgType !== BgType.Online) return false
-  // 没有在线壁纸url不给开
-  if (!settings.background.online.url) return false
-
-  if (!CAP_PERMISSIONS) {
-    ElMessage.success({
-      message: `${t('settings:background.cache.nextStartup')} · ${t('settings:background.cache.webNextStartupNote')}`,
-      duration: 5000,
-    })
-    return true
-  }
-
-  const { hostname } = new URL(settings.background.online.url)
-  const result = await checkAndRequestPermission(hostname, true, PermissionContext.WallpaperCache)
-  const res = result === PermissionResult.GrantedAll
-  if (res) ElMessage.success(t('settings:background.cache.nextStartup'))
-  else ElMessage.warning(t('settings:background.warning.cacheDisabled'))
-  return res
-}
 </script>
 
 <template>
@@ -220,26 +191,7 @@ const beforeCacheChange = async () => {
     </SettingsSection>
 
     <SettingsSection section="data" grid>
-      <div class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          {{ t('background.cache.label') }}
-          <SyncAvailabilityIcon catalog-key="onlineWallpaperCache" />
-        </div>
-        <el-tooltip
-          :content="t('background.cache.disabledTip')"
-          :disabled="settings.background.bgType === BgType.Online"
-          placement="top"
-          popper-class="settings-tip-popper"
-        >
-          <span class="settings__switch-tooltip-trigger">
-            <el-switch
-              v-model="settings.background.online.cache.enabled"
-              :disabled="settings.background.bgType !== BgType.Online"
-              :before-change="beforeCacheChange"
-            />
-          </span>
-        </el-tooltip>
-      </div>
+      <OnlineWallpaperCacheSwitch />
       <SettingsSwitch
         v-model="settings.background.online.cache.noExpires"
         :disabled="!settings.background.online.cache.enabled"

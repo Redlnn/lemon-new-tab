@@ -252,6 +252,11 @@
     "openInIncognitoWindow": "在無痕視窗中開啟",
     "openInNewTab": "在新分頁中開啟",
     "openInNewWindow": "在新視窗中開啟",
+    "resetPage": {
+      "confirmTitle": "確定要恢復本頁的預設設定嗎？",
+      "label": "恢復本頁預設",
+      "success": "已恢復本頁預設設定"
+    },
     "sections": {
       "appearance": "外觀",
       "behavior": "互動與行為",
@@ -398,7 +403,7 @@
           "syncQuestion": "同步已開啟。要如何處理這次重設？",
           "title": "確定要清除所有資料嗎？",
           "webTitle": "確定要清除所有本機資料嗎？",
-          "webMessage": "此操作將重設所有本機設定、快速連結、便籤、自訂搜尋引擎及已新增的本機桌布，不會影響同源其他應用的資料。",
+          "webMessage": "此操作將清除離線快取，並重設所有本機設定、快速連結、便籤、自訂搜尋引擎及已新增的本機桌布，不會影響同源其他應用的資料。",
           "webPurging": "正在清除本機資料..."
         },
         "icon": {
@@ -413,13 +418,15 @@
         }
       },
       "data": "清除本擴充功能的資料",
+      "dataNote": "清除全部擴充功能資料並恢復預設設定",
       "failed": {
         "refresh": "重新整理頁面",
         "title": "清除失敗"
       },
       "icon": "清除圖示快取",
       "wallpaper": "清除桌布快取",
-      "webData": "清除本機資料"
+      "webData": "清除本機資料",
+      "webDataNote": "清除全部本機資料與離線快取，並恢復預設設定"
     },
     "syncRetirement": {
       "acknowledge": "好的",
