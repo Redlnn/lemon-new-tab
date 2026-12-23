@@ -259,7 +259,7 @@
       "message": "Lemon New Tab をインストールしていただきありがとうございます！右下の設定ボタンから新しいタブを自由にカスタマイズできます。",
       "title": "Lemon New Tab へようこそ",
       "webMessage": "Lemon New Tab Web 版へようこそ！右下の設定ボタンからスタートページを自由にカスタマイズできます。",
-      "webExtensionPromo": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期などのフル機能を使うには、{{extension}}をインストールしてください。",
+      "webExtensionPromo": "ブックマーク、よくアクセスするサイト、WebDAV 同期などを使うには{{extension}}をインストールしてください。",
       "webExtensionLink": "ブラウザ拡張機能"
     }
   },
@@ -281,7 +281,7 @@
       "invalidUrlError": "有効な URL を入力してください",
       "nameRequiredError": "名前を入力してください",
       "uploadFaviconAlert": "画像をアップロードしない場合は、「設定 → その他 → アイコンキャッシュ」を有効にするとアイコンを自動取得できます。",
-      "uploadFaviconAlertWeb": "クリックしてカスタムアイコン画像をアップロード；内蔵または既定アイコンに戻すには「デフォルト」に切り替えてください"
+      "uploadFaviconAlertWeb": "カスタムアイコンをアップロード；内蔵・既定アイコンは「デフォルト」へ切替"
     },
     "addLink": "リンクを追加",
     "bookmark": {
@@ -380,7 +380,7 @@
   "about": {
     "extensionPromo": {
       "title": "ブラウザ拡張機能をインストール",
-      "description": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期などのフル機能が利用できます。",
+      "description": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期に対応します。",
       "website": "公式サイトを見る"
     }
   }

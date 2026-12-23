@@ -259,7 +259,7 @@
       "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
       "title": "Lemon New Tab'e Hoş Geldiniz",
       "webMessage": "Lemon New Tab Web sürümüne hoş geldiniz! Başlangıç sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
-      "webExtensionPromo": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitleme gibi tam özellikler için {{extension}} sürümünü yükleyin.",
+      "webExtensionPromo": "Yer imleri, en çok ziyaret edilenler ve WebDAV eşitleme için {{extension}} sürümünü yükleyin.",
       "webExtensionLink": "tarayıcı uzantısı"
     }
   },
@@ -281,7 +281,7 @@
       "invalidUrlError": "Geçersiz URL. Lütfen yeni bir tane girin",
       "nameRequiredError": "Ad boş olamaz",
       "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün.",
-      "uploadFaviconAlertWeb": "Özel simge görseli yüklemek için tıklayın; yerleşik veya varsayılan simgeye dönmek için \"Varsayılan\" seçeneğine geçin"
+      "uploadFaviconAlertWeb": "Özel simge yükleyin veya yerleşik/varsayılan simge için \"Varsayılan\"a geçin"
     },
     "addLink": "Bağlantı Ekle",
     "bookmark": {
@@ -380,7 +380,7 @@
   "about": {
     "extensionPromo": {
       "title": "Tarayıcı Uzantısını Yükle",
-      "description": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitleme özelliklerinin kilidini açın.",
+      "description": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitlemeyi içerir.",
       "website": "Web Sitesine Git"
     }
   }

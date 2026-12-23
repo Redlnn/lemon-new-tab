@@ -56,8 +56,8 @@
     "webLimitations": {
       "title": "How does the web edition differ from the browser extension?",
       "content": {
-        "intro": "The web edition runs without a backend server. Browser-extension capabilities (bookmarks, top sites, browsing history) as well as quotes, automatic remote icon fetching, and WebDAV sync are disabled in the web edition.",
-        "extensionTip": "All local settings, custom quick links, notes, Bing daily wallpapers, local and online wallpapers, and built-in dynamic scenes work normally, and JSON backups can be exchanged with the browser extension. Install the Chrome, Edge, or Firefox extension from About for the full feature set."
+        "intro": "Due to browser sandbox limits, bookmarks, top sites, browsing history, quotes, automatic remote favicons, and WebDAV sync are unavailable in the web edition.",
+        "extensionTip": "Other local features work normally and can be transferred with the extension via JSON backup. Install the browser extension from About for the full feature set."
       }
     }
   },

@@ -259,7 +259,7 @@
       "message": "感谢安装柠檬起始页！你可以在右下角的设置中自定义你的新标签页。",
       "title": "欢迎使用柠檬起始页",
       "webMessage": "欢迎使用柠檬起始页网页版！你可以在右下角的设置中自定义你的起始页。",
-      "webExtensionPromo": "如需书签、最常访问、一言、自动图标与 WebDAV 同步等完整功能，欢迎安装{{extension}}。",
+      "webExtensionPromo": "如需书签、最常访问与 WebDAV 同步等功能，可安装{{extension}}。",
       "webExtensionLink": "浏览器扩展版"
     }
   },
@@ -281,7 +281,7 @@
       "invalidUrlError": "无效的地址，请重新输入~",
       "nameRequiredError": "名称不能为空~",
       "uploadFaviconAlert": "没有上传图标时建议打开「设置-其他-图标缓存」以自动获取图标",
-      "uploadFaviconAlertWeb": "点击上传自定义图标图片；如需使用内置或默认图标，请切换到「默认」"
+      "uploadFaviconAlertWeb": "点击上传自定义图标；使用内置或默认图标请切换到「默认」"
     },
     "addLink": "添加链接",
     "bookmark": {
@@ -380,7 +380,7 @@
   "about": {
     "extensionPromo": {
       "title": "安装浏览器扩展版",
-      "description": "解锁书签栏、最常访问、一言、自动获取图标与 WebDAV 同步等完整功能。",
+      "description": "支持书签栏、最常访问、一言、自动获取图标与 WebDAV 同步。",
       "website": "前往官网了解"
     }
   }

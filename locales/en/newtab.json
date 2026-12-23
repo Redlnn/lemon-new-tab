@@ -259,7 +259,7 @@
       "message": "Thanks for installing Lemon New Tab! Customize your new tab page in the settings (bottom-right corner).",
       "title": "Welcome to Lemon New Tab",
       "webMessage": "Welcome to Lemon New Tab (Web)! Customize your start page in the settings (bottom-right corner).",
-      "webExtensionPromo": "Install the {{extension}} for full features including bookmarks, most visited sites, quotes, auto icons, and WebDAV sync.",
+      "webExtensionPromo": "Install the {{extension}} for bookmarks, top sites, WebDAV sync, and more.",
       "webExtensionLink": "browser extension"
     }
   },
@@ -281,7 +281,7 @@
       "invalidUrlError": "Invalid URL. Please enter a valid one.",
       "nameRequiredError": "Name cannot be empty",
       "uploadFaviconAlert": "If you don't upload an icon, consider enabling Settings → Other → Icon Cache to automatically fetch icons.",
-      "uploadFaviconAlertWeb": "Click to upload a custom icon image; switch to \"Default\" to use a built-in or default icon"
+      "uploadFaviconAlertWeb": "Upload a custom icon, or switch to \"Default\" for a built-in or default icon"
     },
     "addLink": "Add Link",
     "bookmark": {
@@ -380,7 +380,7 @@
   "about": {
     "extensionPromo": {
       "title": "Get the Browser Extension",
-      "description": "Unlock bookmarks, most visited sites, YiYan quotes, automatic icons, and WebDAV sync.",
+      "description": "Includes bookmarks, most visited sites, quotes, automatic icons, and WebDAV sync.",
       "website": "Visit Website"
     }
   }

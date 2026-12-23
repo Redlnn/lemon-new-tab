@@ -196,7 +196,7 @@
     "rightClickToOpenTip": "在背景空白處右鍵即可開啟書籤欄",
     "showBtn": "顯示右下角快捷入口",
     "swipeOrRightClickToOpen": "滑動或右鍵背景開啟",
-    "swipeOrRightClickToOpenTip": "在背景空白處右鍵，或觸控螢幕順著開啟方向滑動（從右到左時向左滑，從左到右時向右滑）即可開啟書籤欄",
+    "swipeOrRightClickToOpenTip": "在背景空白處右鍵，或觸控螢幕順著書籤欄方向滑動即可開啟",
     "syncNote": "瀏覽器書籤由瀏覽器管理，不透過 WebDAV 同步。",
     "title": "書籤欄"
   },
@@ -305,8 +305,8 @@
     "maxCount": "最大數量",
     "noExpandedGroup": "無",
     "replaceQuickLinks": "使用 Dock 取代快速連結",
-    "replaceQuickLinksLayoutTip": "也可以在版面設定中適度增加距頂部距離，讓頁面配置更寬鬆。",
-    "replaceQuickLinksTip": "不妨試試在搜尋設定中開啟「{{option}}」，讓版面更舒展。",
+    "replaceQuickLinksLayoutTip": "也可在版面設定中適度增加距頂部距離。",
+    "replaceQuickLinksTip": "可在搜尋設定中開啟「{{option}}」搭配使用。",
     "showOtherGroups": "以資料夾形式顯示其他群組",
     "showOtherGroupsDisabledTip": "未選擇展開顯示的群組時，其他群組將始終以資料夾形式顯示",
     "title": "Dock"
@@ -403,7 +403,7 @@
           "syncQuestion": "同步已開啟。要如何處理這次重設？",
           "title": "確定要清除所有資料嗎？",
           "webTitle": "確定要清除所有本機資料嗎？",
-          "webMessage": "此操作將清除離線快取，並重設所有本機設定、快速連結、便籤、自訂搜尋引擎及已新增的本機桌布，不會影響同源其他應用的資料。",
+          "webMessage": "將清除離線快取並重設所有本機設定、快速連結、便籤、搜尋引擎及本機桌布，不影響同源其他應用。",
           "webPurging": "正在清除本機資料..."
         },
         "icon": {
@@ -526,14 +526,14 @@
     "navigationMode": "瀏覽模式",
     "pagingLoop": "翻頁循環",
     "pagingMode": "翻頁模式",
-    "pagingModeTip": "建議寬螢幕裝置選擇翻頁模式，以獲得更好的瀏覽體驗。",
+    "pagingModeTip": "寬螢幕裝置推薦使用翻頁模式。",
     "pinnedIcon": "顯示釘選圖示",
     "restoreAction": "還原",
     "restoreAll": "全部還原",
     "restoreDefault": "已隱藏的最常造訪網站",
     "restoreDefaultTitle": "確定要還原所有已隱藏的最常造訪網站嗎？",
     "scrollMode": "捲動模式",
-    "scrollModeTip": "建議直向螢幕裝置選擇捲動模式，以獲得更好的瀏覽體驗。",
+    "scrollModeTip": "直向螢幕裝置推薦使用捲動模式。",
     "shadow": "顯示圖示陰影",
     "showCustomLinks": "顯示自訂連結",
     "showCustomLinksDisabledTip": "如需關閉，請先關閉群組與資料夾模式",
@@ -976,7 +976,7 @@
       "test": {
         "action": "測試連線",
         "notTested": "等待測試",
-        "permissionNote": "點擊測試後，瀏覽器會申請存取此 WebDAV 伺服器及偵測請求的選用權限；前者用於連線伺服器，後者用於判斷本次連線是否安全。",
+        "permissionNote": "點擊測試後，瀏覽器會申請存取該伺服器及偵測重新導向的選用權限。",
         "retry": "重新測試",
         "scanned": "已成功連線至伺服器。",
         "success": "連線成功",
@@ -1007,7 +1007,7 @@
       "wallpaperSkipped": "核心資料已同步，桌布未同步"
     },
     "storage": {
-      "cleanMessage": "雲端沒有可清理的孤立檔案，儲存狀態良好。",
+      "cleanMessage": "雲端沒有可清理的孤立檔案。",
       "cleanupAll": "清理全部（{{size}}）",
       "cleanupAllConfirm": "將永久刪除 {{count}} 個孤立檔案，釋放約 {{size}} 空間。目前版本與歷史版本不受影響。清理前請確認其他裝置未在上傳同步。",
       "cleanupConfirmTitle": "清理孤立資源？",
