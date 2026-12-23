@@ -334,6 +334,7 @@ function isOnlineWallpaperCacheValid(cached: CachedOnlineWallpaper | null, now: 
 
 type BackgroundSource = {
   url: string
+  fallbackUrl?: string
   sourceKey: string
   ownedObjectUrl: boolean
   local?: NonNullable<typeof localLibrary.displayed>
@@ -361,8 +362,10 @@ function withCacheBust(rawUrl: string): string {
 }
 
 function createRawOnlineWallpaperSource(rawUrl: string, bustCache: boolean): BackgroundSource {
+  const bustedUrl = bustCache ? withCacheBust(rawUrl) : rawUrl
   return {
-    url: bustCache ? withCacheBust(rawUrl) : rawUrl,
+    url: bustedUrl,
+    fallbackUrl: bustedUrl !== rawUrl ? rawUrl : undefined,
     sourceKey: getOnlineMonetSourceKey(rawUrl, 'raw'),
     ownedObjectUrl: false,
   }
@@ -539,6 +542,7 @@ watch(
 let backgroundRequestVersion = 0
 let onlineFetchController: AbortController | null = null
 let endRemoteImageProgress: (() => void) | null = null
+let activeImageFallbackUrl = ''
 
 function clearRemoteImageProgress() {
   endRemoteImageProgress?.()
@@ -623,6 +627,7 @@ async function updateBackgroundURL(type: BgType, bustCache = false): Promise<voi
     const nextIsVideo = source.local?.item.mediaType === 'video'
     renderedVideo.value = nextIsVideo
     localLibrary.displayed = source.local ?? null
+    activeImageFallbackUrl = source.fallbackUrl ?? ''
     trackRemoteImageLoad(type, source.url, nextIsVideo)
     bgURL.value = source.url
     hasDisplayedBackground = true
@@ -696,12 +701,24 @@ const { invalidate: invalidateMonet, onImageLoaded: onImgLoaded } = useBackgroun
 })
 
 function handleBgImageLoad() {
+  activeImageFallbackUrl = ''
   clearRemoteImageProgress()
   onImgLoaded()
 }
 
 function handleBgImageError() {
   clearRemoteImageProgress()
+  // 带签名或严格校验查询参数的图床在追加 _t 刷新后可能拒绝请求，自动回退原地址避免有效壁纸失效。
+  if (
+    renderedType.value === BgType.Online &&
+    activeImageFallbackUrl &&
+    bgURL.value !== activeImageFallbackUrl
+  ) {
+    const fallbackUrl = activeImageFallbackUrl
+    activeImageFallbackUrl = ''
+    trackRemoteImageLoad(renderedType.value, fallbackUrl, false)
+    bgURL.value = fallbackUrl
+  }
 }
 
 function handleDynamicError(type: DynamicBgType) {
