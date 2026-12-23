@@ -91,12 +91,23 @@ body {
   background-color: var(--le-message-background);
   backdrop-filter: var(--le-message-backdrop-filter);
 
+  &[style*='top:'] {
+    margin-top: env(safe-area-inset-top, 0);
+  }
+
   @media (width <= 600px) {
     max-width: calc(100vw - 24px);
+  }
+}
 
-    &[style*='top:'] {
-      margin-top: calc(52px + env(safe-area-inset-top, 0px));
-    }
+@media (width <= 600px) {
+  :root:has(
+      .action-btn-container--top-right:not(.action-btn-container--hidden),
+      .action-btn-container--top-left:not(.action-btn-container--hidden),
+      .launchpad-overlay--open
+    )
+    .el-message[style*='top:'] {
+    margin-top: calc(52px + env(safe-area-inset-top, 0px));
   }
 }
 
@@ -117,6 +128,7 @@ html.dialog-acrylic .el-message {
   --le-notification-background: var(--el-bg-color-overlay);
   --le-notification-backdrop-filter: none;
 
+  max-width: calc(100vw - 32px);
   background-color: var(--le-notification-background);
   backdrop-filter: var(--le-notification-backdrop-filter);
   transition:
@@ -127,6 +139,26 @@ html.dialog-acrylic .el-message {
     right var(--el-transition-duration),
     top 0.4s,
     bottom var(--el-transition-duration);
+
+  &[style*='top:'] {
+    margin-top: env(safe-area-inset-top, 0);
+  }
+
+  &.right {
+    right: calc(16px + env(safe-area-inset-right, 0px));
+  }
+
+  &.left {
+    left: calc(16px + env(safe-area-inset-left, 0px));
+  }
+}
+
+:root:has(
+    .action-btn-container--top-right:not(.action-btn-container--hidden),
+    .launchpad-overlay--open
+  )
+  .el-notification.right[style*='top:'] {
+  margin-top: calc(56px + env(safe-area-inset-top, 0px));
 }
 
 html.dialog-transparent .el-notification {

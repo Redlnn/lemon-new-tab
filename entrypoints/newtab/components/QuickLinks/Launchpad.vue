@@ -111,7 +111,7 @@ const quickLinksBlurEnabled = computed(
 )
 const launchpadOverlayClass = computed(
   () =>
-    `launchpad-overlay noselect${quickLinksBlurEnabled.value ? ' launchpad-overlay--blur' : ''}`,
+    `launchpad-overlay noselect${model.value ? ' launchpad-overlay--open' : ''}${quickLinksBlurEnabled.value ? ' launchpad-overlay--blur' : ''}`,
 )
 const hideBackgroundContent = computed(() => model.value && !quickLinksBlurEnabled.value)
 
