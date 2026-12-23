@@ -71,43 +71,51 @@ const readonly = defineModel<boolean>('readonly', { default: false })
   overflow: hidden auto;
 }
 
+.note-editor-canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+}
+
 .note-editor-corner {
   position: absolute;
   display: block;
   width: 8px;
   height: 8px;
-  position-anchor: --editor;
+  pointer-events: none;
   background-color: #fefcf7;
   border: solid 2px #e9e5d9;
 
   &[data-index='1'] {
-    bottom: calc(anchor(bottom) + 79px);
-    left: calc(anchor(left) + 19px);
+    bottom: 79px;
+    left: 19px;
   }
 
   &[data-index='2'] {
-    top: calc(anchor(top) + 19px);
-    left: calc(anchor(left) + 19px);
+    top: 19px;
+    left: 19px;
   }
 
   &[data-index='3'] {
-    right: calc(anchor(right) + 19px);
-    bottom: calc(anchor(bottom) + 79px);
+    right: 19px;
+    bottom: 79px;
   }
 
   &[data-index='4'] {
-    top: calc(anchor(top) + 19px);
-    right: calc(anchor(right) + 19px);
+    top: 19px;
+    right: 19px;
   }
 }
 
 .note-content-container .milkdown .editor {
   position: relative;
+  flex: 1 0 auto;
   width: 100%;
   min-width: 0;
-  min-height: 100%;
   padding: 70px 60px 150px;
-  anchor-name: --editor;
   overflow-x: hidden;
   color: #625649;
 }
@@ -167,11 +175,10 @@ const readonly = defineModel<boolean>('readonly', { default: false })
 
 .note-editor-footer {
   position: absolute;
-  bottom: calc(anchor(bottom) + 55px);
-  left: calc(anchor(left) + 35px);
+  bottom: 55px;
+  left: 35px;
   display: flex;
   align-items: center;
-  position-anchor: --editor;
   font-size: 14px;
   color: #d1cec5;
   user-select: none;
@@ -212,30 +219,30 @@ const readonly = defineModel<boolean>('readonly', { default: false })
 
   .note-editor-corner {
     &[data-index='1'] {
-      bottom: calc(anchor(bottom) + 58px);
-      left: calc(anchor(left) + 4px);
+      bottom: 58px;
+      left: 4px;
     }
 
     &[data-index='2'] {
-      top: calc(anchor(top) + 8px);
-      left: calc(anchor(left) + 4px);
+      top: 8px;
+      left: 4px;
     }
 
     &[data-index='3'] {
-      right: calc(anchor(right) + 4px);
-      bottom: calc(anchor(bottom) + 58px);
+      right: 4px;
+      bottom: 58px;
     }
 
     &[data-index='4'] {
-      top: calc(anchor(top) + 8px);
-      right: calc(anchor(right) + 4px);
+      top: 8px;
+      right: 4px;
     }
   }
 
   .note-editor-footer {
-    right: calc(anchor(right) + 18px);
-    bottom: calc(anchor(bottom) + 34px);
-    left: calc(anchor(left) + 18px);
+    right: 18px;
+    bottom: 34px;
+    left: 18px;
     font-size: 12px;
 
     img {

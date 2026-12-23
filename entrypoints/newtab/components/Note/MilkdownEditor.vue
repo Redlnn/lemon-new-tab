@@ -46,9 +46,12 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     const frame = document.createElement('div')
     frame.className = 'note-editor-frame'
 
+    const canvas = document.createElement('div')
+    canvas.className = 'note-editor-canvas'
+
     editorDom.before(frame)
 
-    frame.appendChild(editorDom)
+    canvas.appendChild(editorDom)
 
     const footer = document.createElement('div')
     footer.className = 'note-editor-footer'
@@ -69,13 +72,14 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
       const span = document.createElement('span')
       span.className = `note-editor-corner`
       span.dataset.index = String(i)
-      frame.appendChild(span)
+      canvas.appendChild(span)
     }
 
     footerTitle.appendChild(footerSubtitle)
     footer.appendChild(footerTitle)
 
-    frame.appendChild(footer)
+    canvas.appendChild(footer)
+    frame.appendChild(canvas)
   }
 }
 
