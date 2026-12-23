@@ -251,6 +251,10 @@
       "message": "Unable to cache online wallpaper: {{error}}",
       "title": "Failed to cache online wallpaper"
     },
+    "webUpdate": {
+      "refresh": "Refresh now",
+      "toast": "A new version is ready"
+    },
     "welcome": {
       "message": "Thanks for installing Lemon New Tab! Customize your new tab page in the settings (bottom-right corner).",
       "title": "Welcome to Lemon New Tab",

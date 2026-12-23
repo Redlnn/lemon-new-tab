@@ -1,6 +1,9 @@
 import { useTranslation } from 'i18next-vue'
 
-import { requestExtensionUpdateNotice } from '@platform/features'
+import {
+  requestExtensionUpdateNotice,
+  subscribeExtensionUpdateAvailable,
+} from '@platform/features'
 import { getSessionValue, setSessionValue } from '@platform/storage'
 import { getSyncNotificationCategory, subscribeSyncNotificationChanges } from '@platform/sync'
 
@@ -10,6 +13,7 @@ import {
   CAP_EXTENSION_UPDATE,
   CAP_FAVICON_CACHE_HINT,
   CAP_WEBDAV_SYNC,
+  IS_WEB,
 } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
@@ -20,6 +24,7 @@ import {
 } from '@newtab/shared/featureUnavailable'
 import { shownFaviconCacheHintStorage } from '@newtab/shared/storages/notificationStorage'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
+import { subscribeWebUpdateReady } from '@newtab/shared/webChunkRecovery'
 
 import { shouldShowChangelog } from '../shared/utils'
 
@@ -32,6 +37,8 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
   const { t } = useTranslation()
   let mounted = false
   let stopSyncNotificationWatch: (() => void) | null = null
+  let stopExtensionUpdateWatch: (() => void) | null = null
+  let stopWebUpdateWatch: (() => void) | null = null
   const canShowGreeting = () => mounted && document.visibilityState === 'visible'
   const showGreeting = async () => {
     if (!canShowGreeting()) return
@@ -66,7 +73,19 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
       })
     }
     if (CAP_EXTENSION_UPDATE) {
+      stopExtensionUpdateWatch = subscribeExtensionUpdateAvailable(() => {
+        if (mounted && document.visibilityState === 'visible') {
+          void showExtensionUpdateNotification(t)
+        }
+      })
       await showExtensionUpdateNotification(t)
+    }
+    if (IS_WEB && import.meta.env.PROD) {
+      stopWebUpdateWatch = subscribeWebUpdateReady(() => {
+        if (mounted) {
+          void showWebUpdateReadyToast(t)
+        }
+      })
     }
     if (CAP_WEBDAV_SYNC) {
       await showWebDavSyncNotification(t)
@@ -118,6 +137,10 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     document.removeEventListener('visibilitychange', showGreeting)
     stopSyncNotificationWatch?.()
     stopSyncNotificationWatch = null
+    stopExtensionUpdateWatch?.()
+    stopExtensionUpdateWatch = null
+    stopWebUpdateWatch?.()
+    stopWebUpdateWatch = null
   })
 }
 
@@ -135,6 +158,27 @@ function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
       renderExtensionPromoInline(promoTemplate, linkText, 'web-welcome-promo__link'),
     ),
   ])
+}
+
+async function showWebUpdateReadyToast(t: (key: string) => string): Promise<void> {
+  await ensureWebOnlyStyles()
+  ElMessage.info({
+    duration: 10_000,
+    showClose: true,
+    grouping: true,
+    message: h('span', { class: 'web-update-toast' }, [
+      t('newtab:notification.webUpdate.toast'),
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'web-update-toast__action',
+          onClick: () => window.location.reload(),
+        },
+        t('newtab:notification.webUpdate.refresh'),
+      ),
+    ]),
+  })
 }
 
 async function showExtensionUpdateNotification(t: (key: string) => string): Promise<void> {

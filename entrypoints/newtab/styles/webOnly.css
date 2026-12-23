@@ -8,6 +8,28 @@
   }
 }
 
+.web-update-toast {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.web-update-toast__action {
+  padding: 0;
+  font: inherit;
+  font-weight: 500;
+  color: var(--el-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
 .web-welcome-promo {
   display: grid;
   gap: 6px;

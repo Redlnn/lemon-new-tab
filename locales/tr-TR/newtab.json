@@ -251,6 +251,10 @@
       "message": "Çevrimiçi duvar kağıdı önbelleğe alınamadı: {{error}}",
       "title": "Çevrimiçi duvar kağıdı önbelleğe alınamadı"
     },
+    "webUpdate": {
+      "refresh": "Şimdi yenile",
+      "toast": "Yeni sürüm hazır"
+    },
     "welcome": {
       "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
       "title": "Lemon New Tab'e Hoş Geldiniz",

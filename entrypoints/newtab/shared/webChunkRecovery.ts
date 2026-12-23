@@ -125,3 +125,62 @@ export function installWebChunkErrorRecovery(): void {
   })
 }
 
+function getCurrentPageBuildId(): string | null {
+  if (typeof document === 'undefined') return null
+  return document.querySelector('meta[name="lemon-build-id"]')?.getAttribute('content') || null
+}
+
+/**
+ * 监听网页版 Service Worker 后台完成新版本预缓存与激活，通知旧页提示用户刷新。
+ */
+export function subscribeWebUpdateReady(onReady: (buildId: string) => void): () => void {
+  if (
+    !IS_WEB ||
+    !import.meta.env.PROD ||
+    typeof navigator === 'undefined' ||
+    !('serviceWorker' in navigator)
+  ) {
+    return () => {}
+  }
+
+  const currentBuildId = getCurrentPageBuildId()
+  if (!currentBuildId) return () => {}
+
+  let disposed = false
+  const notifiedBuildIds = new Set<string>()
+  const handleMessage = (event: MessageEvent) => {
+    if (disposed) return
+    const data = event.data as { type?: unknown; buildId?: unknown } | null
+    if (
+      !data ||
+      (data.type !== 'lemon-sw-updated' && data.type !== 'lemon-sw-build-id') ||
+      typeof data.buildId !== 'string'
+    ) {
+      return
+    }
+    if (!data.buildId || data.buildId === currentBuildId || notifiedBuildIds.has(data.buildId)) {
+      return
+    }
+    notifiedBuildIds.add(data.buildId)
+    onReady(data.buildId)
+  }
+
+  navigator.serviceWorker.addEventListener('message', handleMessage)
+
+  // 主动询问当前已激活的 SW 构建版本，覆盖“新 SW 在本页打开前已完成激活”的场景。
+  const scopeUrl = resolveSwScopeUrl()
+  const registrationTask = scopeUrl
+    ? navigator.serviceWorker.getRegistration(scopeUrl)
+    : navigator.serviceWorker.getRegistration()
+  void registrationTask
+    .then((registration) => {
+      if (disposed) return
+      registration?.active?.postMessage({ type: 'lemon-sw-query-build-id' })
+    })
+    .catch(() => {})
+
+  return () => {
+    disposed = true
+    navigator.serviceWorker.removeEventListener('message', handleMessage)
+  }
+}

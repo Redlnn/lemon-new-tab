@@ -153,8 +153,20 @@ sw.addEventListener('activate', (event) => {
       await Promise.all(
         legacyCaches.filter((k) => k !== keepNewestLegacy).map((k) => caches.delete(k)),
       )
+      // 仅在存在旧缓存（即版本升级而非首次安装）时通知已打开的窗口：新版已就绪。
+      if (legacyCaches.length > 0) {
+        for (const client of windowClients) {
+          client.postMessage({ type: 'lemon-sw-updated', buildId: BUILD_ID })
+        }
+      }
     })(),
   )
+})
+
+sw.addEventListener('message', (event) => {
+  if (event.data?.type === 'lemon-sw-query-build-id' && event.source) {
+    event.source.postMessage({ type: 'lemon-sw-build-id', buildId: BUILD_ID })
+  }
 })
 
 sw.addEventListener('fetch', (event) => {

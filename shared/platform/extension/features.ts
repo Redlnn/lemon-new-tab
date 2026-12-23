@@ -4,7 +4,10 @@ import polyfillBrowser from 'webextension-polyfill'
 import { browser } from 'wxt/browser'
 
 import { warmBookmarkCache as warmExtensionBookmarkCache } from '@/shared/bookmarks/cacheBridge'
-import { requestExtensionUpdateNotice as requestRawExtensionUpdateNotice } from '@/shared/extensionUpdate'
+import {
+  requestExtensionUpdateNotice as requestRawExtensionUpdateNotice,
+  subscribeExtensionUpdateAvailable as subscribeRawExtensionUpdateAvailable,
+} from '@/shared/extensionUpdate'
 
 import type {
   BookmarkCreateResult,
@@ -96,6 +99,10 @@ export async function fetchChromiumNativeFavicon(pageUrl: string): Promise<Blob 
 
 export function requestExtensionUpdateNotice(): Promise<ExtensionUpdateNoticeType> {
   return requestRawExtensionUpdateNotice()
+}
+
+export function subscribeExtensionUpdateAvailable(onAvailable: () => void): () => void {
+  return subscribeRawExtensionUpdateAvailable(onAvailable)
 }
 
 export function getRetiredCloudSnapshot(): Promise<Record<string, unknown>> {

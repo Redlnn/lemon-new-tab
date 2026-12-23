@@ -44,3 +44,12 @@ export function requestExtensionUpdateNotice(): Promise<ExtensionUpdateNoticeTyp
     type: 'extension-update:consume-notice',
   } satisfies ExtensionUpdateMessage)
 }
+
+/** 监听浏览器后台下载好扩展新版本（runtime.onUpdateAvailable），让已打开的标签页实时收到提示。 */
+export function subscribeExtensionUpdateAvailable(onAvailable: () => void): () => void {
+  return extensionUpdateNoticeStorage.watch((next, prev) => {
+    if (next && next.version !== prev?.version) {
+      onAvailable()
+    }
+  })
+}

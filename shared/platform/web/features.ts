@@ -47,6 +47,9 @@ export async function requestExtensionUpdateNotice(): Promise<ExtensionUpdateNot
   return null
 }
 
+export const subscribeExtensionUpdateAvailable: (onAvailable: () => void) => () => void =
+  () => () => {}
+
 export async function getRetiredCloudSnapshot(): Promise<Record<string, unknown>> {
   return {}
 }
