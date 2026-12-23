@@ -1,3 +1,11 @@
+import {
+  installWebChunkErrorRecovery,
+  isStaleChunkError,
+  recoverFromStaleChunk,
+} from './shared/webChunkRecovery'
+
+installWebChunkErrorRecovery()
+
 function abortBootProgress() {
   if (typeof window === 'undefined') return
   const boot = (window as Window & { __LEMON_BOOT_PROGRESS__?: { abort?: () => void } })
@@ -56,6 +64,9 @@ void (async () => {
   try {
     await bootstrapNewtab()
   } catch (error) {
+    if (isStaleChunkError(error) && (await recoverFromStaleChunk())) {
+      return
+    }
     console.error('[newtab] startup failed', error)
     renderStartupError(error)
   }

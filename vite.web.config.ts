@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
@@ -25,16 +25,45 @@ interface WebStartupPreloadAssets {
   offlineLocaleJs: string[]
 }
 
-function renderWebServiceWorker(buildId: string, precacheRels: string[]): string {
+function renderWebServiceWorker(
+  buildId: string,
+  precacheRels: string[],
+  allowedAssetRels: string[],
+): string {
   const template = readFileSync(WEB_SW_TEMPLATE, 'utf8')
   const buildToken = "'__LEMON_SW_BUILD_ID__'"
   const precacheToken = "['__LEMON_SW_PRECACHE_RELS__']"
-  if (!template.includes(buildToken) || !template.includes(precacheToken)) {
+  const allowedAssetsToken = "['__LEMON_SW_ALLOWED_ASSET_RELS__']"
+  if (
+    !template.includes(buildToken) ||
+    !template.includes(precacheToken) ||
+    !template.includes(allowedAssetsToken)
+  ) {
     throw new Error('web/sw.js is missing build placeholder tokens')
   }
   return template
     .replace(buildToken, JSON.stringify(buildId))
     .replace(precacheToken, JSON.stringify(precacheRels))
+    .replace(allowedAssetsToken, JSON.stringify(allowedAssetRels))
+}
+
+function collectAllowedAssetRels(outDir: string): string[] {
+  const result: string[] = []
+  const excludedTopLevel = new Set(['index.html', 'sw.js', '_locales', 'web'])
+  const walk = (dir: string, relPrefix: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (!relPrefix && excludedTopLevel.has(entry.name)) continue
+      const fullPath = path.join(dir, entry.name)
+      const relPath = relPrefix ? `${relPrefix}/${entry.name}` : entry.name
+      if (entry.isDirectory()) {
+        walk(fullPath, relPath)
+      } else if (entry.isFile()) {
+        result.push(`./${relPath}`)
+      }
+    }
+  }
+  walk(outDir, '')
+  return result.sort()
 }
 
 function webEntryAndPublicPlugin(): Plugin {
@@ -132,13 +161,13 @@ function webEntryAndPublicPlugin(): Plugin {
         walkStatic(startupDynamicDep)
       }
 
-      // 收集启动期按语言动态加载的 dayjs 与 newtab 翻译分包供 SW 预缓存（不注入 HTML modulepreload），确保任意语言离线可启动。
+      // 收集启动期按语言动态加载的 dayjs 与翻译分包（newtab/settings/faq）供 SW 预缓存，确保任意语言离线可完整启动。
       const offlineLocaleJs = new Set<string>()
       for (const chunk of chunks.values()) {
         const id = chunk.facadeModuleId?.replace(/\\/g, '/') ?? ''
         if (
           /\/dayjs\/esm\/locale\/[^/]+\.js$/.test(id) ||
-          /\/locales\/[^/]+\/newtab\.json$/.test(id)
+          /\/locales\/[^/]+\/(?:newtab|settings|faq)\.json$/.test(id)
         ) {
           offlineLocaleJs.add(chunk.fileName)
           for (const dep of chunk.imports) {
@@ -180,8 +209,8 @@ function webEntryAndPublicPlugin(): Plugin {
         if (preloadTags.length > 0 && html.includes('</head>')) {
           html = html.replace(/\s*<\/head>/, `\n${preloadTags.join('\n')}\n  </head>`)
         }
-        writeFileSync(path.join(outDir, 'index.html'), html, 'utf8')
         rmSync(nestedDir, { recursive: true, force: true })
+        rmSync(path.join(outDir, '_locales'), { recursive: true, force: true })
 
         const rootStaticPrecache = [
           './theme-init.js',
@@ -197,10 +226,13 @@ function webEntryAndPublicPlugin(): Plugin {
           ...startupAssets.preloadCss.map((file) => `./${file}`),
           ...startupAssets.offlineLocaleJs.map((file) => `./${file}`),
         ]
+        const allowedAssetRels = collectAllowedAssetRels(outDir)
         const buildHash = createHash('sha256')
           .update(html)
           .update('\n')
           .update(precacheRels.join('\n'))
+          .update('\n')
+          .update(allowedAssetRels.join('\n'))
         // 非内容哈希命名的根静态文件（如 theme-init.js）纳入 buildId 计算，避免仅修改此类文件时 SW 不更新。
         for (const rel of rootStaticPrecache) {
           buildHash
@@ -210,13 +242,19 @@ function webEntryAndPublicPlugin(): Plugin {
             .update(readFileSync(path.join(outDir, rel.slice(2))))
         }
         const buildId = buildHash.digest('hex').slice(0, 12)
+        const buildMetaTag = `    <meta name="lemon-build-id" content="${buildId}" />`
+        if (html.includes('</head>')) {
+          html = html.replace(/\s*<\/head>/, `\n${buildMetaTag}\n  </head>`)
+        }
+        writeFileSync(path.join(outDir, 'index.html'), html, 'utf8')
         writeFileSync(
           path.join(outDir, 'sw.js'),
-          renderWebServiceWorker(buildId, precacheRels),
+          renderWebServiceWorker(buildId, precacheRels, allowedAssetRels),
           'utf8',
         )
+      } else {
+        rmSync(path.join(outDir, '_locales'), { recursive: true, force: true })
       }
-      rmSync(path.join(outDir, '_locales'), { recursive: true, force: true })
     },
   }
 }

@@ -1,10 +1,13 @@
 const BUILD_ID = '__LEMON_SW_BUILD_ID__'
 const SHELL_URL_REL = './'
 const PRECACHE_RELS = ['__LEMON_SW_PRECACHE_RELS__']
-const MAX_RUNTIME_ENTRIES = 160
-const NAVIGATION_TIMEOUT_MS = 3000
+const ALLOWED_ASSET_RELS = ['__LEMON_SW_ALLOWED_ASSET_RELS__']
+const MAX_RUNTIME_ENTRIES = 220
 
 const sw = /** @type {ServiceWorkerGlobalScope} */ (/** @type {unknown} */ (self))
+
+/** @type {Set<string> | null} */
+let cachedAllowedAssetUrls = null
 
 function getScopeUrl() {
   return new URL(sw.registration.scope)
@@ -23,6 +26,13 @@ function resolveScopedUrl(rel) {
   return new URL(rel, sw.registration.scope).href
 }
 
+function getAllowedAssetUrls() {
+  if (!cachedAllowedAssetUrls) {
+    cachedAllowedAssetUrls = new Set(ALLOWED_ASSET_RELS.map(resolveScopedUrl))
+  }
+  return cachedAllowedAssetUrls
+}
+
 /** @param {URL} url */
 function isSameScope(url) {
   const scope = getScopeUrl()
@@ -36,19 +46,10 @@ function isAppNavigation(url) {
   return url.pathname === scope.pathname || url.pathname === `${scope.pathname}index.html`
 }
 
-/** @param {URL} url */
-function isHashedAsset(url) {
-  const scope = getScopeUrl()
-  return url.origin === scope.origin && url.pathname.startsWith(`${scope.pathname}assets/`)
-}
-
-/** @param {URL} url */
-function isRootStaticFile(url) {
-  const scope = getScopeUrl()
-  if (url.origin !== scope.origin) return false
-  const rel = url.pathname.slice(scope.pathname.length)
-  if (!rel || rel.includes('/') || rel === 'sw.js') return false
-  return /\.(?:js|png|svg|ico|webp|avif|webmanifest)$/i.test(rel)
+/** @param {Response} res */
+function isNoStoreResponse(res) {
+  const cacheControl = (res.headers.get('cache-control') || '').toLowerCase()
+  return /\bno-store\b/.test(cacheControl)
 }
 
 /** @param {Response} res */
@@ -65,9 +66,19 @@ function isCacheableHtmlResponse(res) {
 
 /** @param {Response} res */
 function isCacheableStaticAssetResponse(res) {
-  if (!isBaseCacheable(res)) return false
+  if (!isBaseCacheable(res) || isNoStoreResponse(res)) return false
   const contentType = (res.headers.get('content-type') || '').toLowerCase()
   return !contentType.includes('text/html') && !contentType.includes('application/xhtml+xml')
+}
+
+/** @param {Response} res */
+async function matchesCurrentBuildHtml(res) {
+  try {
+    const html = await res.clone().text()
+    return html.includes(`<meta name="lemon-build-id" content="${BUILD_ID}"`)
+  } catch {
+    return false
+  }
 }
 
 /** @param {Response} res */
@@ -104,6 +115,9 @@ sw.addEventListener('install', (event) => {
       if (!isCacheableHtmlResponse(shellRes)) {
         throw new Error(`Failed to precache app shell: ${shellRes.status}`)
       }
+      if (!(await matchesCurrentBuildHtml(shellRes))) {
+        throw new Error(`App shell build mismatch for ${BUILD_ID}`)
+      }
       await cache.put(shellUrl, await normalizeNavigationResponse(shellRes))
 
       await Promise.all(
@@ -133,7 +147,7 @@ sw.addEventListener('activate', (event) => {
         type: 'window',
         includeUncontrolled: true,
       })
-      // 存在已打开标签页时保留最近 1 个旧缓存，避免旧页按需懒加载旧哈希分包时 404。
+      // 存在已打开标签页时保留最近 1 个旧缓存，避免旧页按需加载已缓存旧分包时失效。
       const keepNewestLegacy =
         windowClients.length > 0 ? legacyCaches[legacyCaches.length - 1] : null
       await Promise.all(
@@ -153,47 +167,33 @@ sw.addEventListener('fetch', (event) => {
 
   const currentCacheName = getCurrentCacheName()
 
+  // 版本原子 Cache-First：离线与弱网 0ms 秒开；发版更新由后台 SW install 原子切换，绝不跨版本覆写旧入口。
   if (request.mode === 'navigate' && isAppNavigation(url)) {
     event.respondWith(
       (async () => {
         const cache = await caches.open(currentCacheName)
         const shellUrl = resolveScopedUrl(SHELL_URL_REL)
-        const cached = (await cache.match(shellUrl)) ?? (await caches.match(shellUrl))
+        const cached = await cache.match(shellUrl)
+        if (cached) return cached
 
-        const networkTask = (async () => {
-          const res = await fetch(shellUrl, { cache: 'no-cache' })
-          if (!isCacheableHtmlResponse(res)) return null
-          const clean = await normalizeNavigationResponse(res)
-          await cache.put(shellUrl, clean.clone()).catch(() => {})
-          return clean
-        })().catch(() => null)
-
-        if (!cached) {
-          const fresh = await networkTask
-          return fresh ?? fetch(request)
+        const res = await fetch(shellUrl, { cache: 'no-cache' })
+        if (!isCacheableHtmlResponse(res)) return res
+        const clean = await normalizeNavigationResponse(res)
+        if (await matchesCurrentBuildHtml(clean)) {
+          event.waitUntil(cache.put(shellUrl, clean.clone()).catch(() => {}))
         }
-
-        let timeoutId
-        const fresh = await Promise.race([
-          networkTask,
-          new Promise((resolve) => {
-            timeoutId = setTimeout(() => resolve(null), NAVIGATION_TIMEOUT_MS)
-          }),
-        ])
-        clearTimeout(timeoutId)
-        if (fresh) return fresh
-        event.waitUntil(networkTask)
-        return cached
+        return clean
       })(),
     )
     return
   }
 
-  if (isHashedAsset(url)) {
+  // 仅缓存当前构建产物白名单内的静态资源，同源其他路径或用户自定义资源一律透传网络。
+  if (getAllowedAssetUrls().has(url.href)) {
     event.respondWith(
       (async () => {
         const currentCache = await caches.open(currentCacheName)
-        const cached = (await currentCache.match(request)) ?? (await caches.match(request))
+        const cached = await currentCache.match(request)
         if (cached) return cached
         const res = await fetch(request)
         if (isCacheableStaticAssetResponse(res)) {
@@ -204,31 +204,6 @@ sw.addEventListener('fetch', (event) => {
               .then(() => trimCacheIfNeeded(currentCache))
               .catch(() => {}),
           )
-        }
-        return res
-      })(),
-    )
-    return
-  }
-
-  if (isRootStaticFile(url)) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(currentCacheName)
-        const cached = await cache.match(request)
-        if (cached) {
-          event.waitUntil(
-            fetch(new Request(request, { cache: 'no-cache' }))
-              .then((res) =>
-                isCacheableStaticAssetResponse(res) ? cache.put(request, res) : undefined,
-              )
-              .catch(() => {}),
-          )
-          return cached
-        }
-        const res = await fetch(request)
-        if (isCacheableStaticAssetResponse(res)) {
-          event.waitUntil(cache.put(request, res.clone()).catch(() => {}))
         }
         return res
       })(),
