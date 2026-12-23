@@ -36,7 +36,7 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
-import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
+import { isDockedKeyboardOpen, stableViewportHeight } from '@newtab/shared/viewport'
 
 import FolderLink from './components/FolderLink.vue'
 import LaunchpadLink from './components/LaunchpadLink.vue'
@@ -136,7 +136,7 @@ const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const { isComposing: isImeComposing } = useImeAwareDialog()
 
-const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
 // ---- 状态 ----
 const query = ref('')
@@ -179,7 +179,7 @@ const COLS = computed(() => {
 })
 const ROWS = computed(() => {
   const isSmall = windowWidth.value <= 500
-  const isShort = windowHeight.value <= 500
+  const isShort = stableViewportHeight.value <= 500
   const headerAllowance = isShort ? 56 : isSmall ? 70 : 88
   const footerAllowance = isShort ? 44 : 64
   const h = stableContainerHeight.value - headerAllowance - footerAllowance
