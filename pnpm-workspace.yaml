@@ -32,5 +32,3 @@ overrides:
   'vue:peer': '*'
   'multimatch@8.0.0>minimatch': '^11.0.10'
   typescript: 'npm:typescript-native-bridge@latest'
-patchedDependencies:
-  element-plus@2.14.9: patches/element-plus@2.14.9.patch
