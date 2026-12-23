@@ -2,7 +2,7 @@
 
 <div align="center">
 
-[Enlgish](README_en.md) | 简体中文\
+[English](README_en.md) | 简体中文\
 [服务条款](docs/TERMS_OF_SERVICE.md) | [隐私政策](docs/PRIVACY_POLICY.md) |
 [BiliBili](https://www.bilibili.com/video/BV1iEx46KE8M)
 
@@ -61,7 +61,7 @@
 |                Chrome                |  ✅  | Chrome 125 及更高版本  |
 |                 Edge                 |  ✅  |  Edge 125 及更高版本   |
 |               Firefox                |  ✅  | Firefox 147 及更高版本 |
-|          Safari（仅网页版）          |  ✅  | Safari 18 及更高版本   |
+|          Safari（仅网页版）          |  ✅  |  Safari 18 及更高版本  |
 |            Firefox Mobile            |  ❌  |  无法取代原生新标签页  |
 |             Edge Mobile              |  ❌  |  无法取代原生新标签页  |
 | 其他基于 Chromium<br/>的移动端浏览器 |  ❓  |        未经测试        |
@@ -163,11 +163,13 @@ git clone https://github.com/Redlnn/lemon-new-tab.git
 cd lemon-new-tab
 pnpm install
 pnpm dev:web      # 启动网页版开发服务器
-pnpm build:web    # 构建静态站点至 .output/web（内置产物边界校验）
-pnpm preview:web  # 本地预览网页版构建产物
+pnpm build:web    # 构建静态站点至 .output/web
+pnpm preview:web  # 本地预览构建产物
 ```
 
-> 网页版默认使用相对路径（`./`），可直接部署至 Cloudflare Pages、Vercel、GitHub Pages、EdgeOne Pages 或 Nginx 根路径/子路径；如需固定前缀路径，可通过 `VITE_BASE=/subpath/ pnpm build:web` 指定。如需自行部署 Bing 壁纸元数据反代，可使用仓库内的 [web/bing-proxy-worker.js](web/bing-proxy-worker.js) 部署至 Cloudflare Workers（通过环境变量 `ALLOWED_ORIGINS` 配置允许来源），构建网页版时通过 `VITE_BING_API_URL=https://你的反代域名 pnpm build:web` 指定。受浏览器网页沙箱限制，书签、最常访问、浏览器历史建议、一言/今日诗词、自动远程 favicon 与 WebDAV 同步仅在扩展版提供。
+- 默认使用相对路径（`./`），可直接部署至任意静态托管的根路径或子路径；如需固定路径前缀，使用 `VITE_BASE=/subpath/ pnpm build:web`。
+- 如需自建 Bing 壁纸元数据反代，可将 [web/bing-proxy-worker.js](web/bing-proxy-worker.js) 部署至 Cloudflare Workers（配置 `ALLOWED_ORIGINS`），构建时传入 `VITE_BING_API_URL=https://你的反代域名`。
+- 受网页沙箱与无后端限制，部分功能仅在扩展版提供。
 
 ## 已知问题
 

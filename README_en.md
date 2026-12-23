@@ -51,9 +51,6 @@ Lemon New Tab is a local-first, open-source browser extension with no additional
 **⚛️ Built for Trust**\
 &emsp;&ensp;Lemon New Tab is [open-sourced](#license) under the AGPL-3.0 license and does not actively collect or send private data. It supports Chrome, Edge, and Firefox, providing a consistent experience across browsers.
 
-> [!NOTE]\
-> Contributions via PRs are welcome. Issues may not always be implemented.
-
 ## Changelog
 
 [English](./docs/CHANGELOG_en.md) | [Chinese](./docs/CHANGELOG.md)
@@ -171,11 +168,13 @@ git clone https://github.com/Redlnn/lemon-new-tab.git
 cd lemon-new-tab
 pnpm install
 pnpm dev:web      # Start the Web edition dev server
-pnpm build:web    # Build static assets to .output/web (with bundle boundary check)
-pnpm preview:web  # Preview the Web production build locally
+pnpm build:web    # Build static assets to .output/web
+pnpm preview:web  # Preview the production build locally
 ```
 
-> The Web edition uses relative asset paths (`./`) by default and can be deployed directly to Cloudflare Pages, Vercel, GitHub Pages, EdgeOne Pages, or Nginx (root or subpath). To pin a custom base path, build with `VITE_BASE=/subpath/ pnpm build:web`. For self-hosted deployments, you can deploy [web/bing-proxy-worker.js](web/bing-proxy-worker.js) to Cloudflare Workers (setting `ALLOWED_ORIGINS` to your domain) and build with `VITE_BING_API_URL=https://your-proxy.example.com pnpm build:web`. Due to browser web sandbox restrictions, bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicons, and WebDAV sync remain extension-only.
+- Uses relative paths (`./`) by default for root or subpath static hosting; set `VITE_BASE=/subpath/ pnpm build:web` to pin a base path.
+- For a self-hosted Bing metadata proxy, deploy [web/bing-proxy-worker.js](web/bing-proxy-worker.js) to Cloudflare Workers (configuring `ALLOWED_ORIGINS`) and pass `VITE_BING_API_URL=https://your-proxy.example.com` at build time.
+- Due to web sandbox and serverless limitations, some features are only available in the browser extension.
 
 ## Known Issues
 

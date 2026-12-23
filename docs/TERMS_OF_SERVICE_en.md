@@ -1,157 +1,95 @@
 # Lemon New Tab Terms of Service
 
-> Last updated: 2026-12-21
+> Last updated: 2026-12-23
 
-These Terms of Service ("**Terms**") apply to the official distributed builds of the **Lemon New Tab** browser extension, the developer's official hosted Web version (`https://online.lemon.redlnn.top`), and official distribution channels (collectively, the "**Service**").
+These Terms of Service ("**Terms**") apply to the official builds of the **Lemon New Tab** browser extension, the official hosted Web version (`https://online.lemon.redlnn.top`), and official distribution channels (collectively, the "**Service**"). By installing, accessing, or using the Service, you agree to these Terms and the [Privacy Policy](PRIVACY_POLICY_en.md); if you do not agree, do not use the Service.
 
-By installing, accessing, or using the Service, you acknowledge that you have read, understood, and agreed to be bound by these Terms and the related Privacy Policy. If you do not agree, do not install, access, or use the Service. Copying, modifying, redistributing, or self-hosting source code from the public repository is governed by the open-source license described in Sections 3 and 9. Unofficial instances modified or hosted by third parties are not operated, controlled, or endorsed by the developer.
+Unofficial instances modified or hosted by third parties are not operated, controlled, or endorsed by the developer. Copying, modifying, redistributing, or self-hosting source code is governed by the open-source license in Section 8.
 
 Contact email: <lemon@redlnn.top>
 
 ## 1. Service Description
 
-Lemon New Tab is a **local-first** new tab and start page application available in two official forms:
+Lemon New Tab is a local-first new tab and start page application offered in two official editions (with separate local storage that does not sync automatically between them):
 
-- **Browser Extension**: provides page customization, Quick Links, bookmark display, frequently visited sites display, search, Markdown notes, local/animated/Bing/online wallpapers, poetry/quote display, local JSON backup, and experimental WebDAV sync. To support site display features, the extension may locally read or process **page titles, page URLs / hostnames, and favicon information** from tabs you visit, and may temporarily access sync data retained by browser vendors from older versions so that you can download or clear it.
-- **Web Version**: a client-side static web application accessed directly in a modern browser without installing an extension or granting extension permissions. Due to browser sandbox and cross-origin limitations, bookmarks, frequently visited sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicon lookups, WebDAV sync, and legacy browser-sync retirement are unavailable in the Web version. Core features—including custom Quick Links, Markdown notes (with remote image loading and export blocked by default), local and animated wallpapers, Bing daily wallpapers (off by default; when selected, loaded via the official Cloudflare Workers metadata proxy `https://bing-proxy.lemon.redlnn.top` and Bing's image CDN), online wallpapers, local JSON backup, search, and search suggestions—remain available. The Web version and the extension keep separate local storage and do not automatically share data.
+- **Extension**: page customization, Quick Links, bookmarks and top sites, search, Markdown notes, local/animated/Bing/online wallpapers, poetry/quotes, local JSON backup, legacy browser-sync cleanup, and experimental WebDAV sync.
+- **Web Version**: a client-side static web app requiring no installation, keeping core features such as Quick Links, Markdown notes, local/animated/Bing/online wallpapers, JSON backup, and search. Due to web sandbox limits, bookmarks, top sites, browser history suggestions, Jinrishici/Hitokoto, automatic remote favicons, WebDAV sync, and legacy sync cleanup are unavailable.
 
-Some features depend on browser platform capabilities, static site hosting and CDN / edge infrastructure, target websites, or third-party services, including without limitation search suggestions, Bing wallpapers (directly from Bing in the extension, and via the Cloudflare Workers metadata proxy `bing-proxy.lemon.redlnn.top` plus Bing's image CDN in the Web version), Jinrishici and Hitokoto (extension only), direct target-site favicon lookups (extension only), online resources configured by you, and a WebDAV provider you affirmatively choose in the extension. Those external services, edge infrastructures, or target websites are not fully controlled by the developer and do not constitute services guaranteed for uninterrupted availability under these Terms.
+Certain online features depend on browser platforms, static hosting/CDNs, target websites, or third-party APIs whose continuous availability is not guaranteed by the developer.
 
-## 2. Eligibility and Acceptance
+## 2. Eligibility
 
-You represent and warrant that:
+You confirm that you have the legal capacity to comply with these Terms (or, if a minor, are using the Service under parent or guardian guidance/consent) and will use the Service only for lawful purposes.
 
-- you have the legal capacity required to enter into and comply with these Terms under applicable law;
-- if you are a minor under the laws of your jurisdiction, you are using the Service under the guidance or with the consent of a parent or guardian;
-- you will use the Service only in a lawful and proper manner consistent with these Terms.
+## 3. Scope of Use and Responsibilities
 
-## 3. License and Scope of Use
+Subject to these Terms, you may use the official extension builds and official Web version for personal, educational, testing, or other lawful purposes. You agree not to:
 
-Subject to your compliance with these Terms, you may install, access, and use the developer's official distributed extension builds and official hosted Web version for personal, educational, testing, or other lawful purposes. The developer reserves the right to modify, restrict, or discontinue official release channels or the official hosted Web service under Section 12.
+- violate applicable law, regulations, or third-party platform rules;
+- engage in infringement, fraud, malware distribution, or security circumvention;
+- disrupt, overload, or bypass browser platforms, static hosting/CDN infrastructure, third-party services, or the Service;
+- abuse third-party APIs or official Web resources through automated, excessive, or abnormal traffic;
+- connect to an unauthorized WebDAV account or server, or use sync to store unlawful, infringing, or malicious content;
+- remove or alter copyright, trademark, attribution, or disclaimer notices required by law or open-source licenses.
 
-The project's source code is made available under the open-source license included in the repository (**AGPL-3.0**). These Terms govern only **your access to and use of the official extension builds, the official hosted Web version, and related online features**. They do not replace, limit, or diminish your rights under the open-source license to copy, modify, redistribute, or self-host the source code, nor do they impose further restrictions prohibited by that license. If these Terms conflict with the open-source license within its scope, the open-source license controls.
+## 4. Third-Party Services and External Content
 
-## 4. Your Responsibilities
+The Service may connect to or rely on:
 
-You agree not to:
+- static site hosting and CDN services for the official Web version;
+- Baidu, Bing, and Google search suggestions;
+- Bing wallpaper services (via the Cloudflare Workers metadata proxy `bing-proxy.lemon.redlnn.top` and Bing image CDN in the Web version);
+- Jinrishici and Hitokoto APIs (extension only);
+- target websites you add or visit (for direct favicon lookups or externally linked images in the extension);
+- online wallpaper/media URLs you configure and WebDAV servers you choose (extension only);
+- browser stores and browser vendors' distribution or legacy sync services (extension only).
 
-- use the Service in violation of applicable law, regulation, regulatory requirements, or third-party platform rules;
-- use the Service to commit infringement, fraud, harassment, malicious code distribution, security circumvention, or other unlawful conduct;
-- interfere with, disrupt, overload, or bypass the normal operation of browser platforms, static site hosting and CDN infrastructure, third-party services, or Service functionality;
-- call third-party APIs or request official Web version resources in an automated, excessive, abnormal, or large-scale manner beyond reasonable use limits;
-- use the Service to access, collect, store, or distribute content that you do not have the right to handle;
-- connect the extension to a WebDAV account, directory, or server that you are not authorized to use, or use sync to store unlawful, infringing, or malicious content;
-- remove, obscure, or alter copyright notices, trademarks, attribution notices, or disclaimer language required by law or by the applicable open-source license.
+The developer does not own, control, or guarantee the availability, accuracy, security, or compliance of any external service or unofficial instance. Their own terms and privacy policies apply when you use them.
 
-## 5. Third-Party Services, Target Sites, and External Content
+## 5. Default Online Features and User Choice
 
-The Service may connect to, rely on, or display third-party services, target websites, and external content, including without limitation:
+- **Extension**: search suggestions, Bing daily wallpapers, Chinese-UI first-run Jinrishici poetry, and direct target-site favicon lookups are enabled or available by default; Hitokoto, custom online wallpapers, optional browser history suggestions, and experimental WebDAV sync require your activation or setup.
+- **Web Version**: defaults to local animated wallpapers and blocks remote images in notes by default; search suggestions (requested via JSONP due to CORS limits) are the only default online feature, while Bing daily wallpapers and custom online wallpapers (requiring target-host CORS for caching or Monet colors) are opt-in.
+- **WebDAV sync risks (extension only)**: you are responsible for verifying authorization to use your chosen server and evaluating its terms, privacy, capacity, backups, and security. Public servers require HTTPS; LAN HTTP is permitted only after explicit acknowledgement and can still expose credentials and unencrypted data on the local network. Client-side encryption does not protect login credentials and cannot recover a forgotten password.
 
-- static site hosting and CDN services delivering static assets for the Web version;
-- Baidu, Bing, or Google search suggestions;
-- Bing wallpaper services (including the Cloudflare Workers metadata proxy `bing-proxy.lemon.redlnn.top` used in the Web version and Bing image delivery);
-- the Jinrishici API and the Hitokoto API (extension only);
-- target servers of websites you add or visit (for direct favicon lookups or externally linked images in the extension);
-- online images, videos, APIs, or other network resources configured by you;
-- a WebDAV server or storage provider selected, configured, or operated by you (extension only);
-- historical sync data retained by browser vendors, and their distribution, diagnostic, or app store services (extension only);
-- unofficial instances self-hosted or modified by third parties from the open-source repository (not operated, controlled, or endorsed by the developer).
+You may disable online features anytime via in-app settings, browser permissions, clearing site data, uninstalling the extension, or ceasing use of the Web version.
 
-The developer does **not** own, control, or guarantee the availability, stability, accuracy, security, legality, continuity, or compliance of any such third-party services, target sites, or unofficial instances. Your access to and use of such third-party services may also be subject to their own terms, privacy policies, and other rules.
+## 6. Data and Privacy
 
-## 6. Default Online Features, Platform Differences, and User Choice
+Data handling, extension permissions, browser history suggestion boundaries, note storage, and user rights are detailed in the [Privacy Policy](PRIVACY_POLICY_en.md). If these Terms conflict with the Privacy Policy on data protection matters, the Privacy Policy controls.
 
-You understand and agree that default online behavior and local boundaries differ by platform:
+## 7. Intellectual Property
 
-- **Browser Extension**: search suggestions, Bing daily wallpapers, Jinrishici content on first run in Chinese UI, and direct target-site favicon lookups are **enabled by default or available by default** (Lemon New Tab does not use a centralized third-party favicon proxy service). Hitokoto, online wallpapers, custom media URLs, and the experimental two-way WebDAV sync (off by default) require your own activation or configuration. Legacy browser-account cloud sync is no longer supported; the extension only provides temporary controls to detect, download, or clear old cloud data. To display Quick Links, frequently visited sites, or site cards, the extension may locally access tab titles, page URLs / hostnames, and favicon information.
-- **Web Version**: defaults to built-in local random animated wallpapers and disables Jinrishici/Hitokoto, automatic remote favicon lookups, bookmarks, frequently visited sites, browser history suggestions, and WebDAV sync, while blocking remote image loading and export in notes by default. **Search suggestions** are enabled by default in the Web version and, due to cross-origin restrictions, are requested via dynamically inserted `<script>` **JSONP** requests to the selected search provider. You may also opt to use **Bing daily wallpapers** (fetching metadata via the official Cloudflare Workers proxy `https://bing-proxy.lemon.redlnn.top` and loading images from `https://www.bing.com`) or user-configured **online wallpapers** (with caching and Monet color extraction subject to the target server's CORS policy).
+Except as provided by the applicable open-source license, all rights in the Service's name, branding, interface design, and documentation remain reserved by the developer or relevant rights holders. No rights not expressly granted are transferred. Third-party code, assets, and brand marks are governed by their own licenses or notices; see [third-party notices](../THIRD_PARTY_NOTICES.md).
 
-In the extension, WebDAV sync sends content you select (which may include settings, Quick Links, notes, custom search engines, UI preferences, and optionally your local static wallpaper library, hidden sites, online wallpaper URL, and user-selected icons) directly to the server you specify. You are responsible for confirming that you are authorized to use that server and for evaluating the provider's terms, privacy practices, data location, capacity, backups, deletion behavior, and security. HTTPS should be used by default. Public HTTP is unsupported; only LAN HTTP may be used after explicit acknowledgement. With LAN HTTP, credentials, unencrypted content, and network metadata may still be intercepted. Client-side encryption does not protect the WebDAV login and cannot recover a forgotten independent sync encryption password.
+## 8. Open-Source License
 
-You may decide whether to continue using such online features through in-app settings, browser permission settings, network blocking rules, clearing site data, uninstalling the extension, or ceasing use of the Web version. Disabling or blocking them may affect feature availability or user experience.
+This repository is licensed under **AGPL-3.0**. These Terms govern only your use of the official extension builds and official hosted Web version and do not limit or replace your rights under AGPL-3.0 to copy, modify, redistribute, or self-host the source code. Within its scope, **AGPL-3.0** controls in any conflict.
 
-## 7. Data and Privacy
+Under **Section 13 of AGPL-3.0 (Remote Network Interaction)**, if you modify the code and operate a publicly accessible Web or network service, you must prominently offer all remote users access to the Corresponding Source as required by the license.
 
-In the extension, browser history suggestions are off by default and require you to enable them and grant the optional `history` permission. They match browsing records locally by title or URL. History data and suggestion results stay in the current page's memory, are not written to extension search history, backups, or sync, and are not uploaded to the developer, search suggestion services, or WebDAV servers. You can uncheck this provider or revoke permission. Provider selection and suggestion count may be synced, but permission must be granted separately on each device. In the Web version, browser history suggestions are unavailable, and local search history only stores queries you actively submit inside the app in site local storage. In both the extension and the Web version, if “Search engine suggestions” is enabled, your original search input is sent directly to the selected search service; you can disable this provider separately at any time.
-
-Notes you create are stored locally in your browser and are transmitted remotely only in the extension if you affirmatively enable WebDAV sync with the notes scope enabled.
-
-Your use of the Service is also governed by the Privacy Policy. If these Terms and the Privacy Policy differ in interpretation regarding data processing, lawful bases, user rights, or cross-border transfers, they should be interpreted consistently where possible; if a conflict remains, the Privacy Policy will control for data protection matters.
-
-## 8. Intellectual Property
-
-Except as otherwise provided by the applicable open-source license, all rights in the Service name, branding, interface design, documentation, release materials, and other legally protected elements remain reserved by the developer or the relevant rights holder.
-
-These Terms do not transfer to you any trademark rights, trade names, domain names, interface design rights, or any other rights not expressly granted.
-
-Some third-party code, assets, and brand identifiers in the repository are subject to their own licenses or rights notices. See [third-party notices](../THIRD_PARTY_NOTICES.md) for details. Those notices do not replace applicable original license, copyright, or trademark notices.
-
-## 9. Open-Source License
-
-The repository is currently licensed under the **AGPL-3.0 License**. Use, copying, modification, redistribution, and network deployment of source code, documentation, and other covered materials must comply with the applicable license text.
-
-In particular, under **Section 13 of AGPL-3.0 (Remote Network Interaction)**, if you modify the Program and operate a publicly accessible Web version or network service interacting with users remotely, you must prominently offer all users interacting with it remotely an opportunity to receive the Corresponding Source in accordance with the license.
-
-For clarity:
-
-- the **open-source license (AGPL-3.0)** governs your rights and obligations when copying, modifying, redistributing, or self-hosting the source code and covered materials;
-- these **Terms of Service** govern your access to and use of the developer's official extension builds, official hosted Web version, online features, and related service behavior.
-
-## 10. Disclaimer
+## 9. Disclaimer
 
 To the maximum extent permitted by applicable law:
 
-1. the Service and related content are provided on an "**as is**" and "**as available**" basis;
-2. the developer does not guarantee uninterrupted operation, error-free performance, or compatibility with all browser versions, static hosting/CDN environments, or third-party services;
-3. the developer does not guarantee that any third-party API, JSONP search suggestion response, online resource, search result, wallpaper, poem, quote, or site icon will always be available, accurate, complete, or secure;
-4. the developer does not guarantee that the Service is fit for your particular purpose or that data loss, automatic browser site-storage eviction, configuration conflicts, CORS or third-party restrictions, API changes, regional blocking, or compatibility issues will not occur;
-5. you are responsible for regularly backing up important configuration, notes, files, and other data (for example, via the built-in local JSON export) and for deciding whether to enable online features;
-6. experimental WebDAV sync in the extension may pause because of server incompatibility, concurrent writes, quotas, network failure, exposed credentials, a forgotten encryption password, remote deletion, or version corruption. The developer does not guarantee continuous compatibility with any third-party WebDAV service or that provider backups or trash are erased immediately by an extension cleanup or deletion request;
-7. the developer is not responsible for any unofficial Web instance or extension build modified, hosted, or distributed by third parties.
+1. the Service is provided "**as is**" and "**as available**", with no guarantee of uninterrupted or error-free operation or compatibility with all browsers, hosting setups, or third-party APIs;
+2. the developer does not guarantee the availability, accuracy, or security of third-party APIs, JSONP responses, search results, wallpapers, poetry, quotes, or favicons;
+3. the developer does not guarantee against data loss, browser site-storage eviction, configuration conflicts, CORS restrictions, or regional blocking; back up important data regularly via local JSON export;
+4. experimental WebDAV sync may pause due to server incompatibility, concurrent writes, quotas, network errors, forgotten encryption passwords, or corrupted remote revisions, and the developer cannot guarantee immediate removal from provider backups or trash;
+5. the developer bears no responsibility for unofficial instances modified, hosted, or distributed by third parties.
 
-## 11. Limitation of Liability
+## 10. Limitation of Liability
 
-To the maximum extent permitted by applicable law, the developer will not be liable for any direct, indirect, incidental, special, punitive, or consequential damages arising out of or related to:
+To the maximum extent permitted by applicable law, the developer is not liable for any direct, indirect, incidental, special, or consequential damages arising from use or inability to use the Service, hosting/CDN or third-party outages or changes, browser storage eviction policies, WebDAV providers or network transport, loss or corruption of data or notes, attacks, user misconfiguration, or unofficial third-party instances. Where mandatory law disallows full exclusion, liability is limited to the maximum extent permitted.
 
-- your use of or inability to use the Service;
-- any outage, rate limiting, regional unavailability, or change in static site hosting and CDN services;
-- any unavailability, modification, rate limiting, suspension, redirection, CORS restriction, abnormal JSONP response, error, or shutdown of third-party services or target websites;
-- issues caused by browsers, operating systems, private browsing modes, browser site-storage eviction policies, network conditions, regional restrictions, app store policies, or historical sync-data handling;
-- issues caused by your WebDAV provider, HTTP transport, account credentials, quotas, server compatibility, backups, orphaned resource cleanup, or propagation of remote deletion;
-- data loss, configuration or note corruption, business interruption, device issues, lost profits, or lost opportunities;
-- unauthorized access, malware, attacks, user misconfiguration, unofficial third-party instances, or other third-party causes.
+## 11. Changes, Suspension, and Enforcement
 
-If applicable law does not allow certain exclusions or limitations, the above limitations apply only to the maximum extent permitted by law.
+The developer may modify, suspend, or discontinue all or part of the extension or official Web version, supported browsers, hosting setup, dependencies, or these Terms at any time. Continued use after an update constitutes acceptance.
 
-## 12. Changes, Suspension, and Termination
+If you violate these Terms, applicable law, or third-party rules, the developer may issue warnings, restrict features, apply infrastructure rate limiting or access controls, cooperate with platforms, or disclose information where legally required.
 
-The developer may, without prior notice and at any time:
+## 12. Governing Law, Disputes, and General
 
-- modify, limit, suspend, remove, or terminate all or part of the extension or official Web version functionality;
-- change supported browser versions, feature scope, default settings, static hosting and CDN arrangements, third-party dependencies, or distribution channels;
-- update these Terms, the Privacy Policy, or other related notices.
+These Terms are governed by the laws applicable in the developer's jurisdiction, without displacing mandatory consumer or data protection laws in your jurisdiction that provide stronger rights. Please contact <lemon@redlnn.top> first to resolve disputes in good faith.
 
-Your continued use of the Service after an update will generally be treated as acceptance of the updated Terms.
-
-## 13. Violations
-
-If the developer reasonably believes that you have violated these Terms, applicable law, or third-party platform rules, the developer may take measures within the developer's actual control, including without limitation:
-
-- issuing warnings or requesting that you stop the relevant conduct;
-- removing, restricting, or adjusting relevant functionality, or applying rate limiting or access controls on official Web version hosting infrastructure;
-- cooperating with app stores, static hosting and CDN providers, browser platforms, or relevant third parties;
-- preserving or disclosing information where legally required or reasonably necessary.
-
-## 14. Governing Law and Disputes
-
-These Terms will be governed by the laws applicable through the developer's jurisdiction and any mandatory conflict-of-law rules, provided that mandatory consumer protection, privacy, or other laws in your own jurisdiction will prevail where they apply and require a higher standard.
-
-In the event of a dispute, the parties should first attempt to resolve it in good faith. You may first contact the developer at <lemon@redlnn.top>.
-
-## 15. Severability
-
-If any provision of these Terms is held invalid, unlawful, or unenforceable, the remaining provisions will remain in full force and effect to the extent permitted by law.
-
-## 16. Entire Agreement
-
-To the extent applicable, these Terms, the Privacy Policy, the open-source license text, and any applicable distribution channel requirements constitute the entire agreement between you and the developer regarding use of the Service.
+If any provision is found unenforceable, the remaining provisions stay in effect. Together with the [Privacy Policy](PRIVACY_POLICY_en.md), open-source license, and distribution channel terms, these Terms form the entire agreement regarding the Service.

@@ -12,7 +12,7 @@ the root [LICENSE](LICENSE) does not replace third-party licenses.
 - 代码仓库: [BLEZZ0102/Deskland](https://github.com/BLEZZ0102/Deskland)
 - 来源分支: tree/9818b577402ff476e1b59da07970c56472713126
 - 原项目 NOTICE 声明其源码及随附主题素材采用 GPL-3.0 公开
-- 本项目的草地和沙滩动态壁纸基于 Deskland 的公开主题改编，其他主题为为本项目新增
+- 本项目的草地和沙滩动态壁纸基于 Deskland 的公开主题改编，其他主题为本项目新增
 
 - Repository: [BLEZZ0102/Deskland](https://github.com/BLEZZ0102/Deskland)
 - Source revision: `9818b577402ff476e1b59da07970c56472713126`

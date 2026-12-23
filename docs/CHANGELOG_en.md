@@ -10,32 +10,34 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 
 ### New Features✨
 
-- **Web Edition:** Introduced a standalone Web Edition with local IndexedDB storage and cross-tab sync, JSONP search suggestions, a stateless Bing daily wallpaper proxy, Service Worker offline caching, and a top async loading progress bar.
-- **Wallpaper:** Enabled wallpaper parallax for all four animated wallpapers (Meadow, Ocean, Beach, and Old Map), with multi-layer depth parallax and shadow separation on Meadow, Ocean, and Beach plus subtle 3D palm canopy lean on Beach.
-- **Wallpaper:** Added device orientation sensor support and permission requests for wallpaper parallax on touch devices.
-- **Wallpaper:** Added press-and-drag water wave trails on Beach and Ocean wallpapers, with blank-area pass-through inside Quick Links.
+- Added the Web Edition, with full support for touch, narrow-screen, foldable, and other mobile devices.
+- **Wallpaper:** Added parallax to animated wallpapers.
+- **Wallpaper:** Added device orientation sensor support for wallpaper parallax on touch devices.
+- **Wallpaper:** Added drag-to-ripple water trails on Beach and Ocean wallpapers.
 - **Navigation:** Added a hover animation style setting for Quick Links icons.
-- **Bookmarks:** Added directional blank-area swipe gestures on touch devices to open the bookmark sidebar.
-- **Mobile:** Adapted Edge-to-Edge safe areas and status bar theme colors, and refined mobile search bar lift and suggestion layout (triggered only by docked touch keyboards).
+- **Bookmarks:** Added swipe gestures on blank areas on touch devices to open the bookmark sidebar.
+- **Settings:** Added a “Reset this page” button to each Settings page.
+- **Mobile:** Adapted full-screen safe areas and status bar theme colors, and improved search bar and suggestion layout when the touch keyboard opens.
 
 ### Improvements⚡️
 
-- **Wallpaper:** Adjusted default main-area placement and animated wallpaper FPS; saving settings with random animated wallpapers enabled now switches wallpapers immediately.
-- **Wallpaper:** Improved animated wallpaper navigation-area handling when the search bar lifts, preventing large map redraws and unwanted cloud/island spawning.
-- **Wallpaper:** Refined the Bing wallpaper preview skeleton and added an image-host compatibility note when enabling online wallpaper caching in the Web Edition.
-- **Dock:** Added a toast notice when enabling the option to move action buttons upward.
-- **Performance:** Added compile-time platform pruning and lazy loading to reduce initial bundle size, and hardened Web local storage transactions and non-HTTPS fallbacks.
+- **Wallpaper:** Adjusted default main-area position and animated wallpaper FPS.
+- **Wallpaper:** Improved the Bing daily wallpaper loading indicator.
+- **Dock:** Added a notice when enabling Dock automatically moves the button bar.
+- **Performance:** Reduced initial bundle size.
 - Updated startup greetings, multilingual translations, Privacy Policy, Terms of Service, and contact email.
 
 ### Bug Fixes🐛
 
-- **Wallpaper:** Fixed animated wallpaper resume delay on window refocus and premature blur-pause before wallpaper entrance finishes.
-- **Wallpaper:** Fixed online wallpaper refresh not working when caching is disabled and false cache-failure warnings during Monet color extraction.
-- **Wallpaper:** Fixed a brief theme color flash when enabling Monet colors and a wallpaper picker drag-end event casing bug.
-- **Navigation:** Fixed Launchpad grid jumping/flickering during search and excluded internal built-in app URLs from search results.
-- **Clock:** Fixed the clock not springing back after being tapped on mobile devices.
-- **Mobile:** Removed the default tap highlight background on touch devices.
+- Fixed Search and Launchpad search matching built-in apps on certain keywords.
+- **Wallpaper:** Fixed animated wallpaper resume delay on window refocus.
+- **Wallpaper:** Fixed premature blur-pause before wallpaper entrance animations finish.
+- **Wallpaper:** Fixed online wallpaper refresh when caching is disabled, fallback for signed wallpaper URLs, and false cache-failure warnings during Monet color extraction.
+- **Wallpaper:** Fixed a brief global color flash when enabling Monet colors and drag-sorting issues in the wallpaper picker.
+- **Navigation:** Fixed Launchpad grid jumping during search and unexpected repagination when the touch keyboard opens.
+- **Clock:** Fixed the clock not springing back after being tapped on touch devices.
 - **Settings:** Fixed keyboard navigation in Performance settings, accidental Dock Launchpad locking, and context menu interactions.
+- **Notes:** Fixed misaligned editor corners and footer on Safari 18.
 
 ## 4.3.2 (Dec 14, 2026)
 
