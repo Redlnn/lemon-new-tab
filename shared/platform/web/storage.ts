@@ -197,12 +197,12 @@ async function withKvWriteTx(
     changes: StorageChangeRecord[]
     afterCommit?: () => void
   } | null>,
-): Promise<void> {
+): Promise<boolean> {
   if (waitKeys.length > 0) {
     const pending = waitKeys.map((key) => pendingMigrations.get(key)).filter(Boolean)
     if (pending.length > 0) await Promise.all(pending)
   }
-  if (isWebWritesSuspended()) return
+  if (isWebWritesSuspended()) return false
   const db = await getDB()
   const tx = db.transaction('kv', 'readwrite')
   // 避免 store 请求先抛错导致 tx.done 产生未捕获拒绝。
@@ -213,13 +213,14 @@ async function withKvWriteTx(
     // 在事务内复检挂起状态与 epoch，杜绝同标签页已排队写入覆盖清空或全量导入结果。
     if (isWebWritesSuspended() || !checkOrCaptureEpoch(epoch)) {
       await txDone
-      return
+      return false
     }
     const outcome = await run(tx.store)
     await txDone
-    if (!outcome) return
+    if (!outcome) return true
     outcome.afterCommit?.()
     broadcastLocalChanges(outcome.changes)
+    return true
   } catch (error) {
     try {
       tx.abort()
@@ -427,6 +428,84 @@ export function defineStorageItem<T>(
               : undefined,
         }
       })
+    },
+    async updateValue(updater: (current: T) => T): Promise<{ value: T; skipped?: boolean }> {
+      if (area === 'session') {
+        const raw = readSessionRaw(name)
+        const current = raw == null ? fallbackClone() : cloneValue(raw as T)
+        const next = updater(current)
+        if (next === null || next === undefined) deleteSessionRaw(name)
+        else writeSessionRaw(name, next)
+        return { value: next == null ? fallbackClone() : cloneValue(next) }
+      }
+
+      await ensureMigrated(name, options)
+      let result: T = fallbackClone()
+      const executed = await withKvWriteTx([name], async (store) => {
+        const metaKey = `${name}$`
+        const [oldValue, oldMeta] = await Promise.all([
+          store.get(name),
+          options.version !== undefined ? store.get(metaKey) : Promise.resolve(undefined),
+        ])
+        const current = oldValue == null ? fallbackClone() : (oldValue as T)
+        const next = updater(current)
+        if (next === null || next === undefined) {
+          result = fallbackClone()
+          const deletes: Array<Promise<unknown>> = []
+          const changes: StorageChangeRecord[] = []
+          if (oldValue !== undefined) {
+            deletes.push(store.delete(name))
+            changes.push({ key: name, newValue: undefined, oldValue })
+          }
+          if (options.version !== undefined && oldMeta !== undefined) {
+            deletes.push(store.delete(metaKey))
+            changes.push({ key: metaKey, newValue: undefined, oldValue: oldMeta })
+          }
+          if (deletes.length === 0) return null
+          await Promise.all(deletes)
+          return {
+            changes,
+            afterCommit:
+              options.version !== undefined && oldMeta !== undefined
+                ? () => migratedVersions.delete(name)
+                : undefined,
+          }
+        }
+
+        const cloned = cloneValue(next)
+        result = cloned
+        const valueChanged = !jsonEquals(oldValue, cloned)
+        const needsMetaWrite =
+          options.version !== undefined &&
+          (!isPlainRecord(oldMeta) || oldMeta.v !== options.version)
+        if (!valueChanged && !needsMetaWrite) {
+          if (options.version !== undefined) migratedVersions.set(name, options.version)
+          return null
+        }
+
+        const changes: StorageChangeRecord[] = []
+        const writes: Array<Promise<unknown>> = []
+        if (valueChanged) {
+          writes.push(store.put(cloned, name))
+          changes.push({ key: name, newValue: cloned, oldValue })
+        }
+        if (needsMetaWrite && options.version !== undefined) {
+          const nextMeta = { ...(isPlainRecord(oldMeta) ? oldMeta : {}), v: options.version }
+          writes.push(store.put(nextMeta, metaKey))
+          changes.push({ key: metaKey, newValue: nextMeta, oldValue: oldMeta })
+        }
+        await Promise.all(writes)
+        return {
+          changes,
+          afterCommit:
+            options.version !== undefined
+              ? () => {
+                  migratedVersions.set(name, options.version!)
+                }
+              : undefined,
+        }
+      })
+      return executed ? { value: result } : { value: result, skipped: true }
     },
     async getMeta(): Promise<Record<string, unknown>> {
       if (area === 'session') return {}

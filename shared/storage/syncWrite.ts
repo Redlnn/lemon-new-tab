@@ -29,6 +29,7 @@ export function withSyncWriteLock<T>(operation: () => Promise<T>): Promise<T> {
 interface ValueStorage<T> {
   getValue(): Promise<T>
   setValue(value: T): Promise<void>
+  updateValue?(updater: (current: T) => T): Promise<{ value: T; skipped?: boolean }>
 }
 
 /** raw 仅供已持有写入锁的事务调用，避免递归获取 Web Lock。 */
@@ -44,6 +45,10 @@ export function coordinateStorage<S extends ValueStorage<unknown>>(raw: S) {
     },
     updateValue(update: (current: T) => T) {
       return withSyncWriteLock(async () => {
+        if (valueStorage.updateValue) {
+          const result = await valueStorage.updateValue(update)
+          return result.value
+        }
         const next = update(await valueStorage.getValue())
         await raw.setValue(next)
         return next
@@ -132,11 +137,30 @@ export function createDraftWriter<T>(
       pending++
       try {
         let savedInLock: T | undefined
+        let skippedInLock = false
         let versionAtLockEnd = 0
         await withSyncWriteLock(async () => {
           const changes = localChanges(before, next)
           let hash: string | undefined
           try {
+            if (storage.updateValue) {
+              const result = await storage.updateValue((current) => {
+                const merged = rebase(changes.before, changes.next, current)
+                if (jsonEquals(current, merged)) return current
+                hash = rememberEcho(merged)
+                return merged
+              })
+              if (result.skipped) {
+                if (hash) echoes.delete(hash)
+                skippedInLock = true
+                failed = undefined
+                return
+              }
+              savedInLock = result.value
+              versionAtLockEnd = receivedVersion
+              failed = undefined
+              return
+            }
             const current = await storage.getValue()
             const merged = rebase(changes.before, changes.next, current)
             if (jsonEquals(current, merged)) {
@@ -156,6 +180,7 @@ export function createDraftWriter<T>(
             throw error
           }
         })
+        if (skippedInLock) return
         if (pending === 1) {
           let saved: T
           if (savedInLock !== undefined && versionAtLockEnd === receivedVersion) {

@@ -35,6 +35,8 @@ export interface PlatformStorageItem<T> {
   readonly key: StorageKey
   getValue(): Promise<T>
   setValue(value: T): Promise<void>
+  /** 若底层支持，在单个读写事务内原子执行读-改-写，避免无 Web Locks 时的跨标签页丢写。 */
+  updateValue?(updater: (current: T) => T): Promise<{ value: T; skipped?: boolean }>
   getMeta(): Promise<Record<string, unknown>>
   watch(callback: (newValue: T, oldValue: T) => void): () => void
 }
