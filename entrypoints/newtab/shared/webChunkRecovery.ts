@@ -10,6 +10,7 @@ let chunkRecoveryInstalled = false
 let inflightRecovery: Promise<boolean> | null = null
 
 export function isStaleChunkError(error: unknown): boolean {
+  if (!IS_WEB) return false
   const message = error instanceof Error ? error.message : String(error ?? '')
   return STALE_CHUNK_ERROR_RE.test(message)
 }
@@ -96,6 +97,7 @@ async function waitForServiceWorkerUpdate(): Promise<void> {
  * 网页生产环境遇到跨版本旧分包加载失败时，先拉起并等待新 SW 激活，再刷新一次恢复新版。
  */
 export function recoverFromStaleChunk(): Promise<boolean> {
+  if (!IS_WEB) return Promise.resolve(false)
   if (inflightRecovery) return inflightRecovery
   if (!canAttemptRecovery()) return Promise.resolve(false)
 

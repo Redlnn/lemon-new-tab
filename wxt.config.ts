@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+
 import { defaultAllowedOrigins } from 'vite'
 import { defineConfig } from 'wxt'
 
@@ -6,6 +8,7 @@ import {
   createSharedResolveAlias,
   createSharedVitePlugins,
   EXTENSION_BUILD_TARGET,
+  minifyThemeInitCode,
   sharedCssConfig,
 } from './scripts/viteShared.ts'
 
@@ -76,6 +79,19 @@ export default defineConfig({
   manifest: ({ browser }) => (browser === 'firefox' ? firefoxManifest : chromeManifest),
   hooks: {
     'build:publicAssets': (wxt, files) => {
+      if (wxt.config.command === 'build') {
+        const themeInitIdx = files.findIndex((file) => file.relativeDest === 'theme-init.js')
+        if (themeInitIdx !== -1) {
+          const entry = files[themeInitIdx]!
+          const raw =
+            'contents' in entry ? entry.contents : readFileSync(entry.absoluteSrc, 'utf8')
+          files[themeInitIdx] = {
+            relativeDest: 'theme-init.js',
+            contents: minifyThemeInitCode(raw),
+          }
+        }
+        return
+      }
       if (wxt.config.command !== 'serve' || !wxt.server) return
 
       const devOrigin = `${wxt.server.origin}/`
@@ -106,7 +122,7 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
         origin: [defaultAllowedOrigins, /^(?:chrome|moz)-extension:\/\//],
       },
     },
-    plugins: createSharedVitePlugins({ dts: true }),
+    plugins: createSharedVitePlugins({ dts: true, platform: 'extension' }),
     define: createPlatformDefine('extension'),
     build: {
       // 与 README 的最低浏览器版本保持一致。

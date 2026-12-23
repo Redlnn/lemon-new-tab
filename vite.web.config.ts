@@ -9,6 +9,7 @@ import {
   createPlatformDefine,
   createSharedResolveAlias,
   createSharedVitePlugins,
+  minifyThemeInitCode,
   PROJECT_ROOT,
   sharedCssConfig,
   WEB_BUILD_TARGET,
@@ -161,13 +162,13 @@ function webEntryAndPublicPlugin(): Plugin {
         walkStatic(startupDynamicDep)
       }
 
-      // 收集启动期按语言动态加载的 dayjs 与翻译分包（newtab/settings/faq）供 SW 预缓存，确保任意语言离线可完整启动。
+      // 收集启动期按语言动态加载的 dayjs 与翻译分包（newtab/settings/faq/web）供 SW 预缓存，确保任意语言离线可完整启动。
       const offlineLocaleJs = new Set<string>()
       for (const chunk of chunks.values()) {
         const id = chunk.facadeModuleId?.replace(/\\/g, '/') ?? ''
         if (
           /\/dayjs\/esm\/locale\/[^/]+\.js$/.test(id) ||
-          /\/locales\/[^/]+\/(?:newtab|settings|faq)\.json$/.test(id)
+          /\/locales\/[^/]+\/(?:newtab|settings|faq|web)\.json$/.test(id)
         ) {
           offlineLocaleJs.add(chunk.fileName)
           for (const dep of chunk.imports) {
@@ -184,6 +185,14 @@ function webEntryAndPublicPlugin(): Plugin {
       }
     },
     closeBundle() {
+      const builtThemeInit = path.join(outDir, 'theme-init.js')
+      if (existsSync(builtThemeInit)) {
+        writeFileSync(
+          builtThemeInit,
+          minifyThemeInitCode(readFileSync(builtThemeInit, 'utf8')),
+          'utf8',
+        )
+      }
       const nestedDir = path.join(outDir, 'web')
       const nestedHtml = path.join(nestedDir, 'index.html')
       if (existsSync(nestedHtml)) {
@@ -271,7 +280,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 4173,
   },
-  plugins: [...createSharedVitePlugins({ dts: false }), webEntryAndPublicPlugin()],
+  plugins: [...createSharedVitePlugins({ dts: false, platform: 'web' }), webEntryAndPublicPlugin()],
   define: createPlatformDefine('web'),
   build: {
     outDir: WEB_OUT_DIR,
