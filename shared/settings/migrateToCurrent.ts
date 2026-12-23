@@ -74,6 +74,13 @@ export function migrateSettingsToCurrent(settings: MigratableSettings): CURRENT_
   return finalizeMigratedSettings(current, 'migration')
 }
 
+export async function migrateSettingsVer11To12WithWallpaper(
+  settings: SettingsSchemaV11,
+): Promise<SettingsSchemaV12> {
+  await migrateWallpaperLibrary(settings.background)
+  return migrateSettingsOneVersion(settings) as SettingsSchemaV12
+}
+
 /** 修复 WXT 元数据已前进、但配置值仍停留在旧版本的异常状态。 */
 export async function migrateSettingsToCurrentWithWallpaper(
   settings: MigratableSettings,

@@ -2,15 +2,9 @@ import { defineStorageItem, setLocalValues } from '@platform/storage'
 
 import { coordinateStorage } from '@/shared/storage/syncWrite'
 
-import { migrateWallpaperLibrary } from '../wallpaperLibrary'
-
 import { type CURRENT_CONFIG_SCHEMA, CURRENT_CONFIG_VERSION } from './current'
 import { defaultSettings } from './default'
-import {
-  migrateSettingsOneVersion,
-  migrateSettingsToCurrentWithWallpaper,
-  type MigratableSettings,
-} from './migrateToCurrent'
+import type { MigratableSettings } from './migrateToCurrent'
 import type {
   SettingsSchemaV10,
   SettingsSchemaV11,
@@ -20,7 +14,7 @@ import type {
   SettingsSchemaV9,
 } from './types'
 
-// 合并重复的迁移逻辑，通过辅助函数创建迁移函数
+// 合并重复的迁移逻辑，并在真正触发旧版升级时按需加载迁移表，避免把历史迁移代码打进首屏启动包。
 function createMigration<From, To>(fromVersion: number) {
   return async (settings: From & { version: number }): Promise<To> => {
     if (settings.version > fromVersion) {
@@ -28,6 +22,7 @@ function createMigration<From, To>(fromVersion: number) {
     }
     console.log(`[Settings] Migrating config from version ${fromVersion} to ${fromVersion + 1}`)
     if (settings.version === fromVersion) {
+      const { migrateSettingsOneVersion } = await import('./migrateToCurrent')
       return (await migrateSettingsOneVersion(
         settings as unknown as MigratableSettings,
       )) as unknown as To
@@ -46,8 +41,15 @@ const storedSettings = defineStorageItem<CURRENT_CONFIG_SCHEMA>('local:settings'
     10: createMigration<SettingsSchemaV9, SettingsSchemaV10>(9),
     11: createMigration<SettingsSchemaV10, SettingsSchemaV11>(10),
     12: async (settings: SettingsSchemaV11) => {
-      await migrateWallpaperLibrary(settings.background)
-      return createMigration<SettingsSchemaV11, SettingsSchemaV12>(11)(settings)
+      if (settings.version > 11) {
+        return settings as unknown as SettingsSchemaV12
+      }
+      console.log('[Settings] Migrating config from version 11 to 12')
+      if (settings.version === 11) {
+        const { migrateSettingsVer11To12WithWallpaper } = await import('./migrateToCurrent')
+        return await migrateSettingsVer11To12WithWallpaper(settings)
+      }
+      throw new Error('Invalid config version')
     },
     13: createMigration<SettingsSchemaV12, CURRENT_CONFIG_SCHEMA>(12),
   },
@@ -64,6 +66,7 @@ async function getCurrentSettings() {
   }
 
   if (value.version < CURRENT_CONFIG_VERSION) {
+    const { migrateSettingsToCurrentWithWallpaper } = await import('./migrateToCurrent')
     const repaired = await migrateSettingsToCurrentWithWallpaper(
       value as unknown as MigratableSettings,
     )
