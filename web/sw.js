@@ -179,7 +179,7 @@ sw.addEventListener('fetch', (event) => {
 
   const currentCacheName = getCurrentCacheName()
 
-  // 版本原子 Cache-First：离线与弱网 0ms 秒开；发版更新由后台 SW install 原子切换，绝不跨版本覆写旧入口。
+  // Cache-First 导航：离线秒开；新版本由后台 SW install 原子切换，不覆写旧入口。
   if (request.mode === 'navigate' && isAppNavigation(url)) {
     event.respondWith(
       (async () => {

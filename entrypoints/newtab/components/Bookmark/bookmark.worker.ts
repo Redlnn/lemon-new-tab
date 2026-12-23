@@ -184,10 +184,6 @@ function filter(query: string, mode: SortMode) {
   return { nodes, firstMatchPath: firstMatchPath ?? [] }
 }
 
-// --------------------------------------------------------------------------
-// 消息处理
-// --------------------------------------------------------------------------
-
 self.onmessage = (e: MessageEvent) => {
   const { type, payload } = e.data
 

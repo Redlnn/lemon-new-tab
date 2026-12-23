@@ -20,9 +20,7 @@ import {
 import { createFaviconRequests } from './faviconRequests'
 import { blobToDataURL } from './imageSource'
 
-// ---------------------------------------------------------------------------
-// 图标缓存总开关（由设置控制，默认关闭）
-// ---------------------------------------------------------------------------
+// 图标缓存开关（默认关闭）
 let _cacheEnabled = false
 let cacheGeneration = 0
 let cleanupTimer: ReturnType<typeof setTimeout> | null = null
@@ -109,9 +107,7 @@ export async function clearFaviconCache(): Promise<void> {
   await queueL2Mutation(clearFaviconCacheEntries)
 }
 
-// ---------------------------------------------------------------------------
-// L1 内存缓存（会话生命周期），带简单 LRU 驱逐策略
-// ---------------------------------------------------------------------------
+// L1 内存缓存（带 LRU 驱逐）
 const L1_MAX_SIZE = 200
 const l1Cache = new Map<string, FaviconCacheEntry>()
 
@@ -154,9 +150,7 @@ const failedFaviconKeys = new Set<string>()
 let faviconFailureHydrationTask: Promise<void> | null = null
 const queueFaviconFailureWrite = createSerialQueue()
 
-// ---------------------------------------------------------------------------
-// 常见 favicon 路径（策略 B/D 共用）
-// ---------------------------------------------------------------------------
+// 常见 favicon 路径
 const COMMON_FAVICON_PATHS = [
   '/favicon.ico',
   '/favicon.png',
@@ -168,9 +162,6 @@ const COMMON_FAVICON_PATHS = [
 const PAGE_LINK_ICON_SCAN_LIMIT = 256 * 1024
 const HTML_ATTR_RE = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g
 
-// ---------------------------------------------------------------------------
-// L1 缓存 LRU 辅助
-// ---------------------------------------------------------------------------
 /** 写入 L1 缓存，超过上限时驱逐最旧条目。 */
 function l1Set(key: string, entry: FaviconCacheEntry): void {
   l1Cache.delete(key)
@@ -209,10 +200,6 @@ async function writeFaviconCacheEntry(
   })
   if (_cacheEnabled && generation === cacheGeneration) schedulePersistentCleanup(generation)
 }
-
-// ---------------------------------------------------------------------------
-// 辅助函数
-// ---------------------------------------------------------------------------
 
 async function fetchResponseAsDataUrl(
   url: string | URL,
@@ -410,11 +397,7 @@ export function loadImageElement(
   })
 }
 
-// ---------------------------------------------------------------------------
-// 获取策略
-// ---------------------------------------------------------------------------
-
-/** 使用 Chromium 内部 favicon API 快速读取浏览器已有图标。 */
+/** 使用 Chromium 内部 favicon API 读取浏览器本地图标。 */
 async function fetchViaChromeFaviconApi(pageUrl: string): Promise<string | null> {
   if (!CAP_REMOTE_FAVICONS) return null
   const blob = await fetchChromiumNativeFavicon(pageUrl)
@@ -506,16 +489,9 @@ function probeViaImageElement(origin: string, signal: AbortSignal): Promise<stri
   )
 }
 
-// ---------------------------------------------------------------------------
-// 主要对外接口
-// ---------------------------------------------------------------------------
-
 /**
- * 返回 pageUrl 的 favicon，优先使用内置站点图标，否则查询 L1（内存）→ L2（持久化）缓存。
- * 若命中但已过期，会在后台异步刷新并更新缓存；函数会立即返回当前（可能已过期或默认的）值，避免阻塞 UI。
- *
- * 返回值为 base64 数据 URL 或普通 URL（可通过前缀 'data:' 判断）。
- * 若完全不可用则返回 null（调用方应展示兜底图标）。
+ * 获取 pageUrl 的 favicon：优先内置图标，其次查 L1/L2 缓存；过期条目先返回旧值再后台刷新。
+ * 返回 base64 数据 URL、图片 URL 或 null。
  */
 export async function fetchFaviconWithCache(
   pageUrl: string,

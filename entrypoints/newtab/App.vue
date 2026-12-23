@@ -264,8 +264,7 @@ function startMouseWaterDragTracking(event: PointerEvent) {
   }
 }
 
-// 触屏使用 passive touch 事件追踪水波，避免原生滚动触发 pointercancel 中断拖尾，
-// 从而与滑出书签栏、上下滚动、快速导航左右翻页自然共存。
+// 触屏使用 passive touch 追踪水波，避免滚动触发 pointercancel 中断拖尾。
 function startTouchWaterDragTracking(event: TouchEvent) {
   stopWaterDrag()
   if (event.touches.length !== 1) return

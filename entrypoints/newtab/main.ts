@@ -144,7 +144,7 @@ export const main = async (hasSettings: boolean) => {
       void warmBookmarkCache()
     }
 
-    // 网页生产环境在首帧挂载完成后注册 Service Worker，实现二次访问零回源秒开与离线可用。
+    // 网页生产环境挂载后注册 Service Worker 以支持离线启动。
     if (IS_WEB && import.meta.env.PROD) {
       registerWebServiceWorker()
     }

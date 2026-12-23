@@ -155,7 +155,7 @@ function finishOneLoad() {
   batchCompleted += 1
   if (activeLoads === 0) {
     if (finishTimer === null) {
-      // 给异步组件挂载后立即触发的次级资源加载（如动态壁纸素材/Worker）留出无缝衔接窗口。
+      // 延后结束，衔接组件挂载后立即触发的次级资源加载。
       finishTimer = setTimeout(finishBar, FINISH_DEBOUNCE_MS)
     }
     return
@@ -174,10 +174,7 @@ function finishOneLoad() {
   }
 }
 
-/**
- * 网页端异步模块加载顶部细进度条（NProgress 风格，延迟 200ms 出现，避免已缓存/快网闪烁）。
- * 返回幂等的结束回调；在扩展版中编译期裁剪为空操作。
- */
+/** 网页端异步加载顶部进度条（延迟 200ms 出现）；扩展版为空操作。 */
 export function beginAsyncProgress(): () => void {
   if (!IS_WEB) return () => {}
   let ended = false
@@ -229,7 +226,7 @@ export function adoptBootProgress() {
   }
 }
 
-/** 通知首屏主包启动链已完成，结束或无缝衔接至后续动态壁纸/异步资源加载。 */
+/** 结束首屏启动进度。 */
 export function completeBootProgress() {
   if (!IS_WEB) return
   endBootProgress?.()
@@ -248,11 +245,7 @@ export interface TrackedAsyncComponent<T extends Component = Component> {
   preload: () => void
 }
 
-/**
- * 包装 Vue defineAsyncComponent：
- * - 扩展版直接退化为原生 defineAsyncComponent，零额外开销；
- * - 网页版自动联动主题色 NProgress 进度条、复用进行中的预加载 Promise，并在失败时提示与允许重试。
- */
+/** 包装 defineAsyncComponent；网页版自动联动进度条、复用进行中的预加载并在失败时提示重试。 */
 export function createTrackedAsyncComponent<T extends Component = Component>(
   loader: AsyncComponentLoader<T>,
   options?: TrackedAsyncComponentOptions,
