@@ -22,4 +22,6 @@ export const platformAsyncComponents: PlatformAsyncComponents = {
   webdavSyncSettings: defineAsyncComponent(
     () => import('@newtab/components/SettingsPage/Settings/WebDavSyncSettings.vue'),
   ),
+  aboutExtensionPromoCard: null,
+  webFaqLimitationsItem: null,
 }

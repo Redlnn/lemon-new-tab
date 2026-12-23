@@ -31,9 +31,7 @@
       "duration": "缓存有效期",
       "label": "在线壁纸缓存",
       "nextStartup": "下次启动生效",
-      "noExpires": "缓存永不过期",
-      "webAskNote": "网页版部分图床可能不兼容，建议不开启或使用扩展版。",
-      "webNextStartupNote": "网页版部分图床可能不兼容，建议关闭或使用扩展版"
+      "noExpires": "缓存永不过期"
     },
     "change": "更改背景",
     "changesApplyImmediately": "更改会立即生效",
@@ -281,11 +279,7 @@
         "source": "来源与自定义内容"
       }
     },
-    "touchDeviceDisabledNote": "触控设备已禁用此项。",
-    "unavailable": {
-      "extensionLink": "扩展版",
-      "useExtension": "网页版暂不支持此功能，请使用{{extension}}"
-    }
+    "touchDeviceDisabledNote": "触控设备已禁用此项。"
   },
   "dock": {
     "actionBtnMovedToast": "已开启 Dock，功能按钮已移至{{position}}角",
@@ -298,8 +292,7 @@
       "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
       "rightClickDisabledNote": "已启用右键背景打开书签栏，请先将其关闭。",
       "show": "在 Dock 中启用启动台",
-      "title": "启动台",
-      "requiredTipWeb": "关闭自定义链接时，启动台始终启用。"
+      "title": "启动台"
     },
     "limitCount": "限制最大数量",
     "maxCount": "最大数量",
@@ -354,8 +347,7 @@
     },
     "greeting": {
       "description": "每次启动浏览器后显示一次。",
-      "label": "启动问候",
-      "webDescription": "每个标签页会话显示一次，刷新页面不重复显示。"
+      "label": "启动问候"
     },
     "importExport": {
       "backup": "备份扩展设置",
@@ -385,8 +377,7 @@
         "no": "不要啊",
         "title": "你确定要从文件导入吗？",
         "yes": "继续"
-      },
-      "backupWeb": "备份设置与本地数据"
+      }
     },
     "language": "语言",
     "purge": {
@@ -401,10 +392,7 @@
           "message": "该操作将会重置扩展设置、已忽略的最常访问网站、收藏/置顶的网站、已选择的背景图片/视频等。",
           "purging": "正在清除扩展数据...",
           "syncQuestion": "同步已开启。如何处理这次重置？",
-          "title": "确定要清除所有数据吗？",
-          "webTitle": "确定要清除所有本地数据吗？",
-          "webMessage": "将清除离线缓存并重置所有本地设置、快速导航、便签、搜索引擎及本地壁纸，不影响同源其他应用。",
-          "webPurging": "正在清除本地数据..."
+          "title": "确定要清除所有数据吗？"
         },
         "icon": {
           "message": "该操作将会删除所有已缓存的网站图标。",
@@ -424,9 +412,7 @@
         "title": "清除失败"
       },
       "icon": "清除图标缓存",
-      "wallpaper": "清除壁纸缓存",
-      "webData": "清除本地数据",
-      "webDataNote": "清除全部本地数据与离线缓存，并恢复默认设置"
+      "wallpaper": "清除壁纸缓存"
     },
     "syncRetirement": {
       "acknowledge": "好的",
@@ -575,7 +561,6 @@
       "quick-links": "快捷链接",
       "remote": "搜索引擎建议",
       "search-history": "扩展搜索历史",
-      "searchHistoryWeb": "搜索历史",
       "top-sites": "常用网站",
       "url": "URL 识别"
     },

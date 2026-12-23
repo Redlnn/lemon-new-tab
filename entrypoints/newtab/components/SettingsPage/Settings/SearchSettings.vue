@@ -59,7 +59,7 @@ function isProviderSelected(id: SearchSuggestionProviderId) {
 function providerLabel(id: SearchSuggestionProviderId) {
   return t(
     IS_WEB && id === 'search-history'
-      ? 'search.providers.searchHistoryWeb'
+      ? 'web:settings.search.providers.searchHistory'
       : suggestionProviderNameKey(id),
   )
 }

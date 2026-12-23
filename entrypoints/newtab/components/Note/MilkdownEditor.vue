@@ -102,7 +102,7 @@ function createLocalOnlyImagePlugin() {
       else dom.removeAttribute('title')
       return
     }
-    dom.textContent = attrs.alt || i18next.t('newtab:note.remoteImagePlaceholder')
+    dom.textContent = attrs.alt || i18next.t('web:note.remoteImagePlaceholder')
     const tooltip = attrs.title || attrs.rawSrc
     if (tooltip) dom.title = tooltip
     else dom.removeAttribute('title')

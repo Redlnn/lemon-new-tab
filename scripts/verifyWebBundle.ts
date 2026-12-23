@@ -87,6 +87,12 @@ function main() {
   if (!relativeFiles.some((rel) => /assets\/newtab-.*\.js$/.test(rel))) {
     violations.push('index: missing bundled i18n newtab locale chunks (check Vite root / glob paths)')
   }
+  if (!relativeFiles.some((rel) => /assets\/web-.*\.js$/.test(rel))) {
+    violations.push('index: missing bundled i18n web locale chunks (check shared/i18n.ts glob)')
+  }
+  if (relativeFiles.some((rel) => /assets\/popup-.*\.js$/.test(rel))) {
+    violations.push('index: web build must not bundle extension popup locale chunks')
+  }
   if (!relativeFiles.some((rel) => /assets\/zh-cn-.*\.js$/i.test(rel))) {
     violations.push('index: missing bundled Element Plus / dayjs locale chunks')
   }

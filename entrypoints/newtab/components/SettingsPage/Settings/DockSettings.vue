@@ -46,7 +46,7 @@ function handleLaunchpadRightClickChange(value: string | number | boolean) {
   }
 }
 const launchpadRequiredTip = computed(() =>
-  t(CAP_TOP_SITES ? 'dock.launchpad.requiredTip' : 'dock.launchpad.requiredTipWeb'),
+  t(CAP_TOP_SITES ? 'dock.launchpad.requiredTip' : 'web:settings.dock.launchpad.requiredTip'),
 )
 function explainLaunchpadRequired() {
   void ElMessageBox.alert(launchpadRequiredTip.value, t('dock.launchpad.title'), {

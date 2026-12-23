@@ -86,6 +86,8 @@ export interface PlatformAsyncComponents {
   readonly bookmarkSidebarSettings: Component | null
   readonly yiyanSettings: Component | null
   readonly webdavSyncSettings: Component | null
+  readonly aboutExtensionPromoCard: Component | null
+  readonly webFaqLimitationsItem: Component | null
 }
 
 export type PlatformLocalSyncState = LocalSyncStateV1

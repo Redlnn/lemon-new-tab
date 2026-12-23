@@ -1,0 +1,96 @@
+{
+  "about": {
+    "extensionPromo": {
+      "description": "支援書籤欄、最常造訪、一言、自動擷取圖示與 WebDAV 同步。",
+      "title": "安裝瀏覽器擴充功能",
+      "website": "前往官網了解"
+    }
+  },
+  "app": {
+    "name": "檸檬起始頁"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "非常抱歉，偵測到不支援的歷史設定版本。為確保頁面正常運作，請清除本機資料並重新整理。"
+    }
+  },
+  "common": {
+    "moduleLoadFailed": "模組載入失敗，請檢查網路後重試",
+    "unavailable": {
+      "extensionLink": "擴充功能版",
+      "useExtension": "網頁版暫不支援此功能，請使用{{extension}}"
+    }
+  },
+  "faq": {
+    "webLimitations": {
+      "content": {
+        "extensionTip": "其餘本機功能皆可使用，並支援透過 JSON 備份與擴充功能互通；如需完整功能，可在「關於」中安裝瀏覽器擴充功能。",
+        "intro": "網頁版受瀏覽器限制，暫不提供書籤、最常造訪、瀏覽紀錄、一言、自動擷取圖示和 WebDAV 同步。"
+      },
+      "title": "網頁版與瀏覽器擴充功能有什麼不同？"
+    }
+  },
+  "menu": {
+    "about": "關於"
+  },
+  "note": {
+    "remoteImagePlaceholder": "網頁版暫不載入遠端圖片"
+  },
+  "notification": {
+    "webUpdate": {
+      "refresh": "立即重新整理",
+      "toast": "新版本已準備就緒"
+    },
+    "welcome": {
+      "extensionLink": "瀏覽器擴充功能",
+      "extensionPromo": "如需書籤、最常造訪與 WebDAV 同步等功能，可安裝{{extension}}。",
+      "message": "歡迎使用檸檬起始頁網頁版！你可以在右下角的設定中自訂你的起始頁。"
+    }
+  },
+  "quickLinks": {
+    "addDialog": {
+      "uploadFaviconAlert": "點擊上傳自訂圖示；使用內建或預設圖示請切換到「預設」"
+    },
+    "defaultHint": "清除自訂圖示，優先使用內建圖示、標題首字或預設圖示",
+    "defaultIcon": "使用預設圖示",
+    "defaultShort": "預設圖示"
+  },
+  "settings": {
+    "background": {
+      "cache": {
+        "askNote": "網頁版部分圖床可能不相容，建議不開啟或使用擴充功能版。",
+        "nextStartupNote": "網頁版部分圖床可能不相容，建議關閉或使用擴充功能版"
+      }
+    },
+    "dock": {
+      "launchpad": {
+        "requiredTip": "關閉自訂連結時，啟動台會保持啟用。"
+      }
+    },
+    "other": {
+      "greeting": {
+        "description": "每個分頁工作階段顯示一次，重新整理頁面不會重複顯示。"
+      },
+      "importExport": {
+        "backup": "備份設定與本機資料"
+      },
+      "purge": {
+        "confirm": {
+          "data": {
+            "message": "將清除離線快取並重設所有本機設定、快速連結、便籤、搜尋引擎及本機桌布，不影響同源其他應用。",
+            "purging": "正在清除本機資料...",
+            "title": "確定要清除所有本機資料嗎？"
+          }
+        },
+        "data": "清除本機資料",
+        "dataNote": "清除全部本機資料與離線快取，並恢復預設設定"
+      }
+    },
+    "search": {
+      "providers": {
+        "searchHistory": "搜尋紀錄"
+      }
+    }
+  },
+  "sponsor": "檸檬起始頁是我利用業餘時間開發的小工具，很高興能幫助到你！如果你喜歡它，不妨給個 Star ⭐ 來支持一下，這對我意義重大。如果有任何想法或建議，也歡迎透過電子郵件聯絡我：lemon@redlnn.top。謝謝你的信任！"
+}

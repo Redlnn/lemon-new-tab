@@ -52,13 +52,6 @@
         "solution": "请在 AList / OpenList 对应存储的设置中，将「WebDAV 策略」切换为「本地代理（Native Proxy）」，让文件通过同一 WebDAV 域名转发即可正常同步。"
       },
       "title": "使用 AList / OpenList 等配置 WebDAV 同步时，连接成功但同步或下载失败？"
-    },
-    "webLimitations": {
-      "title": "网页版与浏览器扩展版有什么区别？",
-      "content": {
-        "intro": "网页版受浏览器限制，暂不提供书签、最常访问、浏览历史、一言、自动抓取图标和 WebDAV 同步。",
-        "extensionTip": "其余本地功能均可使用，并支持通过 JSON 备份与扩展版互通；如需完整功能，可在「关于」中安装浏览器扩展。"
-      }
     }
   },
   "subtitle": "希望能帮到你喵~",

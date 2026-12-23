@@ -5,18 +5,19 @@ import Edge from '~icons/fa7-brands/edge'
 import Firefox from '~icons/fa7-brands/firefox-browser'
 import Github from '~icons/fa7-brands/github'
 
+import { platformAsyncComponents } from '@platform/asyncComponents'
 import { getAppName } from '@platform/runtime'
 
 import { version } from '@/package.json'
 
+import { IS_WEB } from '@/shared/platform/capabilities'
+
 import BiliBili from '@newtab/assets/bili_gray.svg?component'
 import BaseDialog from '@newtab/components/BaseDialog.vue'
-import { ensureWebOnlyStyles } from '@newtab/shared/featureUnavailable'
 
 const { t } = useTranslation()
-const isWeb = __LEMON_IS_WEB__
-if (isWeb) void ensureWebOnlyStyles()
-const appName = computed(() => (isWeb ? t('app.name') : getAppName()))
+const { aboutExtensionPromoCard: AboutExtensionPromoCard } = platformAsyncComponents
+const appName = computed(() => (IS_WEB ? t('web:app.name') : getAppName()))
 const year = new Date().getFullYear()
 
 const opened = defineModel<boolean>({ required: true })
@@ -36,20 +37,10 @@ const opened = defineModel<boolean>({ required: true })
         ©&nbsp;{{ year }}&nbsp;
         <el-link underline="never" href="https://redlnn.top"> Red_lnn </el-link>
       </div>
-      <div v-if="isWeb" class="about-extension-card">
-        <div class="about-extension-card__title">{{ t('about.extensionPromo.title') }}</div>
-        <p class="about-extension-card__desc">{{ t('about.extensionPromo.description') }}</p>
-        <div class="about-extension-card__actions">
-          <a
-            class="about-extension-card__cta"
-            href="https://lemon.redlnn.top"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {{ t('about.extensionPromo.website') }}
-          </a>
-        </div>
-      </div>
+      <component
+        :is="AboutExtensionPromoCard"
+        v-if="IS_WEB && AboutExtensionPromoCard"
+      />
       <el-space class="ext-links" :size="12">
         <el-link
           :underline="'never'"

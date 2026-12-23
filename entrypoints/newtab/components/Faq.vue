@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import '@newtab/styles/github-markdown.css'
+import { platformAsyncComponents } from '@platform/asyncComponents'
 import { TranslationComponent as i18next, useTranslation } from 'i18next-vue'
 import Github from '~icons/fa7-brands/github'
 import EmailRound from '~icons/ic/round-email'
@@ -9,7 +10,7 @@ import { CAP_TOP_SITES, CAP_WEBDAV_SYNC, IS_WEB } from '@/shared/platform/capabi
 import BaseDialog from '@newtab/components/BaseDialog.vue'
 
 const opened = defineModel<boolean>({ required: true })
-const isWeb = IS_WEB
+const { webFaqLimitationsItem: WebFaqLimitationsItem } = platformAsyncComponents
 
 const { t } = useTranslation('faq')
 
@@ -49,14 +50,8 @@ function handleEmailClick() {
       </span>
     </div>
     <div class="faq-container">
-      <div v-if="isWeb" class="faq-item">
-        <div class="faq-item__title">{{ t('items.webLimitations.title') }}</div>
-        <div class="markdown-body">
-          <p>{{ t('items.webLimitations.content.intro') }}</p>
-          <p>{{ t('items.webLimitations.content.extensionTip') }}</p>
-        </div>
-      </div>
-      <div v-if="!isWeb" class="faq-item">
+      <component :is="WebFaqLimitationsItem" v-if="IS_WEB && WebFaqLimitationsItem" />
+      <div v-if="!IS_WEB" class="faq-item">
         <div class="faq-item__title">{{ t('items.activateSearch.title') }}</div>
         <div class="markdown-body">
           <p>
@@ -95,7 +90,7 @@ function handleEmailClick() {
           <p>{{ t('items.restoreQuickLinks.content') }}</p>
         </div>
       </div>
-      <div v-if="!isWeb" class="faq-item">
+      <div v-if="!IS_WEB" class="faq-item">
         <div class="faq-item__title">{{ t('items.chromeFooter.title') }}</div>
         <div class="markdown-body">
           <p>{{ t('items.chromeFooter.content.reason') }}</p>

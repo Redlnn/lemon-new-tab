@@ -1,0 +1,96 @@
+{
+  "about": {
+    "extensionPromo": {
+      "description": "Includes bookmarks, most visited sites, quotes, automatic icons, and WebDAV sync.",
+      "title": "Get the Browser Extension",
+      "website": "Visit Website"
+    }
+  },
+  "app": {
+    "name": "Lemon New Tab"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "Sorry, an unsupported legacy settings version was detected. Please clear local data and reload to keep the page working properly."
+    }
+  },
+  "common": {
+    "moduleLoadFailed": "Failed to load module. Please check your network and try again.",
+    "unavailable": {
+      "extensionLink": "extension edition",
+      "useExtension": "This feature is unavailable in the web edition. Please use the {{extension}}."
+    }
+  },
+  "faq": {
+    "webLimitations": {
+      "content": {
+        "extensionTip": "Other local features work normally and can be transferred with the extension via JSON backup. Install the browser extension from About for the full feature set.",
+        "intro": "Due to browser sandbox limits, bookmarks, top sites, browsing history, quotes, automatic remote favicons, and WebDAV sync are unavailable in the web edition."
+      },
+      "title": "How does the web edition differ from the browser extension?"
+    }
+  },
+  "menu": {
+    "about": "About"
+  },
+  "note": {
+    "remoteImagePlaceholder": "Remote image blocked in web edition"
+  },
+  "notification": {
+    "webUpdate": {
+      "refresh": "Refresh now",
+      "toast": "A new version is ready"
+    },
+    "welcome": {
+      "extensionLink": "browser extension",
+      "extensionPromo": "Install the {{extension}} for bookmarks, top sites, WebDAV sync, and more.",
+      "message": "Welcome to Lemon New Tab (Web)! Customize your start page in the settings (bottom-right corner)."
+    }
+  },
+  "quickLinks": {
+    "addDialog": {
+      "uploadFaviconAlert": "Upload a custom icon, or switch to \"Default\" for a built-in or default icon"
+    },
+    "defaultHint": "Clear custom icon and use built-in, title initial, or default icon locally",
+    "defaultIcon": "Default icon",
+    "defaultShort": "Default"
+  },
+  "settings": {
+    "background": {
+      "cache": {
+        "askNote": "Some image hosts may not be compatible on the web version; consider leaving this off or using the extension.",
+        "nextStartupNote": "Some image hosts may not be compatible on the web version; consider turning this off or using the extension."
+      }
+    },
+    "dock": {
+      "launchpad": {
+        "requiredTip": "Launchpad stays enabled when custom links are turned off."
+      }
+    },
+    "other": {
+      "greeting": {
+        "description": "Shown once per tab session; refreshing the page will not repeat it."
+      },
+      "importExport": {
+        "backup": "Back up settings & local data"
+      },
+      "purge": {
+        "confirm": {
+          "data": {
+            "message": "This clears the offline cache and resets local settings, quick links, notes, search engines, and local wallpapers without affecting other apps on the same origin.",
+            "purging": "Clearing local data...",
+            "title": "Are you sure you want to clear all local data?"
+          }
+        },
+        "data": "Clear local data",
+        "dataNote": "Clear all local data and offline cache, and restore default settings"
+      }
+    },
+    "search": {
+      "providers": {
+        "searchHistory": "Search history"
+      }
+    }
+  },
+  "sponsor": "Lemon New Tab was created by me in my spare time to solve my own needs, and I'm thrilled it helps you too! If you enjoy it, please consider giving it a ⭐ on GitHub—it means a lot to me. Feel free to share your ideas or feedback at: lemon@redlnn.top. Thank you!"
+}

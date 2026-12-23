@@ -49,7 +49,6 @@ import SettingsSection from './SettingsSection.vue'
 const { t, i18next } = useTranslation('settings')
 
 const settings = useSettingsStore()
-const isWeb = IS_WEB
 const { checkAndRequestPermission } = usePermission()
 const faviconPermissionPending = ref(false)
 
@@ -114,7 +113,11 @@ async function confirmClearExtensionData() {
           h(
             'p',
             { style: 'margin: 0 0 12px' },
-            t(isWeb ? 'other.purge.confirm.data.webMessage' : 'other.purge.confirm.data.message'),
+            t(
+              IS_WEB
+                ? 'web:settings.other.purge.confirm.data.message'
+                : 'other.purge.confirm.data.message',
+            ),
           ),
           ...(CAP_RETIRED_CLOUD_SYNC
             ? [
@@ -139,7 +142,9 @@ async function confirmClearExtensionData() {
               ]
             : []),
         ]),
-      t(isWeb ? 'other.purge.confirm.data.webTitle' : 'other.purge.confirm.data.title'),
+      t(
+        IS_WEB ? 'web:settings.other.purge.confirm.data.title' : 'other.purge.confirm.data.title',
+      ),
       {
         confirmButtonText: t('newtab:common.confirm'),
         cancelButtonText: t('newtab:common.no'),
@@ -259,7 +264,7 @@ async function runClearAndReload(text: string, task: () => Promise<void>) {
 
 async function clearWallpaperData() {
   const resetSettings = () => {
-    if (!isWeb) {
+    if (!IS_WEB) {
       settings.background.bgType = defaultSettings.background.bgType
     } else {
       settings.background.bgType = BgType.Meadow
@@ -287,7 +292,11 @@ async function clearExtensionDataAndReload(
   deleteDirectory: boolean,
 ) {
   await runClearAndReload(
-    t(isWeb ? 'other.purge.confirm.data.webPurging' : 'other.purge.confirm.data.purging'),
+    t(
+      IS_WEB
+        ? 'web:settings.other.purge.confirm.data.purging'
+        : 'other.purge.confirm.data.purging',
+    ),
     async () => {
     const state = CAP_WEBDAV_SYNC
       ? await getPlatformSyncState().catch(() => null)
@@ -508,7 +517,9 @@ function changeLanguage(lang: string) {
         <div class="settings__label">
           {{ t('other.greeting.label') }}
           <SettingsInfoTip
-            :content="t(isWeb ? 'other.greeting.webDescription' : 'other.greeting.description')"
+            :content="
+              t(IS_WEB ? 'web:settings.other.greeting.description' : 'other.greeting.description')
+            "
           />
           <SyncAvailabilityIcon catalog-key="settings" />
         </div>
@@ -528,7 +539,7 @@ function changeLanguage(lang: string) {
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
         <div class="settings__label">
-          {{ t(isWeb ? 'other.importExport.backupWeb' : 'other.importExport.backup') }}
+          {{ t(IS_WEB ? 'web:settings.other.importExport.backup' : 'other.importExport.backup') }}
         </div>
         <span class="button-group">
           <el-button type="primary" :icon="DownloadRound" @click="exportBackup">
@@ -585,13 +596,13 @@ function changeLanguage(lang: string) {
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">
-          {{ t(isWeb ? 'other.purge.webData' : 'other.purge.data') }}
+          {{ t(IS_WEB ? 'web:settings.other.purge.data' : 'other.purge.data') }}
         </div>
         <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearExtensionData">
           {{ t('other.purge.btn') }}
         </el-button>
         <p class="settings__item-note">
-          {{ t(isWeb ? 'other.purge.webDataNote' : 'other.purge.dataNote') }}
+          {{ t(IS_WEB ? 'web:settings.other.purge.dataNote' : 'other.purge.dataNote') }}
         </p>
       </div>
     </SettingsSection>

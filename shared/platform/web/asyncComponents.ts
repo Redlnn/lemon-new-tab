@@ -1,3 +1,5 @@
+import { defineAsyncComponent } from 'vue'
+
 import type { PlatformAsyncComponents } from '../types'
 
 export const platformAsyncComponents: PlatformAsyncComponents = {
@@ -9,4 +11,10 @@ export const platformAsyncComponents: PlatformAsyncComponents = {
   bookmarkSidebarSettings: null,
   yiyanSettings: null,
   webdavSyncSettings: null,
+  aboutExtensionPromoCard: defineAsyncComponent(
+    () => import('@newtab/components/AboutExtensionPromoCard.vue'),
+  ),
+  webFaqLimitationsItem: defineAsyncComponent(
+    () => import('@newtab/components/WebFaqLimitationsItem.vue'),
+  ),
 }

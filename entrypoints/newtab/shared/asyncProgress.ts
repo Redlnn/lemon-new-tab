@@ -288,7 +288,7 @@ export function createTrackedAsyncComponent<T extends Component = Component>(
       }
       if (options?.notifyOnError !== false) {
         ElMessage.error({
-          message: i18next.t('newtab:common.moduleLoadFailed'),
+          message: i18next.t('web:common.moduleLoadFailed'),
           grouping: true,
         })
       }

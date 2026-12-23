@@ -1,0 +1,96 @@
+{
+  "about": {
+    "extensionPromo": {
+      "description": "支持书签栏、最常访问、一言、自动获取图标与 WebDAV 同步。",
+      "title": "安装浏览器扩展版",
+      "website": "前往官网了解"
+    }
+  },
+  "app": {
+    "name": "柠檬起始页"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "非常抱歉，检测到不受支持的历史设置版本。为保证页面正常运行，请清除本地数据并刷新。"
+    }
+  },
+  "common": {
+    "moduleLoadFailed": "模块加载失败，请检查网络后重试",
+    "unavailable": {
+      "extensionLink": "扩展版",
+      "useExtension": "网页版暂不支持此功能，请使用{{extension}}"
+    }
+  },
+  "faq": {
+    "webLimitations": {
+      "content": {
+        "extensionTip": "其余本地功能均可使用，并支持通过 JSON 备份与扩展版互通；如需完整功能，可在「关于」中安装浏览器扩展。",
+        "intro": "网页版受浏览器限制，暂不提供书签、最常访问、浏览历史、一言、自动抓取图标和 WebDAV 同步。"
+      },
+      "title": "网页版与浏览器扩展版有什么区别？"
+    }
+  },
+  "menu": {
+    "about": "关于"
+  },
+  "note": {
+    "remoteImagePlaceholder": "网页版暂不加载远程图片"
+  },
+  "notification": {
+    "webUpdate": {
+      "refresh": "立即刷新",
+      "toast": "新版本已准备就绪"
+    },
+    "welcome": {
+      "extensionLink": "浏览器扩展版",
+      "extensionPromo": "如需书签、最常访问与 WebDAV 同步等功能，可安装{{extension}}。",
+      "message": "欢迎使用柠檬起始页网页版！你可以在右下角的设置中自定义你的起始页。"
+    }
+  },
+  "quickLinks": {
+    "addDialog": {
+      "uploadFaviconAlert": "点击上传自定义图标；使用内置或默认图标请切换到「默认」"
+    },
+    "defaultHint": "清除自定义图标，优先使用内置图标、标题首字或默认图标",
+    "defaultIcon": "使用默认图标",
+    "defaultShort": "默认图标"
+  },
+  "settings": {
+    "background": {
+      "cache": {
+        "askNote": "网页版部分图床可能不兼容，建议不开启或使用扩展版。",
+        "nextStartupNote": "网页版部分图床可能不兼容，建议关闭或使用扩展版"
+      }
+    },
+    "dock": {
+      "launchpad": {
+        "requiredTip": "关闭自定义链接时，启动台始终启用。"
+      }
+    },
+    "other": {
+      "greeting": {
+        "description": "每个标签页会话显示一次，刷新页面不重复显示。"
+      },
+      "importExport": {
+        "backup": "备份设置与本地数据"
+      },
+      "purge": {
+        "confirm": {
+          "data": {
+            "message": "将清除离线缓存并重置所有本地设置、快速导航、便签、搜索引擎及本地壁纸，不影响同源其他应用。",
+            "purging": "正在清除本地数据...",
+            "title": "确定要清除所有本地数据吗？"
+          }
+        },
+        "data": "清除本地数据",
+        "dataNote": "清除全部本地数据与离线缓存，并恢复默认设置"
+      }
+    },
+    "search": {
+      "providers": {
+        "searchHistory": "搜索历史"
+      }
+    }
+  },
+  "sponsor": "柠檬起始页是我利用业余时间开发的小工具，很开心能帮助到你！如果你喜欢它，不妨给个 Star ⭐ 来支持一下，这对我意义重大。如果有任何想法或建议，也欢迎通过邮箱联系我：lemon@redlnn.top。谢谢你的信任！"
+}

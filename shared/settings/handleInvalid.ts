@@ -19,7 +19,7 @@ export async function handleInvalidSettings(): Promise<void> {
         h(
           'p',
           { style: 'margin-bottom:.5em' },
-          i18next.t(IS_WEB ? 'bootstrap.invalidVer.webMsg' : 'bootstrap.invalidVer.msg'),
+          i18next.t(IS_WEB ? 'web:bootstrap.invalidVer.msg' : 'bootstrap.invalidVer.msg'),
         ),
         h('p', { style: 'margin:.5em 0' }, [i18next.t('bootstrap.invalidVer.bak')]),
         h(
@@ -59,7 +59,9 @@ export async function handleInvalidSettings(): Promise<void> {
   const loading = ElLoading.service({
     lock: true,
     text: i18next.t(
-      IS_WEB ? 'settings:other.purge.confirm.data.webPurging' : 'settings:other.purge.confirm.data.purging',
+      IS_WEB
+        ? 'web:settings.other.purge.confirm.data.purging'
+        : 'settings:other.purge.confirm.data.purging',
     ),
     body: true,
     background: 'var(--el-overlay-color-light)',

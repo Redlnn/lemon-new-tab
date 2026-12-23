@@ -27,7 +27,7 @@ export default function useBackgroundSwitcher() {
       await ElMessageBox.confirm(
         CAP_PERMISSIONS
           ? askMessage
-          : `${askMessage} ${i18next.t('settings:background.cache.webAskNote')}`,
+          : `${askMessage} ${i18next.t('web:settings.background.cache.askNote')}`,
         i18next.t('settings:background.cache.askEnable.title'),
         { type: 'info' },
       )

@@ -31,9 +31,7 @@
       "duration": "Önbellek geçerlilik süresi",
       "label": "Çevrimiçi duvar kağıdı önbelleği",
       "nextStartup": "Sonraki başlangıçta geçerli olur",
-      "noExpires": "Önbellek asla sona ermez",
-      "webAskNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapalı bırakmanız veya uzantı sürümünü kullanmanız önerilir.",
-      "webNextStartupNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapatmanız veya uzantı sürümünü kullanmanız önerilir"
+      "noExpires": "Önbellek asla sona ermez"
     },
     "change": "Arka planı değiştir",
     "changesApplyImmediately": "Değişiklikler hemen uygulanır",
@@ -281,11 +279,7 @@
         "source": "Sağlayıcılar ve özel içerik"
       }
     },
-    "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır.",
-    "unavailable": {
-      "extensionLink": "uzantı sürümünü",
-      "useExtension": "Bu özellik web sürümünde kullanılamıyor. Lütfen {{extension}} kullanın."
-    }
+    "touchDeviceDisabledNote": "Bu seçenek dokunmatik ekranlı cihazlarda devre dışıdır."
   },
   "dock": {
     "actionBtnMovedToast": "Dock etkinleştirildi. Düğme çubuğu {{position}} konumuna taşındı.",
@@ -298,8 +292,7 @@
       "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
       "rightClickDisabledNote": "Yer imlerini açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
       "show": "Başlatıcı'yı Dock'ta Göster",
-      "title": "Başlatıcı",
-      "requiredTipWeb": "Özel bağlantılar kapalıyken Başlatıcı açık kalır."
+      "title": "Başlatıcı"
     },
     "limitCount": "Maksimum sayıyı sınırla",
     "maxCount": "Maksimum sayı",
@@ -354,8 +347,7 @@
     },
     "greeting": {
       "description": "Tarayıcı her açıldığında bir kez gösterilir.",
-      "label": "Başlangıç selamlaması",
-      "webDescription": "Sekme oturumu başına bir kez gösterilir; sayfayı yenilemek tekrar göstermez."
+      "label": "Başlangıç selamlaması"
     },
     "importExport": {
       "backup": "Uzantı ayarlarını yedekle",
@@ -385,8 +377,7 @@
         "no": "Hayır",
         "title": "Dosyadan içe aktarmak istediğinizden emin misiniz?",
         "yes": "Evet"
-      },
-      "backupWeb": "Ayarları ve yerel verileri yedekle"
+      }
     },
     "language": "Dil",
     "purge": {
@@ -401,10 +392,7 @@
           "message": "Bu işlem uzantı ayarlarını, göz ardı edilen en çok ziyaret edilen siteleri, sabitlenmiş veya favorilere eklenmiş siteleri, seçilen arka plan resimlerini veya videolarını vb. sıfırlayacaktır.",
           "purging": "Uzantı verileri temizleniyor...",
           "syncQuestion": "Eşitleme açık. Bu sıfırlama nasıl işlenmeli?",
-          "title": "Bu uzantının tüm verilerini temizlemek istediğinizden emin misiniz?",
-          "webTitle": "Tüm yerel verileri temizlemek istediğinizden emin misiniz?",
-          "webMessage": "Çevrimdışı önbelleği temizler; yerel ayarları, hızlı bağlantıları, notları, arama motorlarını ve yerel duvar kağıtlarını sıfırlar. Aynı kökendeki diğer uygulamalar etkilenmez.",
-          "webPurging": "Yerel veriler temizleniyor..."
+          "title": "Bu uzantının tüm verilerini temizlemek istediğinizden emin misiniz?"
         },
         "icon": {
           "message": "Bu işlem, önbelleğe alınmış tüm site simgelerini silecektir.",
@@ -424,9 +412,7 @@
         "title": "Veriler temizlenemiyor"
       },
       "icon": "Simge önbelleğini temizle",
-      "wallpaper": "Duvar kağıdı önbelleğini temizle",
-      "webData": "Yerel verileri temizle",
-      "webDataNote": "Tüm yerel verileri ve çevrimdışı önbelleği temizler, varsayılan ayarları geri yükler"
+      "wallpaper": "Duvar kağıdı önbelleğini temizle"
     },
     "syncRetirement": {
       "acknowledge": "Tamam",
@@ -575,7 +561,6 @@
       "quick-links": "Hızlı bağlantılar",
       "remote": "Arama motoru önerileri",
       "search-history": "Uzantı arama geçmişi",
-      "searchHistoryWeb": "Arama geçmişi",
       "top-sites": "En çok ziyaret edilen siteler",
       "url": "URL algılama"
     },

@@ -1,0 +1,96 @@
+{
+  "about": {
+    "extensionPromo": {
+      "description": "ブックマーク、よくアクセスするサイト、一言、アイコン自動取得、WebDAV 同期に対応します。",
+      "title": "ブラウザ拡張機能をインストール",
+      "website": "公式サイトを見る"
+    }
+  },
+  "app": {
+    "name": "Lemon New Tab"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "申し訳ありません。サポート対象外の古い設定バージョンが検出されました。正常に動作させるため、ローカルデータを消去して再読み込みしてください。"
+    }
+  },
+  "common": {
+    "moduleLoadFailed": "モジュールの読み込みに失敗しました。ネットワークを確認して再試行してください。",
+    "unavailable": {
+      "extensionLink": "拡張機能版",
+      "useExtension": "この機能は Web 版では利用できません。{{extension}}をご利用ください"
+    }
+  },
+  "faq": {
+    "webLimitations": {
+      "content": {
+        "extensionTip": "その他のローカル機能はそのまま利用でき、JSON バックアップで拡張機能版とやり取りできます。フル機能は「このアプリについて」からブラウザ拡張機能をインストールしてください。",
+        "intro": "ブラウザの制限により、Web 版ではブックマーク、よくアクセスするサイト、閲覧履歴、一言、アイコン自動取得、WebDAV 同期を利用できません。"
+      },
+      "title": "Web 版とブラウザ拡張機能の違いは何ですか？"
+    }
+  },
+  "menu": {
+    "about": "このアプリについて"
+  },
+  "note": {
+    "remoteImagePlaceholder": "Web 版では外部画像を読み込みません"
+  },
+  "notification": {
+    "webUpdate": {
+      "refresh": "今すぐ更新",
+      "toast": "新しいバージョンの準備ができました"
+    },
+    "welcome": {
+      "extensionLink": "ブラウザ拡張機能",
+      "extensionPromo": "ブックマーク、よくアクセスするサイト、WebDAV 同期などを使うには{{extension}}をインストールしてください。",
+      "message": "Lemon New Tab Web 版へようこそ！右下の設定ボタンからスタートページを自由にカスタマイズできます。"
+    }
+  },
+  "quickLinks": {
+    "addDialog": {
+      "uploadFaviconAlert": "カスタムアイコンをアップロード；内蔵・既定アイコンは「デフォルト」へ切替"
+    },
+    "defaultHint": "カスタムアイコンを解除し、内蔵アイコン・頭文字・既定アイコンを使用します",
+    "defaultIcon": "デフォルトアイコン",
+    "defaultShort": "デフォルト"
+  },
+  "settings": {
+    "background": {
+      "cache": {
+        "askNote": "Web 版では一部の画像ホストが非対応の場合があるため、オフのままにするか拡張機能版のご利用をおすすめします。",
+        "nextStartupNote": "Web 版では一部の画像ホストが非対応の場合があるため、オフにするか拡張機能版のご利用をおすすめします"
+      }
+    },
+    "dock": {
+      "launchpad": {
+        "requiredTip": "カスタムリンクがオフのときは、Launchpad が常に有効になります。"
+      }
+    },
+    "other": {
+      "greeting": {
+        "description": "タブセッションごとに1回表示され、再読み込みでは再表示されません。"
+      },
+      "importExport": {
+        "backup": "設定とローカルデータをバックアップ"
+      },
+      "purge": {
+        "confirm": {
+          "data": {
+            "message": "オフラインキャッシュとローカル設定・クイックリンク・メモ・検索エンジン・ローカル壁紙をすべてリセットします（同一オリジンの他アプリには影響しません）。",
+            "purging": "ローカルデータを消去しています...",
+            "title": "すべてのローカルデータを消去してもよろしいですか？"
+          }
+        },
+        "data": "ローカルデータを消去",
+        "dataNote": "すべてのローカルデータとオフラインキャッシュを消去し、設定を初期値に戻します"
+      }
+    },
+    "search": {
+      "providers": {
+        "searchHistory": "検索履歴"
+      }
+    }
+  },
+  "sponsor": "Lemon New Tab は空き時間に自分のために作った小さなツールですが、皆さんのお役に立ててとてもうれしいです！気に入っていただけたら、GitHub で ⭐ を押して応援してもらえると大きな励みになります。ご意見・ご要望はメール（lemon@redlnn.top）までお気軽にお寄せください。いつもありがとうございます！"
+}

@@ -287,7 +287,7 @@ function handleDialogClosed() {
               label: t(
                 CAP_REMOTE_FAVICONS
                   ? 'quickLinks.autoShort'
-                  : 'quickLinks.defaultShort',
+                  : 'web:quickLinks.defaultShort',
               ),
             },
             { value: 'text', label: t('quickLinks.textIcon') },
@@ -302,7 +302,7 @@ function handleDialogClosed() {
                 t(
                   CAP_REMOTE_FAVICONS
                     ? 'quickLinks.autoIcon'
-                    : 'quickLinks.defaultIcon',
+                    : 'web:quickLinks.defaultIcon',
                 )
               }}</strong>
               <div class="link-icon-hint">
@@ -310,7 +310,7 @@ function handleDialogClosed() {
                   t(
                     CAP_REMOTE_FAVICONS
                       ? 'quickLinks.autoHint'
-                      : 'quickLinks.defaultHint',
+                      : 'web:quickLinks.defaultHint',
                   )
                 }}
               </div>
@@ -345,7 +345,7 @@ function handleDialogClosed() {
               t(
                 CAP_REMOTE_FAVICONS
                   ? 'quickLinks.addDialog.uploadFaviconAlert'
-                  : 'quickLinks.addDialog.uploadFaviconAlertWeb',
+                  : 'web:quickLinks.addDialog.uploadFaviconAlert',
               )
             "
             @update:model-value="

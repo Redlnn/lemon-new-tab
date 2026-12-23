@@ -31,9 +31,7 @@
       "duration": "キャッシュの有効期限",
       "label": "オンライン壁紙キャッシュ",
       "nextStartup": "次回起動時から有効になります",
-      "noExpires": "キャッシュを無期限にする",
-      "webAskNote": "Web 版では一部の画像ホストが非対応の場合があるため、オフのままにするか拡張機能版のご利用をおすすめします。",
-      "webNextStartupNote": "Web 版では一部の画像ホストが非対応の場合があるため、オフにするか拡張機能版のご利用をおすすめします"
+      "noExpires": "キャッシュを無期限にする"
     },
     "change": "背景を変更",
     "changesApplyImmediately": "変更はすぐに反映されます",
@@ -281,11 +279,7 @@
         "source": "提供元とカスタム内容"
       }
     },
-    "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。",
-    "unavailable": {
-      "extensionLink": "拡張機能版",
-      "useExtension": "この機能は Web 版では利用できません。{{extension}}をご利用ください"
-    }
+    "touchDeviceDisabledNote": "タッチ操作のみの端末ではこの項目は無効です。"
   },
   "dock": {
     "actionBtnMovedToast": "Dock を有効にしたため、操作ボタンを{{position}}に移動しました",
@@ -298,8 +292,7 @@
       "requiredTip": "カスタムリンクとよくアクセスするサイトの両方がオフのときは、Launchpad が常に有効になります。",
       "rightClickDisabledNote": "「背景を右クリックしてブックマークバーを開く」が有効になっています。先にオフにしてください。",
       "show": "Dock に Launchpad を表示",
-      "title": "Launchpad",
-      "requiredTipWeb": "カスタムリンクがオフのときは、Launchpad が常に有効になります。"
+      "title": "Launchpad"
     },
     "limitCount": "最大表示数を制限",
     "maxCount": "最大表示数",
@@ -354,8 +347,7 @@
     },
     "greeting": {
       "description": "ブラウザ起動ごとに 1 回表示されます。",
-      "label": "起動時のあいさつ",
-      "webDescription": "タブセッションごとに1回表示され、再読み込みでは再表示されません。"
+      "label": "起動時のあいさつ"
     },
     "importExport": {
       "backup": "拡張機能の設定をバックアップ",
@@ -385,8 +377,7 @@
         "no": "やめる",
         "title": "ファイルからインポートしてもよろしいですか？",
         "yes": "続行"
-      },
-      "backupWeb": "設定とローカルデータをバックアップ"
+      }
     },
     "language": "言語",
     "purge": {
@@ -401,10 +392,7 @@
           "message": "拡張機能の設定、非表示にしたサイト、ピン留めしたリンク、選択した背景画像・動画などがすべてリセットされます。",
           "purging": "拡張機能データを消去中...",
           "syncQuestion": "同期が有効です。このリセットをどう処理しますか？",
-          "title": "すべてのデータを消去してもよろしいですか？",
-          "webTitle": "すべてのローカルデータを消去してもよろしいですか？",
-          "webMessage": "オフラインキャッシュとローカル設定・クイックリンク・メモ・検索エンジン・ローカル壁紙をすべてリセットします（同一オリジンの他アプリには影響しません）。",
-          "webPurging": "ローカルデータを消去しています..."
+          "title": "すべてのデータを消去してもよろしいですか？"
         },
         "icon": {
           "message": "キャッシュされているサイトアイコンをすべて削除します。",
@@ -424,9 +412,7 @@
         "title": "データを消去できませんでした"
       },
       "icon": "アイコンキャッシュを消去",
-      "wallpaper": "壁紙キャッシュを消去",
-      "webData": "ローカルデータを消去",
-      "webDataNote": "すべてのローカルデータとオフラインキャッシュを消去し、設定を初期値に戻します"
+      "wallpaper": "壁紙キャッシュを消去"
     },
     "syncRetirement": {
       "acknowledge": "OK",
@@ -575,7 +561,6 @@
       "quick-links": "クイックリンク",
       "remote": "検索エンジンの候補",
       "search-history": "拡張機能の検索履歴",
-      "searchHistoryWeb": "検索履歴",
       "top-sites": "よくアクセスするサイト",
       "url": "URL 判定"
     },

@@ -36,7 +36,7 @@ const beforeCacheChange = async (): Promise<boolean> => {
 
   if (!CAP_PERMISSIONS) {
     ElMessage.success({
-      message: `${t('settings:background.cache.nextStartup')} · ${t('settings:background.cache.webNextStartupNote')}`,
+      message: `${t('settings:background.cache.nextStartup')} · ${t('web:settings.background.cache.nextStartupNote')}`,
       duration: 5000,
     })
     return true

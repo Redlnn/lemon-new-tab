@@ -145,13 +145,13 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
 }
 
 function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
-  const promoTemplate = t('newtab:notification.welcome.webExtensionPromo', {
+  const promoTemplate = t('web:notification.welcome.extensionPromo', {
     extension: EXTENSION_LINK_TOKEN,
   })
-  const linkText = t('newtab:notification.welcome.webExtensionLink')
+  const linkText = t('web:notification.welcome.extensionLink')
 
   return h('div', { class: 'web-welcome-promo' }, [
-    h('p', { class: 'web-welcome-promo__line' }, t('newtab:notification.welcome.webMessage')),
+    h('p', { class: 'web-welcome-promo__line' }, t('web:notification.welcome.message')),
     h(
       'p',
       { class: 'web-welcome-promo__line web-welcome-promo__hint' },
@@ -167,7 +167,7 @@ async function showWebUpdateReadyToast(t: (key: string) => string): Promise<void
     showClose: true,
     grouping: true,
     message: h('span', { class: 'web-update-toast' }, [
-      t('newtab:notification.webUpdate.toast'),
+      t('web:notification.webUpdate.toast'),
       h(
         'button',
         {
@@ -175,7 +175,7 @@ async function showWebUpdateReadyToast(t: (key: string) => string): Promise<void
           class: 'web-update-toast__action',
           onClick: () => window.location.reload(),
         },
-        t('newtab:notification.webUpdate.refresh'),
+        t('web:notification.webUpdate.refresh'),
       ),
     ]),
   })

@@ -40,9 +40,25 @@ const languageDetector = new LanguageDetector(null, {
   caches: ['localStorage'],
 })
 
-const resources = import.meta.glob<Record<string, unknown>>('/locales/*/*.json', {
-  import: 'default',
-})
+const resources = __LEMON_IS_WEB__
+  ? import.meta.glob<Record<string, unknown>>(
+      [
+        '/locales/*/newtab.json',
+        '/locales/*/settings.json',
+        '/locales/*/faq.json',
+        '/locales/*/web.json',
+      ],
+      { import: 'default' },
+    )
+  : import.meta.glob<Record<string, unknown>>(
+      [
+        '/locales/*/newtab.json',
+        '/locales/*/settings.json',
+        '/locales/*/faq.json',
+        '/locales/*/popup.json',
+      ],
+      { import: 'default' },
+    )
 
 let onResourceLoad: (() => () => void) | null = null
 
@@ -81,7 +97,9 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
       },
       load: 'currentOnly',
       nonExplicitSupportedLngs: true,
-      ns: __LEMON_IS_WEB__ ? ['newtab', 'settings', 'faq'] : ['newtab', 'settings', 'faq', 'popup'],
+      ns: __LEMON_IS_WEB__
+        ? ['newtab', 'settings', 'faq', 'web']
+        : ['newtab', 'settings', 'faq', 'popup'],
       defaultNS: 'newtab',
       debug: import.meta.env.DEV,
       interpolation: {

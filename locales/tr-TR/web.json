@@ -1,0 +1,96 @@
+{
+  "about": {
+    "extensionPromo": {
+      "description": "Yer imleri, en çok ziyaret edilenler, özlü sözler, otomatik simgeler ve WebDAV eşitlemeyi içerir.",
+      "title": "Tarayıcı Uzantısını Yükle",
+      "website": "Web Sitesine Git"
+    }
+  },
+  "app": {
+    "name": "Lemon New Tab"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "Üzgünüz, desteklenmeyen eski bir ayar sürümü algılandı. Sayfanın düzgün çalışması için yerel verileri temizleyip yenileyin."
+    }
+  },
+  "common": {
+    "moduleLoadFailed": "Modül yüklenemedi. Lütfen ağınızı kontrol edip tekrar deneyin.",
+    "unavailable": {
+      "extensionLink": "uzantı sürümünü",
+      "useExtension": "Bu özellik web sürümünde kullanılamıyor. Lütfen {{extension}} kullanın."
+    }
+  },
+  "faq": {
+    "webLimitations": {
+      "content": {
+        "extensionTip": "Diğer yerel özellikler normal şekilde çalışır ve JSON yedeğiyle uzantı sürümüne aktarılabilir. Tüm özellikler için Hakkında bölümünden tarayıcı uzantısını yükleyin.",
+        "intro": "Tarayıcı kısıtlamaları nedeniyle yer imleri, en çok ziyaret edilenler, tarayıcı geçmişi, özlü sözler, otomatik simge getirme ve WebDAV eşitleme web sürümünde kullanılamaz."
+      },
+      "title": "Web sürümü ile tarayıcı uzantısı arasındaki farklar nelerdir?"
+    }
+  },
+  "menu": {
+    "about": "Hakkında"
+  },
+  "note": {
+    "remoteImagePlaceholder": "Web sürümünde uzak görseller yüklenmez"
+  },
+  "notification": {
+    "webUpdate": {
+      "refresh": "Şimdi yenile",
+      "toast": "Yeni sürüm hazır"
+    },
+    "welcome": {
+      "extensionLink": "tarayıcı uzantısı",
+      "extensionPromo": "Yer imleri, en çok ziyaret edilenler ve WebDAV eşitleme için {{extension}} sürümünü yükleyin.",
+      "message": "Lemon New Tab Web sürümüne hoş geldiniz! Başlangıç sayfanızı ayarlardan (sağ alt köşe) özelleştirin."
+    }
+  },
+  "quickLinks": {
+    "addDialog": {
+      "uploadFaviconAlert": "Özel simge yükleyin veya yerleşik/varsayılan simge için \"Varsayılan\"a geçin"
+    },
+    "defaultHint": "Özel simgeyi temizler ve yerel olarak yerleşik simge, baş harf veya varsayılan simge kullanır",
+    "defaultIcon": "Varsayılan simge",
+    "defaultShort": "Varsayılan"
+  },
+  "settings": {
+    "background": {
+      "cache": {
+        "askNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapalı bırakmanız veya uzantı sürümünü kullanmanız önerilir.",
+        "nextStartupNote": "Web sürümünde bazı görsel barındırıcıları uyumlu olmayabilir; kapatmanız veya uzantı sürümünü kullanmanız önerilir"
+      }
+    },
+    "dock": {
+      "launchpad": {
+        "requiredTip": "Özel bağlantılar kapalıyken Başlatıcı açık kalır."
+      }
+    },
+    "other": {
+      "greeting": {
+        "description": "Sekme oturumu başına bir kez gösterilir; sayfayı yenilemek tekrar göstermez."
+      },
+      "importExport": {
+        "backup": "Ayarları ve yerel verileri yedekle"
+      },
+      "purge": {
+        "confirm": {
+          "data": {
+            "message": "Çevrimdışı önbelleği temizler; yerel ayarları, hızlı bağlantıları, notları, arama motorlarını ve yerel duvar kağıtlarını sıfırlar. Aynı kökendeki diğer uygulamalar etkilenmez.",
+            "purging": "Yerel veriler temizleniyor...",
+            "title": "Tüm yerel verileri temizlemek istediğinizden emin misiniz?"
+          }
+        },
+        "data": "Yerel verileri temizle",
+        "dataNote": "Tüm yerel verileri ve çevrimdışı önbelleği temizler, varsayılan ayarları geri yükler"
+      }
+    },
+    "search": {
+      "providers": {
+        "searchHistory": "Arama geçmişi"
+      }
+    }
+  },
+  "sponsor": "Lemon New Tab projesini kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub üzerinde ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!"
+}

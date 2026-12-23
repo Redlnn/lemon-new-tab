@@ -52,8 +52,7 @@
       "bak": "You may also click the button below to download a backup of the previous settings version (it cannot be imported into the current version).",
       "btn": "Clear and Refresh",
       "msg": "We’re sorry, but an unsupported legacy settings version was detected. To ensure the extension functions properly, please clear the extension data and refresh.",
-      "title": "Unsupported Settings Version",
-      "webMsg": "Sorry, an unsupported legacy settings version was detected. Please clear local data and reload to keep the page working properly."
+      "title": "Unsupported Settings Version"
     }
   },
   "builtinApps": {
@@ -82,7 +81,6 @@
     "enable": "Enable",
     "icon": "Icon",
     "itemUnavailable": "This item was deleted elsewhere. Your draft has been kept.",
-    "moduleLoadFailed": "Failed to load module. Please check your network and try again.",
     "name": "Name",
     "no": "No",
     "save": "Save",
@@ -136,12 +134,10 @@
     "toggleSource": "Toggle source editor",
     "unpin": "Unpin",
     "unsaved": "Save changes before leaving?",
-    "untitled": "Untitled note",
-    "remoteImagePlaceholder": "Remote image blocked in web edition"
+    "untitled": "Untitled note"
   },
   "menu": {
     "about": "About",
-    "aboutWeb": "About",
     "backgroundPreference": "Background Preference",
     "help": "Help / Feedback",
     "searchEnginePreference": "Search Engine Preference",
@@ -251,16 +247,9 @@
       "message": "Unable to cache online wallpaper: {{error}}",
       "title": "Failed to cache online wallpaper"
     },
-    "webUpdate": {
-      "refresh": "Refresh now",
-      "toast": "A new version is ready"
-    },
     "welcome": {
       "message": "Thanks for installing Lemon New Tab! Customize your new tab page in the settings (bottom-right corner).",
-      "title": "Welcome to Lemon New Tab",
-      "webMessage": "Welcome to Lemon New Tab (Web)! Customize your start page in the settings (bottom-right corner).",
-      "webExtensionPromo": "Install the {{extension}} for bookmarks, top sites, WebDAV sync, and more.",
-      "webExtensionLink": "browser extension"
+      "title": "Welcome to Lemon New Tab"
     }
   },
   "quickLinks": {
@@ -280,8 +269,7 @@
       "extensionIconTip": "You can also add the current page to Quick Links by clicking the icon in the browser extensions menu.",
       "invalidUrlError": "Invalid URL. Please enter a valid one.",
       "nameRequiredError": "Name cannot be empty",
-      "uploadFaviconAlert": "If you don't upload an icon, consider enabling Settings → Other → Icon Cache to automatically fetch icons.",
-      "uploadFaviconAlertWeb": "Upload a custom icon, or switch to \"Default\" for a built-in or default icon"
+      "uploadFaviconAlert": "If you don't upload an icon, consider enabling Settings → Other → Icon Cache to automatically fetch icons."
     },
     "addLink": "Add Link",
     "bookmark": {
@@ -328,10 +316,7 @@
     "pinnedByDrag": "Pinned to Quick Links.",
     "remove": "Remove",
     "removeMessage": "Link removed.",
-    "fetchingFavicon": "Fetching icon in background...",
-    "defaultShort": "Default",
-    "defaultIcon": "Default icon",
-    "defaultHint": "Clear custom icon and use built-in, title initial, or default icon locally"
+    "fetchingFavicon": "Fetching icon in background..."
   },
   "search": {
     "browserHistory": "Visited",
@@ -372,16 +357,5 @@
   "title": "New Tab",
   "yiyan": {
     "copied": "Copied to clipboard"
-  },
-  "app": {
-    "name": "Lemon New Tab"
-  },
-  "sponsorWeb": "Lemon New Tab was created by me in my spare time to solve my own needs, and I'm thrilled it helps you too! If you enjoy it, please consider giving it a ⭐ on GitHub—it means a lot to me. Feel free to share your ideas or feedback at: lemon@redlnn.top. Thank you!",
-  "about": {
-    "extensionPromo": {
-      "title": "Get the Browser Extension",
-      "description": "Includes bookmarks, most visited sites, quotes, automatic icons, and WebDAV sync.",
-      "website": "Visit Website"
-    }
   }
 }

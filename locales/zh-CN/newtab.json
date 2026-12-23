@@ -52,8 +52,7 @@
       "bak": "你还可以点击下方按钮以下载旧版本的配置文件备份（不支持导入到当前版本）。",
       "btn": "清除并刷新",
       "msg": "非常抱歉，检测到不受支持的历史设置版本。为保证扩展功能正常运行，请清除扩展数据并刷新。",
-      "title": "不支持的配置版本",
-      "webMsg": "非常抱歉，检测到不受支持的历史设置版本。为保证页面正常运行，请清除本地数据并刷新。"
+      "title": "不支持的配置版本"
     }
   },
   "builtinApps": {
@@ -82,7 +81,6 @@
     "enable": "启用",
     "icon": "图标",
     "itemUnavailable": "此项目已在其他页面或设备上删除，已保留当前编辑内容。",
-    "moduleLoadFailed": "模块加载失败，请检查网络后重试",
     "name": "名称",
     "no": "算了",
     "save": "保存",
@@ -136,12 +134,10 @@
     "toggleSource": "切换源码编辑",
     "unpin": "取消置顶",
     "unsaved": "离开前保存修改吗？",
-    "untitled": "无标题便签",
-    "remoteImagePlaceholder": "网页版暂不加载远程图片"
+    "untitled": "无标题便签"
   },
   "menu": {
     "about": "关于",
-    "aboutWeb": "关于",
     "backgroundPreference": "背景偏好设置",
     "help": "帮助和反馈",
     "searchEnginePreference": "搜索引擎偏好",
@@ -251,16 +247,9 @@
       "message": "无法缓存在线壁纸：{{error}}",
       "title": "缓存在线壁纸失败"
     },
-    "webUpdate": {
-      "refresh": "立即刷新",
-      "toast": "新版本已准备就绪"
-    },
     "welcome": {
       "message": "感谢安装柠檬起始页！你可以在右下角的设置中自定义你的新标签页。",
-      "title": "欢迎使用柠檬起始页",
-      "webMessage": "欢迎使用柠檬起始页网页版！你可以在右下角的设置中自定义你的起始页。",
-      "webExtensionPromo": "如需书签、最常访问与 WebDAV 同步等功能，可安装{{extension}}。",
-      "webExtensionLink": "浏览器扩展版"
+      "title": "欢迎使用柠檬起始页"
     }
   },
   "quickLinks": {
@@ -280,8 +269,7 @@
       "extensionIconTip": "你也可以点击浏览器扩展菜单中的图标，将当前页面添加到快速导航。",
       "invalidUrlError": "无效的地址，请重新输入~",
       "nameRequiredError": "名称不能为空~",
-      "uploadFaviconAlert": "没有上传图标时建议打开「设置-其他-图标缓存」以自动获取图标",
-      "uploadFaviconAlertWeb": "点击上传自定义图标；使用内置或默认图标请切换到「默认」"
+      "uploadFaviconAlert": "没有上传图标时建议打开「设置-其他-图标缓存」以自动获取图标"
     },
     "addLink": "添加链接",
     "bookmark": {
@@ -328,10 +316,7 @@
     "pinnedByDrag": "已固定到快速导航",
     "remove": "移除",
     "removeMessage": "已移除该链接",
-    "fetchingFavicon": "正在后台获取图标...",
-    "defaultShort": "默认图标",
-    "defaultIcon": "使用默认图标",
-    "defaultHint": "清除自定义图标，优先使用内置图标、标题首字或默认图标"
+    "fetchingFavicon": "正在后台获取图标..."
   },
   "search": {
     "browserHistory": "浏览",
@@ -372,16 +357,5 @@
   "title": "新标签页",
   "yiyan": {
     "copied": "已复制到剪贴板"
-  },
-  "app": {
-    "name": "柠檬起始页"
-  },
-  "sponsorWeb": "柠檬起始页是我利用业余时间开发的小工具，很开心能帮助到你！如果你喜欢它，不妨给个 Star ⭐ 来支持一下，这对我意义重大。如果有任何想法或建议，也欢迎通过邮箱联系我：lemon@redlnn.top。谢谢你的信任！",
-  "about": {
-    "extensionPromo": {
-      "title": "安装浏览器扩展版",
-      "description": "支持书签栏、最常访问、一言、自动获取图标与 WebDAV 同步。",
-      "website": "前往官网了解"
-    }
   }
 }

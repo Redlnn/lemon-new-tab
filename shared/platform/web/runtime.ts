@@ -21,7 +21,7 @@ export function getDefaultUiLanguage(): string {
 }
 
 export function getAppName(): string {
-  return i18next.t('newtab:app.name', { defaultValue: 'Lemon New Tab' })
+  return i18next.t('web:app.name', { defaultValue: 'Lemon New Tab' })
 }
 
 export function createPlatformWorker(workerUrl: string): Worker {

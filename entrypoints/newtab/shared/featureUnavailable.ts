@@ -31,10 +31,10 @@ export function renderExtensionPromoInline(
 }
 
 function renderFeatureUnavailableMessage() {
-  const template = i18next.t('settings:common.unavailable.useExtension', {
+  const template = i18next.t('web:common.unavailable.useExtension', {
     extension: EXTENSION_LINK_TOKEN,
   })
-  const linkText = i18next.t('settings:common.unavailable.extensionLink')
+  const linkText = i18next.t('web:common.unavailable.extensionLink')
   return h('span', renderExtensionPromoInline(template, linkText, 'feature-unavailable-toast-link'))
 }
 
