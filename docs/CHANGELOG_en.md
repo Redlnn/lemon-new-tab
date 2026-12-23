@@ -10,46 +10,61 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 
 ### New Features✨
 
-- Added the Web Edition, with full support for touch, narrow-screen, foldable, and other mobile devices.
-- **Wallpaper:** Added parallax to animated wallpapers.
-- **Wallpaper:** Added device orientation sensor support for wallpaper parallax on touch devices.
-- **Wallpaper:** Added drag-to-ripple water trails on Beach and Ocean wallpapers.
+- Added the Web Edition, with full adaptation for touch, narrow-screen, foldable, and other mobile devices.
+- **Navigation:** Added customizable background colors and shapes for text icons.
 - **Navigation:** Added a hover animation style setting for Quick Links icons.
+- **Navigation:** Added a management dialog for hidden Top Sites.
+- **Wallpaper:** Added parallax effects to animated wallpapers.
+- **Wallpaper:** Added tilt-driven wallpaper parallax on touch devices.
+- **Wallpaper:** Added drag-to-ripple water trails on Beach and Ocean wallpapers.
 - **Bookmarks:** Added swipe gestures on blank areas on touch devices to open the bookmark sidebar.
 - **Settings:** Added a “Reset this page” button to each Settings page.
-- **Mobile:** Adapted full-screen safe areas and status bar theme colors, and improved search bar and suggestion layout when the touch keyboard opens.
+- **Mobile:** Added adaptive status bar theme colors.
+- **Mobile:** Improved layout adjustment and avoidance when the touch keyboard opens.
+- Added update availability notices.
 
 ### Improvements⚡️
 
-- **Wallpaper:** Adjusted default main-area position and animated wallpaper FPS.
+- **Layout:** Adjusted the default main-area position.
+- **Wallpaper:** Adjusted the default animated wallpaper frame rate.
 - **Wallpaper:** Improved the Bing daily wallpaper loading indicator.
-- **Dock:** Added a notice when enabling Dock automatically moves the button bar.
-- **Performance:** Reduced initial bundle size.
+- **Wallpaper:** Random animated wallpaper switches immediately once enabled.
+- **Search:** Moved the restore built-in search engines option into the Search Engine Preferences dialog.
+- **Search:** Refined the Search settings layout.
+- **Dock:** Added a notice when enabling Dock automatically moves the action buttons.
+- Refined layouts and touch interactions across mobile and narrow screens.
+- Improved startup speed, interaction smoothness, and overall stability while reducing resource size.
 - Updated startup greetings, multilingual translations, Privacy Policy, Terms of Service, and contact email.
 
 ### Bug Fixes🐛
 
 - Fixed Search and Launchpad search matching built-in apps on certain keywords.
 - **Wallpaper:** Fixed animated wallpaper resume delay on window refocus.
-- **Wallpaper:** Fixed premature blur-pause before wallpaper entrance animations finish.
-- **Wallpaper:** Fixed online wallpaper refresh when caching is disabled, fallback for signed wallpaper URLs, and false cache-failure warnings during Monet color extraction.
-- **Wallpaper:** Fixed a brief global color flash when enabling Monet colors and drag-sorting issues in the wallpaper picker.
-- **Navigation:** Fixed Launchpad grid jumping during search and unexpected repagination when the touch keyboard opens.
+- **Wallpaper:** Fixed premature pause before wallpaper entrance animations finish.
+- **Wallpaper:** Fixed online wallpaper refresh not working when caching is disabled.
+- **Wallpaper:** Fixed refresh failures for certain online wallpapers.
+- **Wallpaper:** Fixed false cache-failure warnings during Monet color extraction for online wallpapers.
+- **Wallpaper:** Fixed a brief global color flash when enabling Monet colors.
+- **Wallpaper:** Fixed drag-sorting issues in the wallpaper picker.
+- **Navigation:** Fixed Launchpad grid jumping during search.
+- **Navigation:** Fixed unexpected Launchpad repagination when the touch keyboard opens.
 - **Clock:** Fixed the clock not springing back after being tapped on touch devices.
-- **Settings:** Fixed keyboard navigation in Performance settings, accidental Dock Launchpad locking, and context menu interactions.
-- **Notes:** Fixed misaligned editor corners and footer on Safari 18.
+- **Settings:** Fixed keyboard navigation issues in Performance settings.
+- **Settings:** Fixed accidental Dock Launchpad locking.
+- **Settings:** Fixed context menu interaction issues.
+- **Notes:** Fixed misaligned editor corners and footer on Safari.
 
 ## 4.3.2 (Dec 14, 2026)
 
 ### New Features✨
 
 - **Themes:** Monet color extraction now works with solid-color wallpapers.
-  （[#132](https://github.com/Redlnn/lemon-new-tab/issues/132)）
 - Add four new startup greetings.
 
 ### Bug Fixes🐛
 
-- **Wallpaper:** Fixed an issue that prevented switching to an animated wallpaper from another wallpaper when random animated wallpapers were enabled.
+- **Wallpaper:** Fixed an issue that prevented switching to an animated wallpaper from another wallpaper when random animated wallpapers were enabled
+  ([#132](https://github.com/Redlnn/lemon-new-tab/issues/132)).
 
 ## 4.3.1 (Dec 13, 2026)
 
