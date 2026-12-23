@@ -17,9 +17,8 @@ import {
 const KV_CHANNEL_NAME = 'lemon-storage-kv'
 const SESSION_PREFIX = 'lemon:session:'
 const APP_LOCAL_STORAGE_KEYS = [
-  'vueuse-color-scheme',
-  'i18nextLng',
-  'jinrishici-token',
+  'lemon-color-scheme',
+  'lemon-i18next-lng',
   'lemon-theme-color:light',
   'lemon-theme-color:dark',
   'lemon-primary-color:light',

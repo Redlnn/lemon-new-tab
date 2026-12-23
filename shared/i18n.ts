@@ -36,6 +36,7 @@ function changeDocument() {
 
 const languageDetector = new LanguageDetector(null, {
   order: ['localStorage', 'navigator'],
+  lookupLocalStorage: 'lemon-i18next-lng',
   caches: ['localStorage'],
 })
 

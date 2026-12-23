@@ -11,9 +11,17 @@
   const initialScene = dynamicKeys[Math.floor(Math.random() * dynamicKeys.length)] || 'meadow'
   Reflect.set(window, '__LEMON_INITIAL_DYNAMIC_SCENE__', initialScene)
 
+  const currentScript = document.currentScript
+  const defaultDynamicRandom =
+    currentScript instanceof HTMLScriptElement && currentScript.dataset.defaultDynamicRandom === '1'
+
   let mode
   try {
-    mode = localStorage.getItem('vueuse-color-scheme')
+    mode = localStorage.getItem('lemon-color-scheme')
+    // 扩展版升级首帧兼容读取历史默认键；网页版仅读取专属键，不读取同源其他应用的数据。
+    if (!mode && !defaultDynamicRandom) {
+      mode = localStorage.getItem('vueuse-color-scheme')
+    }
   } catch {
     // 存储不可用时仍按系统主题显示。
   }
@@ -23,9 +31,6 @@
   const root = document.documentElement
   const theme = isDark ? 'dark' : 'light'
   const fallbackBg = isDark ? '#0a0a0a' : '#f2f3f5'
-  const currentScript = document.currentScript
-  const defaultDynamicRandom =
-    currentScript instanceof HTMLScriptElement && currentScript.dataset.defaultDynamicRandom === '1'
 
   /**
    * @param {string} baseColor
