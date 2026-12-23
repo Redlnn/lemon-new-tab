@@ -6,6 +6,13 @@ import type { QuickLinkTarget } from '@/shared/quickLinks'
 export type QuickLinkDialogRequest =
   | { mode: 'add'; groupId?: string; fromFolder?: boolean }
   | { mode: 'edit'; target: QuickLinkTarget }
+export interface QuickLinkGroupSelectOptions {
+  title?: string
+  currentGroupId?: string
+}
+export interface QuickLinkGroupSelectRequest extends QuickLinkGroupSelectOptions {
+  id: number
+}
 type DialogRequests = {
   settings: undefined
   changelog: undefined
@@ -30,6 +37,12 @@ type OpenArgs = {
 export function createAppDialogs() {
   const states = shallowReactive<Partial<Record<AppDialogName, { visible: boolean }>>>({})
   const quickLink = shallowReactive<{ request: QuickLinkDialogRequest | null }>({ request: null })
+  const groupSelect = shallowReactive<{ request: QuickLinkGroupSelectRequest | null }>({
+    request: null,
+  })
+  const groupSelectMounted = ref(false)
+  let groupSelectSeq = 0
+  let resolveGroupSelect: ((groupId: string | null) => void) | null = null
   const launchpadVisible = ref(false)
   let prefetcher: ((name: AppDialogName) => void) | null = null
   const open = (...[name, request]: OpenArgs) => {
@@ -43,13 +56,47 @@ export function createAppDialogs() {
   const reset = (name: AppDialogName) => {
     delete states[name]
   }
+  const selectQuickLinkGroup = (
+    options?: QuickLinkGroupSelectOptions,
+  ): Promise<string | null> => {
+    resolveGroupSelect?.(null)
+    groupSelectMounted.value = true
+    groupSelect.request = { ...options, id: ++groupSelectSeq }
+    return new Promise((resolve) => {
+      resolveGroupSelect = resolve
+    })
+  }
+  const finishGroupSelect = (groupId: string | null) => {
+    const resolve = resolveGroupSelect
+    resolveGroupSelect = null
+    groupSelect.request = null
+    resolve?.(groupId)
+  }
+  const resetGroupSelect = () => {
+    groupSelectMounted.value = false
+    finishGroupSelect(null)
+  }
   const setPrefetcher = (fn: ((name: AppDialogName) => void) | null) => {
     prefetcher = fn
   }
   const prefetch = (name: AppDialogName) => {
     prefetcher?.(name)
   }
-  return { states, quickLink, launchpadVisible, open, close, reset, setPrefetcher, prefetch }
+  return {
+    states,
+    quickLink,
+    groupSelect,
+    groupSelectMounted,
+    launchpadVisible,
+    open,
+    close,
+    reset,
+    selectQuickLinkGroup,
+    finishGroupSelect,
+    resetGroupSelect,
+    setPrefetcher,
+    prefetch,
+  }
 }
 export const APP_DIALOGS: InjectionKey<ReturnType<typeof createAppDialogs>> = Symbol('appDialogs')
 export function useAppDialogs() {

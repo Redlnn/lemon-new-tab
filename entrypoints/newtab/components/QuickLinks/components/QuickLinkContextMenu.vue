@@ -11,7 +11,7 @@ import Star12Regular from '~icons/fluent/star-12-regular'
 import BlockRound from '~icons/ic/round-block'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
-import { CAP_BOOKMARKS } from '@/shared/platform/capabilities'
+import { CAP_BOOKMARKS, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
@@ -192,7 +192,7 @@ defineExpose({ open, close })
             <span>{{ t(isBuiltInApp ? 'quickLinks.hide' : 'quickLinks.remove') }}</span>
           </el-dropdown-item>
         </template>
-        <template v-else-if="ctxItem">
+        <template v-else-if="CAP_TOP_SITES && ctxItem">
           <el-dropdown-item :icon="Pin12Regular" divided @click="ctxPin">
             <span>
               {{

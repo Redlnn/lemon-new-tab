@@ -6,7 +6,6 @@ import {
   useEventListener,
 } from '@vueuse/core'
 
-import { ElMessage } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import ContentCopyTwotone from '~icons/ic/twotone-content-copy'
 
@@ -14,6 +13,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useYiYan } from '@newtab/composables/useYiYan'
+import { showMessage } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 const { yiyan, yiyanOrigin, load, isEnabled } = useYiYan()
@@ -120,7 +120,7 @@ async function copyToClipboard() {
   if (!yiyan.value) return
   try {
     await navigator.clipboard.writeText(yiyan.value || '')
-    ElMessage.success(t('yiyan.copied'))
+    void showMessage.success(t('yiyan.copied'))
   } catch {}
 }
 </script>

@@ -14,6 +14,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs, type AppDialogName } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { alertMessageBox } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 const dialogs = useAppDialogs()
@@ -45,10 +46,10 @@ function prefetchDialog(name: AppDialogName) {
 }
 
 function sponsorMessage() {
-  ElMessageBox.alert(t(IS_WEB ? 'web:sponsor' : 'sponsor'), t('newtab:menu.sponsor'), {
+  void alertMessageBox(t(IS_WEB ? 'web:sponsor' : 'sponsor'), t('newtab:menu.sponsor'), {
     closeOnPressEscape: true,
     closeOnClickModal: true,
-  })
+  }).catch(() => {})
 }
 </script>
 

@@ -23,6 +23,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { beginAsyncProgress, defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isDark } from '@newtab/shared/colorMode'
+import { showMessage, showNotification } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import {
   bingWallpaperURLGetter,
@@ -469,7 +470,7 @@ const bgTypeProviders: Record<BgType, (bustCache: boolean) => Promise<Background
         return { url: '', sourceKey: '', ownedObjectUrl: false }
       }
       if (useCache) {
-        ElNotification.error({
+        void showNotification.error({
           title: t('newtab:notification.wallpaperCache.title'),
           message: t('newtab:notification.wallpaperCache.message', { error: e }),
         })
@@ -728,7 +729,7 @@ function handleDynamicError(type: DynamicBgType) {
   } else {
     settings.background.bgType = BgType.None
   }
-  ElMessage.error(t(`settings:background.${type}.error`))
+  void showMessage.error(t(`settings:background.${type}.error`))
 }
 
 watch(backgroundSource, () => void requestBackgroundUpdate())

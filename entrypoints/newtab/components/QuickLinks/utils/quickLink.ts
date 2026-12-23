@@ -5,6 +5,7 @@ import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
 import { isValidUrl } from '@/shared/url'
 
 import type { useAppDialogs } from '@newtab/composables/appDialogs'
+import { showMessage } from '@newtab/shared/feedback'
 
 export function tryOpenBuiltInApp(
   event: MouseEvent,
@@ -89,7 +90,7 @@ export async function removeQuickLink(
     await store.removeQuickLinkFromGroup(target.groupId, target.index)
   }
   await refresh()
-  ElMessage.success({
+  void showMessage.success({
     message: h('p', null, [
       h(
         'span',

@@ -10,6 +10,7 @@ import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
+import { showMessage } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
@@ -487,7 +488,7 @@ watch(
           ? 'settings:layout.actionBtn.topLeft'
           : 'settings:layout.actionBtn.topRight'
       void nextTick(() => {
-        ElMessage.info({
+        void showMessage.info({
           message: t('settings:dock.actionBtnMovedToast', {
             position: t(positionKey),
           }),

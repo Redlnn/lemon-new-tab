@@ -9,6 +9,7 @@ import type { AppDialogName, SimpleDialogName } from './appDialogs'
 export interface AppDialogRegistry {
   simple: Record<SimpleDialogName, Component | null>
   quickLink: Component
+  groupSelect: Component
   permission: Component | null
   syncRetirement: Component | null
   prefetch: (name: AppDialogName) => void
@@ -17,6 +18,7 @@ export interface AppDialogRegistry {
 // 只有宿主导入注册表；调用方不依赖组件。首次显示时加载，之后保留实例；加载失败时重置状态以支持重试。
 export function createAppDialogRegistry(
   onLoadError: (name: AppDialogName) => void,
+  onGroupSelectError: () => void,
 ): AppDialogRegistry {
   const tracked = {
     settings: createTrackedAsyncComponent(() => import('../components/SettingsPage/index.vue'), {
@@ -50,6 +52,10 @@ export function createAppDialogRegistry(
       { onError: () => onLoadError('quickLink') },
     ),
   }
+  const groupSelect = createTrackedAsyncComponent(
+    () => import('../components/QuickLinks/components/QuickLinkGroupSelectDialog.vue'),
+    { onError: onGroupSelectError },
+  )
 
   const simple: Record<SimpleDialogName, Component | null> = {
     settings: tracked.settings.component,
@@ -71,6 +77,7 @@ export function createAppDialogRegistry(
   return {
     simple,
     quickLink: tracked.quickLink.component,
+    groupSelect: groupSelect.component,
     permission: platformAsyncComponents.permissionDialog,
     syncRetirement: platformAsyncComponents.syncRetirementDialog,
     prefetch,

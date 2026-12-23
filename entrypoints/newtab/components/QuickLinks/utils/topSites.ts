@@ -7,6 +7,8 @@ import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import type { TopSiteItem } from '@/shared/platform/types'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 
+import { showMessage } from '@newtab/shared/feedback'
+
 import { createSingleFlightCache } from './singleFlightCache'
 
 const TOP_SITES_TTL = 30_000 // 30 秒
@@ -36,20 +38,24 @@ async function fetchTopSites(): Promise<TopSiteItem[]> {
   return topSites.filter((site) => !blockedTopStites.has(site.url))
 }
 
-const topSitesCache = createSingleFlightCache({
-  ttl: TOP_SITES_TTL,
-  fetchValue: fetchTopSites,
-  onValue: (value) => {
-    rawTopSites.value = value
-    void cacheBrowserFavicons(value).catch((error) => {
-      console.warn('[top-sites] Failed to warm favicons:', error)
+const topSitesCache = CAP_TOP_SITES
+  ? createSingleFlightCache({
+      ttl: TOP_SITES_TTL,
+      fetchValue: fetchTopSites,
+      onValue: (value) => {
+        rawTopSites.value = value
+        void cacheBrowserFavicons(value).catch((error) => {
+          console.warn('[top-sites] Failed to warm favicons:', error)
+        })
+      },
     })
-  },
-})
+  : null
 
-const getTopSites = (force = false) => topSitesCache.load(force)
+const getTopSites = (force = false): Promise<TopSiteItem[]> =>
+  CAP_TOP_SITES && topSitesCache ? topSitesCache.load(force) : Promise.resolve([])
 
 function invalidateTopSitesCache() {
+  if (!CAP_TOP_SITES || !topSitesCache) return
   topSitesCache.invalidate()
   rawTopSites.value = []
 }
@@ -62,7 +68,7 @@ if (CAP_TOP_SITES) {
 }
 
 function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void) {
-  ElMessage.success({
+  void showMessage.success({
     message: h('p', null, [
       h(
         'span',
@@ -87,7 +93,7 @@ function showBlockedMessage(url: string, reloadFunc: () => Promise<void> | void)
           onClick: async () => {
             await restoreAllBlockedSites()
             await reloadFunc()
-            ElMessage.success({
+            void showMessage.success({
               message: i18next.t('newtab:quickLinks.hideTopMessage.restoreSuccess'),
             })
           },

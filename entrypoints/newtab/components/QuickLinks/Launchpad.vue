@@ -22,6 +22,7 @@ import DeleteRound from '~icons/ic/round-delete'
 import SettingsRound from '~icons/ic/round-settings'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -47,7 +48,6 @@ import QuickLinkFolderLayer from './components/QuickLinkFolderLayer.vue'
 import QuickLinkFolders from './components/QuickLinkFolders.vue'
 import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
 import QuickLinkGroupName from './components/QuickLinkGroupName.vue'
-import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
 import QuickLinkSortableItem from './components/QuickLinkSortableItem.vue'
 import QuickLinkVirtualGrid from './components/QuickLinkVirtualGrid.vue'
 import {
@@ -416,9 +416,6 @@ function openCtxMenu(
   ctxMenuOpen.value = true
 }
 
-const groupSelectDialogRef =
-  useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
-
 const {
   groupNameRefs,
   setGroupNameRef,
@@ -429,7 +426,6 @@ const {
   createGroupInline: createGroupAction,
   confirmDeleteGroup,
 } = useQuickLinkGroupActions({
-  groupSelectDialogRef,
   refresh: refreshDebounced,
 })
 
@@ -908,6 +904,7 @@ onBeforeUnmount(() => {
                     </Transition>
                   </quick-link-folder-layer>
                   <quick-link-folder-layer
+                    v-if="CAP_TOP_SITES"
                     :anchor-id="
                       folderView && folder === topSitesGroupId
                         ? 'launchpad-folder-' + folder
@@ -1159,7 +1156,6 @@ onBeforeUnmount(() => {
       :on-move="moveToGroup"
       @visible-change="(v: boolean) => (ctxMenuOpen = v)"
     />
-    <quick-link-group-select-dialog ref="groupSelectDialogRef" />
   </Teleport>
 </template>
 
@@ -1436,6 +1432,10 @@ onBeforeUnmount(() => {
 
       &.favicon-image--pending {
         opacity: 0;
+      }
+
+      &.favicon-image--text-shaped {
+        border-radius: 0;
       }
     }
 

@@ -9,12 +9,16 @@ import type { useRetiredCloudSync } from '../composables/useRetiredCloudSync'
 defineProps<{ retirement: ReturnType<typeof useRetiredCloudSync> }>()
 defineEmits<{ quickLinksSaved: [] }>()
 const dialogs = useAppDialogs()
-const registry = createAppDialogRegistry((name) => dialogs.reset(name))
+const registry = createAppDialogRegistry(
+  (name) => dialogs.reset(name),
+  () => dialogs.resetGroupSelect(),
+)
 dialogs.setPrefetcher(registry.prefetch)
 onScopeDispose(() => dialogs.setPrefetcher(null))
 
 const appDialogComponents = registry.simple
 const AddQuickLinkDialog = registry.quickLink
+const QuickLinkGroupSelectDialog = registry.groupSelect
 const PermissionDialog = registry.permission
 const SyncRetirementDialog = registry.syncRetirement
 const names = Object.keys(appDialogComponents) as SimpleDialogName[]
@@ -54,6 +58,11 @@ if (permissionState) {
     v-model="quickLinkVisible"
     :request="dialogs.quickLink.request"
     @saved="$emit('quickLinksSaved')"
+  />
+  <QuickLinkGroupSelectDialog
+    v-if="dialogs.groupSelectMounted.value"
+    :request="dialogs.groupSelect.request"
+    @resolve="dialogs.finishGroupSelect"
   />
   <PermissionDialog
     v-if="PermissionDialog && permissionState && permissionLoaded"

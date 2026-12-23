@@ -1,5 +1,6 @@
 import { useTranslation } from 'i18next-vue'
 
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -8,6 +9,8 @@ import {
 import { topSitesFolderKey } from '@/shared/quickLinks/folderViewOrder'
 import { useSettingsStore } from '@/shared/settings'
 
+import { showMessage } from '@newtab/shared/feedback'
+
 import { TOP_SITES_DND_GROUP_ID } from './useQuickLinkDnd'
 export function useQuickLinkFolders(sites: () => QuickLink[]) {
   const { t } = useTranslation()
@@ -15,7 +18,7 @@ export function useQuickLinkFolders(sites: () => QuickLink[]) {
   const store = useQuickLinksStore()
   const folders = computed(() => {
     const groups = store.groups.filter((g) => g.id !== DEFAULT_QUICK_LINK_GROUP_ID)
-    if (settings.quickLinks.topSitesFolder && sites().length) {
+    if (CAP_TOP_SITES && settings.quickLinks.topSitesFolder && sites().length) {
       groups.push({
         id: TOP_SITES_DND_GROUP_ID,
         name: t('quickLinks.groups.topSites'),
@@ -62,7 +65,7 @@ export function useQuickLinkFolders(sites: () => QuickLink[]) {
       )
     } catch (error) {
       console.error('[quick-links] Failed to persist folder order:', error)
-      ElMessage.error(t('quickLinks.reorderFailed'))
+      void showMessage.error(t('quickLinks.reorderFailed'))
     }
   }
   return { folder, folders, visibleOrder, positions, rootItemCount, move }

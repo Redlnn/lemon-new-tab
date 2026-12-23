@@ -8,6 +8,7 @@ import { useQuickLinksStore } from '@/shared/quickLinks'
 import { isSafeUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { showMessage } from '@newtab/shared/feedback'
 
 import { removeQuickLink } from '../utils/quickLink'
 import { blockSite } from '../utils/topSites'
@@ -68,10 +69,10 @@ export function useQuickLinkContextMenu(options: {
     const result = await createBrowserBookmark(title, url)
     if (result.status === 'unavailable') return
     if (result.status === 'existing') {
-      ElMessage.info(t('quickLinks.bookmark.existing'))
+      void showMessage.info(t('quickLinks.bookmark.existing'))
       return
     }
-    ElMessage.success(t('quickLinks.bookmark.success', { folder: result.folderTitle }))
+    void showMessage.success(t('quickLinks.bookmark.success', { folder: result.folderTitle }))
   }
 
   const ctxUnpin = async (): Promise<void> => {

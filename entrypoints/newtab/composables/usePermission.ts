@@ -1,4 +1,4 @@
-import { ref, watch } from 'vue'
+import { ref, watch, type Ref } from 'vue'
 
 import { hasAllHostPermission, hasHostPermission } from '@platform/features'
 
@@ -20,30 +20,60 @@ export const PermissionContext = {
 } as const
 export type PermissionContext = (typeof PermissionContext)[keyof typeof PermissionContext]
 
-const permissionDialogVisible = ref(false)
-const currentHostname = ref('')
-const currentOnlyAll = ref(false)
-const currentContext = ref<PermissionContext>(PermissionContext.OnlineWallpaper)
+interface PermissionState {
+  permissionDialogVisible: Ref<boolean>
+  currentHostname: Ref<string>
+  currentOnlyAll: Ref<boolean>
+  currentContext: Ref<PermissionContext>
+}
+
+let permissionState: PermissionState | null = null
 let permissionResolve: ((value: PermissionResult) => void) | null = null
 
-if (CAP_PERMISSIONS) {
-  watch(
-    permissionDialogVisible,
-    (visible) => {
-      if (visible) return
-      const resolve = permissionResolve
-      permissionResolve = null
-      resolve?.(PermissionResult.DeniedByUser)
-    },
-    { flush: 'sync' },
-  )
+function getPermissionState(): PermissionState {
+  if (!permissionState) {
+    const permissionDialogVisible = ref(false)
+    permissionState = {
+      permissionDialogVisible,
+      currentHostname: ref(''),
+      currentOnlyAll: ref(false),
+      currentContext: ref<PermissionContext>(PermissionContext.OnlineWallpaper),
+    }
+    if (CAP_PERMISSIONS) {
+      watch(
+        permissionDialogVisible,
+        (visible) => {
+          if (visible) return
+          const resolve = permissionResolve
+          permissionResolve = null
+          resolve?.(PermissionResult.DeniedByUser)
+        },
+        { flush: 'sync' },
+      )
+    }
+  }
+  return permissionState
 }
 
 export function usePermission() {
+  if (!CAP_PERMISSIONS) {
+    return {
+      permissionDialogVisible: ref(false),
+      currentHostname: ref(''),
+      currentOnlyAll: ref(false),
+      currentContext: ref<PermissionContext>(PermissionContext.OnlineWallpaper),
+      onPermissionDialogResult: () => {},
+      checkAndRequestPermission: async (): Promise<PermissionResult> =>
+        PermissionResult.DeniedByBrowser,
+    }
+  }
+
+  const state = getPermissionState()
+
   const onPermissionDialogResult = (result: PermissionResult) => {
     const resolve = permissionResolve
     permissionResolve = null
-    permissionDialogVisible.value = false
+    state.permissionDialogVisible.value = false
     resolve?.(result)
   }
 
@@ -52,9 +82,6 @@ export function usePermission() {
     onlyAll: boolean = false,
     context: PermissionContext = PermissionContext.OnlineWallpaper,
   ): Promise<PermissionResult> => {
-    if (!CAP_PERMISSIONS) {
-      return PermissionResult.DeniedByBrowser
-    }
     if (await hasAllHostPermission()) {
       return PermissionResult.GrantedAll
     }
@@ -62,10 +89,10 @@ export function usePermission() {
       return PermissionResult.GrantedCurrent
     }
 
-    currentHostname.value = hostname
-    currentOnlyAll.value = onlyAll
-    currentContext.value = context
-    permissionDialogVisible.value = true
+    state.currentHostname.value = hostname
+    state.currentOnlyAll.value = onlyAll
+    state.currentContext.value = context
+    state.permissionDialogVisible.value = true
 
     return new Promise<PermissionResult>((resolve) => {
       permissionResolve = resolve
@@ -73,10 +100,7 @@ export function usePermission() {
   }
 
   return {
-    permissionDialogVisible,
-    currentHostname,
-    currentOnlyAll,
-    currentContext,
+    ...state,
     onPermissionDialogResult,
     checkAndRequestPermission,
   }

@@ -4,6 +4,8 @@ import { ensureWebOnlyStyles } from '@platform/runtime'
 
 import { IS_WEB, isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 
+import { showMessage } from './feedback'
+
 export { ensureWebOnlyStyles }
 export const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
 export const EXTENSION_LINK_TOKEN = '__LEMON_EXTENSION_LINK__'
@@ -41,7 +43,7 @@ function renderFeatureUnavailableMessage() {
 export function notifyFeatureUnavailable(feature: PlatformFeatureKey): void {
   if (!IS_WEB || isFeatureAvailable(feature)) return
   void ensureWebOnlyStyles().finally(() => {
-    ElMessage.info({
+    void showMessage.info({
       message: renderFeatureUnavailableMessage,
       grouping: true,
     })

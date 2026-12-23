@@ -1,10 +1,18 @@
 <script setup lang="ts">
+import { defineAsyncComponent } from 'vue'
 import { onLongPress } from '@vueuse/core'
 
 import { MAX_QUICK_LINK_GROUP_NAME_LENGTH } from '@/shared/quickLinks'
 
 import { DND_ACTIVATION_DELAY, TOUCH_DRAG_MOVE_THRESHOLD } from '@newtab/shared/dnd'
 import { isTouchEvent } from '@newtab/shared/touch'
+
+const LazyElInput = defineAsyncComponent(() =>
+  Promise.all([
+    import('element-plus/es/components/input/index'),
+    import('element-plus/es/components/input/style/index'),
+  ]).then(([mod]) => mod.ElInput),
+)
 
 const props = defineProps<{
   name: string
@@ -65,6 +73,10 @@ function beginEdit() {
   nextTick(() => inputRef.value?.focus())
 }
 
+watch(inputRef, (el) => {
+  if (editing.value && el) el.focus()
+})
+
 function finishEdit() {
   if (!editing.value) return
   editing.value = false
@@ -91,7 +103,7 @@ defineExpose({ beginEdit })
 </script>
 
 <template>
-  <el-input
+  <LazyElInput
     v-if="editing"
     ref="inputRef"
     v-model="draft"

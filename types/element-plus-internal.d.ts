@@ -16,3 +16,5 @@ declare module 'element-plus/es/components/dialog/src/dialog-content.mjs' {
     closeIcon?: string | DefineComponent
   }
 }
+
+declare module 'element-plus/es/components/*/style/index' {}

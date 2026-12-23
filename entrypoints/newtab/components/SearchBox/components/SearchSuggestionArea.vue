@@ -3,7 +3,6 @@ import { useEventListener } from '@vueuse/core'
 import type { Component } from 'vue'
 
 import { searchBrowserHistory } from '@platform/features'
-import { ElMessage } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Calculation from '~icons/carbon/calculation'
 import History from '~icons/carbon/history'
@@ -15,6 +14,7 @@ import Open32Regular from '~icons/fluent/open-32-regular'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { BgType } from '@/shared/enums'
+import { CAP_BROWSER_HISTORY, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import type { SearchSuggestionProviderId } from '@/shared/searchSuggestionProviders'
 import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
@@ -24,6 +24,7 @@ import { useBrowserHistoryPermission } from '@newtab/composables/useBrowserHisto
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useSearchHistoryCache } from '@newtab/composables/useSearchHistoryCache'
+import { showMessage } from '@newtab/shared/feedback'
 import { searchSuggestAPIs, searchSuggestCache } from '@newtab/shared/search'
 import { calculateExpression, hasCalculationOperator } from '@newtab/shared/search/calculator'
 import {
@@ -85,14 +86,22 @@ const presentation: Partial<Record<SearchSuggestionProviderId, Presentation>> = 
     actionLabelKey: 'newtab:search.savedWebsite',
     icon: Open32Regular,
   },
-  'top-sites': {
-    actionLabelKey: 'newtab:search.mostVisited',
-    icon: Open32Regular,
-  },
-  'browser-history': {
-    actionLabelKey: 'newtab:search.browserHistory',
-    icon: History,
-  },
+  ...(CAP_TOP_SITES
+    ? {
+        'top-sites': {
+          actionLabelKey: 'newtab:search.mostVisited',
+          icon: Open32Regular,
+        },
+      }
+    : {}),
+  ...(CAP_BROWSER_HISTORY
+    ? {
+        'browser-history': {
+          actionLabelKey: 'newtab:search.browserHistory',
+          icon: History,
+        },
+      }
+    : {}),
   'search-history': {
     actionLabelKey: 'newtab:search.extensionSearchHistory',
     icon: RecentlyViewed,
@@ -374,7 +383,7 @@ function activateSuggestion(item: SearchSuggestion) {
   else if (item.action === 'copy') {
     void navigator.clipboard
       .writeText(item.copyText ?? item.text)
-      .then(() => ElMessage.success(t('newtab:yiyan.copied')))
+      .then(() => showMessage.success(t('newtab:yiyan.copied')))
       .catch(() => {})
   } else emit('doSearchWithText', item.text)
   return true

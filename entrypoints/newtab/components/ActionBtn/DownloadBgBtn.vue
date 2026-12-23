@@ -4,10 +4,10 @@ import { ref } from 'vue'
 
 import { useTranslation } from 'i18next-vue'
 
-import { downloadBlob } from '@/shared/download'
 import { BgType } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
+import { showMessage } from '@newtab/shared/feedback'
 import {
   bingWallpaperURLGetter,
   getCachedOnlineWallpaper,
@@ -59,22 +59,23 @@ const extMap: Record<string, string> = {
   'video/quicktime': 'mov',
 }
 
-function downloadImageBlob(blob: Blob) {
+async function downloadImageBlob(blob: Blob) {
   const mime = blob.type
 
   const ext = extMap[mime] || 'bin' // fallback
   const finalName = `image.${ext}`
+  const { downloadBlob } = await import('@/shared/download')
   downloadBlob(blob, finalName, { target: '_blank' })
 }
 
 async function downloadOnline() {
   if (!settings.background.online.cache.enabled) {
-    ElMessage.warning('需要开启「在线壁纸缓存」后才能下载壁纸')
+    void showMessage.warning('需要开启「在线壁纸缓存」后才能下载壁纸')
     return
   }
   const cached = await getCachedOnlineWallpaper(settings.background.online.url)
   if (!cached) return
-  downloadImageBlob(cached.blob)
+  await downloadImageBlob(cached.blob)
 }
 
 function downloadBing() {
@@ -91,9 +92,12 @@ async function download() {
     const current = useLocalWallpaperStore().displayed
     if (!current) return
     const blob = await (await fetch(current.url)).blob()
-    if (current.item.mediaType === 'video')
+    if (current.item.mediaType === 'video') {
+      const { downloadBlob } = await import('@/shared/download')
       downloadBlob(blob, `wallpaper.${extMap[blob.type.split(';')[0]!] || 'bin'}`)
-    else downloadImageBlob(blob)
+    } else {
+      await downloadImageBlob(blob)
+    }
   } else if (bgType === BgType.Bing) {
     downloadBing()
   }

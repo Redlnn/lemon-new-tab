@@ -1,9 +1,10 @@
 import { defineAsyncComponent, type AsyncComponentLoader, type Component } from 'vue'
 
-import { ElMessage } from 'element-plus'
 import i18next from 'i18next'
 
 import { IS_WEB } from '@/shared/platform/capabilities'
+
+import { showMessage } from './feedback'
 
 import {
   installWebChunkErrorRecovery,
@@ -287,7 +288,7 @@ export function createTrackedAsyncComponent<T extends Component = Component>(
         throw error
       }
       if (options?.notifyOnError !== false) {
-        ElMessage.error({
+        void showMessage.error({
           message: i18next.t('web:common.moduleLoadFailed'),
           grouping: true,
         })

@@ -30,6 +30,7 @@ const { granted: historyGranted, request: requestHistory } = useBrowserHistoryPe
 const historyPermissionPending = ref(false)
 
 async function authorizeHistory() {
+  if (!CAP_BROWSER_HISTORY) return false
   historyPermissionPending.value = true
   try {
     const granted = await requestHistory()
@@ -164,7 +165,10 @@ const dialogs = useAppDialogs()
                         </span>
                         <span class="search-settings__provider-label">{{ providerLabel(id) }}</span>
                       </button>
-                      <span v-if="id === 'browser-history'" class="search-settings__provider-tip">
+                      <span
+                        v-if="CAP_BROWSER_HISTORY && id === 'browser-history'"
+                        class="search-settings__provider-tip"
+                      >
                         <SettingsInfoTip :content="t('search.historyPermissionDescription')" />
                       </span>
                     </div>
@@ -172,7 +176,7 @@ const dialogs = useAppDialogs()
                 </div>
 
                 <div
-                  v-if="hasBrowserHistory && !historyGranted"
+                  v-if="CAP_BROWSER_HISTORY && hasBrowserHistory && !historyGranted"
                   class="search-settings__permission"
                 >
                   <span>{{ t('search.historyPermissionPending') }}</span>
@@ -185,10 +189,13 @@ const dialogs = useAppDialogs()
                 </div>
 
                 <div
-                  v-if="hasBrowserHistory || hasRemoteSuggestion"
+                  v-if="(CAP_BROWSER_HISTORY && hasBrowserHistory) || hasRemoteSuggestion"
                   class="search-settings__sub-params"
                 >
-                  <div v-if="hasBrowserHistory" class="settings__item settings__item--horizontal">
+                  <div
+                    v-if="CAP_BROWSER_HISTORY && hasBrowserHistory"
+                    class="settings__item settings__item--horizontal"
+                  >
                     <div class="settings__label">{{ t('search.browserHistoryLimit') }}</div>
                     <el-input-number
                       v-model="settings.search.browserHistoryLimit"

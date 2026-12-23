@@ -24,13 +24,12 @@ import { useSettingsStore } from '@/shared/settings'
 import { isValidUrl } from '@/shared/url'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
+import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useCompositionInput } from '@newtab/composables/useCompositionInput'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
-
-import QuickLinkGroupSelectDialog from '../QuickLinks/components/QuickLinkGroupSelectDialog.vue'
 
 import { useBookmarkStore } from './bookmarks'
 import BookmarkEditDialog from './components/BookmarkEditDialog.vue'
@@ -54,6 +53,7 @@ const opened = defineModel<boolean>({ required: true })
 const { isComposing: isImeComposing } = useImeAwareDialog()
 
 const { t } = useTranslation()
+const dialogs = useAppDialogs()
 const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
 const getActiveQuickLinkGroupId = inject(GET_ACTIVE_QUICK_LINK_GROUP_ID)
@@ -70,7 +70,6 @@ const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const isFullWidthDrawer = computed(() => windowWidth.value <= 600)
 const drawerWidth = ref(settings.bookmark.drawerWidth)
 const editDialogRef = ref<InstanceType<typeof BookmarkEditDialog>>()
-const groupSelectDialogRef = ref<InstanceType<typeof QuickLinkGroupSelectDialog>>()
 const animateTreeChanges = ref(false)
 const { start: finishTreeAnimationLater, stop: stopTreeAnimation } = useTimeoutFn(
   () => (animateTreeChanges.value = false),
@@ -151,15 +150,14 @@ async function addMenuTargetToQuickLinks() {
     faviconSource: 'automatic' as const,
   }
   if (settings.quickLinks.grouping) {
-    const groupId =
-      (await groupSelectDialogRef.value?.open({
-        title: t(
-          settings.quickLinks.folderView
-            ? 'quickLinks.folders.selectPinTarget'
-            : 'quickLinks.groups.selectPinTarget',
-        ),
-        currentGroupId: getActiveQuickLinkGroupId?.(),
-      })) ?? null
+    const groupId = await dialogs.selectQuickLinkGroup({
+      title: t(
+        settings.quickLinks.folderView
+          ? 'quickLinks.folders.selectPinTarget'
+          : 'quickLinks.groups.selectPinTarget',
+      ),
+      currentGroupId: getActiveQuickLinkGroupId?.(),
+    })
     if (!groupId) return
     await quickLinksStore.addQuickLinkToGroup(groupId, quickLink)
   } else {
@@ -613,7 +611,6 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
         </el-dropdown-menu>
       </template>
     </el-dropdown>
-    <quick-link-group-select-dialog ref="groupSelectDialogRef" />
   </el-drawer>
 </template>
 

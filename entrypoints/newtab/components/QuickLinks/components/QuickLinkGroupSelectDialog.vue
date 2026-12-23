@@ -5,6 +5,15 @@ import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickL
 import { useSettingsStore } from '@/shared/settings'
 
 import CompactDialog from '@newtab/components/CompactDialog.vue'
+import type { QuickLinkGroupSelectRequest } from '@newtab/composables/appDialogs'
+
+const props = defineProps<{
+  request: QuickLinkGroupSelectRequest | null
+}>()
+
+const emit = defineEmits<{
+  resolve: [groupId: string | null]
+}>()
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
@@ -13,41 +22,38 @@ const quickLinksStore = useQuickLinksStore()
 const visible = ref(false)
 const selectedGroupId = ref(DEFAULT_QUICK_LINK_GROUP_ID)
 const title = ref('')
-let resolveSelection: ((groupId: string | null) => void) | null = null
+let pending = false
 
-function open(options?: { title?: string; currentGroupId?: string }): Promise<string | null> {
-  quickLinksStore.ensureDefaultGroup()
-  title.value =
-    options?.title ||
-    t(
-      settings.quickLinks.folderView
-        ? 'quickLinks.folders.selectTitle'
-        : 'quickLinks.groups.selectTitle',
-    )
-  const currentGroupId = options?.currentGroupId
-  selectedGroupId.value = quickLinksStore.groups.some((group) => group.id === currentGroupId)
-    ? currentGroupId!
-    : (quickLinksStore.groups[0]?.id ?? DEFAULT_QUICK_LINK_GROUP_ID)
-  visible.value = true
-  return new Promise((resolve) => {
-    resolveSelection = resolve
-  })
-}
+watch(
+  () => props.request,
+  (request) => {
+    if (!request) return
+    quickLinksStore.ensureDefaultGroup()
+    title.value =
+      request.title ||
+      t(
+        settings.quickLinks.folderView
+          ? 'quickLinks.folders.selectTitle'
+          : 'quickLinks.groups.selectTitle',
+      )
+    const currentGroupId = request.currentGroupId
+    selectedGroupId.value = quickLinksStore.groups.some((group) => group.id === currentGroupId)
+      ? currentGroupId!
+      : (quickLinksStore.groups[0]?.id ?? DEFAULT_QUICK_LINK_GROUP_ID)
+    pending = true
+    visible.value = true
+  },
+  { immediate: true },
+)
 
-function confirm() {
+function settle(groupId: string | null) {
+  if (!pending) return
+  pending = false
   visible.value = false
-  resolveSelection?.(selectedGroupId.value)
-  resolveSelection = null
+  emit('resolve', groupId)
 }
 
-function cancel() {
-  visible.value = false
-  resolveSelection?.(null)
-  resolveSelection = null
-}
-
-onBeforeUnmount(cancel)
-defineExpose({ open })
+onBeforeUnmount(() => settle(null))
 </script>
 
 <template>
@@ -57,7 +63,7 @@ defineExpose({ open })
     width="min(360px, 92vw)"
     dialog-class="quick-link-group-select-dialog"
     destroy-on-close
-    @closed="cancel"
+    @closed="settle(null)"
   >
     <el-select v-model="selectedGroupId" style="width: 100%">
       <el-option
@@ -68,8 +74,10 @@ defineExpose({ open })
       />
     </el-select>
     <template #footer>
-      <el-button round @click="cancel">{{ t('common.cancel') }}</el-button>
-      <el-button type="primary" round @click="confirm">{{ t('common.confirm') }}</el-button>
+      <el-button round @click="settle(null)">{{ t('common.cancel') }}</el-button>
+      <el-button type="primary" round @click="settle(selectedGroupId)">{{
+        t('common.confirm')
+      }}</el-button>
     </template>
   </CompactDialog>
 </template>

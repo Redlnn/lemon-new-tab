@@ -16,7 +16,7 @@ import { isValidHexColor, normalizeTo6Hex } from '@/shared/theme/utils'
 import { formatUrl, isValidUrl } from '@/shared/url'
 
 import FaviconUploader from '@newtab/components/FaviconUploader.vue'
-import type { QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
+import { useAppDialogs, type QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
 import '@newtab/components/linkEditorDialog.scss'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
@@ -29,11 +29,11 @@ import {
   readTextIcon,
 } from '../utils/textIcon'
 
-import QuickLinkGroupSelectDialog from './QuickLinkGroupSelectDialog.vue'
 import TextIconEditor, { type TextIconDraft } from './TextIconEditor.vue'
 
 const { t } = useTranslation()
 const { isComposing } = useImeAwareDialog()
+const dialogs = useAppDialogs()
 
 const quickLinksStore = useQuickLinksStore()
 const settings = useSettingsStore()
@@ -51,7 +51,6 @@ const editingId = ref<string | null>(null)
 const preservedAutoIcon = ref<{ url: string; favicon: string; faviconSource: 'automatic' } | null>(
   null,
 )
-const selectGroup = useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('selectGroup')
 let pendingSelection: { id: string; preferredGroup: string } | undefined
 const saving = ref(false)
 const addingGroupId = ref<string | null>(null)
@@ -189,7 +188,7 @@ async function selectDestination() {
   const pending = pendingSelection
   pendingSelection = undefined
   if (!pending || !settings.quickLinks.grouping) return
-  const destination = await selectGroup.value?.open({
+  const destination = await dialogs.selectQuickLinkGroup({
     title: t(
       settings.quickLinks.folderView
         ? 'quickLinks.folders.selectAddTarget'
@@ -405,7 +404,6 @@ function handleDialogClosed() {
       </span>
     </template>
   </el-dialog>
-  <quick-link-group-select-dialog ref="selectGroup" />
 </template>
 
 <style lang="scss">

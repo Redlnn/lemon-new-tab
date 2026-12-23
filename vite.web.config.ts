@@ -18,6 +18,16 @@ import {
 const WEB_OUT_DIR = fileURLToPath(new URL('./.output/web', import.meta.url))
 const WEB_ENTRY_HTML = fileURLToPath(new URL('./web/index.html', import.meta.url))
 const WEB_SW_TEMPLATE = fileURLToPath(new URL('./web/sw.js', import.meta.url))
+const EXTENSION_ONLY_PUBLIC_ICONS = [
+  'icon-16.png',
+  'icon-24.png',
+  'icon-32.png',
+  'icon-48.png',
+  'icon-96.png',
+  'icon-128.png',
+  'icon-256.png',
+  'icon-512.png',
+] as const
 
 interface WebStartupPreloadAssets {
   entryJs: string | null
@@ -192,6 +202,9 @@ function webEntryAndPublicPlugin(): Plugin {
           minifyThemeInitCode(readFileSync(builtThemeInit, 'utf8')),
           'utf8',
         )
+      }
+      for (const iconFile of EXTENSION_ONLY_PUBLIC_ICONS) {
+        rmSync(path.join(outDir, iconFile), { force: true })
       }
       const nestedDir = path.join(outDir, 'web')
       const nestedHtml = path.join(nestedDir, 'index.html')

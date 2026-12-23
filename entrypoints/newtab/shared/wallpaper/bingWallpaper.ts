@@ -9,6 +9,7 @@ import { type BingWallpaperResolution, useSettingsStore } from '@/shared/setting
 import { idbDelete, idbSet } from '@/shared/storage/idb'
 
 import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
+import { showNotification } from '@newtab/shared/feedback'
 
 import { type BingWallpaperInfo, bingInfoCache } from './bingInfoCache'
 import { useWallpaperUrlStore } from './wallpaperUrlStore'
@@ -450,7 +451,7 @@ class BingWallpaperURLGetter {
   }
 
   private notifyRefreshFailure() {
-    ElNotification.error({
+    void showNotification.error({
       title: i18next.t('newtab:notification.bing.title'),
       message: i18next.t('newtab:notification.bing.message'),
     })

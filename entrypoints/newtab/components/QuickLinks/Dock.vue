@@ -24,6 +24,7 @@ import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
+import { showMessage } from '@newtab/shared/feedback'
 import { isTouchEvent } from '@newtab/shared/touch'
 import { stableViewportHeight } from '@newtab/shared/viewport'
 
@@ -31,7 +32,6 @@ import DockGroupFolder from './components/DockGroupFolder.vue'
 import FaviconImage from './components/FaviconImage.vue'
 import QuickLinkContextMenu from './components/QuickLinkContextMenu.vue'
 import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
-import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
 import { filterDisplayedQuickLinks } from './composables/quickLinkDisplayItems'
 import type { CtxQuickLinkItem } from './composables/useQuickLinkContextMenu'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
@@ -341,8 +341,6 @@ function onMouseLeave(): void {
 // ---- 右键上下文菜单 ----
 const folderMenu = useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('folderMenu')
 const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ctxMenuRef')
-const groupSelectDialogRef =
-  useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
 
 const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
 
@@ -386,7 +384,6 @@ function onItemLongPress(
 
 const { pinToGroup, moveToGroup, moveGroupByOffset, confirmDeleteGroup } = useQuickLinkGroupActions(
   {
-    groupSelectDialogRef,
     refresh: refreshDebounced,
   },
 )
@@ -428,7 +425,7 @@ async function moveDockQuickLink(item: CtxQuickLinkItem, direction: -1 | 1) {
     if (changed) await refreshDebounced()
   } catch (error) {
     console.error('[dock] Failed to move quick link:', error)
-    ElMessage.error(t('quickLinks.moveError'))
+    void showMessage.error(t('quickLinks.moveError'))
     await refreshDebounced()
   } finally {
     await refreshDockScaleLayout()
@@ -615,7 +612,6 @@ defineExpose({ refresh, toggleLaunchpad })
         :on-move-left="(item) => moveDockQuickLink(item, -1)"
         :on-move-right="(item) => moveDockQuickLink(item, 1)"
       />
-      <quick-link-group-select-dialog ref="groupSelectDialogRef" />
     </div>
   </Transition>
 </template>
@@ -719,6 +715,10 @@ html.colorful .dock:not(.dock--opacity) {
 
     &.favicon-image--pending {
       opacity: 0;
+    }
+
+    &.favicon-image--text-shaped {
+      border-radius: 0;
     }
   }
 

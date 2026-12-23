@@ -1,16 +1,9 @@
-import { ElButton } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 
 import { CAP_RETIRED_CLOUD_SYNC } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
-import {
-  clearRetiredCloudStorage,
-  clearRetiredLocalSyncMeta,
-  downloadRetiredCloudSnapshot,
-  getRetiredCloudSnapshot,
-  hasRetiredCloudData,
-} from '@/shared/settings/retiredCloudSync'
 
+import { showMessage, showNotification } from '@newtab/shared/feedback'
 import { retiredCloudSyncNoticeShownStorage } from '@newtab/shared/storages/notificationStorage'
 
 import { runAfterFirstPaint } from '../shared/schedule'
@@ -43,17 +36,19 @@ export function useRetiredCloudSync() {
     })
   }
 
+  const loadRetiredCloudSync = () => import('@/shared/settings/retiredCloudSync')
+
   const showDialog = () => {
     dialogLoaded.value = true
     dialogVisible.value = true
-    void retiredCloudSyncNoticeShownStorage.setValue(true).catch((error) => {
+    void retiredCloudSyncNoticeShownStorage?.setValue(true).catch((error) => {
       console.warn('[sync-retirement] Failed to remember the retirement notice:', error)
     })
   }
 
   const reportClearFailure = (error: unknown) => {
     console.error('[sync-retirement] Failed to clear cloud data:', error)
-    ElNotification.error({
+    void showNotification.error({
       title: t('other.syncRetirement.clearFailedTitle'),
       message: t('other.syncRetirement.clearFailedMessage'),
       duration: 8000,
@@ -61,20 +56,22 @@ export function useRetiredCloudSync() {
   }
 
   const clearInBackground = () => {
-    void clearRetiredCloudStorage()
-      .then(() => ElMessage.success(t('other.syncRetirement.clearSuccess')))
+    void loadRetiredCloudSync()
+      .then((mod) => mod.clearRetiredCloudStorage())
+      .then(() => showMessage.success(t('other.syncRetirement.clearSuccess')))
       .catch(reportClearFailure)
   }
 
   const downloadCloudData = async () => {
     try {
+      const { downloadRetiredCloudSnapshot } = await loadRetiredCloudSync()
       const downloaded = await downloadRetiredCloudSnapshot()
-      ElMessage.info(
+      void showMessage.info(
         t(downloaded ? 'other.syncRetirement.downloadStarted' : 'other.syncRetirement.noCloudData'),
       )
     } catch (error) {
       console.error('[sync-retirement] Failed to download cloud data:', error)
-      ElMessage.error(t('other.syncRetirement.downloadFailed'))
+      void showMessage.error(t('other.syncRetirement.downloadFailed'))
     }
   }
 
@@ -83,13 +80,18 @@ export function useRetiredCloudSync() {
     clearInBackground()
   }
 
-  const showResidualDataNotice = () => {
+  const showResidualDataNotice = async () => {
+    const [{ ElButton }] = await Promise.all([
+      import('element-plus/es/components/button/index'),
+      import('element-plus/es/components/button/style/index'),
+    ])
+    let notification: { close: () => void } | null = null
     const remove = () => {
-      notification.close()
+      notification?.close()
       clearInBackground()
     }
 
-    const notification: { close: () => void } = ElNotification.warning({
+    notification = await showNotification.warning({
       title: t('other.syncRetirement.residualTitle'),
       message: () =>
         h('div', null, [
@@ -104,6 +106,9 @@ export function useRetiredCloudSync() {
 
   onMounted(() => {
     runAfterFirstPaint(async () => {
+      const { clearRetiredLocalSyncMeta, getRetiredCloudSnapshot, hasRetiredCloudData } =
+        await loadRetiredCloudSync()
+
       void clearRetiredLocalSyncMeta().catch((error) => {
         console.warn('[sync-retirement] Failed to clear local sync metadata:', error)
       })
@@ -116,10 +121,10 @@ export function useRetiredCloudSync() {
       try {
         const snapshot = await getRetiredCloudSnapshot()
         if (!hasRetiredCloudData(snapshot)) return
-        if (await retiredCloudSyncNoticeShownStorage.getValue()) return
+        if (await retiredCloudSyncNoticeShownStorage?.getValue()) return
 
-        await retiredCloudSyncNoticeShownStorage.setValue(true)
-        showResidualDataNotice()
+        await retiredCloudSyncNoticeShownStorage?.setValue(true)
+        await showResidualDataNotice()
       } catch (error) {
         console.warn('[sync-retirement] Failed to inspect cloud data:', error)
       }

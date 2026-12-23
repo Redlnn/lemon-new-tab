@@ -1,3 +1,4 @@
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import type { TopSiteItem } from '@/shared/platform/types'
 
 import { useQuickLinksStore } from '@/shared/quickLinks'
@@ -7,6 +8,8 @@ import { normalizeUrlForDedup } from '@/shared/url'
 import { rawTopSites } from '../utils/topSites'
 
 import { filterDisplayedQuickLinks } from './quickLinkDisplayItems'
+
+const EMPTY_TOP_SITES = computed<TopSiteItem[]>(() => [])
 
 export interface TopSitesMergeOptions {
   quickLinks: readonly { url: string }[]
@@ -32,6 +35,7 @@ export function mergeTopSites(
   topSites: TopSiteItem[],
   options: TopSitesMergeOptions,
 ): TopSiteItem[] {
+  if (!CAP_TOP_SITES) return []
   // 构建 URL Set 用于快速去重
   const { quickLinks, limit = Infinity } = options
   if (!limit || !topSites.length) return []
@@ -54,6 +58,7 @@ export function mergeTopSites(
 }
 
 export function useQuickLinkTopSites(enabled: () => boolean, showCustomLinks?: () => boolean) {
+  if (!CAP_TOP_SITES) return EMPTY_TOP_SITES
   const settings = useSettingsStore()
   const links = useQuickLinksStore()
   return computed(() => {

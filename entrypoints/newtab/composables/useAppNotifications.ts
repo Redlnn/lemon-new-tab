@@ -22,6 +22,7 @@ import {
   EXTENSION_LINK_TOKEN,
   renderExtensionPromoInline,
 } from '@newtab/shared/featureUnavailable'
+import { showMessage, showNotification } from '@newtab/shared/feedback'
 import { shownFaviconCacheHintStorage } from '@newtab/shared/storages/notificationStorage'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
 import { subscribeWebUpdateReady } from '@newtab/shared/webChunkRecovery'
@@ -49,7 +50,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     const greetings = t(`newtab:notification.greeting.${getTimePeriod(new Date().getHours())}`, {
       returnObjects: true,
     }) as string[]
-    ElMessage({
+    void showMessage({
       message: greetings[Math.floor(Math.random() * greetings.length)],
       duration: 5000,
     })
@@ -93,7 +94,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     // 全新用户欢迎通知
     if (settings.pluginVersion === '') {
       if (__LEMON_IS_WEB__) await ensureWebOnlyStyles()
-      ElNotification.success({
+      void showNotification.success({
         title: t('newtab:notification.welcome.title'),
         message: __LEMON_IS_WEB__
           ? createWebWelcomeMessage(t)
@@ -103,11 +104,11 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
     }
 
     // 图标缓存提示通知（仅展示一次）
-    if (CAP_FAVICON_CACHE_HINT && !settings.faviconCacheEnabled) {
+    if (CAP_FAVICON_CACHE_HINT && shownFaviconCacheHintStorage && !settings.faviconCacheEnabled) {
       const alreadyShown = await shownFaviconCacheHintStorage.getValue()
       if (!alreadyShown) {
         await shownFaviconCacheHintStorage.setValue(true)
-        ElNotification.info({
+        void showNotification.info({
           title: t('newtab:notification.faviconCacheHint.title'),
           message: t('newtab:notification.faviconCacheHint.message'),
           duration: 10000,
@@ -117,7 +118,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
 
     if (settings.pluginVersion !== version) {
       settings.readChangeLog = false
-      ElMessage.primary(t('newtab:changelog.newVersionMsg', { version }))
+      void showMessage.primary(t('newtab:changelog.newVersionMsg', { version }))
 
       const canAutoShow = shouldShowChangelog(
         settings.pluginVersion,
@@ -162,7 +163,7 @@ function createWebWelcomeMessage(t: ReturnType<typeof useTranslation>['t']) {
 
 async function showWebUpdateReadyToast(t: (key: string) => string): Promise<void> {
   await ensureWebOnlyStyles()
-  ElMessage.info({
+  await showMessage.info({
     duration: 10_000,
     showClose: true,
     grouping: true,
@@ -184,13 +185,13 @@ async function showWebUpdateReadyToast(t: (key: string) => string): Promise<void
 async function showExtensionUpdateNotification(t: (key: string) => string): Promise<void> {
   const noticeType = await requestExtensionUpdateNotice()
   if (noticeType === 'prompt') {
-    ElNotification.warning({
+    await showNotification.warning({
       title: t('newtab:notification.extensionUpdate.title'),
       message: t('newtab:notification.extensionUpdate.message'),
       duration: 10_000,
     })
   } else if (noticeType === 'toast') {
-    ElMessage.info(t('newtab:notification.extensionUpdate.toast'))
+    await showMessage.info(t('newtab:notification.extensionUpdate.toast'))
   }
 }
 
@@ -202,7 +203,7 @@ async function showWebDavSyncNotification(t: (key: string) => string): Promise<v
   const shown = await getSessionValue<boolean>(key)
   if (shown) return
   await setSessionValue(key, true).catch(() => undefined)
-  ElNotification.warning({
+  await showNotification.warning({
     title: t('settings:webdavSync.title'),
     message: t(
       category === 'conflict'

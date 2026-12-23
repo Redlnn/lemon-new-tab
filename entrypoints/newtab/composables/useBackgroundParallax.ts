@@ -1,10 +1,9 @@
 import { useEventListener } from '@vueuse/core'
 import { inject, provide, type InjectionKey, type Ref } from 'vue'
 
-import { ElMessage } from 'element-plus'
-
 import { useSettingsStore } from '@/shared/settings'
 
+import { showMessage } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 type DeviceOrientationPermissionConstructor = typeof DeviceOrientationEvent & {
@@ -97,7 +96,7 @@ export async function applyBackgroundParallaxSetting(
   }
 
   settings.background.parallax = false
-  ElMessage.warning(
+  void showMessage.warning(
     t(
       permission === 'unsupported'
         ? 'settings:background.parallaxUnsupported'

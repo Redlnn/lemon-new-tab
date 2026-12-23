@@ -20,6 +20,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useSearchHistoryCache } from '@newtab/composables/useSearchHistoryCache'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
+import { showMessage } from '@newtab/shared/feedback'
 import {
   getAvailableSearchEngineIds,
   getSearchEngineUrl,
@@ -232,7 +233,7 @@ const doSearchWithText = async (text: string, newtab: boolean = false) => {
   const searchUrl = getSearchEngineUrl(settings.search.engine)
   if (!searchUrl) {
     console.error('Invalid search engine:', settings.search.engine)
-    ElMessage.error(t('search.searchEngineNotFound'))
+    void showMessage.error(t('search.searchEngineNotFound'))
     return
   }
 

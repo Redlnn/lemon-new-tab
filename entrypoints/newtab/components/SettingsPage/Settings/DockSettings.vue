@@ -243,8 +243,8 @@ const dockGroupId = computed({
         />
         <SettingsSwitch
           v-model="settings.dock.launchpad.rightClickToOpen"
-          :disabled="effective.bookmarkRightClickToOpen.value"
-          :disabled-tip="t('dock.launchpad.rightClickDisabledNote')"
+          :disabled="CAP_BOOKMARKS && effective.bookmarkRightClickToOpen.value"
+          :disabled-tip="CAP_BOOKMARKS ? t('dock.launchpad.rightClickDisabledNote') : undefined"
           :label="t('bookmark.rightClickToOpen')"
           @change="handleLaunchpadRightClickChange"
         />

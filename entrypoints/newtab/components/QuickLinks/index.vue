@@ -6,6 +6,7 @@ import { DragDropProvider } from '@dnd-kit/vue'
 import { useTranslation } from 'i18next-vue'
 
 import { QuickLinksHoverAnim } from '@/shared/enums'
+import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
   useQuickLinksStore,
@@ -31,7 +32,6 @@ import QuickLinkFolderPagePreview from './components/QuickLinkFolderPagePreview.
 import QuickLinkFolders from './components/QuickLinkFolders.vue'
 import QuickLinkGroupContextMenu from './components/QuickLinkGroupContextMenu.vue'
 import QuickLinkGroupName from './components/QuickLinkGroupName.vue'
-import QuickLinkGroupSelectDialog from './components/QuickLinkGroupSelectDialog.vue'
 import QuickLinkItem from './components/QuickLinkItem.vue'
 import QuickLinkSortableItem from './components/QuickLinkSortableItem.vue'
 import QuickLinksPaginationDots from './components/QuickLinksPaginationDots.vue'
@@ -117,7 +117,9 @@ const topSites = useQuickLinkTopSites(
 
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
-const topSitesGroupName = computed(() => t('newtab:quickLinks.groups.topSites'))
+const topSitesGroupName = computed(() =>
+  CAP_TOP_SITES ? t('newtab:quickLinks.groups.topSites') : '',
+)
 
 const userGroups = computed(() => {
   if (!settings.quickLinks.grouping) return []
@@ -215,8 +217,6 @@ const ctxMenuRef = useTemplateRef<InstanceType<typeof QuickLinkContextMenu>>('ct
 const groupCtxMenuRef =
   useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('groupCtxMenuRef')
 const groupMenuVisible = ref(false)
-const groupSelectDialogRef =
-  useTemplateRef<InstanceType<typeof QuickLinkGroupSelectDialog>>('groupSelectDialogRef')
 
 function selectGroup(groupId: string) {
   const index = pages.value.findIndex((page) => page.groupId === groupId)
@@ -234,7 +234,6 @@ const {
   createGroupInline: createGroupAction,
   confirmDeleteGroup,
 } = useQuickLinkGroupActions({
-  groupSelectDialogRef,
   refresh: closeOpenedMenu,
   afterDelete: () => selectGroup(quickLinksStore.groups[0]?.id ?? DEFAULT_QUICK_LINK_GROUP_ID),
 })
@@ -1207,7 +1206,6 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
       show-edit
       show-move
     />
-    <quick-link-group-select-dialog ref="groupSelectDialogRef" />
     <quick-link-group-context-menu
       @batch="batchEditing = true"
       @create="createGroupInline"

@@ -10,6 +10,7 @@ import { useTranslation } from 'i18next-vue'
 import type { QuickLink, useQuickLinksStore } from '@/shared/quickLinks'
 
 import { dndPointerSensor } from '@newtab/shared/dnd'
+import { showMessage } from '@newtab/shared/feedback'
 
 import type { QuickLinkDisplayItem } from './quickLinkDisplayItems'
 import type { VirtualQuickLinkDnd } from './useVirtualQuickLinkDnd'
@@ -415,12 +416,12 @@ export function useQuickLinkDndSession(options: {
           moveTarget,
         })
         if (source.origin === 'top-sites' && changed) {
-          ElMessage.success(t('quickLinks.pinnedByDrag'))
+          void showMessage.success(t('quickLinks.pinnedByDrag'))
         }
         await options.onPersisted(source, changed)
       } catch (error) {
         console.error(`[${options.source}] Failed to persist drag order:`, error)
-        ElMessage.error(t('quickLinks.reorderFailed'))
+        void showMessage.error(t('quickLinks.reorderFailed'))
         await options.onPersistError()
       }
     } finally {

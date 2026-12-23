@@ -7,12 +7,11 @@ import {
 } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
+import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { confirmMessageBox, showMessage } from '@newtab/shared/feedback'
+
 import type QuickLinkGroupName from '../components/QuickLinkGroupName.vue'
 import { pinQuickLink } from '../utils/quickLink'
-
-type GroupSelectDialog = {
-  open: (options?: { title?: string; currentGroupId?: string }) => Promise<string | null>
-}
 
 export type QuickLinkGroupActionItem = {
   id?: string
@@ -24,11 +23,11 @@ export type QuickLinkGroupActionItem = {
 }
 
 export function useQuickLinkGroupActions(options: {
-  groupSelectDialogRef: Ref<GroupSelectDialog | undefined | null>
   refresh: () => Promise<void> | void
   afterDelete?: () => void
 }) {
   const { t } = useTranslation()
+  const dialogs = useAppDialogs()
   const quickLinksStore = useQuickLinksStore()
   const settings = useSettingsStore()
 
@@ -42,7 +41,7 @@ export function useQuickLinkGroupActions(options: {
     title?: string
     currentGroupId?: string
   }) => {
-    return await options.groupSelectDialogRef.value?.open(dialogOptions)
+    return await dialogs.selectQuickLinkGroup(dialogOptions)
   }
 
   const pinToGroup = async (item: QuickLinkGroupActionItem) => {
@@ -140,11 +139,11 @@ export function useQuickLinkGroupActions(options: {
 
   const confirmDeleteGroup = async (group: QuickLinkGroup) => {
     if (group.id === DEFAULT_QUICK_LINK_GROUP_ID) {
-      ElMessage.warning(t('quickLinks.groups.defaultDeleteBlocked'))
+      void showMessage.warning(t('quickLinks.groups.defaultDeleteBlocked'))
       return
     }
     try {
-      await ElMessageBox.confirm(
+      await confirmMessageBox(
         t(
           settings.quickLinks.folderView
             ? 'quickLinks.folders.deleteConfirm'
