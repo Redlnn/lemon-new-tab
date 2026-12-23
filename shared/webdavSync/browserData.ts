@@ -221,6 +221,7 @@ async function continueApply(
   pending: PendingApplyV1,
   scope: SyncScopePreferences,
   preverifiedResources?: ReadonlyMap<string, Blob>,
+  onBeforeDiscard?: () => Promise<void>,
 ): Promise<void> {
   if (pending.phase === 'validated') {
     if (scope.wallpapers && pending.snapshot.optional?.wallpapers) {
@@ -375,6 +376,7 @@ async function continueApply(
     await setLocalValues({ ...updates, [marker]: pending.operationId })
   }
   await recordAppliedSyncSnapshotIfPending(pending)
+  await onBeforeDiscard?.()
   await discardPendingApply(pending)
 }
 
@@ -467,6 +469,7 @@ export async function applyPreparedBrowserSnapshot(
   prepared: Awaited<ReturnType<typeof prepareBrowserApply>>,
   wallpaperSignature?: string,
   localBefore?: SyncSnapshotV1,
+  onBeforeDiscard?: () => Promise<void>,
 ): Promise<void> {
   const pending = {
     ...prepared.pending,
@@ -475,7 +478,7 @@ export async function applyPreparedBrowserSnapshot(
     localBefore: localBefore ?? (await captureBrowserSyncSnapshot(prepared.pending.scope, true)),
   }
   await setPendingApply(pending, prepared.resources)
-  await continueApply(pending, pending.scope, prepared.preverifiedResources)
+  await continueApply(pending, pending.scope, prepared.preverifiedResources, onBeforeDiscard)
 }
 
 export async function getLocalWallpaperData(
@@ -499,7 +502,9 @@ export async function getLocalWallpaperBlob(
 ): Promise<Blob | undefined> {
   return (await getLocalWallpaperData(variant, expectedSha256))?.blob
 }
-export async function resumePendingBrowserApply(): Promise<boolean> {
+export async function resumePendingBrowserApply(
+  onBeforeDiscard?: () => Promise<void>,
+): Promise<boolean> {
   return withNotesLock(() =>
     withSyncWriteLock(async () => {
       const pending = await getPendingApply()
@@ -543,7 +548,12 @@ export async function resumePendingBrowserApply(): Promise<boolean> {
       }
       const validation = validateSyncSnapshot(pending.snapshot)
       if (!validation.ok) throw new Error(validation.error)
-      await continueApply({ ...pending, snapshot: validation.value }, pending.scope)
+      await continueApply(
+        { ...pending, snapshot: validation.value },
+        pending.scope,
+        undefined,
+        onBeforeDiscard,
+      )
       return true
     }),
   )

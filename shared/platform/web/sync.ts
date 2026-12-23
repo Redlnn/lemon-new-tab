@@ -33,10 +33,9 @@ export async function prepareStartupSync(): Promise<void> {
     const pendingKey = await db.getKey('webdavSync', PENDING_APPLY_KEY)
     if (!pendingKey) return
     const { resumePendingBrowserApply } = await import('@/shared/webdavSync/browserData')
-    const resumed = await runBulkStorageReplace(() => resumePendingBrowserApply())
-    if (resumed) {
-      await finalizeBulkStorageReplace({ suspendCurrentTab: false })
-    }
+    await runBulkStorageReplace(() =>
+      resumePendingBrowserApply(() => finalizeBulkStorageReplace({ suspendCurrentTab: false })),
+    )
   } catch (error) {
     console.error('[web-import] Failed to resume pending local import:', error)
   }

@@ -146,10 +146,16 @@ export async function applyPreparedBrowserImport(
           ),
           undefined,
           localBefore,
+          async () => {
+            try {
+              if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
+            } finally {
+              // 无论旧版图标恢复是否成功，主导入数据已落盘；先推进 epoch 并广播其他标签页重载，再由调用方清理恢复日志。
+              await finalizeBulkStorageReplace()
+            }
+          },
         )
-        if (input.legacyIcons) await restoreLegacyIcons(input.legacyIcons)
       })
-      await finalizeBulkStorageReplace()
     }),
   )
 }

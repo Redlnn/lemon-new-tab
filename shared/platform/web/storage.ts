@@ -567,6 +567,7 @@ export async function getLocalValues(keys: readonly string[]): Promise<Record<st
 export async function setLocalValues(values: Record<string, unknown>): Promise<void> {
   const entries = Object.entries(values).filter(([, value]) => value !== undefined)
   if (entries.length === 0) return
+  const advanceEpoch = bulkReplaceDepth > 0
 
   await withKvWriteTx(
     entries.map(([key]) => key),
@@ -579,8 +580,16 @@ export async function setLocalValues(values: Record<string, unknown>): Promise<v
           changed.push({ key, value: cloned, oldValue: oldValues[index] })
         }
       })
-      if (changed.length === 0) return null
-      await Promise.all(changed.map((entry) => store.put(entry.value, entry.key)))
+      if (changed.length === 0 && !advanceEpoch) return null
+      const writes: Array<Promise<unknown>> = changed.map((entry) =>
+        store.put(entry.value, entry.key),
+      )
+      // 批量导入覆盖期间与新数据在同一事务内推进 storage epoch，确保即便中途崩溃也能阻止其他旧标签页写回过期状态。
+      const nextEpoch = advanceEpoch ? createRandomId() : null
+      if (nextEpoch !== null) {
+        writes.push(store.put(nextEpoch, STORAGE_EPOCH_KEY))
+      }
+      await Promise.all(writes)
       return {
         changes: changed.map((entry) => ({
           key: entry.key,
@@ -588,6 +597,11 @@ export async function setLocalValues(values: Record<string, unknown>): Promise<v
           oldValue: entry.oldValue,
         })),
         afterCommit: () => {
+          if (nextEpoch !== null) {
+            knownStorageEpoch = nextEpoch
+            migratedVersions.clear()
+            return
+          }
           for (const entry of changed) migratedVersions.delete(entry.key)
         },
       }
