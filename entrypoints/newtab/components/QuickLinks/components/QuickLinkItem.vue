@@ -13,6 +13,7 @@ import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayI
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
 import { tryOpenBuiltInApp } from '../utils/quickLink'
+import { hasTextIconBackground } from '../utils/textIcon'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 
@@ -32,6 +33,7 @@ const dialogs = useAppDialogs()
 const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLinkFavicon(
   () => props.item,
 )
+const isShapedTextIcon = computed(() => hasTextIconBackground(props.item.favicon))
 const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
 
 const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
@@ -121,6 +123,7 @@ function openFocusedLink(event: KeyboardEvent) {
             :class="{
               'span--pending': pending,
               'span--title-initial': showTitleInitialFallback,
+              'span--text-shaped': isShapedTextIcon,
             }"
             :style="{
               backgroundImage: !showTitleInitialFallback && src ? `url(${src})` : undefined,

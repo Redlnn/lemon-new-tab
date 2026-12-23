@@ -21,9 +21,16 @@ import '@newtab/components/linkEditorDialog.scss'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 
-import { makeTextIcon, readTextIcon } from '../utils/textIcon'
+import {
+  DEFAULT_TEXT_ICON_RADIUS,
+  DEFAULT_TEXT_ICON_SHAPE,
+  makeTextIcon,
+  pickContrastTextColor,
+  readTextIcon,
+} from '../utils/textIcon'
 
 import QuickLinkGroupSelectDialog from './QuickLinkGroupSelectDialog.vue'
+import TextIconEditor, { type TextIconDraft } from './TextIconEditor.vue'
 
 const { t } = useTranslation()
 const { isComposing } = useImeAwareDialog()
@@ -55,15 +62,34 @@ const data: QuickLink = reactive({
 })
 
 const iconMode = ref<'auto' | 'text' | 'image'>('auto')
-const iconText = ref('')
-const textColor = ref(normalizeTo6Hex(settings.theme.primaryColor).slice(0, 7))
+const defaultThemeHex = normalizeTo6Hex(settings.theme.primaryColor).slice(0, 7)
+const themeColor = ref(defaultThemeHex)
+const textDraft = ref<TextIconDraft>({
+  text: '',
+  color: defaultThemeHex,
+  hasBackground: false,
+  bgColor: defaultThemeHex,
+  bgShape: DEFAULT_TEXT_ICON_SHAPE,
+  bgRadius: DEFAULT_TEXT_ICON_RADIUS,
+  textColorTouched: false,
+})
 const initial = computed(() => Array.from(data.title.trim())[0] || '')
-const textIcon = computed(() =>
-  makeTextIcon(
-    iconText.value.trim() || initial.value,
-    /^#[0-9a-f]{6}$/i.test(textColor.value) ? textColor.value : getThemeColor(),
-  ),
-)
+const textIcon = computed(() => {
+  const { text, color, hasBackground, bgColor, bgShape, bgRadius } = textDraft.value
+  const safeTextColor = /^#[0-9a-f]{6}$/i.test(color) ? color : themeColor.value
+  const safeBgColor = /^#[0-9a-f]{6}$/i.test(bgColor) ? bgColor : themeColor.value
+  return makeTextIcon(
+    text.trim() || initial.value,
+    safeTextColor,
+    hasBackground
+      ? {
+          color: safeBgColor,
+          shape: bgShape,
+          radius: bgShape === 'rounded' ? bgRadius : undefined,
+        }
+      : undefined,
+  )
+})
 
 const isEditing = computed(() => editingId.value !== null)
 const dialogTitle = computed(() =>
@@ -79,10 +105,19 @@ function getThemeColor() {
 }
 
 function resetFields() {
+  const primary = getThemeColor()
+  themeColor.value = primary
   Object.assign(data, { url: '', title: '', favicon: '', faviconSource: undefined })
   iconMode.value = 'auto'
-  iconText.value = ''
-  textColor.value = getThemeColor()
+  textDraft.value = {
+    text: '',
+    color: primary,
+    hasBackground: false,
+    bgColor: primary,
+    bgShape: DEFAULT_TEXT_ICON_SHAPE,
+    bgRadius: DEFAULT_TEXT_ICON_RADIUS,
+    textColorTouched: false,
+  }
   editingId.value = null
   preservedAutoIcon.value = null
   addingGroupId.value = null
@@ -99,11 +134,24 @@ function prepareEditDialog(targetRef: QuickLinkTarget) {
     showDialog.value = false
     return
   }
-  const text = readTextIcon(target.favicon)
+  const primary = getThemeColor()
+  themeColor.value = primary
+  const parsed = readTextIcon(target.favicon)
   iconMode.value =
-    !target.favicon || target.faviconSource === 'automatic' ? 'auto' : text ? 'text' : 'image'
-  iconText.value = text?.[0] ?? ''
-  textColor.value = text?.[1] ?? getThemeColor()
+    !target.favicon || target.faviconSource === 'automatic' ? 'auto' : parsed ? 'text' : 'image'
+  textDraft.value = {
+    text: parsed?.text ?? '',
+    color: parsed?.color ?? primary,
+    hasBackground: Boolean(parsed?.background),
+    bgColor: parsed?.background?.color ?? primary,
+    bgShape: parsed?.background?.shape ?? DEFAULT_TEXT_ICON_SHAPE,
+    bgRadius: parsed?.background?.radius ?? DEFAULT_TEXT_ICON_RADIUS,
+    textColorTouched: Boolean(
+      parsed?.background &&
+        parsed.color &&
+        parsed.color.toLowerCase() !== pickContrastTextColor(parsed.background.color).toLowerCase(),
+    ),
+  }
   editingId.value = target.id
   preservedAutoIcon.value =
     target.faviconSource === 'automatic' && target.favicon
@@ -316,28 +364,13 @@ function handleDialogClosed() {
               </div>
             </div>
           </template>
-          <template v-else-if="iconMode === 'text'">
-            <span class="link-icon-preview"
-              ><img :src="textIcon" width="42" height="42" alt=""
-            /></span>
-            <div class="link-icon-fields">
-              <label
-                >{{ t('quickLinks.iconLetters')
-                }}<el-input v-model="iconText" :placeholder="initial" maxlength="8"
-              /></label>
-              <div class="link-icon-fields__color">
-                <span>{{ t('quickLinks.textColor') }}</span>
-                <el-color-picker
-                  v-model="textColor"
-                  :aria-label="t('quickLinks.textColor')"
-                  :clearable="false"
-                  color-format="hex"
-                  :value-on-clear="() => textColor"
-                />
-              </div>
-              <small class="link-icon-hint">{{ t('quickLinks.textHint') }}</small>
-            </div>
-          </template>
+          <TextIconEditor
+            v-else-if="iconMode === 'text'"
+            v-model="textDraft"
+            :preview-src="textIcon"
+            :placeholder="initial"
+            :theme-color="themeColor"
+          />
           <favicon-uploader
             v-else
             :model-value="data.favicon"
@@ -412,7 +445,6 @@ function handleDialogClosed() {
   min-width: 0;
 }
 
-.link-icon-fields label,
 .link-icon-fields__color {
   display: grid;
   gap: 3px;
@@ -429,7 +461,7 @@ function handleDialogClosed() {
   height: fit-content;
   max-height: calc(100dvh - 32px);
 
-  margin-block: clamp(16px, calc((100dvh - 560px) / 2), 15dvh) 16px;
+  margin-block: clamp(16px, calc((100dvh - 640px) / 2), 10dvh) 16px;
 
   .link-form-dialog__body {
     min-height: 0;

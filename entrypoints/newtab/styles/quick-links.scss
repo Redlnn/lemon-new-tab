@@ -446,6 +446,10 @@
               opacity: 0;
             }
 
+            &--text-shaped {
+              border-radius: 0;
+            }
+
             &--title-initial {
               display: flex;
               align-items: center;

@@ -262,6 +262,19 @@
     "textIcon": "Metin simgesi",
     "uploadIcon": "Resim yükle",
     "textColor": "Metin rengi",
+    "textStyle": {
+      "background": "Arka plan ve şekil",
+      "backgroundColor": "Arka plan rengi",
+      "shape": "Şekil",
+      "radius": "Köşe yarıçapı",
+      "swapColors": "Metin ve arka plan renklerini değiştir",
+      "shapes": {
+        "rounded": "Yuvarlatılmış",
+        "circle": "Daire",
+        "square": "Kare",
+        "squircle": "Çakıl taşı"
+      }
+    },
     "batchEdit": "Düzenleme modu",
     "done": "Bitti",
     "chooseImage": "Bir resim seçin",

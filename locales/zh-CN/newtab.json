@@ -262,6 +262,19 @@
     "textIcon": "文字图标",
     "uploadIcon": "上传图片",
     "textColor": "文字颜色",
+    "textStyle": {
+      "background": "背景与形状",
+      "backgroundColor": "背景颜色",
+      "shape": "形状",
+      "radius": "圆角半径",
+      "swapColors": "互换文字与背景色",
+      "shapes": {
+        "rounded": "圆角矩形",
+        "circle": "圆形",
+        "square": "方形",
+        "squircle": "鹅卵石"
+      }
+    },
     "batchEdit": "编辑模式",
     "done": "完成",
     "chooseImage": "请选择图片",

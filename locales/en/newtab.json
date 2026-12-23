@@ -262,6 +262,19 @@
     "textIcon": "Text icon",
     "uploadIcon": "Upload image",
     "textColor": "Text color",
+    "textStyle": {
+      "background": "Background & shape",
+      "backgroundColor": "Background color",
+      "shape": "Shape",
+      "radius": "Corner radius",
+      "swapColors": "Swap text and background colors",
+      "shapes": {
+        "rounded": "Rounded",
+        "circle": "Circle",
+        "square": "Square",
+        "squircle": "Squircle"
+      }
+    },
     "batchEdit": "Edit mode",
     "done": "Done",
     "chooseImage": "Choose an image",

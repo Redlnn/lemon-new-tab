@@ -104,6 +104,10 @@ html.colorful .dock-tooltip {
   border-radius: 6px;
 }
 
+.dock-folder-panel__favicon img.favicon-image--text-shaped {
+  border-radius: 0;
+}
+
 .dock-folder-panel__favicon .favicon-image__title-initial {
   display: grid;
   place-items: center;

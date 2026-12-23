@@ -262,6 +262,19 @@
     "textIcon": "テキストアイコン",
     "uploadIcon": "画像をアップロード",
     "textColor": "文字色",
+    "textStyle": {
+      "background": "背景と形状",
+      "backgroundColor": "背景色",
+      "shape": "形状",
+      "radius": "角丸の半径",
+      "swapColors": "文字色と背景色を入れ替え",
+      "shapes": {
+        "rounded": "角丸",
+        "circle": "円形",
+        "square": "正方形",
+        "squircle": "スクワークル"
+      }
+    },
     "batchEdit": "編集モード",
     "done": "完了",
     "chooseImage": "画像を選択",
