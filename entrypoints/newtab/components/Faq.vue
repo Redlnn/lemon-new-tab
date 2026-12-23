@@ -52,21 +52,21 @@ function handleEmailClick() {
     <div class="faq-container">
       <component :is="WebFaqLimitationsItem" v-if="IS_WEB && WebFaqLimitationsItem" />
       <div v-if="!IS_WEB" class="faq-item">
-        <div class="faq-item__title">{{ t('items.activateSearch.title') }}</div>
+        <div class="faq-item__title">{{ t('ext:faq.activateSearch.title') }}</div>
         <div class="markdown-body">
           <p>
-            {{ t('items.activateSearch.content.intro') }}
+            {{ t('ext:faq.activateSearch.content.intro') }}
           </p>
           <ul>
             <li>
-              <i18next :translation="t('items.activateSearch.content.chrome')">
+              <i18next :translation="t('ext:faq.activateSearch.content.chrome')">
                 <template #key>
                   <kbd>Tab</kbd>
                 </template>
               </i18next>
             </li>
             <li>
-              <i18next :translation="t('items.activateSearch.content.firefox')">
+              <i18next :translation="t('ext:faq.activateSearch.content.firefox')">
                 <template #key>
                   <kbd>Tab</kbd>
                 </template>
@@ -85,20 +85,20 @@ function handleEmailClick() {
         </div>
       </div>
       <div v-if="CAP_TOP_SITES" class="faq-item">
-        <div class="faq-item__title">{{ t('items.restoreQuickLinks.title') }}</div>
+        <div class="faq-item__title">{{ t('ext:faq.restoreQuickLinks.title') }}</div>
         <div class="markdown-body">
-          <p>{{ t('items.restoreQuickLinks.content') }}</p>
+          <p>{{ t('ext:faq.restoreQuickLinks.content') }}</p>
         </div>
       </div>
       <div v-if="!IS_WEB" class="faq-item">
-        <div class="faq-item__title">{{ t('items.chromeFooter.title') }}</div>
+        <div class="faq-item__title">{{ t('ext:faq.chromeFooter.title') }}</div>
         <div class="markdown-body">
-          <p>{{ t('items.chromeFooter.content.reason') }}</p>
-          <p>{{ t('items.chromeFooter.content.step') }}</p>
+          <p>{{ t('ext:faq.chromeFooter.content.reason') }}</p>
+          <p>{{ t('ext:faq.chromeFooter.content.step') }}</p>
           <p>
-            {{ t('items.chromeFooter.content.reference') }}
+            {{ t('ext:faq.chromeFooter.content.reference') }}
             <a href="https://github.com/Redlnn/lemon-new-tab/issues/30" target="_blank">
-              {{ t('items.chromeFooter.content.githubIssue') }}
+              {{ t('ext:faq.chromeFooter.content.githubIssue') }}
             </a>
           </p>
         </div>
@@ -123,10 +123,10 @@ function handleEmailClick() {
         </div>
       </div>
       <div v-if="CAP_WEBDAV_SYNC" class="faq-item">
-        <div class="faq-item__title">{{ t('items.webdavProxy.title') }}</div>
+        <div class="faq-item__title">{{ t('ext:faq.webdavProxy.title') }}</div>
         <div class="markdown-body">
-          <p>{{ t('items.webdavProxy.content.reason') }}</p>
-          <p>{{ t('items.webdavProxy.content.solution') }}</p>
+          <p>{{ t('ext:faq.webdavProxy.content.reason') }}</p>
+          <p>{{ t('ext:faq.webdavProxy.content.solution') }}</p>
         </div>
       </div>
     </div>

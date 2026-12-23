@@ -1,6 +1,7 @@
 import { useEventListener } from '@vueuse/core'
 import { inject, provide, type InjectionKey, type Ref } from 'vue'
 
+import { ensureI18nNamespaces } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
 import { showMessage } from '@newtab/shared/feedback'
@@ -96,6 +97,7 @@ export async function applyBackgroundParallaxSetting(
   }
 
   settings.background.parallax = false
+  await ensureI18nNamespaces('settings')
   void showMessage.warning(
     t(
       permission === 'unsupported'

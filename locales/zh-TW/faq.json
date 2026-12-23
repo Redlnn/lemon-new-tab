@@ -6,14 +6,6 @@
     "title": "取得協助 · 提供意見回饋與建議"
   },
   "items": {
-    "activateSearch": {
-      "content": {
-        "chrome": "Chrome 或其他 Chromium 系列瀏覽器使用者，在開啟新分頁後按一次 {key} 鍵，即可將焦點切換至本擴充功能的搜尋框。",
-        "firefox": "Firefox 使用者亦相同，但由於 Firefox 會先將焦點移至視窗中的其他按鈕，因此可能需要比 Chrome 使用者多按幾次 {key} 鍵。",
-        "intro": "由於瀏覽器的安全性政策限制，新建立的分頁無法自動取得焦點，瀏覽器會優先將焦點放在網址列，因此無法實現此功能。"
-      },
-      "title": "是否可以在開啟新分頁或瀏覽器時，自動讓搜尋框取得焦點？"
-    },
     "browserFreeze": {
       "content": {
         "intro": "在部分搭載 Intel 內顯的 Windows 裝置上，Chromium 核心瀏覽器可能會在啟動時當機，可嘗試以下方法解決：",
@@ -26,32 +18,12 @@
       },
       "title": "瀏覽器啟動時當機"
     },
-    "chromeFooter": {
-      "content": {
-        "githubIssue": "GitHub Issue",
-        "reason": "這是因為 Google 將「自訂 Chrome」相關功能全部放在側邊欄，而側邊欄的入口點只在新分頁上。",
-        "reference": "圖文參考 👉",
-        "step": "您可以先點選右下角的「自訂 Chrome」按鈕以開啟側邊欄，然後捲動至頁面最下方，在頁尾區域中關閉「在新分頁頁面上顯示頁尾」即可。"
-      },
-      "title": "如何關閉 Chrome 新分頁底部的頁尾？"
-    },
     "performance": {
       "content": {
         "item1": "在效能設定介面中停用不必要的效果（使用影片背景時請勿開啟模糊效果）",
         "item2": "開啟瀏覽器的硬體加速功能"
       },
       "title": "介面掉幀或卡頓、CPU/GPU 佔用率高"
-    },
-    "restoreQuickLinks": {
-      "content": "隱藏最常造訪網站時，可在彈出的通知中直接復原或還原預設；之後也可隨時在「設定 → 快速連結 / Dock → 一般」中還原已隱藏的最常造訪網站。注意：手動刪除的自訂連結無法還原。",
-      "title": "如何還原已隱藏的最常造訪網站"
-    },
-    "webdavProxy": {
-      "content": {
-        "reason": "基於安全性政策，本擴充功能會拒絕 WebDAV 下載時的跨來源 302 重新導向。若使用 AList / OpenList 等雲端硬碟閘道並啟用了「302 重新導向」，可能會出現測試連線與列舉目錄成功，但拉取同步檔案失敗的情況。",
-        "solution": "請在 AList / OpenList 對應儲存空間的設定中，將「WebDAV 策略」切換為「本地代理（Native Proxy）」，讓檔案透過同一個 WebDAV 網域轉發即可正常同步。"
-      },
-      "title": "使用 AList / OpenList 等設定 WebDAV 同步時，連線成功但同步或下載失敗？"
     }
   },
   "subtitle": "希望能幫到你喵~",

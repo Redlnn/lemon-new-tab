@@ -196,7 +196,7 @@ defineExpose({ open, close })
           <el-dropdown-item :icon="Pin12Regular" divided @click="ctxPin">
             <span>
               {{
-                settings.quickLinks.grouping ? t('bookmark.addToQuickLinks') : t('quickLinks.pin')
+                settings.quickLinks.grouping ? t('ext:bookmark.addToQuickLinks') : t('quickLinks.pin')
               }}
             </span>
           </el-dropdown-item>

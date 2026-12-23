@@ -1,0 +1,154 @@
+{
+  "bookmark": {
+    "404": "Nothing found",
+    "addToQuickLinks": "Add to Quick Links",
+    "added": "Added to Quick Links",
+    "collapse": {
+      "all": "Collapse All at Level",
+      "other": "Collapse Other at Level"
+    },
+    "defaultSort": "Default sorting",
+    "delete": {
+      "confirm": "Are you sure you want to delete “{{name}}”?",
+      "confirmFolder": "“{{name}}” is a folder. Deleting it will also delete all bookmarks inside it. Are you sure?",
+      "error": "Failed to delete bookmark",
+      "success": "“{{title}}” has been deleted"
+    },
+    "direction": {
+      "ltr": "Left to right",
+      "rtl": "Right to left",
+      "title": "Open direction"
+    },
+    "expandHint": "Please expand the sidebar to view bookmarks",
+    "moveError": "Failed to move bookmark",
+    "rightClickDisabledNote": "Right-click to open Launchpad is enabled. Turn it off first.",
+    "rightClickToOpenTip": "Right-click an empty area of the background to open the bookmarks bar.",
+    "showBtn": "Show bottom-right button",
+    "sortBy": "Sort by",
+    "sortMode": {
+      "createdAsc": "Newest",
+      "createdDesc": "Oldest",
+      "nameAsc": "Name A–Z",
+      "nameDesc": "Name Z–A",
+      "origin": "Original"
+    },
+    "swipeOrRightClickToOpen": "Swipe or right-click background to open",
+    "swipeOrRightClickToOpenTip": "Right-click an empty background area, or swipe in the sidebar open direction on touch devices.",
+    "syncNote": "Browser bookmarks are managed by the browser and are not synced through WebDAV.",
+    "title": "Bookmark",
+    "tooSmall": "Sidebar is too narrow"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "We’re sorry, but an unsupported legacy settings version was detected. To ensure the extension functions properly, please clear the extension data and refresh."
+    }
+  },
+  "faq": {
+    "activateSearch": {
+      "content": {
+        "chrome": "For Chrome and other Chromium-based browser users, you can simply press {key} after opening a new tab to auto-activate our extension's search box.",
+        "firefox": "The same applies to Firefox users, but since Firefox will first activate other buttons in the window, you may need to press {key} several more times than Chrome users.",
+        "intro": "Due to browser security policy restrictions, we cannot automatically focus the search box on a newly created tab. The browser will automatically focus its address bar instead, so this is not possible."
+      },
+      "title": "Can the search box be auto-activated when opening a new tab or browser?"
+    },
+    "chromeFooter": {
+      "content": {
+        "githubIssue": "GitHub Issue",
+        "reason": "This is because Google has placed all \"Customize Chrome\" related features in the sidebar, and the entry point for this sidebar is only on the new tab page.",
+        "reference": "Reference 👉",
+        "step": "You can first click the \"Customize Chrome\" button in the lower right corner to open the sidebar, then scroll to the bottom of the page, and turn off \"Show footer on the 'New Tab' page\" in the footer section."
+      },
+      "title": "How to hide the footer at the bottom of Chrome's new tab page?"
+    },
+    "restoreQuickLinks": {
+      "content": "When you hide a most visited site, you can undo or restore defaults from the notification that pops up. You can also restore all hidden most visited sites anytime in Settings → Quick Links / Dock → General. Note: manually deleted custom links cannot be recovered.",
+      "title": "How to restore hidden most visited sites"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "For security reasons, this extension blocks cross-origin 302 redirects during WebDAV downloads. If you use a gateway such as AList or OpenList with 302 Redirect enabled, connection testing and directory listing may succeed while downloading sync files fails.",
+        "solution": "In your AList or OpenList storage settings, switch the WebDAV policy to \"Native Proxy\" so file downloads are served from the same WebDAV origin."
+      },
+      "title": "WebDAV connection succeeds with AList / OpenList, but syncing or downloading fails?"
+    }
+  },
+  "menu": {
+    "about": "About"
+  },
+  "notification": {
+    "extensionUpdate": {
+      "message": "A new extension version is ready. Restart your browser to finish the update.",
+      "title": "Extension update available",
+      "toast": "Restart your browser to finish the extension update"
+    },
+    "faviconCacheHint": {
+      "message": "Enable Icon Cache in “Other” settings for faster icon loading",
+      "title": "Tip: Icon cache is disabled"
+    },
+    "welcome": {
+      "message": "Thanks for installing Lemon New Tab! Customize your new tab page in the settings (bottom-right corner)."
+    }
+  },
+  "sponsor": "This extension was created by me in my spare time to solve my own needs, and I'm thrilled it helps you too! If you enjoy it, please consider giving it a ⭐ on GitHub—it means a lot to me. Feel free to share your ideas or feedback at: lemon@redlnn.top. Thank you!",
+  "sync": {
+    "availability": {
+      "blockedTopSitesScopeDisabled": "Hidden-site records stay on this device. You can include them in the WebDAV sync scope.",
+      "bookmarksBrowserManaged": "Bookmarks are managed by the browser and are not synced through WebDAV.",
+      "faviconCacheLocal": "The website icon cache can be rebuilt and is never uploaded. Its enable preference is synced.",
+      "onlineWallpaperCacheLocal": "Cached files stay on this device; the enable preference is synced.",
+      "onlineWallpaperUrlScopeDisabled": "The online/API wallpaper address stays on this device. You can include it in Advanced sync scope.",
+      "pendingPermission": "The setting is synced, but this device has not granted permission. The feature is waiting for permission.",
+      "quickLinksScopeDisabled": "Quick Links stay on this device because their sync category is off.",
+      "searchEnginesScopeDisabled": "Custom search engines stay on this device because their sync category is off.",
+      "searchHistoryLocal": "Search history always stays on this device and is not uploaded.",
+      "settingsScopeDisabled": "Extension settings stay on this device because their sync category is off.",
+      "uiScopeDisabled": "Language and color mode stay on this device because their sync category is off.",
+      "userIconsScopeDisabled": "User-selected icons stay on this device. You can include them in Advanced sync scope.",
+      "wallpaperFailed": "The wallpaper did not pass upload or integrity checks. Other data will still sync.",
+      "wallpaperPartial": "Only available static images up to 20 MiB sync. Videos, animated images, and other skipped files stay on this device.",
+      "wallpaperScopeDisabled": "Local image wallpapers stay on this device. You can include them in the WebDAV sync scope.",
+      "wallpaperTooLarge": "This image is over 20 MB, so the wallpaper is not synced. Other data will still sync.",
+      "wallpaperVideo": "Video wallpapers are not synced through WebDAV."
+    }
+  },
+  "syncRetirement": {
+    "acknowledge": "OK",
+    "clearCloudData": "Clean up cloud data",
+    "clearFailedMessage": "The old cloud data could not be deleted right now. It will not be uploaded or applied, and you will be reminded again after a future restart.",
+    "clearFailedTitle": "Unable to delete cloud data",
+    "clearSuccess": "The old cloud data has been cleared",
+    "downloadCloudData": "Download cloud data",
+    "downloadFailed": "Cloud data could not be read or downloaded. Please try again later.",
+    "downloadNote": "You can download the current cloud data, but this file cannot be imported back into the extension.",
+    "downloadStarted": "The cloud data file has started downloading",
+    "message": "Cloud Sync could sometimes replace current settings with older data. To protect your data, this feature has been removed and turned off automatically. Settings on this device are not affected.",
+    "noCloudData": "No cloud data was found to download",
+    "residualMessage": "Old cloud data was found. You can delete it without affecting the current settings on this device.",
+    "residualTitle": "Old cloud data found",
+    "title": "Cloud Sync is no longer supported"
+  },
+  "yiyan": {
+    "alwaysShow": "Always show",
+    "borderRadius": "Quote background radius",
+    "customLinesLabel": "Custom content",
+    "customLinesNote": "Each line represents one quote. Use \"\\n\" within a line to indicate a line break.",
+    "customLinesPlaceholder": "One quote per line; use \\n within a line for line breaks",
+    "description": "Display a random Chinese quote below the search bar. Give it a try — you can always turn it off later!",
+    "normalyShowTip": "When turned off, only shown when the search box is focused.",
+    "provider": "Provider",
+    "providers": {
+      "custom": {
+        "name": "Custom"
+      },
+      "hitokoto": {
+        "name": "Hitokoto.cn",
+        "note": "Please note that Hitokoto.cn has a very strict QPS (queries per second) limit. This extension uses caching, but multiple requests from different sites in a short period may still cause your IP to be temporarily banned."
+      },
+      "jinrishici": {
+        "name": "Chinese Poetry"
+      }
+    },
+    "shadow": "Show text shadow"
+  }
+}

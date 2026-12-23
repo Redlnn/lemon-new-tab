@@ -6,14 +6,6 @@
     "title": "Get Help · Provide Feedback and Suggestions"
   },
   "items": {
-    "activateSearch": {
-      "content": {
-        "chrome": "For Chrome and other Chromium-based browser users, you can simply press {key} after opening a new tab to auto-activate our extension's search box.",
-        "firefox": "The same applies to Firefox users, but since Firefox will first activate other buttons in the window, you may need to press {key} several more times than Chrome users.",
-        "intro": "Due to browser security policy restrictions, we cannot automatically focus the search box on a newly created tab. The browser will automatically focus its address bar instead, so this is not possible."
-      },
-      "title": "Can the search box be auto-activated when opening a new tab or browser?"
-    },
     "browserFreeze": {
       "content": {
         "intro": "On some Windows devices with Intel integrated graphics, Chromium-based browsers may freeze on startup. Try the following solutions:",
@@ -26,32 +18,12 @@
       },
       "title": "Browser freezes on startup"
     },
-    "chromeFooter": {
-      "content": {
-        "githubIssue": "GitHub Issue",
-        "reason": "This is because Google has placed all \"Customize Chrome\" related features in the sidebar, and the entry point for this sidebar is only on the new tab page.",
-        "reference": "Reference 👉",
-        "step": "You can first click the \"Customize Chrome\" button in the lower right corner to open the sidebar, then scroll to the bottom of the page, and turn off \"Show footer on the 'New Tab' page\" in the footer section."
-      },
-      "title": "How to hide the footer at the bottom of Chrome's new tab page?"
-    },
     "performance": {
       "content": {
         "item1": "Disable unnecessary effects in the performance settings (do not enable blur effects when using video wallpapers)",
         "item2": "Enable browser hardware acceleration"
       },
       "title": "Interface lag or stuttering, high CPU/GPU usage"
-    },
-    "restoreQuickLinks": {
-      "content": "When you hide a most visited site, you can undo or restore defaults from the notification that pops up. You can also restore all hidden most visited sites anytime in Settings → Quick Links / Dock → General. Note: manually deleted custom links cannot be recovered.",
-      "title": "How to restore hidden most visited sites"
-    },
-    "webdavProxy": {
-      "content": {
-        "reason": "For security reasons, this extension blocks cross-origin 302 redirects during WebDAV downloads. If you use a gateway such as AList or OpenList with 302 Redirect enabled, connection testing and directory listing may succeed while downloading sync files fails.",
-        "solution": "In your AList or OpenList storage settings, switch the WebDAV policy to \"Native Proxy\" so file downloads are served from the same WebDAV origin."
-      },
-      "title": "WebDAV connection succeeds with AList / OpenList, but syncing or downloading fails?"
     }
   },
   "subtitle": "Hope this helps~",

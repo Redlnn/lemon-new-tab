@@ -1,6 +1,7 @@
 import { ElButton, ElCheckbox } from 'element-plus'
 import i18next from 'i18next'
 
+import { ensureI18nNamespaces } from '@/shared/i18n'
 import { CAP_RETIRED_CLOUD_SYNC, IS_WEB } from '@/shared/platform/capabilities'
 
 import {
@@ -10,6 +11,7 @@ import {
 } from './legacySettingsRecovery'
 
 export async function handleInvalidSettings(): Promise<void> {
+  await ensureI18nNamespaces('settings')
   const { default: DownloadRound } = await import('~icons/ic/round-download')
   const includeSync = ref(false)
 
@@ -19,7 +21,7 @@ export async function handleInvalidSettings(): Promise<void> {
         h(
           'p',
           { style: 'margin-bottom:.5em' },
-          i18next.t(IS_WEB ? 'web:bootstrap.invalidVer.msg' : 'bootstrap.invalidVer.msg'),
+          i18next.t(IS_WEB ? 'web:bootstrap.invalidVer.msg' : 'ext:bootstrap.invalidVer.msg'),
         ),
         h('p', { style: 'margin:.5em 0' }, [i18next.t('bootstrap.invalidVer.bak')]),
         h(

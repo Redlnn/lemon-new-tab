@@ -66,8 +66,8 @@ const SETUP_ERROR_KEYS: Partial<Record<WebDavErrorCategory, string>> = {
 export function webDavErrorKey(error: unknown): string {
   const category = error instanceof WebDavError ? error.category : 'unknown'
   return SETUP_ERROR_KEYS[category]
-    ? `webdavSync.setup.errors.${SETUP_ERROR_KEYS[category]}`
-    : `webdavSync.errors.${category}`
+    ? `webdav:setup.errors.${SETUP_ERROR_KEYS[category]}`
+    : `webdav:errors.${category}`
 }
 
 export function formatWebDavError(
@@ -77,5 +77,5 @@ export function formatWebDavError(
     (key: string, options: { defaultValue: string }): string
   },
 ): string {
-  return t(webDavErrorKey(error), { defaultValue: t('webdavSync.errors.unknown') })
+  return t(webDavErrorKey(error), { defaultValue: t('webdav:errors.unknown') })
 }

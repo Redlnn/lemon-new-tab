@@ -1,0 +1,374 @@
+{
+  "conflicts": {
+    "batch": {
+      "prefer": "Select Multiple"
+    },
+    "both": "Keep both",
+    "bothNote": "The changed copy receives a new stable ID.",
+    "categories": {
+      "blocked-top-sites": "Hidden sites",
+      "search-engines": "Search engines",
+      "settings": "Settings",
+      "ui": "UI preferences"
+    },
+    "deleted": "Deleted or missing",
+    "empty": "No unresolved conflicts were found",
+    "fields": {
+      "colorMode": "Color mode",
+      "customSearchEngine": "Custom search engine",
+      "folderViewOrder": "Links and folders order",
+      "groupName": "Group name",
+      "groupOrder": "Group order",
+      "linkGroup": "Link group",
+      "linkIcon": "Link icon",
+      "linkOrder": "Quick Links order",
+      "linkTitle": "Link title",
+      "linkUrl": "Link address",
+      "quickLink": "Quick Link",
+      "quickLinkGroup": "Quick Links group",
+      "searchEngineIcon": "Search engine icon",
+      "searchEngineName": "Search engine name",
+      "searchEngineOrder": "Search engine order",
+      "searchEngineUrl": "Search engine address",
+      "wallpaper": "Wallpaper",
+      "wallpaperDark": "Dark wallpaper",
+      "wallpaperFixed": "Fixed wallpaper",
+      "wallpaperLight": "Light wallpaper",
+      "wallpaperOrder": "Wallpaper list order"
+    },
+    "finish": "Create merge version",
+    "local": "Keep local data",
+    "notice": "Some content was changed differently on your devices. Choose the content to keep.",
+    "noticeTitle": "Confirm synced content",
+    "remote": "Use cloud data",
+    "resolved": "Conflicts resolved and a new merge version was created",
+    "sourceDevice": "Device {{device}}",
+    "sourceLocal": "Local",
+    "sourceRemote": "Cloud",
+    "sources": "Conflicting data sources",
+    "title": "Resolve sync conflicts",
+    "useDevice": "Use data from {{device}}",
+    "values": {
+      "changed": "Changed",
+      "customIcon": "Uses a custom icon",
+      "disabled": "Off",
+      "enabled": "On",
+      "enabledScopeCount": "{{count}} sync items enabled",
+      "group": "Group: {{name}}",
+      "groupSummary": "{{name}} · {{count}} links",
+      "itemCount": "{{count}} items",
+      "noBaseline": "Not in the common baseline",
+      "noCustomIcon": "No custom icon",
+      "orderChanged": "Order changed",
+      "quickLinksSummary": "{{items}} links · {{groups}} groups",
+      "rootGroup": "Ungrouped",
+      "searchEnginesSummary": "{{count}} search engines",
+      "settingCount": "{{count}} settings",
+      "unknownGroup": "Another group",
+      "untitled": "Untitled",
+      "wallpaperCount": "{{count}} wallpapers selected"
+    }
+  },
+  "connectionActions": {
+    "open": "Manage connection",
+    "title": "Disconnect or delete"
+  },
+  "credentials": {
+    "save": "Verify and save",
+    "title": "Update login credentials",
+    "username": "Username (leave blank to keep current)"
+  },
+  "deviceName": "Current device: {{name}}",
+  "devices": {
+    "firstSeen": "First synced: {{time}}",
+    "stale": "Offline for over 180 days",
+    "title": "Synced devices",
+    "unknownDescription": "Your WebDAV credentials may be exposed. Change the password or app password with your provider, then reconnect trusted devices. Removing a device record cannot revoke access.",
+    "unknownTitle": "See a device you do not recognize?"
+  },
+  "disconnect": {
+    "deleteAction": "Permanently delete and disconnect",
+    "deleteDescription": "Clears the sync directory and keeps the empty folder by default. Select the option below to also delete the folder",
+    "deleteDirectory": "Also delete the sync directory folder",
+    "deleteTitle": "Permanently delete the remote sync vault",
+    "deleted": "Remote sync data was deleted and this device disconnected",
+    "disconnected": "Remote data kept and this device disconnected",
+    "impact": "Affects {{devices}} devices and {{versions}} versions",
+    "keepAction": "Keep remote data and disconnect",
+    "keepDescription": "Clears this device's connection. Other devices and remote data are unaffected.",
+    "keepTitle": "Turn off WebDAV sync",
+    "title": "Manage WebDAV connection",
+    "typePrompt": "Type “{{text}}” to continue"
+  },
+  "empty": {
+    "title": "WebDAV sync is not configured"
+  },
+  "enabled": "Enable sync on this device",
+  "encrypted": "Client-side encrypted",
+  "encryption": {
+    "description": "This password is separate from your WebDAV login. If forgotten, the vault can only be deleted and cannot be recovered.",
+    "disabled": "Encryption is off by default",
+    "enabled": "This sync vault is encrypted",
+    "fixedMode": "Encryption mode is chosen when the vault is created and cannot be changed later.",
+    "keyNote": "After success, only a non-exportable derived key is stored. The password is never uploaded, exported, or logged.",
+    "password": "Independent sync encryption password",
+    "title": "Client-side encryption",
+    "unlock": "Unlock sync vault"
+  },
+  "errors": {
+    "authentication": "The password is incorrect or the provider denied access",
+    "conflict": "Remote data has a conflict",
+    "corrupted": "Remote data is corrupted",
+    "data-too-large": "Data exceeds the size limits: 1 MiB per note, 8 MiB for all notes, and 10 MiB for the full snapshot. Reduce local or remote data and retry.",
+    "network": "The server is temporarily unreachable",
+    "permission-required": "Access to this WebDAV server must be authorized",
+    "redirect-cross-origin": "The server redirected to another origin, so sync was stopped",
+    "redirect-insecure": "The server tried to downgrade HTTPS to HTTP, so sync was stopped",
+    "redirect-required": "The redirect is unsafe or could not be verified. Only same-origin redirects and same-host HTTP-to-HTTPS upgrades are allowed; you can also enter the final WebDAV address.",
+    "server": "The WebDAV service returned an error",
+    "storage-full": "The WebDAV storage is full",
+    "timeout": "The connection timed out",
+    "unknown": "Sync failed. Review its status and try again."
+  },
+  "experimental": {
+    "description": "This feature is still being tested and refined. Before enabling it, we recommend exporting your current settings from Other Settings to avoid overwriting them.",
+    "title": "Experimental Feature"
+  },
+  "history": {
+    "back": "Back to history",
+    "current": "Current",
+    "noDifferences": "This version is identical to the current local data",
+    "preview": "Review differences",
+    "reasons": {
+      "import": "Import",
+      "initial": "Initial version",
+      "local-change": "Local change",
+      "merge": "Automatic merge",
+      "repair": "Damage repair",
+      "restore": "History restore"
+    },
+    "restore": "Restore as new version",
+    "restoreDescription": "The reviewed old content is submitted as a new latest version. The operation stops if local or remote data changed after this preview.",
+    "restoreTitle": "Restore the reviewed version?",
+    "restored": "A new latest version was created from history",
+    "target": "History",
+    "title": "Version history",
+    "truncated": "Only the first 200 differences are shown. The entire version is still validated before restore.",
+    "wallpaperMissing": "This historical wallpaper is no longer retained; the current wallpaper will be kept"
+  },
+  "lastSuccess": "Last successful sync: {{time}}",
+  "later": "Not now",
+  "legacy": {
+    "clearConfirm": "This only clears data left by the retired browser sync feature. Current settings and the new WebDAV sync are unaffected. Continue?",
+    "description": "This is leftover browser storage.sync data. It is never uploaded to WebDAV.",
+    "found": "Data found",
+    "title": "Legacy browser cloud-sync data"
+  },
+  "management": {
+    "devices": "Devices",
+    "history": "History",
+    "storage": "Data management",
+    "summary": "History, devices, data management, and encryption",
+    "title": "Sync management"
+  },
+  "messages": {
+    "syncComplete": "Sync check completed"
+  },
+  "never": "Never synced successfully",
+  "omissions": {
+    "aggregate-too-large": "The total selected icon data exceeds 8 MB",
+    "item-too-large": "A selected icon exceeds 2 MB",
+    "too-large": "A wallpaper exceeds 20 MB",
+    "unavailable": "The selected local image is unavailable",
+    "unsupported": "Animated images and videos are not synced"
+  },
+  "plaintext": "Client encryption is off",
+  "refresh": "Refresh status",
+  "remoteDeleted": {
+    "action": "Clear this device's connection",
+    "description": "The remote sync vault for this device was deleted. Clear this device's connection before setting up sync again; no remote files will be read or deleted.",
+    "title": "Remote sync vault deleted"
+  },
+  "repair": {
+    "action": "Create repair version",
+    "completed": "The damaged version was isolated and a repair version created",
+    "corrupted": "The latest version is damaged; automatic sync stopped",
+    "corruptedDescription": "Download the raw file first, then choose current local data or the previous complete remote version.",
+    "corruptionTitle": "Repair damaged data",
+    "deleteEvidenceDescription": "The repair version will be uploaded and verified first. Only after it succeeds will the downloaded damaged cloud version be deleted.",
+    "deleteEvidenceTitle": "Delete the damaged cloud version after repair?",
+    "download": "Download damaged raw file",
+    "downloaded": "Raw file downloaded",
+    "local": "Use current local data",
+    "missingPayload": "The damaged revision payload is missing and cannot be downloaded. You can still repair it using local data or the previous complete version.",
+    "previous": "Use previous complete remote version",
+    "removeWallpapersAction": "Stop syncing wallpapers and clean up cloud images",
+    "removeWallpapersCompleted": "Wallpaper sync stopped and unused cloud images cleaned up",
+    "removeWallpapersDescription": "A new version without wallpapers will be published, then cloud images no longer referenced by retained versions will be removed. Local wallpapers will remain.",
+    "removeWallpapersTitle": "Stop syncing wallpapers and clean up cloud images?",
+    "retry": "Check again",
+    "revision": "Damaged version: {{id}}",
+    "same": "Local data matches the previous complete version, which will be used automatically to create a repair version.",
+    "size": "Raw file size: {{size}} bytes",
+    "wallpaperDescription": "Oversized or unsupported images are skipped. Change the scope or choose a smaller image; the original file is never modified.",
+    "wallpaperTitle": "Some images were not synced"
+  },
+  "resolve": "Resolve issue",
+  "scope": {
+    "blockedTopSites": "Hidden frequently visited sites",
+    "customSearchEngines": "Custom search engines",
+    "notes": "Notes",
+    "onlineWallpaperUrl": "Online wallpaper address",
+    "onlineWallpaperUrlNote": "The address may contain an access token.",
+    "settings": "Basic settings",
+    "summary": "Only affects this device. Disabled categories retain their remote data and resume comparison when enabled.",
+    "title": "Sync scope",
+    "uiPreferences": "Language and Dark Mode",
+    "userIcons": "Custom Link Icons",
+    "userIconsNote": "Such as custom Quick Links and custom search engine icons. Each icon is limited to 2 MB and all icons to 8 MB.",
+    "wallpapers": "Local image wallpapers",
+    "wallpapersNote": "Excluding video wallpapers. Each image can be up to 20 MB; images exceeding this limit will be skipped."
+  },
+  "setup": {
+    "advanced": "Advanced settings",
+    "back": "Back",
+    "compare": {
+      "conflicts": "{{count}} conflicts need to be resolved",
+      "existing": "Remote data exists",
+      "existingTitle": "Compare this device and remote",
+      "firstConnectionNote": "This device and the remote both have data, but no shared sync version exists yet. After enabling sync, resolve items individually or choose a bulk preference in Settings; confirmation creates the shared baseline.",
+      "firstConnectionTitle": "First connection: choose which data to keep",
+      "initialTitle": "Review the initial upload",
+      "safe": "No conflicts between local and remote data. Sync can be safely enabled."
+    },
+    "confirm": {
+      "autoDevice": "An anonymous name without exact OS version will be generated",
+      "description": "The sync vault is only created or changed after this confirmation.",
+      "encrypted": "Enabled; a forgotten password cannot be recovered",
+      "plaintext": "Off (default)",
+      "title": "Final confirmation"
+    },
+    "connected": "WebDAV sync is enabled",
+    "connection": {
+      "deviceName": "Device name (optional)",
+      "deviceNamePlaceholder": "For example: Office computer",
+      "directory": "Extension-only directory",
+      "password": "Password or app password",
+      "proxyNote": "If you use a gateway like AList or OpenList, set its WebDAV policy to \"Native Proxy\" (cross-origin 302 download redirects are blocked).",
+      "remember": "Save in this browser profile and allow background sync",
+      "rememberNote": "The password is never uploaded, exported, or logged.",
+      "sessionNote": "This session only. It is cleared after the browser closes and background automatic sync is disabled.",
+      "title": "Connect your network storage",
+      "url": "Server address",
+      "username": "Username"
+    },
+    "encryption": {
+      "enable": "Encrypt synced content with an independent password",
+      "password": "Independent sync encryption password (at least 8 characters)"
+    },
+    "errors": {
+      "authentication": "The password is incorrect or this account was denied. Check the username, password, or app password.",
+      "encryption": "This vault is encrypted. Enter the correct independent sync encryption password under Advanced settings.",
+      "foreign": "This directory contains data not owned by Lemon New Tab. Use an empty or correct extension-only directory.",
+      "format": "This sync format was created by a newer extension. Upgrade the extension first.",
+      "network": "The browser could not send the request. Open the server address in a normal tab to verify the address and HTTPS certificate, then check the network, proxy, and redirects.",
+      "permission": "Access to this exact WebDAV server was not granted, so the connection was not saved.",
+      "unsupported": "The server cannot reliably create, read, list, or delete WebDAV files."
+    },
+    "finish": "Enable sync",
+    "http": {
+      "accept": "I understand that LAN HTTP can be intercepted by others on the same network",
+      "localWarning": "This is a LAN HTTP address. Credentials and unencrypted content can still be seen by others on the same network.",
+      "publicUnsupported": "Public HTTP WebDAV addresses are not supported. Use HTTPS or a LAN address."
+    },
+    "next": "Next",
+    "scan": {
+      "empty": "The directory is empty and can host a new sync vault",
+      "emptyNote": "LemonNewTab and its first version are only created after final confirmation.",
+      "existing": "An existing sync vault was found",
+      "existingNote": "Ownership and version integrity were verified. This device is compared next.",
+      "remote-conflict": "The remote vault has multiple version branches",
+      "remoteConflictNote": "This device can resolve the branches item by item. After connecting, sync stays paused until every conflict is handled.",
+      "title": "Remote scan result"
+    },
+    "scope": {
+      "description": "Only affects this device. Disabled categories retain their remote data and resume comparison when enabled.",
+      "omittedResources": "{{count}} oversized or unsupported selected images will be skipped",
+      "required": "Enable at least one sync category.",
+      "title": "Choose sync scope"
+    },
+    "steps": {
+      "compare": "Compare",
+      "confirm": "Confirm",
+      "connection": "Connect",
+      "scan": "Scan",
+      "scope": "Scope",
+      "test": "Test"
+    },
+    "test": {
+      "action": "Test connection",
+      "notTested": "Waiting for Test",
+      "permissionNote": "Clicking Test requests optional permissions to access this server and validate redirects.",
+      "retry": "Test again",
+      "scanned": "Successfully connected to the server.",
+      "success": "Connection successful",
+      "title": "Test connection and grant access"
+    },
+    "title": "Set up WebDAV sync",
+    "wallpaper": {
+      "oversized": "{{count}} wallpaper images exceed 20 MB and will be skipped",
+      "summary": "Excluding video wallpapers, {{count}} images totaling {{size}}. Each image can be up to 20 MB; images exceeding this limit will be skipped."
+    }
+  },
+  "status": {
+    "authentication": "Sign-in required",
+    "conflict": "Conflicts need attention",
+    "corrupted": "The latest remote version is damaged",
+    "dataTooLarge": "Data exceeds the size limits. Reduce it and retry",
+    "encryptionPassword": "Sync encryption password required",
+    "formatTooNew": "Sync format is newer; upgrade the extension",
+    "noSelection": "No sync categories selected",
+    "paused": "Sync paused",
+    "pending": "Changes waiting to upload",
+    "permission": "Server access permission required",
+    "ready": "Connected; waiting for first check",
+    "remoteDeleted": "Remote sync data was deleted",
+    "storageFull": "WebDAV storage is full",
+    "synced": "Synced",
+    "unconfigured": "Not configured",
+    "wallpaperSkipped": "Core data synced; wallpaper not synced"
+  },
+  "storage": {
+    "cleanMessage": "No cleanable orphaned files found on the remote server.",
+    "cleanupAll": "Clean all ({{size}})",
+    "cleanupAllConfirm": "Permanently delete {{count}} orphaned files and free about {{size}}. Current and history versions are unaffected. Make sure no other device is currently uploading.",
+    "cleanupConfirmTitle": "Clean orphaned resources?",
+    "cleanupNothing": "No orphaned files needed cleanup",
+    "cleanupOneConfirm": "Permanently delete this orphaned file and free about {{size}}. Current and history versions are unaffected. Make sure no other device is currently uploading.",
+    "cleanupSuccess": "Cleaned {{count}} orphaned files, freed {{size}}",
+    "current": "Current data",
+    "currentBreakdown": "Data {{data}} · Wallpapers {{wallpapers}}",
+    "deleteItem": "Delete this orphaned file",
+    "fileCount": "{{count}} files total",
+    "history": "History versions",
+    "historyBreakdown": "Data {{data}} · Unique wallpapers {{wallpapers}}",
+    "kinds": {
+      "asset": "Wallpaper asset",
+      "device": "Expired device record",
+      "generation": "Old generation folder",
+      "probe": "Probe folder",
+      "revision": "Unfinished version"
+    },
+    "loadFailed": "Could not inspect remote storage usage",
+    "noOrphansShort": "Nothing to clean",
+    "note": "Orphaned files usually come from interrupted uploads, old generations, or pruned history. Some are automatically cleaned after 24 hours, or you can remove them here immediately without affecting current or history versions.",
+    "orphanCount": "{{count}} cleanable files",
+    "orphanSectionTitle": "Cleanable orphaned resources",
+    "orphans": "Orphaned resources",
+    "recentTag": "Within 24h",
+    "title": "Data management",
+    "total": "Total remote usage",
+    "versionFileSummary": "{{versions}} versions · {{files}} files"
+  },
+  "syncNow": "Sync now"
+}

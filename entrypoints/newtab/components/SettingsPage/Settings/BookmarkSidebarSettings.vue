@@ -10,8 +10,7 @@ import { isHasTouchDevice } from '@newtab/shared/touch'
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const { t } = useTranslation('settings')
-const { t: tt } = useTranslation()
+const { t } = useTranslation('ext')
 
 const settings = useSettingsStore()
 
@@ -55,7 +54,7 @@ const directionOptions = [
           <el-option
             v-for="item in BOOKMARK_SORT_MODE_OPTIONS"
             :key="item.value"
-            :label="tt(item.labelKey)"
+            :label="t(item.labelKey)"
             :value="item.value"
           />
         </el-select>
@@ -65,7 +64,9 @@ const directionOptions = [
         :disabled="settings.dock.launchpad.rightClickToOpen"
         :disabled-tip="t('bookmark.rightClickDisabledNote')"
         :label="
-          isHasTouchDevice ? t('bookmark.swipeOrRightClickToOpen') : t('bookmark.rightClickToOpen')
+          isHasTouchDevice
+            ? t('bookmark.swipeOrRightClickToOpen')
+            : t('settings:common.rightClickToOpen')
         "
         :tip="
           isHasTouchDevice

@@ -1,0 +1,154 @@
+{
+  "bookmark": {
+    "404": "什么都没找到",
+    "addToQuickLinks": "添加到快速导航",
+    "added": "已添加到快速导航",
+    "collapse": {
+      "all": "折叠本层全部",
+      "other": "折叠同级其他项"
+    },
+    "defaultSort": "默认排序方式",
+    "delete": {
+      "confirm": "你确定要删除「{{name}}」吗？",
+      "confirmFolder": "「{{name}}」是一个目录，删除他会把其中所有书签一起删除，确定吗？",
+      "error": "删除书签失败",
+      "success": "已删除「 {{title}}」"
+    },
+    "direction": {
+      "ltr": "从左到右",
+      "rtl": "从右到左",
+      "title": "打开方向"
+    },
+    "expandHint": "请展开侧边栏以查看书签",
+    "moveError": "书签移动失败",
+    "rightClickDisabledNote": "已启用右键背景打开启动台，请先将其关闭。",
+    "rightClickToOpenTip": "在背景空白处右键即可打开书签栏",
+    "showBtn": "显示右下角入口",
+    "sortBy": "排序方式",
+    "sortMode": {
+      "createdAsc": "由新到旧",
+      "createdDesc": "由旧到新",
+      "nameAsc": "名称由A到Z",
+      "nameDesc": "名称由Z到A",
+      "origin": "原始顺序"
+    },
+    "swipeOrRightClickToOpen": "滑动或右键背景打开",
+    "swipeOrRightClickToOpenTip": "在背景空白处右键，或触屏顺着书签栏方向滑动即可打开",
+    "syncNote": "浏览器书签由浏览器管理，不通过 WebDAV 同步。",
+    "title": "书签",
+    "tooSmall": "侧边栏宽度过小"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "非常抱歉，检测到不受支持的历史设置版本。为保证扩展功能正常运行，请清除扩展数据并刷新。"
+    }
+  },
+  "faq": {
+    "activateSearch": {
+      "content": {
+        "chrome": "对于 Chrome 或其他 Chromium 系浏览器用户，打开新标签页后按一下 {key} 键即可自动激活本扩展的搜索框",
+        "firefox": "对于 FireFox 用户也是，但由于 FireFox 会先激活其窗口其他按钮，因此需要比 Chrome 用户多按几次 {key} 键",
+        "intro": "由于浏览器的安全策略限制，无法在新创建的标签页自动获取焦点，浏览器会自动聚焦其地址栏，因此无法实现。"
+      },
+      "title": "是否可以一打开新标签页或浏览器，就自动激活搜索框？"
+    },
+    "chromeFooter": {
+      "content": {
+        "githubIssue": "GitHub Issue",
+        "reason": "这是因为 Google 把「自定义 Chrome」相关功能全部放在了侧边栏，而这个侧边栏的入口只在新标签页的原因。",
+        "reference": "图文参考 👉",
+        "step": "你可以先点击右下角的「自定义 Chrome」按钮打开侧边栏，然后点击滚动到页面最下方，在页脚一栏中关闭「在'新标签页'页面上显示页脚」就可以了。"
+      },
+      "title": "Chrome 上如何关闭新标签页底部的页脚？"
+    },
+    "restoreQuickLinks": {
+      "content": "隐藏最常访问网站时，可在弹出的通知中直接撤销或恢复默认；之后也可随时在「设置 → 快速导航 / Dock → 常规」中恢复已隐藏的最常访问网站。注意：手动删除的自定义链接无法恢复。",
+      "title": "如何恢复已隐藏的最常访问网站"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "出于安全策略，本扩展拒绝 WebDAV 下载时的跨源 302 重定向。若使用 AList / OpenList 等网盘网关且启用了「302 重定向」，可能会出现测试连接和列举目录成功，但拉取同步文件失败的情况。",
+        "solution": "请在 AList / OpenList 对应存储的设置中，将「WebDAV 策略」切换为「本地代理（Native Proxy）」，让文件通过同一 WebDAV 域名转发即可正常同步。"
+      },
+      "title": "使用 AList / OpenList 等配置 WebDAV 同步时，连接成功但同步或下载失败？"
+    }
+  },
+  "menu": {
+    "about": "关于"
+  },
+  "notification": {
+    "extensionUpdate": {
+      "message": "扩展已有新版本可用，请重启浏览器以完成更新。",
+      "title": "扩展更新可用",
+      "toast": "请重启浏览器以完成扩展更新"
+    },
+    "faviconCacheHint": {
+      "message": "可在「其他」设置中开启图标缓存，获得更快的图标加载速度",
+      "title": "提示：图标缓存未开启"
+    },
+    "welcome": {
+      "message": "感谢安装柠檬起始页！你可以在右下角的设置中自定义你的新标签页。"
+    }
+  },
+  "sponsor": "这个扩展是我利用业余时间开发的小工具，很开心能帮助到你！如果你喜欢它，不妨给个 Star ⭐ 来支持一下，这对我意义重大。如果有任何想法或建议，也欢迎通过邮箱联系我：lemon@redlnn.top。谢谢你的信任！",
+  "sync": {
+    "availability": {
+      "blockedTopSitesScopeDisabled": "隐藏记录仅保存在此设备。可在 WebDAV 同步范围中开启",
+      "bookmarksBrowserManaged": "书签由浏览器管理，不通过 WebDAV 同步",
+      "faviconCacheLocal": "网站图标缓存可重新生成，不会上传。图标缓存开关本身会同步",
+      "onlineWallpaperCacheLocal": "缓存文件只保存在本机；启用偏好会同步",
+      "onlineWallpaperUrlScopeDisabled": "在线/API 壁纸地址仅保存在此设备。可在高级同步范围中开启",
+      "pendingPermission": "设置已同步，但此设备尚未授权；对应功能等待授权",
+      "quickLinksScopeDisabled": "快速导航同步已关闭，数据仅保存在此设备",
+      "searchEnginesScopeDisabled": "自定义搜索引擎同步已关闭，数据仅保存在此设备",
+      "searchHistoryLocal": "搜索记录始终只保存在此设备，不会上传",
+      "settingsScopeDisabled": "设置同步已关闭，数据仅保存在此设备",
+      "uiScopeDisabled": "语言和颜色模式同步已关闭，仅保存在此设备",
+      "userIconsScopeDisabled": "用户选择的图标仅保存在此设备。可在高级同步范围中开启",
+      "wallpaperFailed": "壁纸文件未通过上传或完整性校验，其他数据仍会同步",
+      "wallpaperPartial": "仅同步 20 MiB 以内的可用静态图片；视频、动态图及其他跳过项保留在本机",
+      "wallpaperScopeDisabled": "本地图片壁纸仅保存在此设备。可在 WebDAV 同步范围中开启",
+      "wallpaperTooLarge": "图片超过 20 MB，壁纸未同步；其他数据仍会同步",
+      "wallpaperVideo": "视频壁纸不会通过 WebDAV 同步"
+    }
+  },
+  "syncRetirement": {
+    "acknowledge": "好的",
+    "clearCloudData": "清理云端数据",
+    "clearFailedMessage": "旧的云端数据暂时没有删除成功。我们不会再上传或应用这些数据，下次启动时会再次提醒你。",
+    "clearFailedTitle": "未能删除云端数据",
+    "clearSuccess": "旧的云端数据已清除",
+    "downloadCloudData": "下载云端数据",
+    "downloadFailed": "无法读取或下载云端数据，请稍后重试",
+    "downloadNote": "您可以下载当前的云端数据，但该文件无法被重新导入扩展。",
+    "downloadStarted": "云端数据文件已开始下载",
+    "message": "云同步有时可能用较旧的内容覆盖当前设置。为了保护你的数据，这项功能已被移除并自动关闭。当前设备上的设置不会受到影响。",
+    "noCloudData": "没有找到需要下载的云端数据",
+    "residualMessage": "检测到以前留下的云端数据。你可以删除它，本设备上的当前设置不会受到影响。",
+    "residualTitle": "发现旧的云端数据",
+    "title": "云同步已停止支持"
+  },
+  "yiyan": {
+    "alwaysShow": "总是显示",
+    "borderRadius": "一言背景圆角",
+    "customLinesLabel": "自定义内容",
+    "customLinesNote": "每行为一条，行内使用「\\n」表示换行",
+    "customLinesPlaceholder": "每行一条，行内使用 \\n 表示换行",
+    "description": "",
+    "normalyShowTip": "关闭后仅在搜索框聚焦时显示",
+    "provider": "一言来源",
+    "providers": {
+      "custom": {
+        "name": "自定义"
+      },
+      "hitokoto": {
+        "name": "一言（Hitokoto）",
+        "note": "请注意，Hitokoto.cn 的 QPS（每秒请求数）十分严格，本扩展已做缓存，但短时间来自不同站点请求仍会导致你的 IP 短时间被 Ban"
+      },
+      "jinrishici": {
+        "name": "今日诗词"
+      }
+    },
+    "shadow": "显示文字阴影"
+  }
+}

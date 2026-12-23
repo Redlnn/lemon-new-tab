@@ -18,7 +18,7 @@ import { formatBytes } from '@newtab/shared/utils'
 
 const emit = defineEmits<{ updated: [] }>()
 const visible = defineModel<boolean>({ required: true })
-const { t } = useTranslation('settings')
+const { t } = useTranslation('webdav')
 
 const loading = ref(false)
 const cleaningPath = ref<string | null>(null)
@@ -81,11 +81,11 @@ async function confirmCleanup(paths: string[], totalBytes: number) {
   const isAll = paths.length > 1
   try {
     await ElMessageBox.confirm(
-      t(isAll ? 'webdavSync.storage.cleanupAllConfirm' : 'webdavSync.storage.cleanupOneConfirm', {
+      t(isAll ? 'storage.cleanupAllConfirm' : 'storage.cleanupOneConfirm', {
         count: paths.length,
         size: formatSize(totalBytes),
       }),
-      t('webdavSync.storage.cleanupConfirmTitle'),
+      t('storage.cleanupConfirmTitle'),
       { type: 'warning' },
     )
     return true
@@ -110,14 +110,14 @@ function runCleanup(paths: string[], totalBytes: number, marker: string) {
       storage.value = result.storage
       if (result.deletedCount > 0) {
         ElMessage.success(
-          t('webdavSync.storage.cleanupSuccess', {
+          t('storage.cleanupSuccess', {
             count: result.deletedCount,
             size: formatSize(result.freedBytes),
           }),
         )
         emit('updated')
       } else {
-        ElMessage.info(t('webdavSync.storage.cleanupNothing'))
+        ElMessage.info(t('storage.cleanupNothing'))
       }
     },
   )
@@ -150,7 +150,7 @@ watch(
 <template>
   <el-dialog
     v-model="visible"
-    :title="t('webdavSync.storage.title')"
+    :title="t('storage.title')"
     width="min(640px, 95vw)"
     destroy-on-close
     append-to-body
@@ -161,11 +161,11 @@ watch(
           <div class="webdav-storage__overview-title">
             <storage-round class="webdav-storage__overview-icon" />
             <div>
-              <div class="webdav-storage__overview-label">{{ t('webdavSync.storage.total') }}</div>
+              <div class="webdav-storage__overview-label">{{ t('storage.total') }}</div>
               <div class="webdav-storage__overview-value">
                 <strong class="webdav-storage__size">{{ formatSize(storage.totalBytes) }}</strong>
                 <span class="webdav-storage__meta">
-                  {{ t('webdavSync.storage.fileCount', { count: storage.totalFileCount }) }}
+                  {{ t('storage.fileCount', { count: storage.totalFileCount }) }}
                 </span>
               </div>
             </div>
@@ -175,7 +175,7 @@ watch(
             circle
             size="small"
             :disabled="loading"
-            :aria-label="t('webdavSync.refresh')"
+            :aria-label="t('refresh')"
             @click="loadStorage"
           />
         </div>
@@ -194,14 +194,14 @@ watch(
           <div class="webdav-storage__card">
             <div class="webdav-storage__card-head">
               <span class="webdav-storage__dot webdav-storage__dot--current" />
-              <span class="webdav-storage__card-label">{{ t('webdavSync.storage.current') }}</span>
+              <span class="webdav-storage__card-label">{{ t('storage.current') }}</span>
             </div>
             <strong class="webdav-storage__card-size">
               {{ formatSize(storage.current.bytes) }}
             </strong>
             <div class="webdav-storage__card-meta">
               {{
-                t('webdavSync.storage.versionFileSummary', {
+                t('storage.versionFileSummary', {
                   versions: storage.current.revisionCount,
                   files: storage.current.fileCount,
                 })
@@ -209,7 +209,7 @@ watch(
             </div>
             <div v-if="storage.current.assetBytes > 0" class="webdav-storage__card-detail">
               {{
-                t('webdavSync.storage.currentBreakdown', {
+                t('storage.currentBreakdown', {
                   data: formatSize(storage.current.revisionBytes),
                   wallpapers: formatSize(storage.current.assetBytes),
                 })
@@ -220,14 +220,14 @@ watch(
           <div class="webdav-storage__card">
             <div class="webdav-storage__card-head">
               <span class="webdav-storage__dot webdav-storage__dot--history" />
-              <span class="webdav-storage__card-label">{{ t('webdavSync.storage.history') }}</span>
+              <span class="webdav-storage__card-label">{{ t('storage.history') }}</span>
             </div>
             <strong class="webdav-storage__card-size">
               {{ formatSize(storage.history.bytes) }}
             </strong>
             <div class="webdav-storage__card-meta">
               {{
-                t('webdavSync.storage.versionFileSummary', {
+                t('storage.versionFileSummary', {
                   versions: storage.history.revisionCount,
                   files: storage.history.fileCount,
                 })
@@ -235,7 +235,7 @@ watch(
             </div>
             <div v-if="storage.history.assetBytes > 0" class="webdav-storage__card-detail">
               {{
-                t('webdavSync.storage.historyBreakdown', {
+                t('storage.historyBreakdown', {
                   data: formatSize(storage.history.revisionBytes),
                   wallpapers: formatSize(storage.history.assetBytes),
                 })
@@ -246,7 +246,7 @@ watch(
           <div class="webdav-storage__card">
             <div class="webdav-storage__card-head">
               <span class="webdav-storage__dot webdav-storage__dot--orphan" />
-              <span class="webdav-storage__card-label">{{ t('webdavSync.storage.orphans') }}</span>
+              <span class="webdav-storage__card-label">{{ t('storage.orphans') }}</span>
             </div>
             <strong class="webdav-storage__card-size">
               {{ formatSize(storage.orphans.bytes) }}
@@ -254,8 +254,8 @@ watch(
             <div class="webdav-storage__card-meta">
               {{
                 storage.orphans.fileCount > 0
-                  ? t('webdavSync.storage.orphanCount', { count: storage.orphans.fileCount })
-                  : t('webdavSync.storage.noOrphansShort')
+                  ? t('storage.orphanCount', { count: storage.orphans.fileCount })
+                  : t('storage.noOrphansShort')
               }}
             </div>
           </div>
@@ -265,7 +265,7 @@ watch(
       <section v-if="storage" class="webdav-storage__orphans">
         <div class="webdav-storage__orphans-header">
           <div class="webdav-storage__orphans-title">
-            <span>{{ t('webdavSync.storage.orphanSectionTitle') }}</span>
+            <span>{{ t('storage.orphanSectionTitle') }}</span>
             <el-tag v-if="storage.orphans.fileCount > 0" type="danger" size="small" effect="light">
               {{ storage.orphans.fileCount }}
             </el-tag>
@@ -281,7 +281,7 @@ watch(
             @click="cleanupAll"
           >
             {{
-              t('webdavSync.storage.cleanupAll', {
+              t('storage.cleanupAll', {
                 size: formatSize(storage.orphans.bytes),
               })
             }}
@@ -290,7 +290,7 @@ watch(
 
         <div v-if="storage.orphans.items.length === 0" class="webdav-storage__clean">
           <check-circle-round class="webdav-storage__clean-icon" />
-          <span>{{ t('webdavSync.storage.cleanMessage') }}</span>
+          <span>{{ t('storage.cleanMessage') }}</span>
         </div>
 
         <div v-else class="webdav-storage__orphan-list">
@@ -300,7 +300,7 @@ watch(
             class="webdav-storage__orphan-item"
           >
             <el-tag :type="orphanKindTagType[item.kind]" size="small" effect="plain">
-              {{ t(`webdavSync.storage.kinds.${item.kind}`) }}
+              {{ t(`storage.kinds.${item.kind}`) }}
             </el-tag>
             <div class="webdav-storage__orphan-info">
               <span class="webdav-storage__orphan-name" :title="item.path">{{ item.name }}</span>
@@ -311,7 +311,7 @@ watch(
                 {{ formatDate(item.lastModified) }}
                 <template v-if="item.recent">
                   {{ formatDate(item.lastModified) ? ' · ' : ''
-                  }}{{ t('webdavSync.storage.recentTag') }}
+                  }}{{ t('storage.recentTag') }}
                 </template>
               </span>
             </div>
@@ -324,7 +324,7 @@ watch(
               :icon="DeleteForeverRound"
               :loading="cleaningPath === item.path"
               :disabled="loading"
-              :aria-label="t('webdavSync.storage.deleteItem')"
+              :aria-label="t('storage.deleteItem')"
               @click="cleanupItem(item)"
             />
           </div>
@@ -332,14 +332,14 @@ watch(
       </section>
 
       <div v-else-if="!loading" class="webdav-storage__empty">
-        <el-empty :description="t('webdavSync.storage.loadFailed')">
+        <el-empty :description="t('storage.loadFailed')">
           <el-button size="small" @click="loadStorage">{{
-            t('webdavSync.repair.retry')
+            t('repair.retry')
           }}</el-button>
         </el-empty>
       </div>
 
-      <p v-if="storage" class="webdav-storage__note">{{ t('webdavSync.storage.note') }}</p>
+      <p v-if="storage" class="webdav-storage__note">{{ t('storage.note') }}</p>
     </div>
   </el-dialog>
 </template>

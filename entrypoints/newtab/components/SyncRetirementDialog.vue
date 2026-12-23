@@ -10,13 +10,13 @@ const emit = defineEmits<{
   delete: []
 }>()
 
-const { t } = useTranslation('settings')
+const { t } = useTranslation('ext')
 </script>
 
 <template>
   <CompactDialog
     v-model="model"
-    :title="t('other.syncRetirement.title')"
+    :title="t('syncRetirement.title')"
     width="min(430px, 92vw)"
     dialog-class="sync-retirement-dialog"
     :show-close="false"
@@ -24,18 +24,18 @@ const { t } = useTranslation('settings')
     :close-on-press-escape="false"
   >
     <div class="sync-retirement-dialog__message">
-      {{ t('other.syncRetirement.message') }}
+      {{ t('syncRetirement.message') }}
     </div>
     <div class="sync-retirement-dialog__backup-note">
-      {{ t('other.syncRetirement.downloadNote') }}
+      {{ t('syncRetirement.downloadNote') }}
     </div>
     <template #footer>
       <el-space wrap>
         <el-button :icon="DownloadRound" @click="emit('download')">
-          {{ t('other.syncRetirement.downloadCloudData') }}
+          {{ t('syncRetirement.downloadCloudData') }}
         </el-button>
         <el-button type="danger" @click="emit('delete')">
-          {{ t('other.syncRetirement.clearCloudData') }}
+          {{ t('syncRetirement.clearCloudData') }}
         </el-button>
       </el-space>
     </template>

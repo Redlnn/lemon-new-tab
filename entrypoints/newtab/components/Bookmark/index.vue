@@ -163,7 +163,7 @@ async function addMenuTargetToQuickLinks() {
   } else {
     await quickLinksStore.addFlatQuickLink(quickLink)
   }
-  ElMessage.success(t('bookmark.added'))
+  ElMessage.success(t('ext:bookmark.added'))
 }
 
 function editMenuTarget() {
@@ -185,8 +185,8 @@ async function deleteMenuTarget() {
   try {
     await ElMessageBox.confirm(
       children
-        ? t('bookmark.delete.confirmFolder', { name: title })
-        : t('bookmark.delete.confirm', { name: title }),
+        ? t('ext:bookmark.delete.confirmFolder', { name: title })
+        : t('ext:bookmark.delete.confirm', { name: title }),
       t('common.warning'),
       {
         confirmButtonText: t('common.delete'),
@@ -207,10 +207,10 @@ async function deleteMenuTarget() {
     } else {
       await browser.bookmarks.remove(id)
     }
-    ElMessage.success(t('bookmark.delete.success', { title: latest.title }))
+    ElMessage.success(t('ext:bookmark.delete.success', { title: latest.title }))
   } catch (error) {
     console.error('Failed to delete bookmark:', error)
-    ElMessage.error(t('bookmark.delete.error'))
+    ElMessage.error(t('ext:bookmark.delete.error'))
   }
 }
 
@@ -443,9 +443,9 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
   try {
     await store.moveBookmark(source.id, destination)
   } catch (error) {
-    console.error(t('bookmark.moveError'), error)
+    console.error(t('ext:bookmark.moveError'), error)
     ElNotification.error({
-      title: t('bookmark.moveError'),
+      title: t('ext:bookmark.moveError'),
       message: (error as Error).message || 'Unknown error.',
     })
     await store.loadBookmarks(true)
@@ -461,7 +461,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
   <el-drawer
     v-model="opened"
     :direction="settings.bookmark.direction"
-    :title="t('bookmark.title')"
+    :title="t('ext:bookmark.title')"
     :size="settings.bookmark.drawerWidth"
     class="noselect"
     :class="bookmarkPerfClass"
@@ -488,7 +488,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           />
           <el-select
             :model-value="store.sortMode"
-            :placeholder="t('bookmark.sortBy')"
+            :placeholder="t('ext:bookmark.sortBy')"
             @update:model-value="store.setSortMode($event)"
           >
             <el-option
@@ -544,17 +544,17 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           <div class="bookmark-404">
             <div class="bookmark-404--icon">🧐</div>
             <code class="bookmark-404--title">404</code>
-            <div class="bookmark-404--desc">{{ t('bookmark.404') }}</div>
+            <div class="bookmark-404--desc">{{ t('ext:bookmark.404') }}</div>
           </div>
         </template>
       </section>
       <section v-else class="bookmark-small">
         <div class="bookmark-small__icon">🙈</div>
         <div class="bookmark-small__title">
-          {{ t('bookmark.tooSmall') }}
+          {{ t('ext:bookmark.tooSmall') }}
         </div>
         <div class="bookmark-small__desc">
-          {{ t('bookmark.expandHint') }}
+          {{ t('ext:bookmark.expandHint') }}
         </div>
       </section>
     </Transition>
@@ -579,7 +579,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
               @open-tab="openMenuLinkInNewTab"
             />
             <el-dropdown-item :icon="Pin12Regular" @click="addMenuTargetToQuickLinks">
-              <span>{{ t('bookmark.addToQuickLinks') }}</span>
+              <span>{{ t('ext:bookmark.addToQuickLinks') }}</span>
             </el-dropdown-item>
           </template>
           <template v-if="!menuIsTopLevel">
@@ -596,14 +596,14 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
             :icon="ContentCopyRound"
             @click="collapseMenuSiblings(false)"
           >
-            <span>{{ t('bookmark.collapse.other') }}</span>
+            <span>{{ t('ext:bookmark.collapse.other') }}</span>
           </el-dropdown-item>
           <el-dropdown-item
             v-if="menuExpandeds.length > 0"
             :icon="ContentCopyRound"
             @click="collapseMenuSiblings(true)"
           >
-            <span>{{ t('bookmark.collapse.all') }}</span>
+            <span>{{ t('ext:bookmark.collapse.all') }}</span>
           </el-dropdown-item>
           <el-dropdown-item :icon="Dismiss12Regular">
             <span>{{ t('common.cancel') }}</span>

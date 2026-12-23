@@ -55,6 +55,8 @@ const resources = __LEMON_IS_WEB__
         '/locales/*/newtab.json',
         '/locales/*/settings.json',
         '/locales/*/faq.json',
+        '/locales/*/ext.json',
+        '/locales/*/webdav.json',
         '/locales/*/popup.json',
       ],
       { import: 'default' },
@@ -79,6 +81,15 @@ const resourceBackend: BackendModule = {
   },
 }
 
+export async function ensureI18nNamespaces(
+  namespaces: string | readonly string[],
+): Promise<void> {
+  const list = typeof namespaces === 'string' ? [namespaces] : [...namespaces]
+  const missing = list.filter((ns) => !i18next.hasLoadedNamespace(ns))
+  if (missing.length === 0) return
+  await i18next.loadNamespaces(missing)
+}
+
 export async function initI18n(initialPreferences?: UiPreferencesV1) {
   const uiPreferences = initialPreferences ?? (await getUiPreferences())
   // 检测用户语言
@@ -97,9 +108,7 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
       },
       load: 'currentOnly',
       nonExplicitSupportedLngs: true,
-      ns: __LEMON_IS_WEB__
-        ? ['newtab', 'settings', 'faq', 'web']
-        : ['newtab', 'settings', 'faq', 'popup'],
+      ns: __LEMON_IS_WEB__ ? ['newtab', 'web'] : ['newtab', 'ext', 'popup'],
       defaultNS: 'newtab',
       debug: import.meta.env.DEV,
       interpolation: {

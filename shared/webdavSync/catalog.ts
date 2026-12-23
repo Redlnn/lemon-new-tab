@@ -108,18 +108,18 @@ function wallpaperAvailability(
 ): SyncAvailability {
   const wallpaper = context.wallpapers?.[variant]
   if (wallpaper?.partial && context.scope.wallpapers)
-    return { state: 'unsupported-resource', reasonKey: 'sync.availability.wallpaperPartial' }
+    return { state: 'unsupported-resource', reasonKey: 'ext:sync.availability.wallpaperPartial' }
   if (wallpaper?.mediaType === 'video') {
-    return { state: 'unsupported-resource', reasonKey: 'sync.availability.wallpaperVideo' }
+    return { state: 'unsupported-resource', reasonKey: 'ext:sync.availability.wallpaperVideo' }
   }
   if (!context.scope.wallpapers || !wallpaper?.selected) {
-    return excludedByUser('sync.availability.wallpaperScopeDisabled')
+    return excludedByUser('ext:sync.availability.wallpaperScopeDisabled')
   }
   if ((wallpaper.size ?? 0) > MAX_SYNC_WALLPAPER_BYTES) {
-    return { state: 'too-large', reasonKey: 'sync.availability.wallpaperTooLarge' }
+    return { state: 'too-large', reasonKey: 'ext:sync.availability.wallpaperTooLarge' }
   }
   if (wallpaper.failed) {
-    return { state: 'failed', reasonKey: 'sync.availability.wallpaperFailed' }
+    return { state: 'failed', reasonKey: 'ext:sync.availability.wallpaperFailed' }
   }
   return included()
 }
@@ -129,15 +129,15 @@ function permissionAvailability(
   context: AvailabilityContext,
 ): SyncAvailability {
   return context.pendingPermissions?.has(permission)
-    ? { state: 'pending-permission', reasonKey: 'sync.availability.pendingPermission' }
+    ? { state: 'pending-permission', reasonKey: 'ext:sync.availability.pendingPermission' }
     : included()
 }
 
 const EXCLUDED_BY_DESIGN_REASONS: Partial<Record<SyncCatalogKey, string>> = {
-  searchHistory: 'sync.availability.searchHistoryLocal',
-  faviconCache: 'sync.availability.faviconCacheLocal',
-  bookmarks: 'sync.availability.bookmarksBrowserManaged',
-  onlineWallpaperCache: 'sync.availability.onlineWallpaperCacheLocal',
+  searchHistory: 'ext:sync.availability.searchHistoryLocal',
+  faviconCache: 'ext:sync.availability.faviconCacheLocal',
+  bookmarks: 'ext:sync.availability.bookmarksBrowserManaged',
+  onlineWallpaperCache: 'ext:sync.availability.onlineWallpaperCacheLocal',
 }
 
 const SCOPE_AVAILABILITY_RULES: Partial<
@@ -145,39 +145,39 @@ const SCOPE_AVAILABILITY_RULES: Partial<
 > = {
   settings: {
     enabled: (scope) => scope.settings,
-    reasonKey: 'sync.availability.settingsScopeDisabled',
+    reasonKey: 'ext:sync.availability.settingsScopeDisabled',
   },
   quickLinks: {
     enabled: (scope) => scope.quickLinks,
-    reasonKey: 'sync.availability.quickLinksScopeDisabled',
+    reasonKey: 'ext:sync.availability.quickLinksScopeDisabled',
   },
   notes: {
     enabled: (scope) => scope.notes,
-    reasonKey: 'sync.availability.notesScopeDisabled',
+    reasonKey: 'ext:sync.availability.notesScopeDisabled',
   },
   customSearchEngines: {
     enabled: (scope) => scope.customSearchEngines,
-    reasonKey: 'sync.availability.searchEnginesScopeDisabled',
+    reasonKey: 'ext:sync.availability.searchEnginesScopeDisabled',
   },
   'ui.language': {
     enabled: (scope) => scope.uiPreferences,
-    reasonKey: 'sync.availability.uiScopeDisabled',
+    reasonKey: 'ext:sync.availability.uiScopeDisabled',
   },
   'ui.colorMode': {
     enabled: (scope) => scope.uiPreferences,
-    reasonKey: 'sync.availability.uiScopeDisabled',
+    reasonKey: 'ext:sync.availability.uiScopeDisabled',
   },
   blockedTopSites: {
     enabled: (scope) => scope.blockedTopSites,
-    reasonKey: 'sync.availability.blockedTopSitesScopeDisabled',
+    reasonKey: 'ext:sync.availability.blockedTopSitesScopeDisabled',
   },
   onlineWallpaperUrl: {
     enabled: (scope) => scope.onlineWallpaperUrl,
-    reasonKey: 'sync.availability.onlineWallpaperUrlScopeDisabled',
+    reasonKey: 'ext:sync.availability.onlineWallpaperUrlScopeDisabled',
   },
   userIcons: {
     enabled: (scope) => scope.userIcons && (scope.quickLinks || scope.customSearchEngines),
-    reasonKey: 'sync.availability.userIconsScopeDisabled',
+    reasonKey: 'ext:sync.availability.userIconsScopeDisabled',
   },
 }
 

@@ -46,7 +46,7 @@ function prefetchDialog(name: AppDialogName) {
 }
 
 function sponsorMessage() {
-  void alertMessageBox(t(IS_WEB ? 'web:sponsor' : 'sponsor'), t('newtab:menu.sponsor'), {
+  void alertMessageBox(t(IS_WEB ? 'web:sponsor' : 'ext:sponsor'), t('newtab:menu.sponsor'), {
     closeOnPressEscape: true,
     closeOnClickModal: true,
   }).catch(() => {})
@@ -131,7 +131,7 @@ function sponsorMessage() {
           @pointerenter="prefetchDialog('about')"
           @click="dialogs.open('about')"
         >
-          <span>{{ t(IS_WEB ? 'web:menu.about' : 'menu.about') }}</span>
+          <span>{{ t(IS_WEB ? 'web:menu.about' : 'ext:menu.about') }}</span>
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>

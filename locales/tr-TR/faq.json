@@ -6,14 +6,6 @@
     "title": "Yardım Alın · Geri Bildirim ve Önerilerde Bulunun"
   },
   "items": {
-    "activateSearch": {
-      "content": {
-        "chrome": "Chrome ve diğer Chromium tabanlı tarayıcılarda, uzantımızın arama kutusunu etkinleştirmek için yeni bir sekme açtıktan sonra {key} tuşuna basmanız yeterlidir.",
-        "firefox": "Aynı durum Firefox kullanıcıları için de geçerlidir, ancak Firefox penceredeki diğer düğmeleri önce etkinleştireceğinden, {key} tuşuna Chrome kullanıcılarından birkaç kez daha fazla basmanız gerekebilir.",
-        "intro": "Tarayıcı güvenlik politikası kısıtlamaları nedeniyle, yeni oluşturulan bir sekmede arama kutusuna otomatik olarak odaklanamıyoruz. Tarayıcı bunun yerine otomatik olarak adres çubuğuna odaklanacağından bu mümkün değildir."
-      },
-      "title": "Yeni bir sekme veya tarayıcı açıldığında arama kutusu otomatik olarak etkinleştirilebilir mi?"
-    },
     "browserFreeze": {
       "content": {
         "intro": "Intel tümleşik grafiklere sahip bazı Windows cihazlarında, Chromium tabanlı tarayıcılar başlangıçta donabilir. Aşağıdaki çözümleri deneyin:",
@@ -26,32 +18,12 @@
       },
       "title": "Başlangıçta tarayıcı donuyor"
     },
-    "chromeFooter": {
-      "content": {
-        "githubIssue": "GitHub Sorunu",
-        "reason": "Bunun nedeni, Google'ın tüm \"Chrome'u Özelleştir\" ile ilgili özellikleri yan çubuğa yerleştirmiş olmasıdır ve bu yan çubuğun giriş noktası yalnızca yeni sekme sayfasındadır.",
-        "reference": "Referans 👉",
-        "step": "Önce sağ alt köşedeki \"Chrome'u Özelleştir\" düğmesine tıklayarak yan çubuğu açabilir, ardından sayfanın alt kısmına gidip alt bilgi bölümündeki \"'Yeni Sekme' sayfasında alt bilgiyi göster\" seçeneğini kapatabilirsiniz."
-      },
-      "title": "Chrome'un yeni sekme sayfasının alt kısmındaki alt bilgi nasıl gizlenir?"
-    },
     "performance": {
       "content": {
         "item1": "Performans ayarlarında gereksiz efektleri devre dışı bırakın (video duvar kağıtları kullanırken bulanıklık efektlerini etkinleştirmeyin)",
         "item2": "Tarayıcı donanım hızlandırmasını etkinleştirin"
       },
       "title": "Arayüzde gecikme veya takılma, yüksek CPU/GPU kullanımı"
-    },
-    "restoreQuickLinks": {
-      "content": "Bir en çok ziyaret edilen siteyi gizlediğinizde açılan bildirimden geri alabilir veya varsayılanları geri yükleyebilirsiniz. Ayrıca dilediğiniz zaman Ayarlar → Hızlı Bağlantılar / Dock → Genel bölümünden gizlenen tüm en çok ziyaret edilen siteleri geri yükleyebilirsiniz. Not: Elle silinen özel bağlantılar geri yüklenemez.",
-      "title": "Gizlenen en çok ziyaret edilen siteler nasıl geri yüklenir?"
-    },
-    "webdavProxy": {
-      "content": {
-        "reason": "Güvenlik nedeniyle bu uzantı WebDAV indirmeleri sırasında farklı kaynaklara yapılan 302 yönlendirmelerini engeller. AList veya OpenList gibi bir ağ geçidinde 302 Yönlendirme etkinse, bağlantı testi ve dizin listeleme başarılı olurken eşitleme dosyalarını indirme başarısız olabilir.",
-        "solution": "AList veya OpenList depolama ayarlarında WebDAV politikasını \"Yerel Proxy (Native Proxy)\" olarak değiştirerek dosyaların aynı WebDAV kaynağından iletilmesini sağlayın."
-      },
-      "title": "AList / OpenList ile WebDAV bağlantısı başarılı oluyor ancak eşitleme veya indirme başarısız mı oluyor?"
     }
   },
   "subtitle": "Umarım yardımcı olur~",

@@ -1,0 +1,154 @@
+{
+  "bookmark": {
+    "404": "暫時找不到相關書籤",
+    "addToQuickLinks": "新增至快速連結",
+    "added": "已新增至快速連結",
+    "collapse": {
+      "all": "摺疊本層全部",
+      "other": "摺疊同層其他"
+    },
+    "defaultSort": "預設排序方式",
+    "delete": {
+      "confirm": "確定要刪除「{{name}}」嗎？",
+      "confirmFolder": "「{{name}}」是一個資料夾，刪除它會一併移除裡面的所有書籤，確定繼續嗎？",
+      "error": "刪除書籤失敗",
+      "success": "已刪除「{{title}}」"
+    },
+    "direction": {
+      "ltr": "從左到右",
+      "rtl": "從右到左",
+      "title": "開啟方向"
+    },
+    "expandHint": "請展開側欄以查看書籤",
+    "moveError": "移動書籤失敗",
+    "rightClickDisabledNote": "已啟用右鍵背景開啟啟動台，請先關閉。",
+    "rightClickToOpenTip": "在背景空白處右鍵即可開啟書籤欄",
+    "showBtn": "顯示右下角按鈕",
+    "sortBy": "排序方式",
+    "sortMode": {
+      "createdAsc": "由新到舊",
+      "createdDesc": "由舊到新",
+      "nameAsc": "名稱由 A 到 Z",
+      "nameDesc": "名稱由 Z 到 A",
+      "origin": "原始順序"
+    },
+    "swipeOrRightClickToOpen": "滑動或右鍵背景開啟",
+    "swipeOrRightClickToOpenTip": "在背景空白處右鍵，或觸控螢幕順著書籤欄方向滑動即可開啟",
+    "syncNote": "瀏覽器書籤由瀏覽器管理，不透過 WebDAV 同步。",
+    "title": "書籤",
+    "tooSmall": "側欄寬度太窄"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "很抱歉，偵測到不支援的舊版設定。為確保擴充功能能正常運作，請清除擴充功能資料並重新整理。"
+    }
+  },
+  "faq": {
+    "activateSearch": {
+      "content": {
+        "chrome": "Chrome 或其他 Chromium 核心瀏覽器用戶，打開新分頁後按一下 {key} 鍵，即可將焦點切換至本擴充功能的搜尋框。",
+        "firefox": "Firefox 用戶亦一樣，不過 Firefox 會先將焦點移到視窗內其他按鈕，所以可能需要比 Chrome 用戶多按幾次 {key} 鍵。",
+        "intro": "受瀏覽器安全政策所限，新分頁無法自動取得焦點，瀏覽器會優先聚焦於網址列，因此暫時無法實現此功能。"
+      },
+      "title": "可否一打開新分頁或瀏覽器，就自動聚焦到搜尋框？"
+    },
+    "chromeFooter": {
+      "content": {
+        "githubIssue": "GitHub Issue",
+        "reason": "這是因為 Google 將「自訂 Chrome」相關功能全數整合至側邊欄，而該入口只設於新分頁上。",
+        "reference": "圖文參考 👉",
+        "step": "可先按一下右下角的「自訂 Chrome」按鈕打開側邊欄，再捲動至頁面最底，在頁尾一欄關閉「在『新分頁』頁面上顯示頁尾」即可。"
+      },
+      "title": "Chrome 上如何關閉新分頁底部的頁尾？"
+    },
+    "restoreQuickLinks": {
+      "content": "隱藏最常瀏覽網站時，可在彈出的通知中直接復原或還原預設；之後亦可隨時在「設定 → 快速連結 / Dock → 一般」中還原已隱藏的最常瀏覽網站。注意：手動刪除的自訂連結無法還原。",
+      "title": "如何還原已隱藏的最常瀏覽網站"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "基於安全政策，本擴充功能會拒絕 WebDAV 下載時的跨來源 302 重新導向。若使用 AList / OpenList 等雲端硬碟閘道並啟用了「302 重新導向」，便可能出現測試連線及列舉目錄成功，但下載同步檔案失敗的情況。",
+        "solution": "請在 AList / OpenList 對應儲存空間的設定中，將「WebDAV 策略」改為「本地代理（Native Proxy）」，讓檔案經同一個 WebDAV 網域轉發即可正常同步。"
+      },
+      "title": "使用 AList / OpenList 等設定 WebDAV 同步時，連線成功但同步或下載失敗？"
+    }
+  },
+  "menu": {
+    "about": "關於"
+  },
+  "notification": {
+    "extensionUpdate": {
+      "message": "擴充功能已有新版本可用，請重新啟動瀏覽器以完成更新。",
+      "title": "擴充功能更新可用",
+      "toast": "請重新啟動瀏覽器以完成擴充功能更新"
+    },
+    "faviconCacheHint": {
+      "message": "可在「其他」設定中開啟圖示快取，以獲得更快的圖示載入速度",
+      "title": "提示：圖示快取未開啟"
+    },
+    "welcome": {
+      "message": "感謝安裝檸檬起始頁！你可以在右下角的設定中自訂你的新分頁。"
+    }
+  },
+  "sponsor": "這個擴充功能是我利用工餘時間開發的小工具，好開心可以幫到你！如果你喜歡的話，不妨給個 Star ⭐ 支持一下，這對我意義重大。如有任何想法或建議，都歡迎透過電郵聯絡我：lemon@redlnn.top。多謝你的支持與信任！",
+  "sync": {
+    "availability": {
+      "blockedTopSitesScopeDisabled": "隱藏記錄只保存在此裝置，可在 WebDAV 同步範圍中開啟",
+      "bookmarksBrowserManaged": "書籤由瀏覽器管理，不透過 WebDAV 同步",
+      "faviconCacheLocal": "網站圖示快取可重新產生，不會上載；啟用偏好會同步",
+      "onlineWallpaperCacheLocal": "快取檔案只保存在本機；啟用偏好會同步",
+      "onlineWallpaperUrlScopeDisabled": "線上/API 牆紙網址只保存在此裝置，可在進階同步範圍中開啟",
+      "pendingPermission": "設定已同步，但此裝置尚未授權；功能正在等待授權",
+      "quickLinksScopeDisabled": "快速連結同步已關閉，資料只保存在此裝置",
+      "searchEnginesScopeDisabled": "自訂搜尋引擎同步已關閉，資料只保存在此裝置",
+      "searchHistoryLocal": "搜尋記錄只會保留在此裝置，不會上載",
+      "settingsScopeDisabled": "設定同步已關閉，資料只保存在此裝置",
+      "uiScopeDisabled": "語言與色彩模式同步已關閉，只保存在此裝置",
+      "userIconsScopeDisabled": "用戶選擇的圖示只保存在此裝置，可在進階同步範圍中開啟",
+      "wallpaperFailed": "牆紙未通過上載或完整性驗證，其他資料仍會同步",
+      "wallpaperPartial": "僅同步 20 MiB 以內的可用靜態圖片；影片、動態圖片及其他略過項目保留在本機",
+      "wallpaperScopeDisabled": "本機圖片牆紙只保存在此裝置，可在 WebDAV 同步範圍中開啟",
+      "wallpaperTooLarge": "圖片超過 20 MB，牆紙未同步；其他資料仍會同步",
+      "wallpaperVideo": "影片牆紙不會透過 WebDAV 同步"
+    }
+  },
+  "syncRetirement": {
+    "acknowledge": "好的",
+    "clearCloudData": "清理雲端資料",
+    "clearFailedMessage": "舊有雲端資料暫時未能刪除。我們不會再上載或套用這些資料，稍後重新啟動時會再次提醒你。",
+    "clearFailedTitle": "未能刪除雲端資料",
+    "clearSuccess": "舊有雲端資料已清除",
+    "downloadCloudData": "下載雲端資料",
+    "downloadFailed": "無法讀取或下載雲端資料，請稍後再試",
+    "downloadNote": "您可以下載目前的雲端資料，但該檔案無法重新匯入擴充功能。",
+    "downloadStarted": "雲端資料檔案已開始下載",
+    "message": "雲端同步有時可能以較舊的內容覆蓋目前設定。為了保護你的資料，這項功能已移除並自動關閉。目前裝置上的設定不受影響。",
+    "noCloudData": "找不到需要下載的雲端資料",
+    "residualMessage": "偵測到以前留下的雲端資料。你可以刪除它，目前裝置上的設定不受影響。",
+    "residualTitle": "發現舊有雲端資料",
+    "title": "雲端同步已停止支援"
+  },
+  "yiyan": {
+    "alwaysShow": "總是顯示",
+    "borderRadius": "一言背景圓角",
+    "customLinesLabel": "自訂內容",
+    "customLinesNote": "每一行為一條，行內使用「\\n」表示換行",
+    "customLinesPlaceholder": "每行一條，行內使用 \\n 表示換行",
+    "description": "",
+    "normalyShowTip": "關閉後僅在搜尋框聚焦時顯示",
+    "provider": "一言來源",
+    "providers": {
+      "custom": {
+        "name": "自訂"
+      },
+      "hitokoto": {
+        "name": "一言（Hitokoto）",
+        "note": "請注意，Hitokoto.cn 的 QPS（每秒請求數）限制非常嚴格，本擴充功能已設快取，但短時間內來自不同網站的請求仍可能導致你的 IP 短時間被封鎖"
+      },
+      "jinrishici": {
+        "name": "今日詩詞"
+      }
+    },
+    "shadow": "顯示文字陰影"
+  }
+}

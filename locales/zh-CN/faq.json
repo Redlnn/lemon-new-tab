@@ -6,14 +6,6 @@
     "title": "获取帮助 · 提供反馈与建议"
   },
   "items": {
-    "activateSearch": {
-      "content": {
-        "chrome": "对于 Chrome 或其他 Chromium 系浏览器用户，打开新标签页后按一下 {key} 键即可自动激活本扩展的搜索框",
-        "firefox": "对于 FireFox 用户也是，但由于 FireFox 会先激活其窗口其他按钮，因此需要比 Chrome 用户多按几次 {key} 键",
-        "intro": "由于浏览器的安全策略限制，无法在新创建的标签页自动获取焦点，浏览器会自动聚焦其地址栏，因此无法实现。"
-      },
-      "title": "是否可以一打开新标签页或浏览器，就自动激活搜索框？"
-    },
     "browserFreeze": {
       "content": {
         "intro": "部分Intel核显的Windows设备上，Chromium内核浏览器会在启动时卡死，可以尝试以下方法解决此问题：",
@@ -26,32 +18,12 @@
       },
       "title": "浏览器在启动时卡死"
     },
-    "chromeFooter": {
-      "content": {
-        "githubIssue": "GitHub Issue",
-        "reason": "这是因为 Google 把「自定义 Chrome」相关功能全部放在了侧边栏，而这个侧边栏的入口只在新标签页的原因。",
-        "reference": "图文参考 👉",
-        "step": "你可以先点击右下角的「自定义 Chrome」按钮打开侧边栏，然后点击滚动到页面最下方，在页脚一栏中关闭「在'新标签页'页面上显示页脚」就可以了。"
-      },
-      "title": "Chrome 上如何关闭新标签页底部的页脚？"
-    },
     "performance": {
       "content": {
         "item1": "在性能设置界面中禁用不必要效果（使用视频壁纸时请勿开启模糊效果）",
         "item2": "开启浏览器的硬件加速功能"
       },
       "title": "界面掉帧或卡顿、CPU/GPU占用高"
-    },
-    "restoreQuickLinks": {
-      "content": "隐藏最常访问网站时，可在弹出的通知中直接撤销或恢复默认；之后也可随时在「设置 → 快速导航 / Dock → 常规」中恢复已隐藏的最常访问网站。注意：手动删除的自定义链接无法恢复。",
-      "title": "如何恢复已隐藏的最常访问网站"
-    },
-    "webdavProxy": {
-      "content": {
-        "reason": "出于安全策略，本扩展拒绝 WebDAV 下载时的跨源 302 重定向。若使用 AList / OpenList 等网盘网关且启用了「302 重定向」，可能会出现测试连接和列举目录成功，但拉取同步文件失败的情况。",
-        "solution": "请在 AList / OpenList 对应存储的设置中，将「WebDAV 策略」切换为「本地代理（Native Proxy）」，让文件通过同一 WebDAV 域名转发即可正常同步。"
-      },
-      "title": "使用 AList / OpenList 等配置 WebDAV 同步时，连接成功但同步或下载失败？"
     }
   },
   "subtitle": "希望能帮到你喵~",

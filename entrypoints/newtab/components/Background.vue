@@ -7,6 +7,7 @@ import { useTranslation } from 'i18next-vue'
 
 import { BgType, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
 import { MANIFEST_VERSION } from '@/shared/env'
+import { ensureI18nNamespaces } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 import { getAppliedMonetPageBg, subscribeMonetPageBg } from '@/shared/theme/monetStorage'
 
@@ -729,7 +730,9 @@ function handleDynamicError(type: DynamicBgType) {
   } else {
     settings.background.bgType = BgType.None
   }
-  void showMessage.error(t(`settings:background.${type}.error`))
+  void ensureI18nNamespaces('settings').finally(() => {
+    void showMessage.error(t(`settings:background.${type}.error`))
+  })
 }
 
 watch(backgroundSource, () => void requestBackgroundUpdate())

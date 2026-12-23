@@ -22,7 +22,7 @@ import { formatBytes } from '@newtab/shared/utils'
 
 const emit = defineEmits<{ connected: [] }>()
 const model = defineModel<boolean>({ required: true })
-const { t } = useTranslation('settings')
+const { t } = useTranslation('webdav')
 
 const step = ref(0)
 const testing = ref(false)
@@ -93,10 +93,10 @@ const formattedWallpaperSize = computed(() => formatBytes(wallpaperInfo.value.to
 const hasPreviewConflicts = computed(() => Boolean(preview.value?.conflicts.length))
 const comparisonTitle = computed(() =>
   preview.value?.state === 'empty'
-    ? t('webdavSync.setup.compare.initialTitle')
+    ? t('setup.compare.initialTitle')
     : hasPreviewConflicts.value
-      ? t('webdavSync.setup.compare.firstConnectionTitle')
-      : t('webdavSync.setup.compare.existingTitle'),
+      ? t('setup.compare.firstConnectionTitle')
+      : t('setup.compare.existingTitle'),
 )
 
 function createInput(): BrowserWebDavSetupInput {
@@ -149,7 +149,7 @@ async function testConnection() {
       throw new WebDavError('forbidden', 'WebDAV permission is required')
     }
     preview.value = await previewSyncConnection(createInput())
-    ElMessage.success(t('webdavSync.setup.test.success'))
+    ElMessage.success(t('setup.test.success'))
   } catch (error) {
     testError.value = readableError(error)
   } finally {
@@ -162,7 +162,7 @@ async function finish() {
   connecting.value = true
   try {
     await connectSyncConnection(createInput(), preview.value)
-    ElMessage.success(t('webdavSync.setup.connected'))
+    ElMessage.success(t('setup.connected'))
     emit('connected')
     model.value = false
   } catch (error) {
@@ -217,7 +217,7 @@ watch(
 <template>
   <el-dialog
     v-model="model"
-    :title="t('webdavSync.setup.title')"
+    :title="t('setup.title')"
     class="base-dialog webdav-setup-dialog"
     :close-on-click-modal="false"
     destroy-on-close
@@ -225,33 +225,33 @@ watch(
   >
     <div class="base-dialog-container">
       <el-steps :active="step" finish-status="success" class="setup-steps" align-center>
-        <el-step v-for="name in steps" :key="name" :title="t(`webdavSync.setup.steps.${name}`)" />
+        <el-step v-for="name in steps" :key="name" :title="t(`setup.steps.${name}`)" />
       </el-steps>
 
       <el-scrollbar>
         <div class="setup-content">
           <template v-if="step === 0">
             <header>
-              <h3>{{ t('webdavSync.setup.connection.title') }}</h3>
+              <h3>{{ t('setup.connection.title') }}</h3>
             </header>
             <el-form label-position="top">
               <div class="setup-columns">
-                <el-form-item :label="t('webdavSync.setup.connection.url')">
+                <el-form-item :label="t('setup.connection.url')">
                   <el-input v-model="form.url" placeholder="https://example.com/dav/" />
                 </el-form-item>
-                <el-form-item :label="t('webdavSync.setup.connection.deviceName')">
+                <el-form-item :label="t('setup.connection.deviceName')">
                   <el-input
                     v-model="form.deviceName"
-                    :placeholder="t('webdavSync.setup.connection.deviceNamePlaceholder')"
+                    :placeholder="t('setup.connection.deviceNamePlaceholder')"
                     maxlength="80"
                   />
                 </el-form-item>
               </div>
               <div class="setup-columns">
-                <el-form-item :label="t('webdavSync.setup.connection.username')">
+                <el-form-item :label="t('setup.connection.username')">
                   <el-input v-model="form.username" autocomplete="username" />
                 </el-form-item>
-                <el-form-item :label="t('webdavSync.setup.connection.password')">
+                <el-form-item :label="t('setup.connection.password')">
                   <el-input
                     v-model="form.password"
                     type="password"
@@ -260,28 +260,28 @@ watch(
                   />
                 </el-form-item>
               </div>
-              <p class="setup-proxy-hint">{{ t('webdavSync.setup.connection.proxyNote') }}</p>
+              <p class="setup-proxy-hint">{{ t('setup.connection.proxyNote') }}</p>
               <el-collapse class="setup-advanced">
-                <el-collapse-item name="advanced" :title="t('webdavSync.setup.advanced')">
-                  <el-form-item :label="t('webdavSync.setup.connection.directory')">
+                <el-collapse-item name="advanced" :title="t('setup.advanced')">
+                  <el-form-item :label="t('setup.connection.directory')">
                     <el-input v-model="form.directory" />
                   </el-form-item>
                   <el-checkbox v-model="form.rememberPassword">
-                    {{ t('webdavSync.setup.connection.remember') }}
+                    {{ t('setup.connection.remember') }}
                   </el-checkbox>
                   <p class="setup-note">
                     {{
                       form.rememberPassword
-                        ? t('webdavSync.setup.connection.rememberNote')
-                        : t('webdavSync.setup.connection.sessionNote')
+                        ? t('setup.connection.rememberNote')
+                        : t('setup.connection.sessionNote')
                     }}
                   </p>
                   <el-checkbox v-model="form.encrypted">
-                    {{ t('webdavSync.setup.encryption.enable') }}
+                    {{ t('setup.encryption.enable') }}
                   </el-checkbox>
                   <el-form-item
                     v-if="form.encrypted"
-                    :label="t('webdavSync.setup.encryption.password')"
+                    :label="t('setup.encryption.password')"
                   >
                     <el-input
                       v-model="form.encryptionPassword"
@@ -307,24 +307,24 @@ watch(
                     font-size: 14px;
                   "
                 >
-                  {{ t('webdavSync.setup.http.localWarning') }}
+                  {{ t('setup.http.localWarning') }}
                   <el-checkbox
                     v-model="localHttpAccepted"
                     style="height: auto; white-space: normal"
                   >
-                    {{ t('webdavSync.setup.http.accept') }}
+                    {{ t('setup.http.accept') }}
                   </el-checkbox>
                 </div>
               </el-alert>
               <el-alert v-else-if="publicHttpUnsupported" type="error" :closable="false" show-icon>
-                {{ t('webdavSync.setup.http.publicUnsupported') }}
+                {{ t('setup.http.publicUnsupported') }}
               </el-alert>
             </el-form>
           </template>
 
           <template v-else-if="step === 1">
             <header>
-              <h3>{{ t('webdavSync.setup.test.title') }}</h3>
+              <h3>{{ t('setup.test.title') }}</h3>
             </header>
             <section class="setup-result-card">
               <component :is="preview ? CheckCircleRound : CloudDoneRound" />
@@ -332,20 +332,20 @@ watch(
                 <strong>
                   {{
                     preview
-                      ? t('webdavSync.setup.test.success')
-                      : t('webdavSync.setup.test.notTested')
+                      ? t('setup.test.success')
+                      : t('setup.test.notTested')
                   }}
                 </strong>
                 <p>
                   {{
                     preview
-                      ? t('webdavSync.setup.test.scanned')
-                      : t('webdavSync.setup.test.permissionNote')
+                      ? t('setup.test.scanned')
+                      : t('setup.test.permissionNote')
                   }}
                 </p>
               </div>
               <el-button type="primary" :loading="testing" @click="testConnection">
-                {{ preview ? t('webdavSync.setup.test.retry') : t('webdavSync.setup.test.action') }}
+                {{ preview ? t('setup.test.retry') : t('setup.test.action') }}
               </el-button>
             </section>
             <el-alert
@@ -360,18 +360,18 @@ watch(
 
           <template v-else-if="step === 2">
             <header>
-              <h3>{{ t('webdavSync.setup.scan.title') }}</h3>
+              <h3>{{ t('setup.scan.title') }}</h3>
             </header>
             <el-result
               :icon="preview?.state === 'empty' ? 'success' : 'warning'"
-              :title="t(`webdavSync.setup.scan.${preview?.state ?? 'empty'}`)"
+              :title="t(`setup.scan.${preview?.state ?? 'empty'}`)"
               :sub-title="
                 t(
                   preview?.state === 'empty'
-                    ? 'webdavSync.setup.scan.emptyNote'
+                    ? 'setup.scan.emptyNote'
                     : preview?.state === 'remote-conflict'
-                      ? 'webdavSync.setup.scan.remoteConflictNote'
-                      : 'webdavSync.setup.scan.existingNote',
+                      ? 'setup.scan.remoteConflictNote'
+                      : 'setup.scan.existingNote',
                 )
               "
             />
@@ -379,25 +379,25 @@ watch(
 
           <template v-else-if="step === 3">
             <header>
-              <h3>{{ t('webdavSync.setup.scope.title') }}</h3>
-              <p>{{ t('webdavSync.setup.scope.description') }}</p>
+              <h3>{{ t('setup.scope.title') }}</h3>
+              <p>{{ t('setup.scope.description') }}</p>
             </header>
             <div class="setup-scope-list">
               <label v-for="key in setupScopes" :key="key">
                 <span>
                   <strong>{{ t(syncScopeLabelKey(key)) }}</strong>
                   <small v-if="key === 'onlineWallpaperUrl' || key === 'userIcons'">
-                    {{ t(`webdavSync.scope.${key}Note`) }}
+                    {{ t(`scope.${key}Note`) }}
                   </small>
                 </span>
                 <el-switch v-model="scope[key]" />
               </label>
               <label v-if="wallpaperInfo.count > 0">
                 <span>
-                  <strong>{{ t('webdavSync.scope.wallpapers') }}</strong>
+                  <strong>{{ t('scope.wallpapers') }}</strong>
                   <small>
                     {{
-                      t('webdavSync.setup.wallpaper.summary', {
+                      t('setup.wallpaper.summary', {
                         count: wallpaperInfo.count,
                         size: formattedWallpaperSize,
                       })
@@ -411,7 +411,7 @@ watch(
                 type="warning"
                 :closable="false"
                 show-icon
-                :title="t('webdavSync.setup.scope.required')"
+                :title="t('setup.scope.required')"
                 style="grid-column: 1 / -1; margin-top: 10px"
               />
               <el-alert
@@ -420,7 +420,7 @@ watch(
                 :closable="false"
                 show-icon
                 :title="
-                  t('webdavSync.setup.wallpaper.oversized', { count: wallpaperInfo.oversized })
+                  t('setup.wallpaper.oversized', { count: wallpaperInfo.oversized })
                 "
                 style="grid-column: 1 / -1; margin-top: 10px"
               />
@@ -437,7 +437,7 @@ watch(
                 <div>
                   <strong>
                     {{
-                      t('webdavSync.setup.compare.conflicts', {
+                      t('setup.compare.conflicts', {
                         count: preview?.conflicts.length ?? 0,
                       })
                     }}
@@ -447,11 +447,11 @@ watch(
               <template v-else>
                 <component :is="CheckCircleRound" />
                 <div>
-                  <strong>{{ t('webdavSync.setup.compare.safe') }}</strong>
+                  <strong>{{ t('setup.compare.safe') }}</strong>
                 </div>
               </template>
               <el-tag v-if="preview?.state !== 'empty'" type="warning">
-                {{ t('webdavSync.setup.compare.existing') }}
+                {{ t('setup.compare.existing') }}
               </el-tag>
             </div>
             <el-alert
@@ -459,7 +459,7 @@ watch(
               type="warning"
               :closable="false"
               show-icon
-              :title="t('webdavSync.setup.compare.firstConnectionNote')"
+              :title="t('setup.compare.firstConnectionNote')"
               style="margin-top: 10px"
             />
             <el-alert
@@ -468,7 +468,7 @@ watch(
               :closable="false"
               show-icon
               :title="
-                t('webdavSync.setup.scope.omittedResources', {
+                t('setup.scope.omittedResources', {
                   count: preview.resourceOmissions.length,
                 })
               "
@@ -478,33 +478,33 @@ watch(
 
           <template v-else>
             <header>
-              <h3>{{ t('webdavSync.setup.confirm.title') }}</h3>
-              <p>{{ t('webdavSync.setup.confirm.description') }}</p>
+              <h3>{{ t('setup.confirm.title') }}</h3>
+              <p>{{ t('setup.confirm.description') }}</p>
             </header>
             <div class="final-list">
               <p>
                 <check-circle-round />
                 <span>
-                  <strong>{{ t('webdavSync.setup.connection.url') }}</strong>
+                  <strong>{{ t('setup.connection.url') }}</strong>
                   <small>{{ form.url }} · {{ form.directory }}/</small>
                 </span>
               </p>
               <p>
                 <check-circle-round />
                 <span>
-                  <strong>{{ t('webdavSync.setup.connection.deviceName') }}</strong>
-                  <small>{{ form.deviceName || t('webdavSync.setup.confirm.autoDevice') }}</small>
+                  <strong>{{ t('setup.connection.deviceName') }}</strong>
+                  <small>{{ form.deviceName || t('setup.confirm.autoDevice') }}</small>
                 </span>
               </p>
               <p>
                 <lock-round />
                 <span>
-                  <strong>{{ t('webdavSync.encryption.title') }}</strong>
+                  <strong>{{ t('encryption.title') }}</strong>
                   <small>
                     {{
                       effectiveEncryption
-                        ? t('webdavSync.setup.confirm.encrypted')
-                        : t('webdavSync.setup.confirm.plaintext')
+                        ? t('setup.confirm.encrypted')
+                        : t('setup.confirm.plaintext')
                     }}
                   </small>
                 </span>
@@ -515,7 +515,7 @@ watch(
       </el-scrollbar>
 
       <div class="setup-footer">
-        <el-button v-if="step > 0" @click="step--">{{ t('webdavSync.setup.back') }}</el-button>
+        <el-button v-if="step > 0" @click="step--">{{ t('setup.back') }}</el-button>
         <el-button @click="model = false">{{ t('newtab:common.cancel') }}</el-button>
         <el-button
           v-if="step < steps.length - 1"
@@ -524,7 +524,7 @@ watch(
           :disabled="!canContinue"
           @click="nextStep"
         >
-          {{ t('webdavSync.setup.next') }}
+          {{ t('setup.next') }}
         </el-button>
         <el-button
           v-else
@@ -533,7 +533,7 @@ watch(
           :disabled="!canContinue"
           @click="finish"
         >
-          {{ t('webdavSync.setup.finish') }}
+          {{ t('setup.finish') }}
         </el-button>
       </div>
     </div>

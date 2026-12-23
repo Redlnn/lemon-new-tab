@@ -173,7 +173,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
         v-if="CAP_YIYAN"
         v-model="settings.yiyan.borderRadius"
         :max="40"
-        :label="`${t('yiyan.borderRadius')} (px)`"
+        :label="`${t('ext:yiyan.borderRadius')} (px)`"
       />
       <SettingsNumberSlider
         v-model="settings.layout.globalBorderRadius"

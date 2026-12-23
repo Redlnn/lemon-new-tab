@@ -20,38 +20,10 @@
     "searchInput": "Anahtar kelimeleri ara",
     "searchSuggestions": "Arama önerileri"
   },
-  "bookmark": {
-    "404": "Hiçbir şey bulunamadı",
-    "addToQuickLinks": "Hızlı Bağlantılara Ekle",
-    "added": "Hızlı Bağlantılara eklendi",
-    "collapse": {
-      "all": "Düzeyde Tümünü Daralt",
-      "other": "Düzeyde Diğerlerini Daralt"
-    },
-    "delete": {
-      "confirm": "“{{name}}” öğesini silmek istediğinizden emin misiniz?",
-      "confirmFolder": "“{{name}}” bir klasördür. Silinmesi, içindeki tüm yer imlerini de silecektir. Emin misiniz?",
-      "error": "Yer imi silinemedi",
-      "success": "“{{title}}” silindi"
-    },
-    "expandHint": "Yer imlerini görüntülemek için lütfen yan çubuğu genişletin",
-    "moveError": "Yer imi taşınamadı",
-    "sortBy": "Sıralama ölçütü",
-    "sortMode": {
-      "createdAsc": "En yeni",
-      "createdDesc": "En eski",
-      "nameAsc": "Ada Göre A–Z",
-      "nameDesc": "Ada Göre Z–A",
-      "origin": "Orijinal"
-    },
-    "title": "Yer İmi",
-    "tooSmall": "Yan çubuk çok dar"
-  },
   "bootstrap": {
     "invalidVer": {
       "bak": "Önceki ayarlar sürümünün bir yedeğini indirmek için aşağıdaki düğmeye de tıklayabilirsiniz (bu yedek mevcut sürüme aktarılamaz).",
       "btn": "Temizle ve Yenile",
-      "msg": "Üzgünüz, ancak desteklenmeyen eski bir ayarlar sürümü tespit edildi. Uzantının düzgün çalışmasını sağlamak için lütfen uzantı verilerini temizleyin ve yenileyin.",
       "title": "Desteklenmeyen Ayarlar Sürümü"
     }
   },
@@ -76,6 +48,7 @@
   "common": {
     "cancel": "İptal",
     "confirm": "Evet",
+    "copied": "Panoya kopyalandı",
     "delete": "Sil",
     "edit": "Düzenle",
     "enable": "Etkinleştir",
@@ -108,15 +81,18 @@
       "title": "Başlatıcı"
     }
   },
+  "menu": {
+    "backgroundPreference": "Arka Plan Tercihi",
+    "help": "Yardım / Geri Bildirim",
+    "searchEnginePreference": "Arama Motoru Tercihi",
+    "sponsor": "Destekçi"
+  },
   "note": {
-    "snapshotTooLarge": "Kaydedilemiyor: tüm yedekleme veya eşitleme verileri 10 MiB sınırını aşıyor. Notları, özel simgeleri veya diğer verileri azaltın; taslağınız korunuyor.",
-    "saveFailed": "Not kaydedilemedi. Değişiklikleriniz düzenleyicide korunuyor.",
-    "conflict": "Bu not başka bir yerde değiştirildi. Taslağınız korunuyor; notu yeniden açmadan önce taslağı kopyalayın.",
-    "deleted": "Bu not başka bir yerde silindi. Taslağınız korunuyor; yeni bir nota kopyalayın.",
-    "tooLarge": "Kaydedilemiyor: her not en fazla 1 MiB, tüm notlar en fazla 8 MiB olabilir. İçeriği kısaltın veya gereksiz notları silin.",
     "backToList": "Not listesine dön",
+    "conflict": "Bu not başka bir yerde değiştirildi. Taslağınız korunuyor; notu yeniden açmadan önce taslağı kopyalayın.",
     "create": "Not oluştur",
     "deleteConfirm": "“{{title}}” silinsin mi?",
+    "deleted": "Bu not başka bir yerde silindi. Taslağınız korunuyor; yeni bir nota kopyalayın.",
     "discard": "Vazgeç",
     "edit": "Notu düzenle",
     "empty": "Listeden bir not seçin veya yeni bir not oluşturun.",
@@ -125,6 +101,8 @@
     "exported": "Not resmi dışa aktarıldı",
     "listEmpty": "Henüz not yok",
     "pin": "Sabitle",
+    "saveFailed": "Not kaydedilemedi. Değişiklikleriniz düzenleyicide korunuyor.",
+    "snapshotTooLarge": "Kaydedilemiyor: tüm yedekleme veya eşitleme verileri 10 MiB sınırını aşıyor. Notları, özel simgeleri veya diğer verileri azaltın; taslağınız korunuyor.",
     "time": {
       "dayBeforeYesterday": "Önceki gün {{time}}",
       "today": "Bugün {{time}}",
@@ -132,30 +110,15 @@
     },
     "title": "Not",
     "toggleSource": "Kaynak düzenleyiciyi değiştir",
+    "tooLarge": "Kaydedilemiyor: her not en fazla 1 MiB, tüm notlar en fazla 8 MiB olabilir. İçeriği kısaltın veya gereksiz notları silin.",
     "unpin": "Sabitlemeyi kaldır",
     "unsaved": "Ayrılmadan önce değişiklikler kaydedilsin mi?",
     "untitled": "Başlıksız not"
-  },
-  "menu": {
-    "about": "Hakkında",
-    "backgroundPreference": "Arka Plan Tercihi",
-    "help": "Yardım / Geri Bildirim",
-    "searchEnginePreference": "Arama Motoru Tercihi",
-    "sponsor": "Destekçi"
   },
   "notification": {
     "bing": {
       "message": "Geliştirici araçlarında konsol çıktısını kontrol edin.",
       "title": "Bing duvar kağıdı alınamadı"
-    },
-    "extensionUpdate": {
-      "message": "Yeni bir uzantı sürümü hazır. Güncellemeyi tamamlamak için tarayıcınızı yeniden başlatın.",
-      "title": "Uzantı güncellemesi mevcut",
-      "toast": "Uzantı güncellemesini tamamlamak için tarayıcınızı yeniden başlatın"
-    },
-    "faviconCacheHint": {
-      "message": "Daha hızlı simge yüklemesi için “Diğer” ayarlarında Simge Önbelleği seçeneğini etkinleştirin",
-      "title": "İpucu: Simge önbelleği devre dışı"
     },
     "greeting": {
       "afternoon": [
@@ -248,36 +211,10 @@
       "title": "Çevrimiçi duvar kağıdı önbelleğe alınamadı"
     },
     "welcome": {
-      "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin.",
       "title": "Lemon New Tab'e Hoş Geldiniz"
     }
   },
   "quickLinks": {
-    "reorderFailed": "Yeni sıralama kaydedilemedi.",
-    "autoShort": "Otomatik",
-    "autoHint": "Site adresini girdiğinizde otomatik alınır",
-    "iconLetters": "Simge metni",
-    "textHint": "1–2 karakter önerilir",
-    "autoIcon": "Otomatik simge",
-    "textIcon": "Metin simgesi",
-    "uploadIcon": "Resim yükle",
-    "textColor": "Metin rengi",
-    "textStyle": {
-      "background": "Arka plan ve şekil",
-      "backgroundColor": "Arka plan rengi",
-      "shape": "Şekil",
-      "radius": "Köşe yarıçapı",
-      "swapColors": "Metin ve arka plan renklerini değiştir",
-      "shapes": {
-        "rounded": "Yuvarlatılmış",
-        "circle": "Daire",
-        "square": "Kare",
-        "squircle": "Çakıl taşı"
-      }
-    },
-    "batchEdit": "Düzenleme modu",
-    "done": "Bitti",
-    "chooseImage": "Bir resim seçin",
     "addDialog": {
       "extensionIconTip": "Geçerli sayfayı Hızlı Bağlantılara eklemek için tarayıcı uzantıları menüsündeki simgeye de tıklayabilirsiniz.",
       "invalidUrlError": "Geçersiz URL. Lütfen yeni bir tane girin",
@@ -285,19 +222,26 @@
       "uploadFaviconAlert": "Bir simge yüklemezseniz, simgeleri otomatik olarak almak için Ayarlar → Diğer → Simge Önbelleği seçeneğini etkinleştirmeyi düşünün."
     },
     "addLink": "Bağlantı Ekle",
+    "autoHint": "Site adresini girdiğinizde otomatik alınır",
+    "autoIcon": "Otomatik simge",
+    "autoShort": "Otomatik",
+    "batchEdit": "Düzenleme modu",
     "bookmark": {
       "add": "Yer İmlerine Ekle",
       "existing": "Bu yer imi zaten mevcut",
       "success": "“{{folder}}” klasörüne kaydedildi"
     },
+    "chooseImage": "Bir resim seçin",
+    "done": "Bitti",
     "editLink": "Bağlantıyı Düzenle",
+    "fetchingFavicon": "Arka planda simge alınıyor...",
     "folders": {
+      "deleteConfirm": "“{{name}}” klasörü ve içindeki tüm bağlantılar silinsin mi?",
       "empty": "Bu klasörde henüz bağlantı yok",
       "moveTo": "Klasöre Taşı",
+      "selectAddTarget": "Yeni bağlantı için bir klasör seçin",
       "selectMoveTarget": "Taşımak için bir klasör seçin",
       "selectPinTarget": "Kaydetmek için bir klasör seçin",
-      "selectAddTarget": "Yeni bağlantı için bir klasör seçin",
-      "deleteConfirm": "“{{name}}” klasörü ve içindeki tüm bağlantılar silinsin mi?",
       "selectTitle": "Klasör Seçin"
     },
     "groups": {
@@ -322,6 +266,7 @@
       "restoreDefault": "Varsayılanı geri yükle",
       "restoreSuccess": "Varsayılan en çok ziyaret edilen site geri yüklendi"
     },
+    "iconLetters": "Simge metni",
     "moveError": "Taşıma başarısız",
     "moveLeft": "Sola taşı",
     "moveRight": "Sağa taşı",
@@ -329,7 +274,24 @@
     "pinnedByDrag": "Hızlı Bağlantılara sabitlendi.",
     "remove": "Kaldır",
     "removeMessage": "Bağlantı kaldırıldı.",
-    "fetchingFavicon": "Arka planda simge alınıyor..."
+    "reorderFailed": "Yeni sıralama kaydedilemedi.",
+    "textColor": "Metin rengi",
+    "textHint": "1–2 karakter önerilir",
+    "textIcon": "Metin simgesi",
+    "textStyle": {
+      "background": "Arka plan ve şekil",
+      "backgroundColor": "Arka plan rengi",
+      "radius": "Köşe yarıçapı",
+      "shape": "Şekil",
+      "shapes": {
+        "circle": "Daire",
+        "rounded": "Yuvarlatılmış",
+        "square": "Kare",
+        "squircle": "Çakıl taşı"
+      },
+      "swapColors": "Metin ve arka plan renklerini değiştir"
+    },
+    "uploadIcon": "Resim yükle"
   },
   "search": {
     "browserHistory": "Ziyaretler",
@@ -357,7 +319,6 @@
     "searchEngineNotFound": "Arama motoru bulunamadı",
     "searchFor": "Ara"
   },
-  "sponsor": "Bu uzantıyı kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub'da ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!",
   "time": {
     "afternoon": "",
     "dawn": "",
@@ -367,8 +328,5 @@
     "morning": "",
     "noon": ""
   },
-  "title": "Yeni Sekme",
-  "yiyan": {
-    "copied": "Panoya kopyalandı"
-  }
+  "title": "Yeni Sekme"
 }

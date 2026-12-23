@@ -1,0 +1,154 @@
+{
+  "bookmark": {
+    "404": "Hiçbir şey bulunamadı",
+    "addToQuickLinks": "Hızlı Bağlantılara Ekle",
+    "added": "Hızlı Bağlantılara eklendi",
+    "collapse": {
+      "all": "Düzeyde Tümünü Daralt",
+      "other": "Düzeyde Diğerlerini Daralt"
+    },
+    "defaultSort": "Varsayılan sıralama",
+    "delete": {
+      "confirm": "“{{name}}” öğesini silmek istediğinizden emin misiniz?",
+      "confirmFolder": "“{{name}}” bir klasördür. Silinmesi, içindeki tüm yer imlerini de silecektir. Emin misiniz?",
+      "error": "Yer imi silinemedi",
+      "success": "“{{title}}” silindi"
+    },
+    "direction": {
+      "ltr": "Soldan sağa",
+      "rtl": "Sağdan sola",
+      "title": "Açılış yönü"
+    },
+    "expandHint": "Yer imlerini görüntülemek için lütfen yan çubuğu genişletin",
+    "moveError": "Yer imi taşınamadı",
+    "rightClickDisabledNote": "Başlatıcı'yı açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
+    "rightClickToOpenTip": "Yer imleri çubuğunu açmak için arka planın boş bir alanına sağ tıklayın.",
+    "showBtn": "Sağ alt düğmesini göster",
+    "sortBy": "Sıralama ölçütü",
+    "sortMode": {
+      "createdAsc": "En yeni",
+      "createdDesc": "En eski",
+      "nameAsc": "Ada Göre A–Z",
+      "nameDesc": "Ada Göre Z–A",
+      "origin": "Orijinal"
+    },
+    "swipeOrRightClickToOpen": "Açmak için arka planı kaydırın veya sağ tıklayın",
+    "swipeOrRightClickToOpenTip": "Arka planın boş alanına sağ tıklayın veya dokunmatik ekranda açılış yönünde kaydırın.",
+    "syncNote": "Tarayıcı yer imleri tarayıcı tarafından yönetilir ve WebDAV üzerinden eşitlenmez.",
+    "title": "Yer İmi",
+    "tooSmall": "Yan çubuk çok dar"
+  },
+  "bootstrap": {
+    "invalidVer": {
+      "msg": "Üzgünüz, ancak desteklenmeyen eski bir ayarlar sürümü tespit edildi. Uzantının düzgün çalışmasını sağlamak için lütfen uzantı verilerini temizleyin ve yenileyin."
+    }
+  },
+  "faq": {
+    "activateSearch": {
+      "content": {
+        "chrome": "Chrome ve diğer Chromium tabanlı tarayıcılarda, uzantımızın arama kutusunu etkinleştirmek için yeni bir sekme açtıktan sonra {key} tuşuna basmanız yeterlidir.",
+        "firefox": "Aynı durum Firefox kullanıcıları için de geçerlidir, ancak Firefox penceredeki diğer düğmeleri önce etkinleştireceğinden, {key} tuşuna Chrome kullanıcılarından birkaç kez daha fazla basmanız gerekebilir.",
+        "intro": "Tarayıcı güvenlik politikası kısıtlamaları nedeniyle, yeni oluşturulan bir sekmede arama kutusuna otomatik olarak odaklanamıyoruz. Tarayıcı bunun yerine otomatik olarak adres çubuğuna odaklanacağından bu mümkün değildir."
+      },
+      "title": "Yeni bir sekme veya tarayıcı açıldığında arama kutusu otomatik olarak etkinleştirilebilir mi?"
+    },
+    "chromeFooter": {
+      "content": {
+        "githubIssue": "GitHub Sorunu",
+        "reason": "Bunun nedeni, Google'ın tüm \"Chrome'u Özelleştir\" ile ilgili özellikleri yan çubuğa yerleştirmiş olmasıdır ve bu yan çubuğun giriş noktası yalnızca yeni sekme sayfasındadır.",
+        "reference": "Referans 👉",
+        "step": "Önce sağ alt köşedeki \"Chrome'u Özelleştir\" düğmesine tıklayarak yan çubuğu açabilir, ardından sayfanın alt kısmına gidip alt bilgi bölümündeki \"'Yeni Sekme' sayfasında alt bilgiyi göster\" seçeneğini kapatabilirsiniz."
+      },
+      "title": "Chrome'un yeni sekme sayfasının alt kısmındaki alt bilgi nasıl gizlenir?"
+    },
+    "restoreQuickLinks": {
+      "content": "Bir en çok ziyaret edilen siteyi gizlediğinizde açılan bildirimden geri alabilir veya varsayılanları geri yükleyebilirsiniz. Ayrıca dilediğiniz zaman Ayarlar → Hızlı Bağlantılar / Dock → Genel bölümünden gizlenen tüm en çok ziyaret edilen siteleri geri yükleyebilirsiniz. Not: Elle silinen özel bağlantılar geri yüklenemez.",
+      "title": "Gizlenen en çok ziyaret edilen siteler nasıl geri yüklenir?"
+    },
+    "webdavProxy": {
+      "content": {
+        "reason": "Güvenlik nedeniyle bu uzantı WebDAV indirmeleri sırasında farklı kaynaklara yapılan 302 yönlendirmelerini engeller. AList veya OpenList gibi bir ağ geçidinde 302 Yönlendirme etkinse, bağlantı testi ve dizin listeleme başarılı olurken eşitleme dosyalarını indirme başarısız olabilir.",
+        "solution": "AList veya OpenList depolama ayarlarında WebDAV politikasını \"Yerel Proxy (Native Proxy)\" olarak değiştirerek dosyaların aynı WebDAV kaynağından iletilmesini sağlayın."
+      },
+      "title": "AList / OpenList ile WebDAV bağlantısı başarılı oluyor ancak eşitleme veya indirme başarısız mı oluyor?"
+    }
+  },
+  "menu": {
+    "about": "Hakkında"
+  },
+  "notification": {
+    "extensionUpdate": {
+      "message": "Yeni bir uzantı sürümü hazır. Güncellemeyi tamamlamak için tarayıcınızı yeniden başlatın.",
+      "title": "Uzantı güncellemesi mevcut",
+      "toast": "Uzantı güncellemesini tamamlamak için tarayıcınızı yeniden başlatın"
+    },
+    "faviconCacheHint": {
+      "message": "Daha hızlı simge yüklemesi için “Diğer” ayarlarında Simge Önbelleği seçeneğini etkinleştirin",
+      "title": "İpucu: Simge önbelleği devre dışı"
+    },
+    "welcome": {
+      "message": "Lemon New Tab'i kurduğunuz için teşekkürler! Yeni sekme sayfanızı ayarlardan (sağ alt köşe) özelleştirin."
+    }
+  },
+  "sponsor": "Bu uzantıyı kendi ihtiyaçlarımı karşılamak için boş zamanlarımda geliştirdim; size de yardımcı olmasına çok sevindim! Beğendiyseniz GitHub'da ⭐ vermeyi düşünebilirsiniz—bu benim için çok değerli. Fikirlerinizi veya geri bildirimlerinizi şu adrese göndermekten çekinmeyin: lemon@redlnn.top. Teşekkür ederim!",
+  "sync": {
+    "availability": {
+      "blockedTopSitesScopeDisabled": "Gizlenen site kayıtları yalnızca bu cihazda tutulur. Bunları WebDAV eşitleme kapsamına ekleyebilirsiniz.",
+      "bookmarksBrowserManaged": "Yer imleri tarayıcı tarafından yönetilir ve WebDAV üzerinden eşitlenmez.",
+      "faviconCacheLocal": "Site simgesi önbelleği yeniden oluşturulabilir ve yüklenmez. Önbelleği etkinleştirme tercihi eşitlenir.",
+      "onlineWallpaperCacheLocal": "Önbellek dosyaları yalnızca bu cihazda tutulur; etkinleştirme tercihi eşitlenir.",
+      "onlineWallpaperUrlScopeDisabled": "Çevrimiçi/API duvar kağıdı adresi yalnızca bu cihazda tutulur. Gelişmiş eşitleme kapsamına ekleyebilirsiniz.",
+      "pendingPermission": "Ayar eşitlendi ancak bu cihaz izin vermedi. İlgili özellik izin bekliyor.",
+      "quickLinksScopeDisabled": "Hızlı Bağlantılar eşitlemesi kapalı olduğundan veriler yalnızca bu cihazda tutulur.",
+      "searchEnginesScopeDisabled": "Özel arama motoru eşitlemesi kapalı olduğundan veriler yalnızca bu cihazda tutulur.",
+      "searchHistoryLocal": "Arama geçmişi her zaman yalnızca bu cihazda tutulur ve yüklenmez.",
+      "settingsScopeDisabled": "Ayar eşitlemesi kapalı olduğundan uzantı ayarları yalnızca bu cihazda tutulur.",
+      "uiScopeDisabled": "Dil ve renk modu eşitlemesi kapalı olduğundan yalnızca bu cihazda tutulur.",
+      "userIconsScopeDisabled": "Kullanıcının seçtiği simgeler yalnızca bu cihazda tutulur. Gelişmiş eşitleme kapsamına ekleyebilirsiniz.",
+      "wallpaperFailed": "Duvar kağıdı yükleme veya bütünlük denetimini geçemedi. Diğer veriler eşitlenmeye devam eder.",
+      "wallpaperPartial": "Yalnızca 20 MiB sınırındaki kullanılabilir sabit görseller eşitlenir. Videolar, animasyonlar ve atlanan dosyalar bu cihazda kalır.",
+      "wallpaperScopeDisabled": "Yerel resim duvar kağıtları yalnızca bu cihazda tutulur. WebDAV eşitleme kapsamına ekleyebilirsiniz.",
+      "wallpaperTooLarge": "Resim 20 MB sınırını aştığından duvar kağıdı eşitlenmedi. Diğer veriler eşitlenmeye devam eder.",
+      "wallpaperVideo": "Video duvar kağıtları WebDAV üzerinden eşitlenmez."
+    }
+  },
+  "syncRetirement": {
+    "acknowledge": "Tamam",
+    "clearCloudData": "Bulut verilerini temizle",
+    "clearFailedMessage": "Eski bulut verileri şu anda silinemedi. Yüklenmeyecek veya uygulanmayacak ve gelecekteki bir yeniden başlatmanın ardından size tekrar hatırlatılacaktır.",
+    "clearFailedTitle": "Bulut verileri silinemiyor",
+    "clearSuccess": "Eski bulut verileri temizlendi",
+    "downloadCloudData": "Bulut verilerini indir",
+    "downloadFailed": "Bulut verileri okunamadı veya indirilemedi. Lütfen daha sonra tekrar deneyin.",
+    "downloadNote": "Mevcut bulut verilerini indirebilirsiniz, ancak bu dosya uzantıya geri aktarılamaz.",
+    "downloadStarted": "Bulut veri dosyası indirilmeye başladı",
+    "message": "Bulut Eşitleme bazen mevcut ayarları eski verilerle değiştirebiliyordu. Verilerinizi korumak için bu özellik kaldırıldı ve otomatik olarak kapatıldı. Bu cihazdaki ayarlar etkilenmedi.",
+    "noCloudData": "İndirilecek bulut verisi bulunamadı",
+    "residualMessage": "Eski bulut verileri bulundu. Mevcut cihazdaki ayarları etkilemeden silebilirsiniz.",
+    "residualTitle": "Eski bulut verileri bulundu",
+    "title": "Bulut Eşitleme artık desteklenmiyor"
+  },
+  "yiyan": {
+    "alwaysShow": "Her zaman göster",
+    "borderRadius": "Alıntı arka planı köşe yarıçapı",
+    "customLinesLabel": "Özel içerik",
+    "customLinesNote": "Her satır bir alıntıyı temsil eder. Bir satır içinde satır sonu belirtmek için \"\\n\" kullanın.",
+    "customLinesPlaceholder": "Satır başına bir alıntı; satır içinde satır sonları için \\n kullanın",
+    "description": "Arama çubuğunun altında rastgele bir Çin alıntısı görüntüler. Bir deneyin — isterseniz daha sonra kapatabilirsiniz!",
+    "normalyShowTip": "Devre dışı bırakıldığında, yalnızca arama kutusu odaklandığında göster.",
+    "provider": "Sağlayıcı",
+    "providers": {
+      "custom": {
+        "name": "Özel"
+      },
+      "hitokoto": {
+        "name": "Hitokoto.cn",
+        "note": "Hitokoto.cn'nin çok katı bir QPS (saniyedeki sorgu sayısı) sınırı olduğunu lütfen unutmayın. Bu uzantı önbellek kullanır, ancak kısa sürede farklı sitelerden gelen birden fazla istek, IP adresinizin geçici olarak yasaklanmasına neden olabilir."
+      },
+      "jinrishici": {
+        "name": "Çin Şiiri"
+      }
+    },
+    "shadow": "Metin gölgesini göster"
+  }
+}

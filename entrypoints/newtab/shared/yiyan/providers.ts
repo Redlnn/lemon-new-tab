@@ -38,7 +38,7 @@ export type YiyanResult = {
 export type YiyanProviderKey = keyof typeof yiyanProviders | 'custom'
 export const yiyanProviders = {
   jinrishici: {
-    nameKey: 'settings:yiyan.providers.jinrishici.name',
+    nameKey: 'ext:yiyan.providers.jinrishici.name',
     note: undefined,
     website: 'https://www.jinrishici.com',
     load: async (): Promise<YiyanResult> => {
@@ -63,8 +63,8 @@ export const yiyanProviders = {
     },
   },
   hitokoto: {
-    nameKey: 'settings:yiyan.providers.hitokoto.name',
-    note: 'settings:yiyan.providers.hitokoto.note',
+    nameKey: 'ext:yiyan.providers.hitokoto.name',
+    note: 'ext:yiyan.providers.hitokoto.note',
     website: 'https://hitokoto.cn',
     load: async (): Promise<YiyanResult> => {
       if (!CAP_YIYAN) return { yiyan: undefined, yiyanOrigin: undefined }

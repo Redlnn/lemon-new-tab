@@ -190,7 +190,7 @@ function reloadPage() {
         />
       </svg>
       <h1 class="popup__recovery-title">{{ legacyT('title') }}</h1>
-      <p>{{ legacyT('msg') }}</p>
+      <p>{{ t('ext:bootstrap.invalidVer.msg') }}</p>
       <p>{{ legacyT('bak') }}</p>
       <label class="popup__recovery-sync">
         <input v-model="includeSync" type="checkbox" :disabled="isResetting" />

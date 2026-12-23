@@ -120,7 +120,7 @@ async function copyToClipboard() {
   if (!yiyan.value) return
   try {
     await navigator.clipboard.writeText(yiyan.value || '')
-    void showMessage.success(t('yiyan.copied'))
+    void showMessage.success(t('common.copied'))
   } catch {}
 }
 </script>

@@ -26,7 +26,7 @@ export function useRetiredCloudSync() {
   }
 
   const settings = useSettingsStore()
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation('ext')
   const wasEnabled = settings.sync.enabled
 
   if (wasEnabled) {
@@ -49,8 +49,8 @@ export function useRetiredCloudSync() {
   const reportClearFailure = (error: unknown) => {
     console.error('[sync-retirement] Failed to clear cloud data:', error)
     void showNotification.error({
-      title: t('other.syncRetirement.clearFailedTitle'),
-      message: t('other.syncRetirement.clearFailedMessage'),
+      title: t('syncRetirement.clearFailedTitle'),
+      message: t('syncRetirement.clearFailedMessage'),
       duration: 8000,
     })
   }
@@ -58,7 +58,7 @@ export function useRetiredCloudSync() {
   const clearInBackground = () => {
     void loadRetiredCloudSync()
       .then((mod) => mod.clearRetiredCloudStorage())
-      .then(() => showMessage.success(t('other.syncRetirement.clearSuccess')))
+      .then(() => showMessage.success(t('syncRetirement.clearSuccess')))
       .catch(reportClearFailure)
   }
 
@@ -67,11 +67,11 @@ export function useRetiredCloudSync() {
       const { downloadRetiredCloudSnapshot } = await loadRetiredCloudSync()
       const downloaded = await downloadRetiredCloudSnapshot()
       void showMessage.info(
-        t(downloaded ? 'other.syncRetirement.downloadStarted' : 'other.syncRetirement.noCloudData'),
+        t(downloaded ? 'syncRetirement.downloadStarted' : 'syncRetirement.noCloudData'),
       )
     } catch (error) {
       console.error('[sync-retirement] Failed to download cloud data:', error)
-      void showMessage.error(t('other.syncRetirement.downloadFailed'))
+      void showMessage.error(t('syncRetirement.downloadFailed'))
     }
   }
 
@@ -92,12 +92,12 @@ export function useRetiredCloudSync() {
     }
 
     notification = await showNotification.warning({
-      title: t('other.syncRetirement.residualTitle'),
+      title: t('syncRetirement.residualTitle'),
       message: () =>
         h('div', null, [
-          h('p', null, t('other.syncRetirement.residualMessage')),
+          h('p', null, t('syncRetirement.residualMessage')),
           h(ElButton, { type: 'danger', size: 'small', onClick: remove }, () =>
-            t('other.syncRetirement.clearCloudData'),
+            t('syncRetirement.clearCloudData'),
           ),
         ]),
       duration: 10_000,

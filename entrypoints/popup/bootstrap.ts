@@ -3,7 +3,7 @@ import { usePreferredDark } from '@vueuse/core'
 import { createPinia } from 'pinia'
 import { createVaporApp } from 'vue'
 
-import { i18n, initI18n } from '@/shared/i18n'
+import { ensureI18nNamespaces, i18n, initI18n } from '@/shared/i18n'
 import { setFaviconCacheEnabled } from '@/shared/media'
 import { inspectSettings, useSettingsStore } from '@/shared/settings'
 import {
@@ -33,6 +33,7 @@ export async function bootstrapPopup() {
   i18n(app)
 
   if (!isCompatible) {
+    await ensureI18nNamespaces('settings')
     app.mount('#app')
     return
   }

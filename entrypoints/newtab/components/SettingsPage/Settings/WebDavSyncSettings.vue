@@ -36,7 +36,7 @@ const ManagementDialogs = defineAsyncComponent(
   () => import('../components/WebDavSyncManagementDialogs.vue'),
 )
 
-const { t } = useTranslation('settings')
+const { t } = useTranslation('webdav')
 const state = useWebDavSyncState()
 const loading = ref(true)
 const syncing = ref(false)
@@ -51,36 +51,36 @@ const connectionAddress = ref('')
 const hasEnabledScope = computed(() => Object.values(state.value.scope).some(Boolean))
 
 const pauseLabels: Record<NonNullable<LocalSyncStateV1['pauseReason']>, string> = {
-  'data-too-large': 'webdavSync.status.dataTooLarge',
-  permission: 'webdavSync.status.permission',
-  authentication: 'webdavSync.status.authentication',
-  conflict: 'webdavSync.status.conflict',
-  'corrupted-remote': 'webdavSync.status.corrupted',
-  'encryption-password': 'webdavSync.status.encryptionPassword',
-  'format-too-new': 'webdavSync.status.formatTooNew',
-  'remote-deleted': 'webdavSync.status.remoteDeleted',
-  'storage-full': 'webdavSync.status.storageFull',
+  'data-too-large': 'status.dataTooLarge',
+  permission: 'status.permission',
+  authentication: 'status.authentication',
+  conflict: 'status.conflict',
+  'corrupted-remote': 'status.corrupted',
+  'encryption-password': 'status.encryptionPassword',
+  'format-too-new': 'status.formatTooNew',
+  'remote-deleted': 'status.remoteDeleted',
+  'storage-full': 'status.storageFull',
 }
 
 const status = computed(() => {
   if (!state.value.configured)
-    return { key: 'webdavSync.status.unconfigured', type: 'info' as const }
-  if (!state.value.enabled) return { key: 'webdavSync.status.paused', type: 'info' as const }
-  if (!hasEnabledScope.value) return { key: 'webdavSync.status.noSelection', type: 'info' as const }
+    return { key: 'status.unconfigured', type: 'info' as const }
+  if (!state.value.enabled) return { key: 'status.paused', type: 'info' as const }
+  if (!hasEnabledScope.value) return { key: 'status.noSelection', type: 'info' as const }
   if (state.value.paused) {
     return {
       key: state.value.pauseReason
         ? pauseLabels[state.value.pauseReason]
-        : 'webdavSync.status.paused',
+        : 'status.paused',
       type: 'danger' as const,
     }
   }
-  if (state.value.pending) return { key: 'webdavSync.status.pending', type: 'warning' as const }
+  if (state.value.pending) return { key: 'status.pending', type: 'warning' as const }
   if (state.value.resourceOmissions.length) {
-    return { key: 'webdavSync.status.wallpaperSkipped', type: 'warning' as const }
+    return { key: 'status.wallpaperSkipped', type: 'warning' as const }
   }
   return {
-    key: state.value.lastSuccessAt ? 'webdavSync.status.synced' : 'webdavSync.status.ready',
+    key: state.value.lastSuccessAt ? 'status.synced' : 'status.ready',
     type: 'success' as const,
   }
 })
@@ -97,14 +97,14 @@ const lastSuccess = computed(() =>
     ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
         new Date(state.value.lastSuccessAt),
       )
-    : t('webdavSync.never'),
+    : t('never'),
 )
 
 const lastError = computed(() => {
   if (!state.value.lastError) return ''
   const statusCode = state.value.lastError.status ? ` · HTTP ${state.value.lastError.status}` : ''
-  return `${t(`webdavSync.errors.${state.value.lastError.category}`, {
-    defaultValue: t('webdavSync.errors.unknown'),
+  return `${t(`errors.${state.value.lastError.category}`, {
+    defaultValue: t('errors.unknown'),
   })}${statusCode}`
 })
 
@@ -134,7 +134,7 @@ async function runSync() {
   try {
     setWebDavSyncState(await syncNow())
     if (state.value.lastError) ElMessage.error(lastError.value)
-    else if (!state.value.paused) ElMessage.success(t('webdavSync.messages.syncComplete'))
+    else if (!state.value.paused) ElMessage.success(t('messages.syncComplete'))
   } catch (error) {
     showSyncError(error)
     await refresh({ silent: true })
@@ -186,7 +186,7 @@ async function restorePermission() {
       !connectionAddress.value ||
       !(await requestExactWebDavPermission(connectionAddress.value))
     ) {
-      ElMessage.error(t('webdavSync.errors.permission-required'))
+      ElMessage.error(t('errors.permission-required'))
       return
     }
   } catch (error) {
@@ -226,20 +226,20 @@ onMounted(() => void refresh())
     <el-alert type="warning" :closable="false" show-icon class="settings-section--wide">
       <template #title>
         <span class="sync-experimental-title">
-          {{ t('webdavSync.experimental.title') }}
+          {{ t('experimental.title') }}
         </span>
       </template>
-      {{ t('webdavSync.experimental.description') }}
+      {{ t('experimental.description') }}
     </el-alert>
 
     <template v-if="!state.configured">
       <section class="sync-empty-state settings-section--wide">
         <cloud-off-round />
         <div>
-          <h4>{{ t('webdavSync.empty.title') }}</h4>
+          <h4>{{ t('empty.title') }}</h4>
         </div>
         <el-button type="primary" @click="setupVisible = true">
-          {{ t('webdavSync.setup.title') }}
+          {{ t('setup.title') }}
         </el-button>
       </section>
     </template>
@@ -251,13 +251,13 @@ onMounted(() => void refresh())
           <div class="sync-status-card__heading">
             <div>{{ t(status.key) }}</div>
           </div>
-          <p>{{ t('webdavSync.lastSuccess', { time: lastSuccess }) }}</p>
+          <p>{{ t('lastSuccess', { time: lastSuccess }) }}</p>
           <p v-if="state.deviceName">
-            {{ t('webdavSync.deviceName', { name: state.deviceName }) }}
+            {{ t('deviceName', { name: state.deviceName }) }}
           </p>
           <p>
             <el-tag :type="status.type" effect="light">
-              {{ state.encrypted ? t('webdavSync.encrypted') : t('webdavSync.plaintext') }}
+              {{ state.encrypted ? t('encrypted') : t('plaintext') }}
             </el-tag>
           </p>
           <p v-if="lastError" class="sync-last-error">{{ lastError }}</p>
@@ -266,7 +266,7 @@ onMounted(() => void refresh())
           <el-button
             :icon="RefreshRound"
             circle
-            :aria-label="t('webdavSync.refresh')"
+            :aria-label="t('refresh')"
             @click="refresh({ checkStorage: true })"
           />
           <el-button
@@ -276,20 +276,20 @@ onMounted(() => void refresh())
             :disabled="!state.enabled || !hasEnabledScope"
             @click="runSync"
           >
-            {{ t('webdavSync.syncNow') }}
+            {{ t('syncNow') }}
           </el-button>
           <el-button
             v-if="state.paused || state.resourceOmissions.length"
             type="warning"
             @click="openPauseAction"
           >
-            {{ t('webdavSync.resolve') }}
+            {{ t('resolve') }}
           </el-button>
         </div>
       </section>
 
       <div class="settings__item settings__item--horizontal settings-section--wide">
-        <div class="settings__label">{{ t('webdavSync.enabled') }}</div>
+        <div class="settings__label">{{ t('enabled') }}</div>
         <el-switch
           :model-value="state.enabled"
           :loading="updatingEnabled"
@@ -298,8 +298,8 @@ onMounted(() => void refresh())
       </div>
 
       <SettingsSection
-        :title="t('webdavSync.scope.title')"
-        :summary="t('webdavSync.scope.summary')"
+        :title="t('scope.title')"
+        :summary="t('scope.summary')"
         grid
         mobile-open
       >
@@ -320,31 +320,31 @@ onMounted(() => void refresh())
             v-if="key === 'wallpapers' || key === 'onlineWallpaperUrl' || key === 'userIcons'"
             class="settings__item-note"
           >
-            {{ t(`webdavSync.scope.${key}Note`) }}
+            {{ t(`scope.${key}Note`) }}
           </p>
         </div>
       </SettingsSection>
 
       <SettingsSection
-        :title="t('webdavSync.management.title')"
-        :summary="t('webdavSync.management.summary')"
+        :title="t('management.title')"
+        :summary="t('management.summary')"
         grid
       >
         <div class="settings__item sync-button-grid settings-control-wide">
           <el-button :icon="HistoryRound" @click="dialogMode = 'history'">
-            {{ t('webdavSync.management.history') }}
+            {{ t('management.history') }}
           </el-button>
           <el-button :icon="DevicesRound" @click="dialogMode = 'devices'">
-            {{ t('webdavSync.management.devices') }}
+            {{ t('management.devices') }}
           </el-button>
           <el-button :icon="StorageRound" @click="dialogMode = 'storage'">
-            {{ t('webdavSync.management.storage') }}
+            {{ t('management.storage') }}
           </el-button>
           <el-button :icon="LockRound" @click="dialogMode = 'encryption'">
-            {{ t('webdavSync.encryption.title') }}
+            {{ t('encryption.title') }}
           </el-button>
           <el-button @click="credentialsVisible = true">{{
-            t('webdavSync.credentials.title')
+            t('credentials.title')
           }}</el-button>
         </div>
       </SettingsSection>
@@ -352,10 +352,10 @@ onMounted(() => void refresh())
       <el-collapse class="sync-compact-collapse settings-section--wide">
         <el-collapse-item name="connection">
           <template #title>
-            <strong>{{ t('webdavSync.connectionActions.title') }}</strong>
+            <strong>{{ t('connectionActions.title') }}</strong>
           </template>
           <el-button type="danger" plain @click="dialogMode = 'disconnect'">
-            {{ t('webdavSync.connectionActions.open') }}
+            {{ t('connectionActions.open') }}
           </el-button>
         </el-collapse-item>
       </el-collapse>
@@ -365,16 +365,16 @@ onMounted(() => void refresh())
 
     <el-dialog
       v-model="credentialsVisible"
-      :title="t('webdavSync.credentials.title')"
+      :title="t('credentials.title')"
       width="min(480px, 95vw)"
       append-to-body
       @closed="credentials.password = ''"
     >
       <el-form label-position="top">
-        <el-form-item :label="t('webdavSync.credentials.username')"
+        <el-form-item :label="t('credentials.username')"
           ><el-input v-model="credentials.username" autocomplete="username"
         /></el-form-item>
-        <el-form-item :label="t('webdavSync.setup.connection.password')"
+        <el-form-item :label="t('setup.connection.password')"
           ><el-input
             v-model="credentials.password"
             type="password"
@@ -382,7 +382,7 @@ onMounted(() => void refresh())
             autocomplete="current-password"
         /></el-form-item>
         <el-checkbox v-model="credentials.rememberPassword">{{
-          t('webdavSync.setup.connection.remember')
+          t('setup.connection.remember')
         }}</el-checkbox>
       </el-form>
       <template #footer
@@ -391,7 +391,7 @@ onMounted(() => void refresh())
           :loading="savingCredentials"
           :disabled="!credentials.password"
           @click="saveCredentials"
-          >{{ t('webdavSync.credentials.save') }}</el-button
+          >{{ t('credentials.save') }}</el-button
         ></template
       >
     </el-dialog>

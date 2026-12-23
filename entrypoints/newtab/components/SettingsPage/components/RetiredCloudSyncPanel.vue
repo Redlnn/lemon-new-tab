@@ -10,7 +10,7 @@ import {
   hasRetiredCloudData,
 } from '@/shared/settings/retiredCloudSync'
 
-const { t } = useTranslation('settings')
+const { t } = useTranslation('ext')
 const loading = ref(false)
 const hasData = ref(false)
 
@@ -22,10 +22,10 @@ async function download() {
   loading.value = true
   try {
     if (await downloadRetiredCloudSnapshot())
-      ElMessage.success(t('other.syncRetirement.downloadStarted'))
-    else ElMessage.info(t('other.syncRetirement.noCloudData'))
+      ElMessage.success(t('syncRetirement.downloadStarted'))
+    else ElMessage.info(t('syncRetirement.noCloudData'))
   } catch {
-    ElMessage.error(t('other.syncRetirement.downloadFailed'))
+    ElMessage.error(t('syncRetirement.downloadFailed'))
   } finally {
     loading.value = false
   }
@@ -33,7 +33,7 @@ async function download() {
 
 async function clear() {
   try {
-    await ElMessageBox.confirm(t('webdavSync.legacy.clearConfirm'), t('webdavSync.legacy.title'), {
+    await ElMessageBox.confirm(t('webdav:legacy.clearConfirm'), t('webdav:legacy.title'), {
       type: 'warning',
     })
   } catch {
@@ -43,9 +43,9 @@ async function clear() {
   try {
     await clearRetiredCloudStorage()
     await refresh()
-    ElMessage.success(t('other.syncRetirement.clearSuccess'))
+    ElMessage.success(t('syncRetirement.clearSuccess'))
   } catch {
-    ElMessage.error(t('other.syncRetirement.clearFailedTitle'))
+    ElMessage.error(t('syncRetirement.clearFailedTitle'))
   } finally {
     loading.value = false
   }
@@ -59,19 +59,19 @@ onMounted(() => void refresh())
     <el-collapse-item name="legacy">
       <template #title>
         <span class="sync-compact-title">
-          <strong>{{ t('webdavSync.legacy.title') }}</strong>
+          <strong>{{ t('webdav:legacy.title') }}</strong>
           <el-tag v-if="hasData" size="small" type="warning">
-            {{ t('webdavSync.legacy.found') }}
+            {{ t('webdav:legacy.found') }}
           </el-tag>
         </span>
       </template>
-      <p>{{ t('webdavSync.legacy.description') }}</p>
+      <p>{{ t('webdav:legacy.description') }}</p>
       <div>
         <el-button :icon="DownloadRound" :loading="loading" :disabled="!hasData" @click="download">
-          {{ t('other.syncRetirement.downloadCloudData') }}
+          {{ t('syncRetirement.downloadCloudData') }}
         </el-button>
         <el-button :icon="DeleteRound" :loading="loading" :disabled="!hasData" @click="clear">
-          {{ t('other.syncRetirement.clearCloudData') }}
+          {{ t('syncRetirement.clearCloudData') }}
         </el-button>
       </div>
     </el-collapse-item>

@@ -9,6 +9,7 @@ import { getSyncNotificationCategory, subscribeSyncNotificationChanges } from '@
 
 import { version } from '@/package.json'
 
+import { ensureI18nNamespaces } from '@/shared/i18n'
 import {
   CAP_EXTENSION_UPDATE,
   CAP_FAVICON_CACHE_HINT,
@@ -98,7 +99,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
         title: t('newtab:notification.welcome.title'),
         message: __LEMON_IS_WEB__
           ? createWebWelcomeMessage(t)
-          : t('newtab:notification.welcome.message'),
+          : t('ext:notification.welcome.message'),
         duration: __LEMON_IS_WEB__ ? 12_000 : 8000,
       })
     }
@@ -109,8 +110,8 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
       if (!alreadyShown) {
         await shownFaviconCacheHintStorage.setValue(true)
         void showNotification.info({
-          title: t('newtab:notification.faviconCacheHint.title'),
-          message: t('newtab:notification.faviconCacheHint.message'),
+          title: t('ext:notification.faviconCacheHint.title'),
+          message: t('ext:notification.faviconCacheHint.message'),
           duration: 10000,
         })
       }
@@ -186,12 +187,12 @@ async function showExtensionUpdateNotification(t: (key: string) => string): Prom
   const noticeType = await requestExtensionUpdateNotice()
   if (noticeType === 'prompt') {
     await showNotification.warning({
-      title: t('newtab:notification.extensionUpdate.title'),
-      message: t('newtab:notification.extensionUpdate.message'),
+      title: t('ext:notification.extensionUpdate.title'),
+      message: t('ext:notification.extensionUpdate.message'),
       duration: 10_000,
     })
   } else if (noticeType === 'toast') {
-    await showMessage.info(t('newtab:notification.extensionUpdate.toast'))
+    await showMessage.info(t('ext:notification.extensionUpdate.toast'))
   }
 }
 
@@ -202,15 +203,16 @@ async function showWebDavSyncNotification(t: (key: string) => string): Promise<v
   const key = `webdavSyncNotification:${category}`
   const shown = await getSessionValue<boolean>(key)
   if (shown) return
+  await ensureI18nNamespaces(['settings', 'webdav'])
   await setSessionValue(key, true).catch(() => undefined)
   await showNotification.warning({
     title: t('settings:webdavSync.title'),
     message: t(
       category === 'conflict'
-        ? 'settings:webdavSync.status.conflict'
+        ? 'webdav:status.conflict'
         : category === 'corrupted'
-          ? 'settings:webdavSync.status.corrupted'
-          : 'settings:webdavSync.errors.server',
+          ? 'webdav:status.corrupted'
+          : 'webdav:errors.server',
     ),
     duration: 10_000,
   })

@@ -20,38 +20,10 @@
     "searchInput": "搜索关键词",
     "searchSuggestions": "搜索建议"
   },
-  "bookmark": {
-    "404": "什么都没找到",
-    "addToQuickLinks": "添加到快速导航",
-    "added": "已添加到快速导航",
-    "collapse": {
-      "all": "折叠本层全部",
-      "other": "折叠同级其他项"
-    },
-    "delete": {
-      "confirm": "你确定要删除「{{name}}」吗？",
-      "confirmFolder": "「{{name}}」是一个目录，删除他会把其中所有书签一起删除，确定吗？",
-      "error": "删除书签失败",
-      "success": "已删除「 {{title}}」"
-    },
-    "expandHint": "请展开侧边栏以查看书签",
-    "moveError": "书签移动失败",
-    "sortBy": "排序方式",
-    "sortMode": {
-      "createdAsc": "由新到旧",
-      "createdDesc": "由旧到新",
-      "nameAsc": "名称由A到Z",
-      "nameDesc": "名称由Z到A",
-      "origin": "原始顺序"
-    },
-    "title": "书签",
-    "tooSmall": "侧边栏宽度过小"
-  },
   "bootstrap": {
     "invalidVer": {
       "bak": "你还可以点击下方按钮以下载旧版本的配置文件备份（不支持导入到当前版本）。",
       "btn": "清除并刷新",
-      "msg": "非常抱歉，检测到不受支持的历史设置版本。为保证扩展功能正常运行，请清除扩展数据并刷新。",
       "title": "不支持的配置版本"
     }
   },
@@ -76,6 +48,7 @@
   "common": {
     "cancel": "取消",
     "confirm": "好",
+    "copied": "已复制到剪贴板",
     "delete": "删除",
     "edit": "编辑",
     "enable": "启用",
@@ -108,15 +81,18 @@
       "title": "启动台"
     }
   },
+  "menu": {
+    "backgroundPreference": "背景偏好设置",
+    "help": "帮助和反馈",
+    "searchEnginePreference": "搜索引擎偏好",
+    "sponsor": "支持我们"
+  },
   "note": {
-    "snapshotTooLarge": "无法保存：完整备份或同步快照超过 10 MiB。请减少便签、自定义图标或其他数据，草稿已保留。",
-    "saveFailed": "无法保存便签，编辑内容已保留。",
-    "conflict": "此便签已在其他页面或设备修改。草稿已保留，请复制草稿后重新打开便签。",
-    "deleted": "此便签已在其他页面或设备删除。草稿已保留，请复制到新便签。",
-    "tooLarge": "无法保存：单条便签限 1 MiB，全部便签限 8 MiB。请缩短内容或删除不需要的便签。",
     "backToList": "返回便签列表",
+    "conflict": "此便签已在其他页面或设备修改。草稿已保留，请复制草稿后重新打开便签。",
     "create": "创建便签",
     "deleteConfirm": "确定删除「{{title}}」吗？",
+    "deleted": "此便签已在其他页面或设备删除。草稿已保留，请复制到新便签。",
     "discard": "放弃修改",
     "edit": "编辑便签",
     "empty": "从列表选择便签，或新建一条便签。",
@@ -125,6 +101,8 @@
     "exported": "便签图片已导出",
     "listEmpty": "还没有便签",
     "pin": "置顶",
+    "saveFailed": "无法保存便签，编辑内容已保留。",
+    "snapshotTooLarge": "无法保存：完整备份或同步快照超过 10 MiB。请减少便签、自定义图标或其他数据，草稿已保留。",
     "time": {
       "dayBeforeYesterday": "前天{{time}}",
       "today": "今天{{time}}",
@@ -132,30 +110,15 @@
     },
     "title": "便签",
     "toggleSource": "切换源码编辑",
+    "tooLarge": "无法保存：单条便签限 1 MiB，全部便签限 8 MiB。请缩短内容或删除不需要的便签。",
     "unpin": "取消置顶",
     "unsaved": "离开前保存修改吗？",
     "untitled": "无标题便签"
-  },
-  "menu": {
-    "about": "关于",
-    "backgroundPreference": "背景偏好设置",
-    "help": "帮助和反馈",
-    "searchEnginePreference": "搜索引擎偏好",
-    "sponsor": "支持我们"
   },
   "notification": {
     "bing": {
       "message": "请检查开发者工具中的控制台提示。",
       "title": "获取 Bing 壁纸失败"
-    },
-    "extensionUpdate": {
-      "message": "扩展已有新版本可用，请重启浏览器以完成更新。",
-      "title": "扩展更新可用",
-      "toast": "请重启浏览器以完成扩展更新"
-    },
-    "faviconCacheHint": {
-      "message": "可在「其他」设置中开启图标缓存，获得更快的图标加载速度",
-      "title": "提示：图标缓存未开启"
     },
     "greeting": {
       "afternoon": [
@@ -248,36 +211,10 @@
       "title": "缓存在线壁纸失败"
     },
     "welcome": {
-      "message": "感谢安装柠檬起始页！你可以在右下角的设置中自定义你的新标签页。",
       "title": "欢迎使用柠檬起始页"
     }
   },
   "quickLinks": {
-    "reorderFailed": "无法保存新的排列顺序",
-    "autoShort": "自动获取",
-    "autoHint": "填写网站地址后自动获取",
-    "iconLetters": "图标文字",
-    "textHint": "建议使用 1–2 个字符",
-    "autoIcon": "自动获取图标",
-    "textIcon": "文字图标",
-    "uploadIcon": "上传图片",
-    "textColor": "文字颜色",
-    "textStyle": {
-      "background": "背景与形状",
-      "backgroundColor": "背景颜色",
-      "shape": "形状",
-      "radius": "圆角半径",
-      "swapColors": "互换文字与背景色",
-      "shapes": {
-        "rounded": "圆角矩形",
-        "circle": "圆形",
-        "square": "方形",
-        "squircle": "鹅卵石"
-      }
-    },
-    "batchEdit": "编辑模式",
-    "done": "完成",
-    "chooseImage": "请选择图片",
     "addDialog": {
       "extensionIconTip": "你也可以点击浏览器扩展菜单中的图标，将当前页面添加到快速导航。",
       "invalidUrlError": "无效的地址，请重新输入~",
@@ -285,19 +222,26 @@
       "uploadFaviconAlert": "没有上传图标时建议打开「设置-其他-图标缓存」以自动获取图标"
     },
     "addLink": "添加链接",
+    "autoHint": "填写网站地址后自动获取",
+    "autoIcon": "自动获取图标",
+    "autoShort": "自动获取",
+    "batchEdit": "编辑模式",
     "bookmark": {
       "add": "收藏到书签",
       "existing": "该书签已存在",
       "success": "已收藏到「{{folder}}」"
     },
+    "chooseImage": "请选择图片",
+    "done": "完成",
     "editLink": "编辑链接",
+    "fetchingFavicon": "正在后台获取图标...",
     "folders": {
+      "deleteConfirm": "确定要删除文件夹「{{name}}」及其中的所有链接吗？",
       "empty": "此文件夹暂无链接",
       "moveTo": "移动到文件夹",
+      "selectAddTarget": "选择添加到哪个文件夹",
       "selectMoveTarget": "选择移动到哪个文件夹",
       "selectPinTarget": "选择保存到哪个文件夹",
-      "selectAddTarget": "选择添加到哪个文件夹",
-      "deleteConfirm": "确定要删除文件夹「{{name}}」及其中的所有链接吗？",
       "selectTitle": "选择文件夹"
     },
     "groups": {
@@ -322,6 +266,7 @@
       "restoreDefault": "恢复默认",
       "restoreSuccess": "已恢复默认最常访问网站"
     },
+    "iconLetters": "图标文字",
     "moveError": "移动失败",
     "moveLeft": "左移",
     "moveRight": "右移",
@@ -329,7 +274,24 @@
     "pinnedByDrag": "已固定到快速导航",
     "remove": "移除",
     "removeMessage": "已移除该链接",
-    "fetchingFavicon": "正在后台获取图标..."
+    "reorderFailed": "无法保存新的排列顺序",
+    "textColor": "文字颜色",
+    "textHint": "建议使用 1–2 个字符",
+    "textIcon": "文字图标",
+    "textStyle": {
+      "background": "背景与形状",
+      "backgroundColor": "背景颜色",
+      "radius": "圆角半径",
+      "shape": "形状",
+      "shapes": {
+        "circle": "圆形",
+        "rounded": "圆角矩形",
+        "square": "方形",
+        "squircle": "鹅卵石"
+      },
+      "swapColors": "互换文字与背景色"
+    },
+    "uploadIcon": "上传图片"
   },
   "search": {
     "browserHistory": "浏览",
@@ -357,7 +319,6 @@
     "searchEngineNotFound": "未找到搜索引擎",
     "searchFor": "搜索"
   },
-  "sponsor": "这个扩展是我利用业余时间开发的小工具，很开心能帮助到你！如果你喜欢它，不妨给个 Star ⭐ 来支持一下，这对我意义重大。如果有任何想法或建议，也欢迎通过邮箱联系我：lemon@redlnn.top。谢谢你的信任！",
   "time": {
     "afternoon": "下午",
     "dawn": "凌晨",
@@ -367,8 +328,5 @@
     "morning": "早上",
     "noon": "中午"
   },
-  "title": "新标签页",
-  "yiyan": {
-    "copied": "已复制到剪贴板"
-  }
+  "title": "新标签页"
 }

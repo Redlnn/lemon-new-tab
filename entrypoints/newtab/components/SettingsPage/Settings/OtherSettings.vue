@@ -14,6 +14,7 @@ import {
 
 import { downloadBlob } from '@/shared/download'
 import { BgType } from '@/shared/enums'
+import { ensureI18nNamespaces } from '@/shared/i18n'
 import { clearFaviconCache } from '@/shared/media'
 import { NoteSaveError } from '@/shared/notes'
 import {
@@ -105,6 +106,7 @@ async function confirmClearExtensionData() {
   const syncState = CAP_WEBDAV_SYNC
     ? await getPlatformSyncState().catch(() => null)
     : null
+  if (syncState?.configured) await ensureI18nNamespaces('webdav')
   const resetMode = ref<'delete' | 'keep'>('keep')
   try {
     await ElMessageBox.confirm(
@@ -200,7 +202,7 @@ function renderRemoteDispositionOptions(
                 'onUpdate:modelValue': (value: CheckboxValueType) =>
                   (deleteDirectory.value = value === true),
               },
-              () => t('webdavSync.disconnect.deleteDirectory'),
+              () => t('webdav:disconnect.deleteDirectory'),
             ),
           ]),
         ]
@@ -376,6 +378,7 @@ async function chooseImportMode(configured: boolean) {
 }
 
 async function disconnectBeforeReplacement() {
+  await ensureI18nNamespaces('webdav')
   const disposition = ref<'delete' | 'keep'>('keep')
   const deleteDirectory = ref(false)
   await ElMessageBox.confirm(
@@ -437,7 +440,7 @@ async function handleFileChange(event: Event) {
   } catch (error) {
     const reason =
       error instanceof NoteSaveError
-        ? t('webdavSync.errors.data-too-large')
+        ? t('other.importExport.dataTooLarge')
         : error instanceof Error
           ? error.message
           : String(error)

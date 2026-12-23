@@ -9,7 +9,7 @@ import { isProviderKey, yiyanProviders } from '@newtab/shared/yiyan'
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
 
-const { t } = useTranslation('settings')
+const { t } = useTranslation('ext')
 
 const settings = useSettingsStore()
 

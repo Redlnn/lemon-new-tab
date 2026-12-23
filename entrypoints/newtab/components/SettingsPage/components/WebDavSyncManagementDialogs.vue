@@ -66,7 +66,8 @@ import WebDavStorageDialog from './WebDavStorageDialog.vue'
 const props = defineProps<{ state: LocalSyncStateV1 }>()
 const emit = defineEmits<{ updated: [] }>()
 const model = defineModel<DialogMode>({ required: true })
-const { t } = useTranslation('settings')
+const { t } = useTranslation('webdav')
+const { t: settingsT } = useTranslation('settings')
 
 const loading = ref(false)
 const conflicts = shallowRef<SyncConflict[]>([])
@@ -93,12 +94,12 @@ const canBatchResolve = computed(() => conflicts.value.every((item) => !item.can
 const conflictSources = computed(() => {
   const devices = [...new Map(remoteVersions.value.map((item) => [item.revisionId, item])).values()]
   return [
-    { label: t('webdavSync.conflicts.sourceLocal'), name: props.state.deviceName },
+    { label: t('conflicts.sourceLocal'), name: props.state.deviceName },
     ...devices.map((device, index) => ({
       label:
         devices.length === 1
-          ? t('webdavSync.conflicts.sourceRemote')
-          : t('webdavSync.conflicts.sourceDevice', { device: String.fromCharCode(65 + index) }),
+          ? t('conflicts.sourceRemote')
+          : t('conflicts.sourceDevice', { device: String.fromCharCode(65 + index) }),
       name: device.deviceName,
     })),
   ]
@@ -123,8 +124,8 @@ const storageVisible = dialogVisible('storage')
 const disconnectVisible = dialogVisible('disconnect')
 const repairTitle = computed(() =>
   props.state.pauseReason === 'corrupted-remote'
-    ? t('webdavSync.repair.corruptionTitle')
-    : t('webdavSync.repair.wallpaperTitle'),
+    ? t('repair.corruptionTitle')
+    : t('repair.wallpaperTitle'),
 )
 const canRemoveRemoteWallpapers = computed(
   () =>
@@ -139,7 +140,7 @@ const conflictRows = computed(() =>
       displayValue: displaySyncDifference(
         { category: conflict.category, path: conflict.path, value: candidate.value },
         conflictDisplayContext.value,
-        t,
+        settingsT,
       ).value,
     })
     const candidates = conflict.candidates ?? []
@@ -149,7 +150,7 @@ const conflictRows = computed(() =>
       .map(formatCandidate)
     return {
       conflict,
-      presentation: presentSyncConflict(conflict, conflictDisplayContext.value, t),
+      presentation: presentSyncConflict(conflict, conflictDisplayContext.value, settingsT),
       localCandidate: localCandidate ? formatCandidate(localCandidate) : undefined,
       remoteCandidates,
     }
@@ -161,16 +162,16 @@ const historyDiffRows = computed(() =>
     const current = displaySyncDifference(
       { ...difference, value: difference.current },
       conflictDisplayContext.value,
-      t,
+      settingsT,
     )
     const target = displaySyncDifference(
       { ...difference, value: difference.target },
       conflictDisplayContext.value,
-      t,
+      settingsT,
     )
     return {
       key: `${difference.category}:${difference.path}`,
-      categoryLabel: displaySyncCategory(difference.category, t),
+      categoryLabel: displaySyncCategory(difference.category, settingsT),
       title: current.title,
       currentValue: current.value,
       targetValue: target.value,
@@ -214,7 +215,7 @@ function finish(message?: string) {
 
 function updateConflicts(details: Awaited<ReturnType<typeof getSyncConflict>>) {
   if (details?.conflicts.length) applyConflictDetails(details)
-  else finish('webdavSync.conflicts.resolved')
+  else finish('conflicts.resolved')
 }
 
 function loadConflicts() {
@@ -276,8 +277,8 @@ function restore(preview: BrowserSyncHistoryPreview) {
     async (isCurrent) => {
       if (
         !(await confirm(
-          'webdavSync.history.restoreDescription',
-          'webdavSync.history.restoreTitle',
+          'history.restoreDescription',
+          'history.restoreTitle',
         )) ||
         !isCurrent()
       )
@@ -289,7 +290,7 @@ function restore(preview: BrowserSyncHistoryPreview) {
       if (!value) return
       history.value = value
       historyPreview.value = undefined
-      ElMessage.success(t('webdavSync.history.restored'))
+      ElMessage.success(t('history.restored'))
       emit('updated')
     },
   )
@@ -348,11 +349,11 @@ function repairCorruption() {
         revisionId: item.corruptedRevisionId,
       })
       if (!isCurrent()) return
-      ElMessage.success(t('webdavSync.repair.completed'))
+      ElMessage.success(t('repair.completed'))
       if (
         (await confirm(
-          'webdavSync.repair.deleteEvidenceDescription',
-          'webdavSync.repair.deleteEvidenceTitle',
+          'repair.deleteEvidenceDescription',
+          'repair.deleteEvidenceTitle',
         )) &&
         isCurrent()
       ) {
@@ -372,8 +373,8 @@ function removeRemoteWallpapers() {
     async (isCurrent) => {
       if (
         !(await confirm(
-          'webdavSync.repair.removeWallpapersDescription',
-          'webdavSync.repair.removeWallpapersTitle',
+          'repair.removeWallpapersDescription',
+          'repair.removeWallpapersTitle',
         )) ||
         !isCurrent()
       )
@@ -382,7 +383,7 @@ function removeRemoteWallpapers() {
       return true
     },
     (done) => {
-      if (done) finish('webdavSync.repair.removeWallpapersCompleted')
+      if (done) finish('repair.removeWallpapersCompleted')
     },
   )
 }
@@ -397,7 +398,7 @@ function disconnect(deleteRemote: boolean) {
         deleteDirectory.value,
       ),
     () => {
-      finish(deleteRemote ? 'webdavSync.disconnect.deleted' : 'webdavSync.disconnect.disconnected')
+      finish(deleteRemote ? 'disconnect.deleted' : 'disconnect.disconnected')
     },
   )
 }
@@ -426,7 +427,7 @@ watch(
 <template>
   <el-dialog
     v-model="conflictVisible"
-    :title="t('webdavSync.conflicts.title')"
+    :title="t('conflicts.title')"
     width="min(820px, 93%)"
     :close-on-click-modal="false"
     destroy-on-close
@@ -436,25 +437,25 @@ watch(
       type="warning"
       :closable="false"
       show-icon
-      :title="t('webdavSync.conflicts.noticeTitle')"
+      :title="t('conflicts.noticeTitle')"
     >
-      {{ t('webdavSync.conflicts.notice') }}
+      {{ t('conflicts.notice') }}
     </el-alert>
     <div class="conflict-sources">
-      <span>{{ t('webdavSync.conflicts.sources') }}:</span>
+      <span>{{ t('conflicts.sources') }}:</span>
       <el-tag v-for="source in conflictSources" :key="source.label" effect="plain">
         {{ source.label }}：{{ source.name }}
       </el-tag>
     </div>
     <el-space v-if="canBatchResolve" wrap class="conflict-batch-actions">
       <div style="color: var(--el-text-color-secondary)">
-        {{ t('webdavSync.conflicts.batch.prefer') }}:
+        {{ t('conflicts.batch.prefer') }}:
       </div>
       <el-button size="small" @click="preferAllConflicts('local')">
-        {{ t('webdavSync.conflicts.local') }}
+        {{ t('conflicts.local') }}
       </el-button>
       <el-button size="small" @click="preferAllConflicts('remote')">
-        {{ t('webdavSync.conflicts.remote') }}
+        {{ t('conflicts.remote') }}
       </el-button>
     </el-space>
     <div v-loading="loading" class="conflict-list">
@@ -470,7 +471,7 @@ watch(
             <el-radio v-if="row.localCandidate" :value="row.localCandidate.id" border>
               <el-space>
                 <computer-round />
-                <span>{{ t('webdavSync.conflicts.local') }}</span>
+                <span>{{ t('conflicts.local') }}</span>
               </el-space>
               <small>{{ row.localCandidate.displayValue }}</small>
             </el-radio>
@@ -483,7 +484,7 @@ watch(
               <el-space>
                 <storage-round />
                 <span>
-                  {{ t('webdavSync.conflicts.useDevice', { device: candidate.deviceName }) }}
+                  {{ t('conflicts.useDevice', { device: candidate.deviceName }) }}
                 </span>
               </el-space>
               <small>{{ candidate.displayValue }}</small>
@@ -493,46 +494,46 @@ watch(
             <el-radio value="local" border>
               <el-space>
                 <computer-round />
-                <span>{{ t('webdavSync.conflicts.local') }}</span>
+                <span>{{ t('conflicts.local') }}</span>
               </el-space>
               <small>{{ row.presentation.local }}</small>
             </el-radio>
             <el-radio value="remote" border>
               <el-space>
                 <storage-round />
-                <span>{{ t('webdavSync.conflicts.remote') }}</span>
+                <span>{{ t('conflicts.remote') }}</span>
               </el-space>
               <small>{{ row.presentation.remote }}</small>
             </el-radio>
             <el-radio v-if="row.conflict.canKeepBoth" value="both" border>
               <call-merge-round />
-              {{ t('webdavSync.conflicts.both') }}
-              <small>{{ t('webdavSync.conflicts.bothNote') }}</small>
+              {{ t('conflicts.both') }}
+              <small>{{ t('conflicts.bothNote') }}</small>
             </el-radio>
           </template>
         </el-radio-group>
       </article>
       <el-empty
         v-if="!loading && conflicts.length === 0"
-        :description="t('webdavSync.conflicts.empty')"
+        :description="t('conflicts.empty')"
       />
     </div>
     <template #footer>
-      <el-button @click="conflictVisible = false">{{ t('webdavSync.later') }}</el-button>
+      <el-button @click="conflictVisible = false">{{ t('later') }}</el-button>
       <el-button
         type="primary"
         :loading="loading"
         :disabled="!allConflictsResolved"
         @click="submitConflicts"
       >
-        {{ t('webdavSync.conflicts.finish') }}
+        {{ t('conflicts.finish') }}
       </el-button>
     </template>
   </el-dialog>
 
   <el-dialog
     v-model="historyVisible"
-    :title="t('webdavSync.history.title')"
+    :title="t('history.title')"
     width="min(720px, 93%)"
     destroy-on-close
     append-to-body
@@ -544,7 +545,7 @@ watch(
           type="warning"
           :closable="false"
           show-icon
-          :title="t('webdavSync.history.wallpaperMissing')"
+          :title="t('history.wallpaperMissing')"
         />
         <div class="history-diff-list">
           <article v-for="row in historyDiffRows" :key="row.key">
@@ -557,13 +558,13 @@ watch(
               </strong>
             </header>
             <div>
-              <span>{{ t('webdavSync.history.current') }}</span>
+              <span>{{ t('history.current') }}</span>
               <span class="conflict-value">
                 {{ row.currentValue }}
               </span>
             </div>
             <div>
-              <span>{{ t('webdavSync.history.target') }}</span>
+              <span>{{ t('history.target') }}</span>
               <span class="conflict-value">
                 {{ row.targetValue }}
               </span>
@@ -571,18 +572,18 @@ watch(
           </article>
           <el-empty
             v-if="historyDiffRows.length === 0"
-            :description="t('webdavSync.history.noDifferences')"
+            :description="t('history.noDifferences')"
           />
         </div>
         <el-alert v-if="historyPreview.truncated" type="info" :closable="false">
-          {{ t('webdavSync.history.truncated') }}
+          {{ t('history.truncated') }}
         </el-alert>
         <div class="dialog-actions">
           <el-button @click="historyPreview = undefined">
-            {{ t('webdavSync.history.back') }}
+            {{ t('history.back') }}
           </el-button>
           <el-button type="primary" @click="restore(historyPreview)">
-            {{ t('webdavSync.history.restore') }}
+            {{ t('history.restore') }}
           </el-button>
         </div>
       </template>
@@ -592,15 +593,15 @@ watch(
           <div>
             <strong>
               {{ formatDate(revision.createdAt) }} ·
-              {{ t(`webdavSync.history.reasons.${revision.reason}`) }}
+              {{ t(`history.reasons.${revision.reason}`) }}
             </strong>
             <span>{{ revision.deviceName }}</span>
             <small v-if="Object.values(revision.wallpaperAvailable).includes(false)">
-              {{ t('webdavSync.history.wallpaperMissing') }}
+              {{ t('history.wallpaperMissing') }}
             </small>
           </div>
           <el-button size="small" @click="previewHistory(revision)">
-            {{ t('webdavSync.history.preview') }}
+            {{ t('history.preview') }}
           </el-button>
         </article>
         <el-empty v-if="!loading && history.length === 0" />
@@ -610,7 +611,7 @@ watch(
 
   <el-dialog
     v-model="devicesVisible"
-    :title="t('webdavSync.devices.title')"
+    :title="t('devices.title')"
     width="min(650px, 93%)"
     destroy-on-close
     append-to-body
@@ -621,13 +622,13 @@ watch(
         <div>
           <strong>{{ device.name }}</strong>
           <span>
-            {{ t('webdavSync.devices.firstSeen', { time: formatDate(device.firstSeenAt) }) }}
+            {{ t('devices.firstSeen', { time: formatDate(device.firstSeenAt) }) }}
           </span>
         </div>
         <div>
           <span>{{ formatDate(device.lastSeenAt) }}</span>
           <el-tag v-if="device.stale" type="warning" size="small">
-            {{ t('webdavSync.devices.stale') }}
+            {{ t('devices.stale') }}
           </el-tag>
         </div>
       </article>
@@ -635,16 +636,16 @@ watch(
         type="warning"
         :closable="false"
         show-icon
-        :title="t('webdavSync.devices.unknownTitle')"
+        :title="t('devices.unknownTitle')"
       >
-        {{ t('webdavSync.devices.unknownDescription') }}
+        {{ t('devices.unknownDescription') }}
       </el-alert>
     </div>
   </el-dialog>
 
   <el-dialog
     v-model="encryptionVisible"
-    :title="t('webdavSync.encryption.title')"
+    :title="t('encryption.title')"
     width="min(600px, 93%)"
     destroy-on-close
     append-to-body
@@ -655,21 +656,21 @@ watch(
         <strong>
           {{
             state.encrypted
-              ? t('webdavSync.encryption.enabled')
-              : t('webdavSync.encryption.disabled')
+              ? t('encryption.enabled')
+              : t('encryption.disabled')
           }}
         </strong>
-        <span>{{ t('webdavSync.encryption.description') }}</span>
+        <span>{{ t('encryption.description') }}</span>
       </div>
     </div>
     <template v-if="state.pauseReason === 'encryption-password'">
-      <el-form-item :label="t('webdavSync.encryption.password')">
+      <el-form-item :label="t('encryption.password')">
         <el-input v-model="currentEncryptionPassword" type="password" show-password />
       </el-form-item>
-      <el-alert type="info" :closable="false">{{ t('webdavSync.encryption.keyNote') }}</el-alert>
+      <el-alert type="info" :closable="false">{{ t('encryption.keyNote') }}</el-alert>
     </template>
     <el-alert v-else type="info" :closable="false">
-      {{ t('webdavSync.encryption.fixedMode') }}
+      {{ t('encryption.fixedMode') }}
     </el-alert>
     <template #footer>
       <el-button @click="encryptionVisible = false">{{ t('newtab:common.cancel') }}</el-button>
@@ -681,26 +682,26 @@ watch(
         :disabled="!currentEncryptionPassword"
         @click="unlock"
       >
-        {{ t('webdavSync.encryption.unlock') }}
+        {{ t('encryption.unlock') }}
       </el-button>
     </template>
   </el-dialog>
 
   <el-dialog
     v-model="remoteDeletedVisible"
-    :title="t('webdavSync.remoteDeleted.title')"
+    :title="t('remoteDeleted.title')"
     width="min(560px, 93%)"
     destroy-on-close
     append-to-body
   >
     <el-result
       icon="warning"
-      :title="t('webdavSync.remoteDeleted.title')"
-      :sub-title="t('webdavSync.remoteDeleted.description')"
+      :title="t('remoteDeleted.title')"
+      :sub-title="t('remoteDeleted.description')"
     >
       <template #extra>
         <el-button type="primary" :loading="loading" @click="disconnect(false)">
-          {{ t('webdavSync.remoteDeleted.action') }}
+          {{ t('remoteDeleted.action') }}
         </el-button>
       </template>
     </el-result>
@@ -714,21 +715,21 @@ watch(
     append-to-body
   >
     <template v-if="state.pauseReason === 'corrupted-remote'">
-      <el-alert type="error" :closable="false" show-icon :title="t('webdavSync.repair.corrupted')">
-        {{ t('webdavSync.repair.corruptedDescription') }}
+      <el-alert type="error" :closable="false" show-icon :title="t('repair.corrupted')">
+        {{ t('repair.corruptedDescription') }}
       </el-alert>
       <div v-if="corruption" class="repair-details">
-        <p>{{ t('webdavSync.repair.revision', { id: corruption.corruptedRevisionId }) }}</p>
+        <p>{{ t('repair.revision', { id: corruption.corruptedRevisionId }) }}</p>
         <p v-if="corruption.payloadSize !== undefined">
-          {{ t('webdavSync.repair.size', { size: corruption.payloadSize }) }}
+          {{ t('repair.size', { size: corruption.payloadSize }) }}
         </p>
       </div>
       <el-alert v-if="corruption?.payloadMissing" type="warning" :closable="false">
-        {{ t('webdavSync.repair.missingPayload') }}
+        {{ t('repair.missingPayload') }}
       </el-alert>
       <el-button v-else :icon="DownloadRound" :loading="loading" @click="downloadCorruption">
         {{
-          corruptedDownloaded ? t('webdavSync.repair.downloaded') : t('webdavSync.repair.download')
+          corruptedDownloaded ? t('repair.downloaded') : t('repair.download')
         }}
       </el-button>
       <el-radio-group
@@ -736,11 +737,11 @@ watch(
         v-model="repairChoice"
         class="repair-options"
       >
-        <el-radio value="previous">{{ t('webdavSync.repair.previous') }}</el-radio>
-        <el-radio value="local">{{ t('webdavSync.repair.local') }}</el-radio>
+        <el-radio value="previous">{{ t('repair.previous') }}</el-radio>
+        <el-radio value="local">{{ t('repair.local') }}</el-radio>
       </el-radio-group>
       <el-alert v-else-if="corruption?.localMatchesPrevious" type="info" :closable="false">
-        {{ t('webdavSync.repair.same') }}
+        {{ t('repair.same') }}
       </el-alert>
       <div class="dialog-actions">
         <el-button
@@ -749,7 +750,7 @@ watch(
           :loading="loading"
           @click="repairCorruption"
         >
-          {{ t('webdavSync.repair.action') }}
+          {{ t('repair.action') }}
         </el-button>
       </div>
     </template>
@@ -758,9 +759,9 @@ watch(
         type="warning"
         :closable="false"
         show-icon
-        :title="t('webdavSync.repair.wallpaperTitle')"
+        :title="t('repair.wallpaperTitle')"
       >
-        {{ t('webdavSync.repair.wallpaperDescription') }}
+        {{ t('repair.wallpaperDescription') }}
       </el-alert>
       <ul>
         <li
@@ -769,8 +770,8 @@ watch(
         >
           {{
             item.reason === 'storage-full'
-              ? t('webdavSync.status.storageFull')
-              : t(`webdavSync.omissions.${item.reason}`)
+              ? t('status.storageFull')
+              : t(`omissions.${item.reason}`)
           }}
         </li>
       </ul>
@@ -780,14 +781,14 @@ watch(
           :icon="StorageRound"
           @click="model = 'storage'"
         >
-          {{ t('webdavSync.management.storage') }}
+          {{ t('management.storage') }}
         </el-button>
         <el-button
           v-if="state.pauseReason === 'storage-full'"
           :loading="loading"
           @click="retryStorageCheck"
         >
-          {{ t('webdavSync.repair.retry') }}
+          {{ t('repair.retry') }}
         </el-button>
         <el-button
           v-if="canRemoveRemoteWallpapers"
@@ -796,7 +797,7 @@ watch(
           :loading="loading"
           @click="removeRemoteWallpapers"
         >
-          {{ t('webdavSync.repair.removeWallpapersAction') }}
+          {{ t('repair.removeWallpapersAction') }}
         </el-button>
       </div>
     </template>
@@ -804,7 +805,7 @@ watch(
 
   <el-dialog
     v-model="disconnectVisible"
-    :title="t('webdavSync.disconnect.title')"
+    :title="t('disconnect.title')"
     width="min(620px, 93%)"
     :close-on-click-modal="false"
     destroy-on-close
@@ -813,35 +814,35 @@ watch(
     <div v-loading="loading" class="disconnect-actions">
       <section class="disconnect-actions-section">
         <div>
-          <strong>{{ t('webdavSync.disconnect.keepTitle') }}</strong>
-          <p>{{ t('webdavSync.disconnect.keepDescription') }}</p>
+          <strong>{{ t('disconnect.keepTitle') }}</strong>
+          <p>{{ t('disconnect.keepDescription') }}</p>
         </div>
         <el-button type="primary" @click="disconnect(false)">
-          {{ t('webdavSync.disconnect.keepAction') }}
+          {{ t('disconnect.keepAction') }}
         </el-button>
       </section>
       <el-collapse class="disconnect-actions-collapse">
-        <el-collapse-item name="delete" :title="t('webdavSync.disconnect.deleteTitle')">
+        <el-collapse-item name="delete" :title="t('disconnect.deleteTitle')">
           <el-alert
             type="error"
             :closable="false"
             show-icon
             :title="
-              t('webdavSync.disconnect.impact', {
+              t('disconnect.impact', {
                 devices: devices.length,
                 versions: history.length,
               })
             "
           >
-            {{ t('webdavSync.disconnect.deleteDescription') }}
+            {{ t('disconnect.deleteDescription') }}
           </el-alert>
           <p>
             <el-checkbox v-model="deleteDirectory" :disabled="loading">
-              {{ t('webdavSync.disconnect.deleteDirectory') }}
+              {{ t('disconnect.deleteDirectory') }}
             </el-checkbox>
           </p>
           <p>
-            {{ t('webdavSync.disconnect.typePrompt', { text: DELETE_REMOTE_CONFIRMATION }) }}
+            {{ t('disconnect.typePrompt', { text: DELETE_REMOTE_CONFIRMATION }) }}
           </p>
           <el-space wrap>
             <el-input v-model="deleteConfirmation" autocomplete="off" />
@@ -851,7 +852,7 @@ watch(
               :disabled="deleteConfirmation !== DELETE_REMOTE_CONFIRMATION"
               @click="disconnect(true)"
             >
-              {{ t('webdavSync.disconnect.deleteAction') }}
+              {{ t('disconnect.deleteAction') }}
             </el-button>
           </el-space>
         </el-collapse-item>

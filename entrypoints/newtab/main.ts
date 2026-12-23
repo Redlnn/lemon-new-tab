@@ -6,7 +6,7 @@ import { warmBookmarkCache } from '@platform/features'
 import { version } from '@/package.json'
 
 import { BgType, isDynamicBgType } from '@/shared/enums'
-import { i18n, setI18nResourceLoadTracker } from '@/shared/i18n'
+import { ensureI18nNamespaces, i18n, setI18nResourceLoadTracker } from '@/shared/i18n'
 import { hydrateFaviconCache, setFaviconCacheEnabled } from '@/shared/media'
 import { CAP_BOOKMARKS, CAP_REMOTE_FAVICONS, IS_WEB } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
@@ -24,6 +24,7 @@ import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 
 import App from './App.vue'
 import { setupAutoSaveSettings } from './shared/autoSaveSettings'
+import { runAfterFirstPaint } from './shared/schedule'
 import { changeTheme } from './shared/theme'
 
 function registerWebServiceWorker() {
@@ -138,6 +139,11 @@ export const main = async (hasSettings: boolean) => {
     const dataStoresInit = useCustomSearchEngineStore().init()
 
     app.mount('body')
+
+    // settings 命名空间在首帧后静默预热，不阻塞首屏渲染。
+    runAfterFirstPaint(() => {
+      void ensureI18nNamespaces('settings').catch(() => {})
+    })
 
     // 在应用挂载后预热，避免把书签读取放到首屏关键路径。
     if (CAP_BOOKMARKS) {

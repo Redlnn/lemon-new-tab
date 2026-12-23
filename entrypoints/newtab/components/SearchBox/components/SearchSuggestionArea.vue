@@ -383,7 +383,7 @@ function activateSuggestion(item: SearchSuggestion) {
   else if (item.action === 'copy') {
     void navigator.clipboard
       .writeText(item.copyText ?? item.text)
-      .then(() => showMessage.success(t('newtab:yiyan.copied')))
+      .then(() => showMessage.success(t('newtab:common.copied')))
       .catch(() => {})
   } else emit('doSearchWithText', item.text)
   return true

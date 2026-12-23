@@ -1,5 +1,7 @@
 import { defineAsyncComponent } from 'vue'
 
+import { ensureI18nNamespaces } from '@/shared/i18n'
+
 import BookmarkBtn from '@newtab/components/ActionBtn/BookmarkBtn.vue'
 import YiYan from '@newtab/components/YiYan.vue'
 
@@ -19,9 +21,13 @@ export const platformAsyncComponents: PlatformAsyncComponents = {
   yiyanSettings: defineAsyncComponent(
     () => import('@newtab/components/SettingsPage/Settings/YiyanSettings.vue'),
   ),
-  webdavSyncSettings: defineAsyncComponent(
-    () => import('@newtab/components/SettingsPage/Settings/WebDavSyncSettings.vue'),
-  ),
+  webdavSyncSettings: defineAsyncComponent(async () => {
+    const [, mod] = await Promise.all([
+      ensureI18nNamespaces('webdav'),
+      import('@newtab/components/SettingsPage/Settings/WebDavSyncSettings.vue'),
+    ])
+    return mod
+  }),
   aboutExtensionPromoCard: null,
   webFaqLimitationsItem: null,
 }

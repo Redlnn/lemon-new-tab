@@ -254,7 +254,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         filterPending = true
         loadError.value = true
         ElNotification.error({
-          title: i18next.t('bookmark.title'),
+          title: i18next.t('ext:bookmark.title'),
           message: workerError,
         })
         return
@@ -291,7 +291,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
       const message = event.message || 'Unknown worker runtime error'
       console.error('Bookmark worker runtime error:', event)
       ElNotification.error({
-        title: i18next.t('bookmark.title'),
+        title: i18next.t('ext:bookmark.title'),
         message,
       })
     }
