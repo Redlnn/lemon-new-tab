@@ -18,6 +18,7 @@
 - 以简洁、高效、低复杂度为优先，避免过度设计、抽象和冗余；若修补会堆叠大量条件或临时兼容层，优先重写受影响的局部实现。
 - 不手动编辑生成声明：[types/auto-imports.d.ts](types/auto-imports.d.ts)、[types/components.d.ts](types/components.d.ts)。
 - 新增或重命名 i18n 键时，同步更新 [locales](locales) 中所有语言的对应命名空间。命名空间注册和异步资源加载见 [shared/i18n.ts](shared/i18n.ts)，本机语言偏好见 [shared/uiPreferences.ts](shared/uiPreferences.ts)。
+- 编写更新日志（[docs/CHANGELOG.md](docs/CHANGELOG.md)、[docs/CHANGELOG_en.md](docs/CHANGELOG_en.md)）时，保持每行只写一项独立的新增、调整或修复；聚焦用户可感知的变化，不展开具体可选项、平台细节或底层实现，将用户不可感知的重构、性能与体积优化汇总为少量简短概括句（如优化加载性能、提升交互流畅度与稳定性）。
 
 ## 设置与后台边界
 
@@ -41,4 +42,4 @@
 
 ## 提交
 
-提交信息以 gitmoji 开头，后接简短中文描述；按独立功能拆分提交，避免混入格式化或无关改动。
+提交标题以 gitmoji 开头，后接简短中文摘要，必须补充的细节写在空行后的正文；按独立功能拆分提交，避免混入格式化或无关改动。
