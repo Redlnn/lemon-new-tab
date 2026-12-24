@@ -10,14 +10,20 @@ import { useTranslation } from 'i18next-vue'
 import Plus from '~icons/fa7-solid/plus'
 import PinOff from '~icons/fluent/pin-off-16-regular'
 import Save from '~icons/ic/baseline-save'
+import CheckRound from '~icons/ic/round-check'
 import CloseRound from '~icons/ic/round-close'
 import Code from '~icons/ic/round-code'
+import ContentCopyRound from '~icons/ic/round-content-copy'
 import DeleteOutline from '~icons/ic/round-delete-outline'
+import DescriptionRound from '~icons/ic/round-description'
 import FileDownload from '~icons/ic/round-file-download'
+import ImageRound from '~icons/ic/round-image'
 import KeyboardArrowLeftRound from '~icons/ic/round-keyboard-arrow-left'
 import RoundModeEditIcon from '~icons/ic/round-mode-edit'
 import MoreVertRound from '~icons/ic/round-more-vert'
+import NotesRound from '~icons/ic/round-notes'
 import Pin from '~icons/ic/round-push-pin'
+import SearchRound from '~icons/ic/round-search'
 
 import { downloadBlob } from '@/shared/download'
 import { createRandomId } from '@/shared/id'
@@ -39,8 +45,23 @@ import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
 import { exportNoteFrameToPng } from './exportNoteImage'
 import MilkdownEditorWrapper from './MilkdownEditorWrapper.vue'
+import {
+  clearNoteCrashDraft,
+  loadNoteCrashDraft,
+  saveNoteCrashDraft,
+  type NoteCrashDraft,
+} from './noteCrashDraft'
+import {
+  buildNoteExportFileName,
+  buildNoteMarkdown,
+  markdownToPlainText,
+  matchNoteQuery,
+  splitHighlightSegments,
+  tokenizeNoteQuery,
+} from './noteUtils'
 
 const COLLAPSE_BREAKPOINT = 640
+const CRASH_DRAFT_DEBOUNCE_MS = 500
 type NoteMode = 'idle' | 'list' | 'view' | 'edit'
 
 const { t, i18next } = useTranslation('newtab')
@@ -53,11 +74,16 @@ const mode = ref<NoteMode>('idle')
 const notes = ref<NoteRecord[]>([])
 const selected = ref<NoteRecord | null>(null)
 const draft = ref<NoteRecord>(createDraft())
+const pendingCrashDraft = ref<NoteCrashDraft | null>(null)
+const searchQuery = ref('')
 const isTitleEditing = ref(false)
+const titleBeforeEdit = ref<string | undefined>(undefined)
 const showCode = ref(false)
 const exporting = ref(false)
 const saving = ref(false)
+let lastOpenedNoteId: string | null = null
 let noteWrites: Promise<unknown> = Promise.resolve()
+let crashDraftTimer: ReturnType<typeof setTimeout> | null = null
 
 function enqueueNoteWrite<T>(operation: () => Promise<T>): Promise<T> {
   const result = noteWrites.then(operation)
@@ -65,18 +91,28 @@ function enqueueNoteWrite<T>(operation: () => Promise<T>): Promise<T> {
   noteWrites = result.catch(() => {})
   return result
 }
+
 const menuNote = ref<NoteRecord | null>(null)
 const menuTrigger = ref({ getBoundingClientRect: () => new DOMRect() })
 const menuRef = useTemplateRef<DropdownInstance>('menuRef')
 const titleInputRef = useTemplateRef<InputInstance>('titleInputRef')
+const searchInputRef = useTemplateRef<HTMLInputElement>('searchInputRef')
+const sourceTextareaRef = useTemplateRef<InputInstance>('sourceTextareaRef')
+const milkdownRef = useTemplateRef<InstanceType<typeof MilkdownEditorWrapper>>('milkdownRef')
 
 const isReadonly = computed(() => mode.value !== 'edit')
 const showAside = computed(() => !isCompact.value || mode.value === 'list')
 const displayTitle = computed(() => draft.value.title || t('note.untitled'))
+const searchTokens = computed(() => tokenizeNoteQuery(searchQuery.value))
 const draftDirty = computed(() => {
   const title = draft.value.title?.trim() || undefined
   if (!selected.value) return Boolean(title || draft.value.markdown.trim())
   return selected.value.title !== title || selected.value.markdown !== draft.value.markdown
+})
+
+const pendingCrashDraftTitle = computed(() => {
+  if (!pendingCrashDraft.value) return ''
+  return getNoteTitle(pendingCrashDraft.value) || t('note.untitled')
 })
 
 function createDraft(): NoteRecord {
@@ -84,13 +120,83 @@ function createDraft(): NoteRecord {
   return { id: createRandomId(), markdown: '', createdAt: now, updatedAt: now }
 }
 
+function cancelCrashDraftTimer() {
+  if (crashDraftTimer !== null) {
+    clearTimeout(crashDraftTimer)
+    crashDraftTimer = null
+  }
+}
+
+function flushCrashDraftNow() {
+  cancelCrashDraftTimer()
+  if (!opened.value || mode.value !== 'edit' || !draftDirty.value) return
+  saveNoteCrashDraft(draft.value, selected.value)
+}
+
+function scheduleCrashDraftSave() {
+  cancelCrashDraftTimer()
+  if (!opened.value || mode.value !== 'edit' || !draftDirty.value || isComposing.value) return
+  crashDraftTimer = setTimeout(() => {
+    crashDraftTimer = null
+    if (opened.value && mode.value === 'edit' && draftDirty.value && !isComposing.value) {
+      saveNoteCrashDraft(draft.value, selected.value)
+    }
+  }, CRASH_DRAFT_DEBOUNCE_MS)
+}
+
+function checkRecoverableCrashDraft() {
+  const recovered = loadNoteCrashDraft()
+  if (!recovered) {
+    pendingCrashDraft.value = null
+    return
+  }
+  const hasContent = Boolean(recovered.title?.trim() || recovered.markdown.trim())
+  if (!hasContent) {
+    clearNoteCrashDraft()
+    pendingCrashDraft.value = null
+    return
+  }
+  if (!recovered.isNew) {
+    const existing = notes.value.find((note) => note.id === recovered.noteId)
+    if (
+      existing &&
+      (existing.title?.trim() || undefined) === (recovered.title?.trim() || undefined) &&
+      existing.markdown === recovered.markdown
+    ) {
+      clearNoteCrashDraft()
+      pendingCrashDraft.value = null
+      return
+    }
+  }
+  pendingCrashDraft.value = recovered
+}
+
 async function refreshNotes() {
   notes.value = await listNotes()
+}
+
+function focusBodyEditor() {
+  void nextTick(() => {
+    if (showCode.value) sourceTextareaRef.value?.focus()
+    else milkdownRef.value?.focus()
+  })
+}
+
+function openInitialDesktopNote() {
+  if (isCompact.value || notes.value.length === 0) return
+  const initial =
+    (lastOpenedNoteId && notes.value.find((note) => note.id === lastOpenedNoteId)) ||
+    notes.value[0]!
+  selected.value = { ...initial }
+  draft.value = { ...initial }
+  lastOpenedNoteId = initial.id
+  mode.value = 'view'
 }
 
 function resetView(
   nextMode: Extract<NoteMode, 'idle' | 'list'> = isCompact.value ? 'list' : 'idle',
 ) {
+  cancelCrashDraftTimer()
   selected.value = null
   draft.value = createDraft()
   mode.value = nextMode
@@ -100,8 +206,11 @@ function resetView(
 }
 
 async function load() {
+  searchQuery.value = ''
   resetView()
   await refreshNotes()
+  checkRecoverableCrashDraft()
+  openInitialDesktopNote()
 }
 
 async function resolveUnsaved(): Promise<boolean> {
@@ -114,39 +223,102 @@ async function resolveUnsaved(): Promise<boolean> {
       type: 'warning',
     })
   } catch (reason) {
-    return reason === 'cancel'
+    if (reason === 'cancel') {
+      cancelCrashDraftTimer()
+      clearNoteCrashDraft(draft.value.id)
+      return true
+    }
+    return false
   }
   return saveCurrent()
 }
 
 async function selectNote(note: NoteRecord, nextMode: 'view' | 'edit' = 'view') {
   if (selected.value?.id === note.id) {
-    if (nextMode === 'edit') mode.value = 'edit'
+    if (nextMode === 'edit') {
+      mode.value = 'edit'
+      focusBodyEditor()
+    }
     return
   }
   if (!(await resolveUnsaved())) return
   const next = { ...note }
   draft.value = next
   selected.value = { ...next }
+  lastOpenedNoteId = note.id
   mode.value = nextMode
   isTitleEditing.value = false
   showCode.value = false
   closeMenu()
+  if (nextMode === 'edit') focusBodyEditor()
 }
 
 async function createNote() {
   if (!(await resolveUnsaved())) return
+  searchQuery.value = ''
   selected.value = null
   draft.value = createDraft()
   mode.value = 'edit'
+  titleBeforeEdit.value = undefined
   isTitleEditing.value = true
   showCode.value = false
   closeMenu()
   nextTick(() => titleInputRef.value?.focus())
 }
 
+async function restoreCrashDraft() {
+  const recovered = pendingCrashDraft.value
+  if (!recovered) return
+  if (!(await resolveUnsaved())) return
+
+  searchQuery.value = ''
+  const existing = recovered.isNew
+    ? undefined
+    : notes.value.find((note) => note.id === recovered.noteId)
+
+  if (existing) {
+    if (recovered.baseUpdatedAt && existing.updatedAt !== recovered.baseUpdatedAt) {
+      ElMessage.warning(t('note.draftOutdatedWarning'))
+    }
+    selected.value = { ...existing }
+    lastOpenedNoteId = existing.id
+    draft.value = {
+      ...existing,
+      title: recovered.title,
+      markdown: recovered.markdown,
+    }
+  } else {
+    if (!recovered.isNew) {
+      ElMessage.warning(t('note.draftSourceDeleted'))
+    }
+    selected.value = null
+    draft.value = {
+      id: createRandomId(),
+      ...(recovered.title ? { title: recovered.title } : {}),
+      markdown: recovered.markdown,
+      createdAt: recovered.savedAt,
+      updatedAt: recovered.savedAt,
+    }
+  }
+
+  pendingCrashDraft.value = null
+  mode.value = 'edit'
+  isTitleEditing.value = false
+  showCode.value = false
+  closeMenu()
+  saveNoteCrashDraft(draft.value, selected.value)
+  focusBodyEditor()
+}
+
+function discardCrashDraft() {
+  pendingCrashDraft.value = null
+  clearNoteCrashDraft()
+}
+
 async function saveCurrent() {
   if (saving.value) return false
+  isTitleEditing.value = false
+  draft.value.title = draft.value.title?.trim() || undefined
   saving.value = true
   const submitted = { ...draft.value }
   const before = selected.value ? { ...selected.value } : undefined
@@ -160,13 +332,20 @@ async function saveCurrent() {
     )
     if (draft.value.id === saved.id) {
       selected.value = saved
+      lastOpenedNoteId = saved.id
       // 等待落盘时仍可输入，只合并未继续修改的字段。
       if (draft.value.title === submitted.title) draft.value.title = saved.title
       if (draft.value.markdown === submitted.markdown) draft.value.markdown = saved.markdown
       draft.value.updatedAt = saved.updatedAt
       draft.value.pinned = saved.pinned
     }
+    if (!draftDirty.value) {
+      cancelCrashDraftTimer()
+      clearNoteCrashDraft()
+      pendingCrashDraft.value = null
+    }
     await refreshNotes()
+    ElMessage.success(t('note.saved'))
     return !draftDirty.value
   } catch (error) {
     showSaveError(error)
@@ -176,50 +355,55 @@ async function saveCurrent() {
   }
 }
 
+function enterEditMode() {
+  mode.value = 'edit'
+  focusBodyEditor()
+}
+
+async function finishEdit() {
+  if (draftDirty.value) {
+    const saved = await saveCurrent()
+    if (!saved) return
+  }
+  isTitleEditing.value = false
+  showCode.value = false
+  if (!selected.value) {
+    resetView()
+    openInitialDesktopNote()
+    return
+  }
+  mode.value = 'view'
+}
+
 function showSaveError(error: unknown) {
   ElMessage.error(t(`note.${error instanceof NoteSaveError ? error.code : 'saveFailed'}`))
 }
 
-async function saveTitle() {
+function finishTitleEdit() {
   isTitleEditing.value = false
   draft.value.title = draft.value.title?.trim() || undefined
-  if (!selected.value || selected.value.title === draft.value.title) return
-  if (saving.value) return
-  const submittedTitle = draft.value.title
-  const original = { ...selected.value }
-  try {
-    await enqueueNoteWrite(async () => {
-      const before = selected.value?.id === original.id ? { ...selected.value } : original
-      const saved = await saveNote(
-        { ...before, title: submittedTitle },
-        before,
-        assertBrowserNoteSnapshotSize,
-      )
-      if (selected.value?.id === saved.id) {
-        if (draft.value.markdown === before.markdown) {
-          draft.value.markdown = saved.markdown
-          selected.value = saved
-        } else {
-          // 正文仍有本机编辑时保留正文基线，不能掩盖另一页面的正文冲突。
-          selected.value = { ...before, title: saved.title, updatedAt: saved.updatedAt }
-        }
-        draft.value.updatedAt = saved.updatedAt
-      }
-    })
-    await refreshNotes()
-  } catch (error) {
-    showSaveError(error)
-  }
 }
 
 function editTitle() {
   if (mode.value !== 'edit') return
+  titleBeforeEdit.value = draft.value.title
   isTitleEditing.value = true
   nextTick(() => titleInputRef.value?.focus())
 }
 
 function submitTitle() {
-  titleInputRef.value?.blur()
+  finishTitleEdit()
+  focusBodyEditor()
+}
+
+function cancelTitleEdit() {
+  draft.value.title = titleBeforeEdit.value
+  isTitleEditing.value = false
+}
+
+function clearSearch() {
+  searchQuery.value = ''
+  searchInputRef.value?.focus()
 }
 
 async function backToList() {
@@ -259,18 +443,56 @@ function closeMenu() {
   menuNote.value = null
 }
 
-// 弹出动画期间焦点可能仍在弹窗内，Escape 应优先关闭菜单。
+// 弹窗内快捷键：Esc 逐层退出（菜单 → 标题编辑 → 搜索清空），Ctrl/Cmd+F 搜索，Ctrl/Cmd+S 保存。
 useEventListener(
   window,
   'keydown',
   (event) => {
-    if (event.key !== 'Escape' || !menuNote.value) return
-    event.preventDefault()
-    event.stopPropagation()
-    closeMenu()
+    if (!opened.value || event.isComposing || isComposing.value) return
+
+    if (event.key === 'Escape') {
+      if (menuNote.value) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        closeMenu()
+        return
+      }
+      if (isTitleEditing.value) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        cancelTitleEdit()
+        return
+      }
+      if (document.activeElement === searchInputRef.value && searchQuery.value.length > 0) {
+        event.preventDefault()
+        event.stopImmediatePropagation()
+        searchQuery.value = ''
+        return
+      }
+    }
+
+    const hasMod = (event.metaKey || event.ctrlKey) && !event.altKey
+    if (hasMod && event.key.toLowerCase() === 's' && mode.value === 'edit') {
+      event.preventDefault()
+      event.stopPropagation()
+      void saveCurrent()
+      return
+    }
+
+    if (hasMod && event.key.toLowerCase() === 'f' && showAside.value) {
+      event.preventDefault()
+      event.stopPropagation()
+      searchInputRef.value?.focus()
+      searchInputRef.value?.select()
+    }
   },
   { capture: true },
 )
+
+useEventListener(window, 'pagehide', flushCrashDraftNow)
+useEventListener(document, 'visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushCrashDraftNow()
+})
 
 async function handleMenuCommand(command: 'pin' | 'edit' | 'delete') {
   const note = menuNote.value
@@ -311,29 +533,30 @@ async function removeNote(note: NoteRecord) {
   }
   try {
     await deleteNote(note.id)
-    if (selected.value?.id === note.id) resetView(isCompact.value ? 'list' : 'idle')
+    if (pendingCrashDraft.value?.noteId === note.id) {
+      pendingCrashDraft.value = null
+      clearNoteCrashDraft(note.id)
+    }
+    const wasSelected = selected.value?.id === note.id
+    if (lastOpenedNoteId === note.id) lastOpenedNoteId = null
     await refreshNotes()
+    if (wasSelected) {
+      resetView(isCompact.value ? 'list' : 'idle')
+      openInitialDesktopNote()
+    }
   } catch (error) {
     showSaveError(error)
   }
 }
 
-function exportFileName() {
-  const title = (getNoteTitle(draft.value) || t('note.untitled'))
-    .replace(/[\\/:*?"<>|]/g, '-')
-    .trim()
-    .slice(0, 80)
-  return `${title || 'note'}-${new Date().toISOString().slice(0, 10)}.png`
-}
-
-async function exportNote() {
+async function exportNoteImage() {
   if (showCode.value) return
   const source = document.querySelector<HTMLElement>('.note-editor-frame')
   if (!source || exporting.value) return
   exporting.value = true
   try {
     const blob = await exportNoteFrameToPng(source)
-    downloadBlob(blob, exportFileName())
+    downloadBlob(blob, buildNoteExportFileName(draft.value, t('note.untitled'), 'png'))
     ElMessage.success(t('note.exported'))
   } catch (e) {
     ElMessage.error(t('note.exportFailed'))
@@ -341,6 +564,36 @@ async function exportNote() {
   } finally {
     exporting.value = false
   }
+}
+
+function exportNoteMarkdown() {
+  const markdown = buildNoteMarkdown(draft.value)
+  const blob = new Blob([markdown], { type: 'text/markdown;charset=utf-8' })
+  downloadBlob(blob, buildNoteExportFileName(draft.value, t('note.untitled'), 'md'))
+  ElMessage.success(t('note.exportedMarkdown'))
+}
+
+async function copyNoteContent(format: 'markdown' | 'plain') {
+  const text =
+    format === 'markdown'
+      ? buildNoteMarkdown(draft.value)
+      : markdownToPlainText(draft.value.markdown, draft.value.title)
+  try {
+    await navigator.clipboard.writeText(text)
+    ElMessage.success(t('common.copied'))
+  } catch (e) {
+    ElMessage.error(t('note.copyFailed'))
+    console.error(e)
+  }
+}
+
+function handleExportCommand(command: 'markdown' | 'image') {
+  if (command === 'markdown') exportNoteMarkdown()
+  else void exportNoteImage()
+}
+
+function handleCopyCommand(command: 'markdown' | 'plain') {
+  void copyNoteContent(command)
 }
 
 const dateFormatters = computed(() => {
@@ -356,22 +609,32 @@ const noteItems = computed(() => {
   const today = new Date()
   const todayYear = today.getFullYear()
   const todayStartMs = new Date(todayYear, today.getMonth(), today.getDate()).getTime()
-  return notes.value.map((note) => ({
-    note,
-    title: getNoteTitle(note) || t('note.untitled'),
-    preview: isCompact.value ? getNotePreview(note.markdown) : undefined,
-    time: formatNoteTime(note.updatedAt, todayYear, todayStartMs),
-  }))
+  const tokens = searchTokens.value
+
+  const items: {
+    note: NoteRecord
+    title: string
+    preview: string | undefined
+    time: string
+  }[] = []
+
+  for (const note of notes.value) {
+    const title = getNoteTitle(note) || t('note.untitled')
+    const { matched, snippet } = matchNoteQuery(note, title, tokens)
+    if (!matched) continue
+    items.push({
+      note,
+      title,
+      preview: snippet || (isCompact.value ? getNotePreview(note.markdown) : undefined),
+      time: formatNoteTime(note.updatedAt, todayYear, todayStartMs),
+    })
+  }
+  return items
 })
 
 function getNotePreview(markdown: string): string {
-  return (
-    markdown
-      .replace(/^\s*#{1,6}[ \t]+[^\r\n]*(?:\r?\n|$)/, '')
-      .match(/\S[^\r\n]*/)?.[0]
-      .replace(/\\+$/, '')
-      .trim() ?? ''
-  )
+  const withoutHeading = markdown.replace(/^\s*#{1,6}[ \t]+[^\r\n]*(?:\r?\n|$)/, '')
+  return markdownToPlainText(withoutHeading).match(/\S[^\r\n]*/)?.[0]?.trim() ?? ''
 }
 
 function formatNoteTime(updatedAt: string, todayYear: number, todayStartMs: number): string {
@@ -387,9 +650,28 @@ function formatNoteTime(updatedAt: string, todayYear: number, todayStartMs: numb
 }
 
 watch(
+  [() => draft.value.title, () => draft.value.markdown, mode, draftDirty, isComposing, opened],
+  () => {
+    if (!opened.value) {
+      cancelCrashDraftTimer()
+      return
+    }
+    if (mode.value === 'edit' && draftDirty.value) {
+      scheduleCrashDraftSave()
+    } else if (!draftDirty.value) {
+      cancelCrashDraftTimer()
+      if (!pendingCrashDraft.value) {
+        clearNoteCrashDraft(draft.value.id)
+      }
+    }
+  },
+)
+
+watch(
   opened,
   (visible) => {
     if (visible) void load().catch(showSaveError)
+    else cancelCrashDraftTimer()
   },
   { immediate: true },
 )
@@ -397,7 +679,10 @@ watch(
 watch(isCompact, (compact) => {
   if (!opened.value) return
   if (compact && mode.value === 'idle') mode.value = 'list'
-  else if (!compact && mode.value === 'list') mode.value = 'idle'
+  else if (!compact && mode.value === 'list') {
+    mode.value = 'idle'
+    openInitialDesktopNote()
+  }
 })
 
 const unwatchNotes = noteStorage.watch(() => {
@@ -407,15 +692,20 @@ const unwatchNotes = noteStorage.watch(() => {
       // 未保存草稿保留原基线，保存时才能检测同字段冲突或远端删除。
       if (!selected.value || draftDirty.value || saving.value) return
       const current = notes.value.find((note) => note.id === selected.value?.id)
-      if (!current) resetView()
-      else {
+      if (!current) {
+        resetView()
+        openInitialDesktopNote()
+      } else {
         selected.value = { ...current }
         draft.value = { ...current }
       }
     })
     .catch(showSaveError)
 })
-onScopeDispose(unwatchNotes)
+onScopeDispose(() => {
+  cancelCrashDraftTimer()
+  unwatchNotes()
+})
 </script>
 
 <template>
@@ -426,7 +716,7 @@ onScopeDispose(unwatchNotes)
     :class="{ 'is-compact': isCompact }"
     :draggable="!isOnlyTouchDevice"
     :show-close="false"
-    :close-on-press-escape="!isComposing"
+    :close-on-press-escape="!isComposing && !isTitleEditing"
     :before-close="beforeClose"
     header-class="note-header noselect"
     body-class="note-dialog-body"
@@ -454,13 +744,58 @@ onScopeDispose(unwatchNotes)
         <component :is="CloseRound" />
       </div>
     </template>
+
+    <div v-if="pendingCrashDraft" class="note-draft-banner noselect">
+      <span class="note-draft-banner__text">
+        {{ t('note.draftAvailable', { title: pendingCrashDraftTitle }) }}
+      </span>
+      <span class="note-draft-banner__actions">
+        <el-button size="small" type="primary" @click="restoreCrashDraft">
+          {{ t('note.restoreDraft') }}
+        </el-button>
+        <el-button size="small" @click="discardCrashDraft">
+          {{ t('note.discardDraft') }}
+        </el-button>
+      </span>
+    </div>
+
     <div class="note-layout">
       <aside v-if="showAside" class="note-aside-wrapper">
         <div class="note-aside">
-          <el-button :icon="Plus" type="primary" class="note-create" plain @click="createNote">
-            {{ t('note.create') }}
-          </el-button>
-          <el-scrollbar @scroll="closeMenu">
+          <div class="note-aside-toolbar">
+            <div class="note-search-field">
+              <SearchRound class="note-search-field__icon" aria-hidden="true" />
+              <input
+                ref="searchInputRef"
+                v-model="searchQuery"
+                type="text"
+                class="note-search-field__input"
+                :placeholder="t('note.searchPlaceholder')"
+                :aria-label="t('note.searchPlaceholder')"
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button
+                v-if="searchQuery.length > 0"
+                type="button"
+                class="note-search-field__clear"
+                :aria-label="t('note.clearSearch')"
+                @click="clearSearch"
+              >
+                <CloseRound />
+              </button>
+            </div>
+            <el-button
+              :icon="Plus"
+              type="primary"
+              class="note-create"
+              plain
+              :aria-label="t('note.create')"
+              :title="t('note.create')"
+              @click="createNote"
+            />
+          </div>
+          <el-scrollbar class="note-aside-scroll" @scroll="closeMenu">
             <div class="note-aside-list">
               <OnLongPress
                 v-for="{ note, title, preview, time } in noteItems"
@@ -475,9 +810,23 @@ onScopeDispose(unwatchNotes)
                 <button type="button" class="note-aside-main" @click="selectNote(note)">
                   <span class="note-aside-title">
                     <component :is="Pin" v-if="note.pinned" class="note-pin-icon" />
-                    {{ title }}
+                    <template
+                      v-for="(seg, idx) in splitHighlightSegments(title, searchTokens)"
+                      :key="idx"
+                    >
+                      <mark v-if="seg.matched" class="note-search-mark">{{ seg.text }}</mark>
+                      <template v-else>{{ seg.text }}</template>
+                    </template>
                   </span>
-                  <span v-if="preview" class="note-aside-preview">{{ preview }}</span>
+                  <span v-if="preview" class="note-aside-preview">
+                    <template
+                      v-for="(seg, idx) in splitHighlightSegments(preview, searchTokens)"
+                      :key="idx"
+                    >
+                      <mark v-if="seg.matched" class="note-search-mark">{{ seg.text }}</mark>
+                      <template v-else>{{ seg.text }}</template>
+                    </template>
+                  </span>
                   <span class="note-aside-modified-time">{{ time }}</span>
                 </button>
                 <button
@@ -490,6 +839,9 @@ onScopeDispose(unwatchNotes)
                 </button>
               </OnLongPress>
               <p v-if="notes.length === 0" class="note-list-empty">{{ t('note.listEmpty') }}</p>
+              <p v-else-if="noteItems.length === 0" class="note-list-empty">
+                {{ t('note.searchEmpty') }}
+              </p>
             </div>
           </el-scrollbar>
         </div>
@@ -506,8 +858,20 @@ onScopeDispose(unwatchNotes)
         <template v-else>
           <div class="note-actions-container">
             <div class="note-title-wrap">
-              <button v-if="!isTitleEditing" class="note-title" @click="editTitle">
-                {{ displayTitle }}
+              <button
+                v-if="!isTitleEditing"
+                type="button"
+                class="note-title"
+                :class="{ 'is-readonly': isReadonly }"
+                :disabled="isReadonly"
+                @click="editTitle"
+              >
+                <span class="note-title__text">{{ displayTitle }}</span>
+                <RoundModeEditIcon
+                  v-if="!isReadonly"
+                  class="note-title__edit-icon"
+                  aria-hidden="true"
+                />
               </button>
               <el-input
                 v-else
@@ -515,48 +879,108 @@ onScopeDispose(unwatchNotes)
                 v-model="draft.title"
                 class="note-title-input"
                 :placeholder="displayTitle"
-                @keyup.enter.prevent="submitTitle"
-                @blur="saveTitle"
+                @keydown.enter.prevent="submitTitle"
+                @blur="finishTitleEdit"
               />
             </div>
-            <el-space class="note-actions" :size="3">
-              <el-button
-                :icon="FileDownload"
-                :loading="exporting"
-                :disabled="showCode"
-                :aria-label="t('note.export')"
-                :title="t('note.export')"
-                @click="exportNote"
-              />
+            <el-space class="note-actions" :size="4">
+              <el-dropdown
+                trigger="click"
+                :show-arrow="false"
+                popper-class="note-context-menu"
+                @command="handleCopyCommand"
+              >
+                <el-button
+                  class="note-action-btn"
+                  :icon="ContentCopyRound"
+                  :aria-label="t('note.copy')"
+                  :title="t('note.copy')"
+                />
+                <template #dropdown>
+                  <el-dropdown-menu class="noselect">
+                    <el-dropdown-item :icon="DescriptionRound" command="markdown">
+                      {{ t('note.copyMarkdown') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="NotesRound" command="plain">
+                      {{ t('note.copyPlainText') }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+
+              <el-dropdown
+                trigger="click"
+                :show-arrow="false"
+                popper-class="note-context-menu"
+                @command="handleExportCommand"
+              >
+                <el-button
+                  class="note-action-btn"
+                  :icon="FileDownload"
+                  :loading="exporting"
+                  :aria-label="t('note.exportMenu')"
+                  :title="t('note.exportMenu')"
+                />
+                <template #dropdown>
+                  <el-dropdown-menu class="noselect">
+                    <el-dropdown-item :icon="DescriptionRound" command="markdown">
+                      {{ t('note.exportMarkdown') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="ImageRound" :disabled="showCode" command="image">
+                      {{ t('note.export') }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+
               <el-button
                 v-if="isReadonly"
+                class="note-action-btn"
                 :icon="RoundModeEditIcon"
                 :aria-label="t('note.edit')"
                 :title="t('note.edit')"
-                @click="mode = 'edit'"
+                @click="enterEditMode"
               />
               <template v-else>
                 <el-button
+                  class="note-action-btn"
+                  :class="{ 'is-active': showCode }"
                   :icon="Code"
-                  :type="showCode ? 'primary' : 'default'"
                   :aria-label="t('note.toggleSource')"
                   :title="t('note.toggleSource')"
                   @click="showCode = !showCode"
                 />
                 <el-button
+                  class="note-action-btn note-action-btn--save"
+                  :class="{ 'is-dirty': draftDirty }"
+                  :type="draftDirty ? 'primary' : 'default'"
                   :icon="Save"
                   :loading="saving"
                   :aria-label="t('common.save')"
                   :title="t('common.save')"
                   @click="saveCurrent"
                 />
+                <el-button
+                  class="note-action-btn"
+                  :icon="CheckRound"
+                  :aria-label="t('note.finishEdit')"
+                  :title="t('note.finishEdit')"
+                  @click="finishEdit"
+                />
               </template>
             </el-space>
           </div>
           <div class="note-content-container">
-            <el-input v-if="showCode" v-model="draft.markdown" type="textarea" resize="none" />
+            <el-input
+              v-if="showCode"
+              ref="sourceTextareaRef"
+              v-model="draft.markdown"
+              type="textarea"
+              resize="none"
+            />
             <template v-else>
               <MilkdownEditorWrapper
+                ref="milkdownRef"
                 :key="draft.id"
                 v-model:content="draft.markdown"
                 v-model:readonly="isReadonly"
@@ -603,39 +1027,159 @@ onScopeDispose(unwatchNotes)
 .note-dialog-body {
   display: flex;
   flex-grow: 1;
+  flex-direction: column;
   min-height: 0;
+}
+
+.note-draft-banner {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  margin: 0 14px 10px;
+  font-size: var(--el-font-size-extra-small);
+  color: var(--el-text-color-primary);
+  background-color: color-mix(in oklch, var(--el-color-primary) 12%, var(--le-dialog-card-background));
+  border: 1px solid color-mix(in oklch, var(--el-color-primary) 30%, transparent);
+  border-radius: var(--le-radius-inner);
+
+  &__text {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 6px;
+    align-items: center;
+  }
 }
 
 .note-layout {
   display: flex;
   flex: 1;
+  gap: 14px;
   width: 100%;
   min-height: 0;
-  padding: 0 15px 15px;
+  padding: 0 14px 14px;
+}
+
+.note-aside-wrapper {
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--le-dialog-aside-background);
+  border-radius: var(--le-radius-surface);
+  box-shadow: var(--el-box-shadow);
+  transition: background-color var(--el-transition-duration-fast) ease;
 }
 
 .note-aside {
   display: flex;
   flex-direction: column;
-  width: 200px;
+  width: 224px;
   height: 100%;
-  margin-right: 10px;
+  padding: 10px;
   overflow: hidden;
 }
 
-.note-aside-wrapper {
-  overflow: hidden;
+.note-aside-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.note-search-field {
+  box-sizing: border-box;
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  background-color: var(--le-dialog-card-background);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--le-radius-inner);
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:focus-within {
+    border-color: var(--el-color-primary);
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--el-text-color-secondary);
+  }
+
+  &__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    font-family: inherit;
+    font-size: var(--el-font-size-extra-small);
+    color: var(--el-text-color-primary);
+    outline: none;
+    background: transparent;
+    border: 0;
+
+    &::placeholder {
+      color: var(--el-text-color-placeholder);
+    }
+  }
+
+  &__clear {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    color: var(--el-text-color-secondary);
+    cursor: pointer;
+    background-color: var(--el-fill-color);
+    border: 0;
+    border-radius: 50%;
+    transition:
+      color var(--el-transition-duration-fast) ease,
+      background-color var(--el-transition-duration-fast) ease;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--el-text-color-primary);
+      background-color: var(--el-fill-color-dark);
+    }
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
 }
 
 .note-create.el-button {
   flex-shrink: 0;
-  justify-content: flex-start;
-  width: 100%;
-  height: 36px;
-  margin-bottom: 10px;
-  font-weight: bold;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  margin: 0;
   border: 0;
-  border-radius: 15px;
+  border-radius: var(--le-radius-inner);
 
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
@@ -643,25 +1187,59 @@ onScopeDispose(unwatchNotes)
   }
 }
 
+.note-aside-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
 .note-aside-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
 }
 
 .note-aside-item {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   align-items: center;
   width: 100%;
-  background: var(--note-item-background);
-  border-radius: 15px;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--le-radius-inner);
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    background-color: var(--le-dialog-item-hover-background);
+
+    .note-aside-more {
+      opacity: 0.72;
+    }
+  }
+
+  &:focus-within .note-aside-more {
+    opacity: 0.72;
+  }
+
+  &.is-active {
+    background-color: var(--le-dialog-item-active-background);
+    border-color: color-mix(in oklch, var(--el-color-primary) 34%, transparent);
+
+    .note-aside-title {
+      color: var(--el-color-primary-dark-2);
+    }
+  }
+}
+
+html.dark .note-aside-item.is-active .note-aside-title {
+  color: var(--el-color-primary);
 }
 
 .note-aside-main {
   flex: 1;
   min-width: 0;
-  padding: 10px 18px;
+  padding: 8px 12px;
   font: inherit;
   color: inherit;
   text-align: left;
@@ -677,40 +1255,35 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-aside-more {
-  display: none;
+  display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  margin-right: 6px;
-  color: inherit;
+  width: 28px;
+  height: 28px;
+  margin-right: 4px;
+  color: var(--el-text-color-secondary);
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: 50%;
-  opacity: 0.72;
+  border-radius: var(--le-radius-small);
+  opacity: 0;
+  transition:
+    opacity var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
 
   @media (hover: none) {
-    display: inline-flex;
+    width: 32px;
+    height: 32px;
+    opacity: 0.72;
   }
 
-  &:active {
-    background: rgb(0 0 0 / 8%);
-    opacity: 1;
-  }
-}
-
-.note-aside-item.is-active {
-  color: white;
-  background: var(--el-color-primary);
-
-  .note-aside-main:focus-visible {
-    outline: 2px solid var(--el-color-primary-light-7);
-  }
-
-  .note-aside-modified-time {
-    color: var(--el-fill-color);
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    background-color: var(--le-dialog-item-hover-background);
+    opacity: 1 !important;
   }
 }
 
@@ -723,29 +1296,38 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-aside-title {
-  margin-bottom: 4px;
-  font-size: var(--el-font-size-base);
-  font-weight: bold;
+  margin-bottom: 2px;
+  font-size: var(--el-font-size-small);
+  font-weight: 600;
+  color: var(--el-text-color-primary);
 }
 
 .note-aside-preview {
   display: -webkit-box;
-  margin-bottom: 4px;
+  margin-bottom: 2px;
   overflow: hidden;
   -webkit-line-clamp: 2;
-  font-size: var(--el-font-size-small);
-  line-height: 1.5;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.45;
   color: var(--el-text-color-regular);
   overflow-wrap: anywhere;
   opacity: 0.85;
   -webkit-box-orient: vertical;
 }
 
+.note-search-mark {
+  padding: 0 2px;
+  color: inherit;
+  background-color: color-mix(in oklch, var(--el-color-primary) 28%, transparent);
+  border-radius: 3px;
+}
+
 .note-pin-icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
   margin-right: 4px;
   vertical-align: -2px;
+  color: var(--el-color-primary);
 }
 
 .note-aside-modified-time {
@@ -754,7 +1336,8 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-list-empty {
-  margin: 16px 8px;
+  margin: 20px 8px;
+  font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-secondary);
   text-align: center;
 }
@@ -782,7 +1365,7 @@ onScopeDispose(unwatchNotes)
   gap: 10px;
   align-items: center;
   justify-content: space-between;
-  min-height: 36px;
+  min-height: 34px;
   margin-bottom: 10px;
 }
 
@@ -792,23 +1375,51 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-title {
-  width: 100%;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
   max-width: 100%;
-  padding: 6px 8px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  padding: 5px 8px;
   font-size: 16px;
   font-weight: 700;
+  color: var(--el-text-color-primary);
   text-align: left;
-  white-space: nowrap;
   cursor: text;
   background: transparent;
   border: 0;
-  border-radius: 15px;
+  border-radius: var(--le-radius-inner);
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &:not(.is-readonly):hover {
+    background-color: var(--le-dialog-item-hover-background);
+
+    .note-title__edit-icon {
+      opacity: 0.7;
+    }
+  }
+
+  &.is-readonly {
+    cursor: default;
+  }
 
   &:focus-visible {
     outline: 2px solid var(--el-color-primary);
     outline-offset: -2px;
+  }
+
+  &__text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__edit-icon {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--el-text-color-secondary);
+    opacity: 0.35;
+    transition: opacity var(--el-transition-duration-fast) ease;
   }
 }
 
@@ -816,11 +1427,61 @@ onScopeDispose(unwatchNotes)
   flex-shrink: 0;
 }
 
+.note-action-btn.el-button {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--el-text-color-secondary);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--le-radius-inner);
+  transition:
+    color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    background-color: var(--le-dialog-item-hover-background);
+  }
+
+  &.is-active {
+    color: var(--el-color-primary);
+    background-color: var(--le-dialog-item-active-background);
+  }
+
+  &.el-button--primary {
+    color: var(--le-on-primary, var(--el-color-white));
+    background-color: var(--el-color-primary);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--le-on-primary, var(--el-color-white));
+      background-color: var(--el-color-primary-light-3);
+    }
+  }
+}
+
+.note-action-btn--save.is-dirty::after {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+  content: '';
+  background-color: var(--el-color-warning);
+  border: 2px solid var(--le-dialog-surface-background);
+  border-radius: 50%;
+}
+
 .note-content-container {
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  border-radius: 10px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--le-radius-surface);
 }
 
 .note-content-container .el-textarea,
@@ -829,16 +1490,27 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-content-container .el-textarea__inner {
-  background: #fefcf7;
-  border-radius: 10px;
+  padding: 20px 24px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: var(--el-font-size-small);
+  line-height: 1.7;
+  color: var(--note-paper-text);
+  background-color: var(--note-paper-background);
+  border-radius: var(--le-radius-surface);
+  box-shadow: none;
 }
 
 .note-context-menu .is-danger {
   color: var(--el-color-danger);
 }
 
+.is-compact .note-draft-banner {
+  margin: 0 12px 8px;
+}
+
 .is-compact .note-layout {
   position: relative;
+  gap: 0;
   padding: 0 12px 12px;
 }
 
@@ -847,11 +1519,18 @@ onScopeDispose(unwatchNotes)
   inset: 0 12px 12px;
   z-index: 2;
   overflow: auto;
+  background-color: transparent;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .is-compact .note-aside {
   width: 100%;
-  margin: 0;
+  padding: 0;
+}
+
+.is-compact .note-aside-item:not(.is-active) {
+  background-color: var(--le-dialog-card-background);
 }
 
 @media (width <= 599px) {
@@ -874,7 +1553,7 @@ onScopeDispose(unwatchNotes)
 }
 
 .note-context-menu {
-  --el-popper-border-radius: 20px;
+  --el-popper-border-radius: var(--le-radius-surface);
 
   .el-dropdown-menu {
     padding: 4px;
@@ -885,7 +1564,7 @@ onScopeDispose(unwatchNotes)
     min-width: 100px;
     padding: 3px 30px 2px 10px;
     font-size: var(--el-font-size-extra-small);
-    border-radius: 16px;
+    border-radius: var(--le-radius-inner);
   }
 }
 </style>

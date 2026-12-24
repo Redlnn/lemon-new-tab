@@ -1,11 +1,15 @@
 .note__dialog.el-dialog {
-  --note-dialog-background: var(--el-bg-color-page);
-  --note-back-background: color-mix(
-    in oklch,
-    var(--el-fill-color-blank),
-    transparent var(--le-dialog-secondary-transparency)
-  );
-  --note-item-background: var(--le-bg-color-overlay-opacity-60);
+  --le-dialog-transparent-background: var(--le-bg-color-overlay-dialog-secondary);
+  --note-paper-background: #fefcf7;
+  --note-paper-surface: #f5f1e6;
+  --note-paper-text: #594e42;
+  --note-paper-muted: #9c8f80;
+  --note-paper-border: #e9e4d7;
+  --note-paper-link: #ac9070;
+  --note-paper-blockquote: #a69483;
+  --note-paper-code-bg: #f3eee4;
+  --note-paper-code-text: #6b5e4f;
+  --note-paper-footer: #d1cec5;
   display: flex;
   flex-direction: column;
   max-width: 93%;
@@ -13,13 +17,28 @@
   max-height: 93dvh;
   padding: 0;
   overflow: hidden;
-  background-color: var(--le-dialog-background, var(--note-dialog-background));
+  background-color: var(--le-dialog-background, var(--le-dialog-surface-background));
   box-shadow: 0 0 15px 0 var(--le-bg-color-page-opacity-60);
   transition: background-color var(--el-transition-duration-fast) ease;
 }
 
-html.colorful .note__dialog.el-dialog {
-  --note-dialog-background: var(--el-color-primary-light-9);
+html.dark .note__dialog.el-dialog {
+  --note-paper-background: #252320;
+  --note-paper-surface: #2e2b27;
+  --note-paper-text: #dfd7cc;
+  --note-paper-muted: #988e82;
+  --note-paper-border: #3a3630;
+  --note-paper-link: #c9ab85;
+  --note-paper-blockquote: #a69b8e;
+  --note-paper-code-bg: #312e29;
+  --note-paper-code-text: #e3c8a4;
+  --note-paper-footer: #6e6860;
+}
+
+html.light.monet.colorful .note__dialog.el-dialog {
+  --note-paper-background: color-mix(in oklch, #fefcf7 92%, var(--el-color-primary-light-9));
+  --note-paper-surface: color-mix(in oklch, #f5f1e6 85%, var(--el-color-primary-light-9));
+  --note-paper-border: color-mix(in oklch, #e9e4d7 75%, var(--el-color-primary-light-7));
 }
 
 .note-header {
@@ -29,7 +48,7 @@ html.colorful .note__dialog.el-dialog {
   align-items: center;
   width: 100%;
   height: 50px;
-  padding: 0 30px;
+  padding: 0 24px;
   margin: 0;
   font-weight: bold;
   line-height: 50px;
@@ -40,18 +59,13 @@ html.colorful .note__dialog.el-dialog {
     cursor: auto;
   }
 
-  .is-mobile & {
-    grid-row: auto;
-    grid-column: auto;
-  }
-
   .base-dialog-close-btn {
     position: relative;
     top: auto;
     right: auto;
 
     &:hover {
-      background-color: var(--note-close-hover-background);
+      background-color: var(--le-dialog-close-hover-background);
       box-shadow: var(--el-box-shadow-light);
     }
   }
@@ -62,15 +76,16 @@ html.colorful .note__dialog.el-dialog {
   }
 
   .note-back-btn {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 40px;
     height: 30px;
-    margin-right: 20px;
+    margin-right: 14px;
     color: var(--el-text-color-secondary);
     cursor: pointer;
-    background-color: var(--note-back-background);
+    background-color: var(--le-dialog-control-background);
     border: none;
     border-radius: var(--le-radius-surface);
     box-shadow: var(--el-box-shadow-light);
@@ -83,7 +98,7 @@ html.colorful .note__dialog.el-dialog {
     &:not(:disabled):hover,
     &:focus-visible {
       color: var(--el-text-color-primary);
-      background-color: var(--note-back-hover-background);
+      background-color: var(--le-dialog-control-hover-background);
     }
 
     &:focus-visible {

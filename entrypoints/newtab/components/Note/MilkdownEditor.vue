@@ -68,13 +68,6 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     footerSubtitle.classList.add('note-editor-footer__subtitle')
     footerSubtitle.innerHTML = 'Powered by Redlnn'
 
-    for (let i = 1; i < 5; i++) {
-      const span = document.createElement('span')
-      span.className = `note-editor-corner`
-      span.dataset.index = String(i)
-      canvas.appendChild(span)
-    }
-
     footerTitle.appendChild(footerSubtitle)
     footer.appendChild(footerTitle)
 
@@ -193,6 +186,20 @@ watch(content, (markdown) => {
   editorMarkdown = markdown
   crepe.editor.action(replaceAll(markdown))
 })
+
+function focus() {
+  const crepe = crepeRef.value
+  if (!crepe) return
+  try {
+    crepe.editor.action((ctx) => {
+      ctx.get(editorViewCtx).focus()
+    })
+  } catch {
+    // 编辑器尚未挂载完成时忽略
+  }
+}
+
+defineExpose({ focus })
 </script>
 
 <template>
