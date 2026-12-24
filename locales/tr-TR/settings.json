@@ -547,6 +547,13 @@
     "tip": "Yeni bir sekme açarken arama girişini etkinleştirmek mi istiyorsunuz? Sayfanın sağ alt kısmındaki düğme menüsündeki \"Yardım / Geri Bildirim\" bölümüne bakın.",
     "title": "Arama"
   },
+  "settingsSearch": {
+    "clear": "Aramayı temizle",
+    "empty": "Eşleşen ayar bulunamadı",
+    "hint": "Kullanılabilir ayarları aramak için anahtar kelime yazın",
+    "placeholder": "Ayarlarda ara…",
+    "trigger": "Ara"
+  },
   "theme": {
     "color": {
       "acgn": {

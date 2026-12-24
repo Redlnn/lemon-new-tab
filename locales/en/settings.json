@@ -547,6 +547,13 @@
     "tip": "Want to activate the search input when opening a new tab? Check “Help / Feedback” in the button menu at the bottom right of the page.",
     "title": "Search"
   },
+  "settingsSearch": {
+    "clear": "Clear search",
+    "empty": "No matching settings found",
+    "hint": "Type keywords to search available settings",
+    "placeholder": "Search settings…",
+    "trigger": "Search"
+  },
   "theme": {
     "color": {
       "acgn": {

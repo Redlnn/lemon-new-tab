@@ -487,7 +487,7 @@ function changeLanguage(lang: string) {
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="general" grid mobile-open>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="other.language" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.language') }}
           <SyncAvailabilityIcon catalog-key="ui.language" />
@@ -508,7 +508,7 @@ function changeLanguage(lang: string) {
           />
         </el-select>
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="other.changelog" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.changelog.label') }}
           <SettingsInfoTip :content="t('other.changelog.description')" />
@@ -516,7 +516,7 @@ function changeLanguage(lang: string) {
         </div>
         <el-switch v-model="settings.hideMajorChangelog" />
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="other.greeting" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.greeting.label') }}
           <SettingsInfoTip
@@ -528,7 +528,10 @@ function changeLanguage(lang: string) {
         </div>
         <el-switch v-model="settings.greetingEnabled" />
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div
+        data-setting-id="other.disableSettingsScrollRestore"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">
           {{ t('other.disableSettingsScrollRestore') }}
           <SyncAvailabilityIcon catalog-key="settings" />
@@ -539,6 +542,7 @@ function changeLanguage(lang: string) {
 
     <SettingsSection section="data" grid>
       <div
+        data-setting-id="other.backup"
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
         <div class="settings__label">
@@ -555,6 +559,7 @@ function changeLanguage(lang: string) {
       </div>
       <div
         v-if="CAP_REMOTE_FAVICONS"
+        data-setting-id="other.faviconCache"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">
@@ -572,11 +577,19 @@ function changeLanguage(lang: string) {
         />
         <p class="settings__item-note">{{ t('other.faviconCache.description') }}</p>
       </div>
-      <OnlineWallpaperCacheSwitch class="settings-control-wide" show-note />
+      <OnlineWallpaperCacheSwitch
+        data-setting-id="other.onlineWallpaperCache"
+        class="settings-control-wide"
+        show-note
+      />
     </SettingsSection>
 
     <SettingsSection section="danger" grid>
-      <div v-if="CAP_REMOTE_FAVICONS" class="settings__item settings__item--horizontal">
+      <div
+        v-if="CAP_REMOTE_FAVICONS"
+        data-setting-id="other.purgeIcon"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
         <el-button
           type="danger"
@@ -587,6 +600,7 @@ function changeLanguage(lang: string) {
         </el-button>
       </div>
       <div
+        data-setting-id="other.purgeWallpaper"
         class="settings__item settings__item--horizontal"
         :class="{ 'settings-control-wide': !CAP_REMOTE_FAVICONS }"
       >
@@ -596,6 +610,7 @@ function changeLanguage(lang: string) {
         </el-button>
       </div>
       <div
+        data-setting-id="other.purgeData"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">

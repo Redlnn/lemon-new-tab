@@ -29,7 +29,7 @@ const directionOptions = [
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="display" :tip="t('bookmark.syncNote')" grid mobile-open>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="bookmark.direction" class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('bookmark.direction.title') }}</div>
         <el-select v-model="settings.bookmark.direction" placeholder="Select" style="width: 120px">
           <el-option
@@ -40,11 +40,18 @@ const directionOptions = [
           />
         </el-select>
       </div>
-      <SettingsSwitch v-model="settings.bookmark.showBtn" :label="t('bookmark.showBtn')" />
+      <SettingsSwitch
+        data-setting-id="bookmark.showBtn"
+        v-model="settings.bookmark.showBtn"
+        :label="t('bookmark.showBtn')"
+      />
     </SettingsSection>
 
     <SettingsSection section="behavior" grid>
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div
+        data-setting-id="bookmark.defaultSortMode"
+        class="settings__item settings__item--horizontal settings__item--with-note"
+      >
         <div class="settings__label">{{ t('bookmark.defaultSort') }}</div>
         <el-select
           v-model="settings.bookmark.defaultSortMode"
@@ -60,6 +67,7 @@ const directionOptions = [
         </el-select>
       </div>
       <SettingsSwitch
+        data-setting-id="bookmark.rightClickToOpen"
         v-model="settings.bookmark.rightClickToOpen"
         :disabled="settings.dock.launchpad.rightClickToOpen"
         :disabled-tip="t('bookmark.rightClickDisabledNote')"

@@ -169,7 +169,7 @@ const animationGroups = computed(() => [
 
 <template>
   <div class="performance-preview">
-    <section class="perf-panel perf-panel--compact">
+    <section data-setting-id="perf.toggleAll" class="perf-panel perf-panel--compact">
       <template v-for="enabled in [false, true]" :key="String(enabled)">
         <div class="perf-section-title" :class="{ 'perf-section-title--success': enabled }">
           {{ t(enabled ? 'perf.toggleAll.enable' : 'perf.toggleAll.disable') }}
@@ -187,14 +187,19 @@ const animationGroups = computed(() => [
     </section>
 
     <section class="perf-panel">
-      <div class="perf-panel-header">
+      <div data-setting-id="perf.resetTransparencyAndBlur" class="perf-panel-header">
         <h3 class="perf-panel-title">{{ t('perf.effectsTitle') }}</h3>
         <el-button @click="resetTransparencyAndBlur" size="small">
           {{ t('perf.resetTransparencyAndBlur') }}
         </el-button>
       </div>
       <div class="perf-effect-list">
-        <article v-for="item in effects" :key="item.key" class="perf-effect-item">
+        <article
+          v-for="item in effects"
+          :key="item.key"
+          :data-setting-id="`perf.effect.${item.key}`"
+          class="perf-effect-item"
+        >
           <div class="perf-effect-header">{{ item.title }}</div>
 
           <div class="perf-effect-row">
@@ -260,7 +265,7 @@ const animationGroups = computed(() => [
         <article class="perf-effect-item">
           <div class="perf-effect-header">{{ t('other.title') }}</div>
 
-          <div class="perf-slider-row">
+          <div data-setting-id="perf.clockTransparency" class="perf-slider-row">
             <span>{{ t('clock.transparency') }}</span>
             <el-slider
               v-model="settings.clock.style.transparency"
@@ -271,7 +276,7 @@ const animationGroups = computed(() => [
             <span>{{ formatPercent(settings.clock.style.transparency) }}</span>
           </div>
 
-          <div class="perf-slider-row">
+          <div data-setting-id="perf.backgroundBlur" class="perf-slider-row">
             <span>{{ t('background.blur') }}</span>
             <el-slider
               v-model="settings.background.blur"
@@ -294,7 +299,12 @@ const animationGroups = computed(() => [
         <article v-for="group in animationGroups" :key="group.title" class="perf-animation-card">
           <h4>{{ t(group.title) }}</h4>
           <div class="perf-behavior-list">
-            <div v-for="item in group.items" :key="item.label" class="perf-behavior-row">
+            <div
+              v-for="item in group.items"
+              :key="item.label"
+              :data-setting-id="`perf.anim.${item.label}`"
+              class="perf-behavior-row"
+            >
               <span>{{ t(item.label) }}</span>
               <el-tooltip
                 v-if="item.disabledTip"

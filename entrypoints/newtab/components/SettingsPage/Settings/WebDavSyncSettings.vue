@@ -233,7 +233,7 @@ onMounted(() => void refresh())
     </el-alert>
 
     <template v-if="!state.configured">
-      <section class="sync-empty-state settings-section--wide">
+      <section data-setting-id="webdav.setup" class="sync-empty-state settings-section--wide">
         <cloud-off-round />
         <div>
           <h4>{{ t('empty.title') }}</h4>
@@ -245,7 +245,7 @@ onMounted(() => void refresh())
     </template>
 
     <template v-else>
-      <section class="sync-status-card settings-section--wide">
+      <section data-setting-id="webdav.status" class="sync-status-card settings-section--wide">
         <component :is="statusIcon" class="sync-status-card__icon" />
         <div class="sync-status-card__body">
           <div class="sync-status-card__heading">
@@ -288,7 +288,10 @@ onMounted(() => void refresh())
         </div>
       </section>
 
-      <div class="settings__item settings__item--horizontal settings-section--wide">
+      <div
+        data-setting-id="webdav.enabled"
+        class="settings__item settings__item--horizontal settings-section--wide"
+      >
         <div class="settings__label">{{ t('enabled') }}</div>
         <el-switch
           :model-value="state.enabled"
@@ -298,6 +301,7 @@ onMounted(() => void refresh())
       </div>
 
       <SettingsSection
+        data-setting-id="webdav.scope"
         :title="t('scope.title')"
         :summary="t('scope.summary')"
         grid
@@ -326,6 +330,7 @@ onMounted(() => void refresh())
       </SettingsSection>
 
       <SettingsSection
+        data-setting-id="webdav.management"
         :title="t('management.title')"
         :summary="t('management.summary')"
         grid
@@ -349,7 +354,10 @@ onMounted(() => void refresh())
         </div>
       </SettingsSection>
 
-      <el-collapse class="sync-compact-collapse settings-section--wide">
+      <el-collapse
+        data-setting-id="webdav.connection"
+        class="sync-compact-collapse settings-section--wide"
+      >
         <el-collapse-item name="connection">
           <template #title>
             <strong>{{ t('connectionActions.title') }}</strong>
@@ -361,7 +369,7 @@ onMounted(() => void refresh())
       </el-collapse>
     </template>
 
-    <RetiredCloudSyncPanel />
+    <RetiredCloudSyncPanel data-setting-id="webdav.legacy" />
 
     <el-dialog
       v-model="credentialsVisible"

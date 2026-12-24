@@ -8,6 +8,7 @@ import { blockedTopSitesStorage } from '@/shared/topSites/storage'
 import BlockedTopSitesDialog from './BlockedTopSitesDialog.vue'
 import SyncAvailabilityIcon from './SyncAvailabilityIcon.vue'
 
+defineOptions({ inheritAttrs: false })
 defineProps<{ showSync?: boolean }>()
 const { t } = useTranslation('settings')
 
@@ -33,6 +34,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="CAP_TOP_SITES && blockedSites.length > 0"
+    v-bind="$attrs"
     class="settings__item settings__item--horizontal settings-control-wide"
   >
     <div class="settings__label">

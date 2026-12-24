@@ -91,8 +91,16 @@ const dialogs = useAppDialogs()
         show-icon
         :closable="false"
       />
-      <SettingsSwitch v-model="settings.search.enabled" :label="t('newtab:common.enable')" />
-      <div v-if="settings.search.enabled" class="settings__item settings__item--horizontal">
+      <SettingsSwitch
+        data-setting-id="search.enabled"
+        v-model="settings.search.enabled"
+        :label="t('newtab:common.enable')"
+      />
+      <div
+        v-if="settings.search.enabled"
+        data-setting-id="search.defaultSearchEngine"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">
           {{ t('search.defaultSearchEngine') }}
         </div>
@@ -104,14 +112,18 @@ const dialogs = useAppDialogs()
 
     <template v-if="settings.search.enabled">
       <SettingsSection section="behavior" grid>
-        <div class="settings__item settings__item--horizontal">
+        <div data-setting-id="search.recordHistory" class="settings__item settings__item--horizontal">
           <div class="settings__label">
             {{ t('search.recordSearchHistory') }}
             <SyncAvailabilityIcon catalog-key="searchHistory" />
           </div>
           <el-switch v-model="settings.search.recordHistory" />
         </div>
-        <SettingsSwitch v-model="settings.search.openInNewTab" :label="t('common.openInNewTab')" />
+        <SettingsSwitch
+          data-setting-id="search.openInNewTab"
+          v-model="settings.search.openInNewTab"
+          :label="t('common.openInNewTab')"
+        />
 
         <div
           class="search-settings__suggestions-group"
@@ -124,6 +136,7 @@ const dialogs = useAppDialogs()
           </div>
 
           <SettingsSwitch
+            data-setting-id="search.suggestionsEnabled"
             v-model="settings.search.suggestionsEnabled"
             :label="t('search.searchSuggestions')"
           />
@@ -134,7 +147,10 @@ const dialogs = useAppDialogs()
           >
             <div class="search-settings__suggestions-inner">
               <div class="search-settings__suggestions">
-                <div class="search-settings__provider-group">
+                <div
+                  data-setting-id="search.suggestionProviders"
+                  class="search-settings__provider-group"
+                >
                   <div class="search-settings__sub-label">
                     {{ t('search.suggestionProviders') }}
                   </div>
@@ -194,6 +210,7 @@ const dialogs = useAppDialogs()
                 >
                   <div
                     v-if="CAP_BROWSER_HISTORY && hasBrowserHistory"
+                    data-setting-id="search.browserHistoryLimit"
                     class="settings__item settings__item--horizontal"
                   >
                     <div class="settings__label">{{ t('search.browserHistoryLimit') }}</div>
@@ -206,7 +223,11 @@ const dialogs = useAppDialogs()
                       style="width: 80px"
                     />
                   </div>
-                  <div v-if="hasRemoteSuggestion" class="settings__item settings__item--horizontal">
+                  <div
+                    v-if="hasRemoteSuggestion"
+                    data-setting-id="search.suggestionAPI"
+                    class="settings__item settings__item--horizontal"
+                  >
                     <div class="settings__label">{{ t('search.searchSuggestionProvider') }}</div>
                     <el-select
                       v-model="settings.search.suggestionAPI"
@@ -231,15 +252,18 @@ const dialogs = useAppDialogs()
 
       <SettingsSection section="appearance" grid>
         <SettingsSwitch
+          data-setting-id="search.expandAlways"
           v-model="settings.search.expandAlways"
           @change="!settings.search.expandAlways && (settings.search.showIconAlways = false)"
           :label="t('search.alwaysExpandSearchBar')"
         />
         <SettingsSwitch
+          data-setting-id="search.launchAnim"
           v-model="settings.perf.searchBar.launchAnim"
           :label="t('search.launchAnim')"
         />
         <SettingsNumberSlider
+          data-setting-id="search.expandWidth"
           v-model="settings.search.expandWidth"
           :min="300"
           :max="900"
@@ -247,6 +271,7 @@ const dialogs = useAppDialogs()
           :label="t('search.expandWidth')"
         />
         <SettingsSwitch
+          data-setting-id="search.showIconAlways"
           v-model="settings.search.showIconAlways"
           :disabled="!settings.search.expandAlways"
           :disabled-tip="
@@ -254,13 +279,22 @@ const dialogs = useAppDialogs()
           "
           :label="t('search.alwaysShowIcon')"
         />
-        <SettingsSwitch v-model="settings.search.style.shadow" :label="t('search.shadow')" />
-        <SettingsSwitch v-model="settings.search.style.border" :label="t('search.border')" />
         <SettingsSwitch
+          data-setting-id="search.shadow"
+          v-model="settings.search.style.shadow"
+          :label="t('search.shadow')"
+        />
+        <SettingsSwitch
+          data-setting-id="search.border"
+          v-model="settings.search.style.border"
+          :label="t('search.border')"
+        />
+        <SettingsSwitch
+          data-setting-id="search.leftAlignInput"
           v-model="settings.search.leftAlignInput"
           :label="t('search.leftAlignInput')"
         />
-        <div class="settings__item settings__item--horizontal">
+        <div data-setting-id="search.placeholder" class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.placeholder') }}</div>
           <el-input
             v-model="settings.search.placeholder"

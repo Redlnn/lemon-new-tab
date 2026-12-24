@@ -74,7 +74,7 @@ watch(
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="source" mobile-open>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="background.change" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('background.change') }}
           <SyncAvailabilityIcon
@@ -98,6 +98,7 @@ watch(
         </el-button>
       </div>
       <SettingsSwitch
+        data-setting-id="background.showDownloadBtn"
         v-model="settings.background.showDownloadBtn"
         :label="t('background.showDownloadBtn')"
         :tip="t('background.showDownloadBtnNote')"
@@ -106,11 +107,13 @@ watch(
 
     <SettingsSection section="behavior" grid>
       <SettingsSwitch
+        data-setting-id="background.pauseWhenHidden"
         v-model="settings.background.pauseWhenHidden"
         :label="t('background.pauseWhenHidden')"
         :tip="t('background.video.blurTip')"
       />
       <SettingsSwitch
+        data-setting-id="background.pauseOnBlur"
         v-model="settings.background.pauseOnBlur"
         :disabled="!settings.background.pauseWhenHidden"
         :disabled-tip="
@@ -119,12 +122,14 @@ watch(
         :label="t('background.pauseWhenBlur')"
       />
       <SettingsSwitch
+        data-setting-id="background.fastAnimation"
         v-model="settings.background.fastAnimation"
         :disabled="isDynamicBgType(settings.background.bgType)"
         :disabled-tip="t('background.dynamicUnsupportedTip')"
         :label="t('background.fasterBgAnim')"
       />
       <SettingsSwitch
+        data-setting-id="background.parallax"
         v-model="settings.background.parallax"
         :disabled="isOnlyTouchDevice && !isMotionParallaxSupported"
         :disabled-tip="
@@ -140,6 +145,7 @@ watch(
     <SettingsSection section="appearance" grid>
       <div
         v-if="settings.background.bgType !== BgType.None"
+        data-setting-id="background.blur"
         class="settings__item settings__item--vertical"
       >
         <div class="settings__label">{{ t('background.blur') }}</div>
@@ -149,13 +155,19 @@ watch(
           :disabled="isDynamicBgType(settings.background.bgType)"
         />
       </div>
-      <SettingsSwitch v-model="settings.background.vignette" :label="t('background.vignette')" />
       <SettingsSwitch
+        data-setting-id="background.vignette"
+        v-model="settings.background.vignette"
+        :label="t('background.vignette')"
+      />
+      <SettingsSwitch
+        data-setting-id="background.maskEnable"
         class="settings-control-wide"
         v-model="settings.background.mask.enabled"
         :label="t('background.mask.enable')"
       />
       <div
+        data-setting-id="background.maskColor"
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
         <div class="settings__label">{{ t('background.mask.color') }}</div>
@@ -191,14 +203,18 @@ watch(
     </SettingsSection>
 
     <SettingsSection section="data" grid>
-      <OnlineWallpaperCacheSwitch />
+      <OnlineWallpaperCacheSwitch data-setting-id="background.onlineCache" />
       <SettingsSwitch
+        data-setting-id="background.cacheNoExpires"
         v-model="settings.background.online.cache.noExpires"
         :disabled="!settings.background.online.cache.enabled"
         :disabled-tip="t('common.enableOptionFirstTip', { option: t('background.cache.label') })"
         :label="t('background.cache.noExpires')"
       />
-      <div class="settings__item settings__item--horizontal settings-control-wide">
+      <div
+        data-setting-id="background.cacheDuration"
+        class="settings__item settings__item--horizontal settings-control-wide"
+      >
         <div class="settings__label">{{ t('background.cache.duration') }}</div>
         <el-input-number
           v-model="settings.background.online.cache.duration"

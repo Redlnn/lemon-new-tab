@@ -547,6 +547,13 @@
     "tip": "想要打开新标签页就激活搜索输入？请查看页面右下角按钮菜单的「帮助和反馈」",
     "title": "搜索"
   },
+  "settingsSearch": {
+    "clear": "清空搜索",
+    "empty": "未找到匹配的设置项",
+    "hint": "输入关键词搜索当前可用设置",
+    "placeholder": "搜索设置项…",
+    "trigger": "搜索"
+  },
   "theme": {
     "color": {
       "acgn": {

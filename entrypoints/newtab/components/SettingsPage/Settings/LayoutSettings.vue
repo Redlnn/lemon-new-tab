@@ -59,7 +59,10 @@ function selectActionBtn(pos: ActionBtnPosition) {
   <div class="settings-page-grid">
     <SettingsSection section="position" mobile-open>
       <!-- main 区域位置 -->
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div
+        data-setting-id="layout.mainPositionType"
+        class="settings__item settings__item--horizontal settings__item--with-note"
+      >
         <div class="settings__label">{{ t('layout.mainPosition.label') }}</div>
         <el-select
           v-model="settings.layout.mainPosition.type"
@@ -85,6 +88,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
       </div>
       <SettingsNumberSlider
         v-if="settings.layout.mainPosition.type !== 'center'"
+        data-setting-id="layout.mainPositionValue"
         v-model="settings.layout.mainPosition.value"
         :max="mainPositionUsesDvh ? 80 : 500"
         :step="mainPositionUsesDvh ? 1 : 10"
@@ -92,7 +96,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
       />
 
       <!-- 功能按钮位置 -->
-      <div class="settings__item settings__item--vertical">
+      <div data-setting-id="layout.actionBtnPosition" class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('layout.actionBtn.label') }}</div>
         <div class="layout-corner-selector">
           <button
@@ -115,17 +119,20 @@ function selectActionBtn(pos: ActionBtnPosition) {
 
     <SettingsSection section="behavior" grid>
       <SettingsSwitch
+        data-setting-id="layout.minimalModeOnDoubleClick"
         v-model="settings.layout.minimalModeOnDoubleClick"
         :label="t('layout.minimalModeOnDoubleClick')"
       />
 
       <!-- 不活动时淡出（UI 仅在此处，storage path 仍为 theme.idleHide） -->
       <SettingsSwitch
+        data-setting-id="layout.idleHide"
         v-model="settings.theme.idleHide"
         :disabled="isOnlyTouchDevice"
         :label="t('theme.idleHide')"
       />
       <SettingsSwitch
+        data-setting-id="layout.keepClockVisibleOnIdle"
         class="settings-control-wide"
         v-model="settings.theme.keepClockVisibleOnIdle"
         :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
@@ -148,34 +155,40 @@ function selectActionBtn(pos: ActionBtnPosition) {
     <!-- 圆角设置集中入口 -->
     <SettingsSection section="radius" grid>
       <SettingsNumberSlider
+        data-setting-id="layout.searchBorderRadius"
         v-model="settings.search.borderRadius"
         :max="50"
         :label="`${t('search.borderRadius')} (%)`"
       />
       <SettingsNumberSlider
         v-if="settings.quickLinks.enabled"
+        data-setting-id="layout.quickLinksIconBorderRadius"
         v-model="settings.quickLinks.iconBorderRadius"
         :max="50"
         :label="`${t('layout.quickLinksIconBorderRadius')} (%)`"
       />
       <SettingsNumberSlider
         v-if="dockEnabled"
+        data-setting-id="layout.dockBorderRadius"
         v-model="settings.dock.borderRadius"
         :max="40"
         :label="`${t('layout.dockBorderRadius')} (px)`"
       />
       <SettingsNumberSlider
+        data-setting-id="layout.actionBtnBorderRadius"
         v-model="settings.layout.actionBtnBorderRadius"
         :max="50"
         :label="`${t('layout.actionBtn.borderRadius')} (%)`"
       />
       <SettingsNumberSlider
         v-if="CAP_YIYAN"
+        data-setting-id="layout.yiyanBorderRadius"
         v-model="settings.yiyan.borderRadius"
         :max="40"
         :label="`${t('ext:yiyan.borderRadius')} (px)`"
       />
       <SettingsNumberSlider
+        data-setting-id="layout.globalBorderRadius"
         v-model="settings.layout.globalBorderRadius"
         :max="40"
         :label="`${t('layout.globalBorderRadius')} (px)`"

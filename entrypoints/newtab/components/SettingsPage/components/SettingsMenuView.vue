@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { ScrollbarInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
+import SearchOutlined from '~icons/ant-design/search-outlined'
 import ChevronRightRound from '~icons/ic/round-chevron-right'
 
 import Icon from '@/assets/icon.svg?component'
@@ -16,22 +17,27 @@ import {
 
 const { t } = useTranslation('settings')
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
+const mobileSearchTriggerRef = useTemplateRef<HTMLButtonElement>('mobileSearchTriggerRef')
 
 defineExpose({
   getScrollTop: () => scrollbarRef.value?.wrapRef?.scrollTop ?? 0,
   setScrollTop: (top: number) => scrollbarRef.value?.setScrollTop(top),
+  getMobileSearchTriggerRect: () =>
+    mobileSearchTriggerRef.value?.getBoundingClientRect() ?? null,
 })
 
 interface Props {
   isMobile?: boolean
   isCollapse?: boolean
   activeKey?: string
+  spotlightOpen?: boolean
 }
 
 defineProps<Props>()
 
 const emit = defineEmits<{
   select: [key: string]
+  openSearch: []
 }>()
 
 function notifyDisabledPage(key: SettingsPageKey) {
@@ -74,7 +80,21 @@ function handleKeyActivate(key: SettingsPageKey, event: KeyboardEvent) {
         </el-icon>
         <span v-else>{{ t('title') }}</span>
       </div>
-      <el-scrollbar ref="scrollbar" style="height: calc(100% - 83px)">
+      <div v-if="isMobile" class="settings-mobile-search">
+        <button
+          ref="mobileSearchTriggerRef"
+          type="button"
+          class="settings-search-field settings-search-field--trigger"
+          :class="{ 'is-hidden': spotlightOpen }"
+          @click="emit('openSearch')"
+        >
+          <SearchOutlined class="settings-search-field__icon" aria-hidden="true" />
+          <span class="settings-search-field__placeholder">{{
+            t('settingsSearch.placeholder')
+          }}</span>
+        </button>
+      </div>
+      <el-scrollbar ref="scrollbar" class="settings-menu__scroll" style="height: calc(100% - 83px)">
         <el-menu-item
           v-for="(item, key) in SETTINGS_PAGES"
           :key="key"

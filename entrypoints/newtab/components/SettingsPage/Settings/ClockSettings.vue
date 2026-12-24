@@ -37,26 +37,38 @@ function handleNewStyleChange(val: string | number | boolean) {
   <div class="settings-page-grid">
     <SettingsSection section="display" grid mobile-open>
       <SettingsSwitch
+        data-setting-id="clock.enabled"
         class="settings-control-wide"
         v-model="settings.clock.enabled"
         :label="t('newtab:common.enable')"
       />
       <template v-if="settings.clock.enabled">
         <SettingsSwitch
+          data-setting-id="clock.newStyle"
           class="settings__item--with-note settings-control-wide"
           v-model="settings.clock.newStyle"
           @change="handleNewStyleChange"
           :label="t('clock.newStyle')"
           :note="t('clock.newStyleDesc')"
         />
-        <SettingsSwitch v-model="settings.clock.hour12" :label="t('clock.hour12')" />
-        <SettingsSwitch v-model="settings.clock.showDate" :label="t('clock.showDate')" />
+        <SettingsSwitch
+          data-setting-id="clock.hour12"
+          v-model="settings.clock.hour12"
+          :label="t('clock.hour12')"
+        />
+        <SettingsSwitch
+          data-setting-id="clock.showDate"
+          v-model="settings.clock.showDate"
+          :label="t('clock.showDate')"
+        />
         <SettingsSwitch
           v-if="settings.clock.showDate && isChinese"
+          data-setting-id="clock.showLunar"
           v-model="settings.clock.showLunar"
           :label="t('clock.showLunar')"
         />
         <SettingsSwitch
+          data-setting-id="clock.showSeconds"
           v-model="settings.clock.showSeconds"
           :disabled="settings.clock.newStyle"
           :disabled-tip="t('clock.newStyleDisabledTip')"
@@ -64,12 +76,14 @@ function handleNewStyleChange(val: string | number | boolean) {
           :tip="t('clock.secondsTip')"
         />
         <SettingsSwitch
+          data-setting-id="clock.meridiemShow"
           v-model="settings.clock.meridiem.show"
           :disabled="settings.clock.newStyle"
           :disabled-tip="t('clock.newStyleDisabledTip')"
           :label="t('clock.meridiem.show')"
         />
         <SettingsSwitch
+          data-setting-id="clock.meridiemFollowSize"
           v-model="settings.clock.meridiem.followSize"
           :disabled="!settings.clock.meridiem.show || settings.clock.newStyle"
           :disabled-tip="
@@ -84,18 +98,21 @@ function handleNewStyleChange(val: string | number | boolean) {
 
     <SettingsSection v-if="settings.clock.enabled" section="appearance" grid>
       <SettingsNumberSlider
+        data-setting-id="clock.size"
         v-model="settings.clock.size"
         :min="30"
         :max="200"
         :label="t('clock.size.title')"
       />
       <SettingsNumberSlider
+        data-setting-id="clock.dateSize"
         v-model="settings.clock.dateSize"
         :min="10"
         :max="50"
         :label="t('clock.dateSize')"
       />
       <SettingsNumberSlider
+        data-setting-id="clock.dateGap"
         class="settings-control-wide"
         v-model="settings.clock.dateGap"
         :min="-30"
@@ -103,13 +120,14 @@ function handleNewStyleChange(val: string | number | boolean) {
         :label="t('clock.dateGap')"
       />
       <SettingsNumberSlider
+        data-setting-id="clock.transparency"
         class="settings-control-wide"
         v-model="settings.clock.style.transparency"
         :min="0"
         :max="95"
         :label="t('clock.transparency')"
       />
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="clock.weightTime" class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('clock.weight.title') }}</div>
         <el-select
           v-model="settings.clock.weight.time"
@@ -137,7 +155,7 @@ function handleNewStyleChange(val: string | number | boolean) {
           </el-option>
         </el-select>
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="clock.weightDate" class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('clock.weight.dateTitle') }}</div>
         <el-select
           v-model="settings.clock.weight.date"
@@ -153,15 +171,25 @@ function handleNewStyleChange(val: string | number | boolean) {
           />
         </el-select>
       </div>
-      <SettingsSwitch v-model="settings.clock.colorfulNum" :label="t('clock.colorful')" />
+      <SettingsSwitch
+        data-setting-id="clock.colorfulNum"
+        v-model="settings.clock.colorfulNum"
+        :label="t('clock.colorful')"
+      />
       <SettingsSwitch
         v-if="settings.clock.colorfulNum"
+        data-setting-id="clock.gradient"
         class="settings__item--nested"
         v-model="settings.clock.gradient"
         :label="t('clock.gradient')"
       />
-      <SettingsSwitch v-model="settings.clock.style.shadow" :label="t('clock.shadow')" />
       <SettingsSwitch
+        data-setting-id="clock.shadow"
+        v-model="settings.clock.style.shadow"
+        :label="t('clock.shadow')"
+      />
+      <SettingsSwitch
+        data-setting-id="clock.blink"
         v-model="settings.clock.style.blink"
         :label="t('clock.blink')"
         :tip="t('clock.blinkingTip')"

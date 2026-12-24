@@ -143,6 +143,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
 <template>
   <div class="settings-page-grid">
     <SettingsSection
+      data-setting-id="theme.colorMode"
       :title="t('theme.mode.dark')"
       :summary="t('common.sections.summary.display')"
       mobile-open
@@ -169,7 +170,10 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
     </SettingsSection>
 
     <SettingsSection section="appearance">
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div
+        data-setting-id="theme.monetColor"
+        class="settings__item settings__item--horizontal settings__item--with-note"
+      >
         <div class="settings__label">
           {{ t('theme.monet.label') }}
           <SyncAvailabilityIcon
@@ -185,7 +189,11 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         />
         <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
       </div>
-      <div v-if="settings.theme.monetColor" class="settings__item settings__item--horizontal">
+      <div
+        v-if="settings.theme.monetColor"
+        data-setting-id="theme.monetScheme"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">
           {{ t('theme.monet.scheme.label') }}
         </div>
@@ -204,7 +212,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
           />
         </el-select>
       </div>
-      <div class="settings__item settings__item--horizontal">
+      <div data-setting-id="theme.primaryColor" class="settings__item settings__item--horizontal">
         <div
           class="settings__label"
           :style="{
@@ -247,6 +255,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         </div>
       </div>
       <SettingsSwitch
+        data-setting-id="theme.colorfulMode"
         v-model="settings.theme.colorfulMode"
         :label="t('theme.colorful.label')"
         :tip="t('theme.colorful.desc')"
@@ -258,13 +267,21 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
       :summary="t('common.sections.summary.appearance')"
       grid
     >
-      <SettingsSwitch v-model="settings.clock.colorfulNum" :label="t('clock.colorful')" />
+      <SettingsSwitch
+        data-setting-id="theme.clockColorful"
+        v-model="settings.clock.colorfulNum"
+        :label="t('clock.colorful')"
+      />
       <SettingsSwitch
         v-if="settings.clock.colorfulNum"
+        data-setting-id="theme.clockGradient"
         v-model="settings.clock.gradient"
         :label="t('clock.gradient')"
       />
-      <div class="settings__item settings__item--horizontal">
+      <div
+        data-setting-id="theme.quickLinksWhiteInLight"
+        class="settings__item settings__item--horizontal"
+      >
         <div class="settings__label">
           <span>
             <el-tag :type="tagType" size="small">
@@ -282,6 +299,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         <div
           v-for="mode in ['light', 'night'] as const"
           :key="mode"
+          :data-setting-id="`theme.${section}Invert.${mode}`"
           class="settings__item settings__item--horizontal"
         >
           <div class="settings__label">

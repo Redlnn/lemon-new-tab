@@ -36,6 +36,7 @@ const { handleGroupingChange } = useQuickLinksGroupingChange()
       </div>
       <div
         v-if="settings.quickLinks.folderView && CAP_TOP_SITES"
+        data-setting-id="quickLinks.topSitesFolder"
         class="settings__item settings__item--horizontal"
       >
         <span>{{ t('quickLinks.topSitesFolder') }}</span>

@@ -81,31 +81,42 @@ const dockGroupId = computed({
         :closable="false"
       />
       <SettingsSwitch
+        data-setting-id="dock.enabled"
         class="settings__item--with-note settings-control-wide"
         v-model="settings.dock.enabled"
         @change="!$event && settings.setDockReplaceQuickLinks(false)"
         :label="t('newtab:common.enable')"
         :note="!settings.dock.replaceQuickLinks ? t('dock.actionBtnNote') : undefined"
       />
-      <DockReplacementSwitch />
+      <DockReplacementSwitch data-setting-id="dock.replaceQuickLinks" />
       <template v-if="settings.dock.enabled">
-        <SettingsSwitch v-model="settings.dock.openInNewTab" :label="t('common.openInNewTab')" />
         <SettingsSwitch
+          data-setting-id="dock.openInNewTab"
+          v-model="settings.dock.openInNewTab"
+          :label="t('common.openInNewTab')"
+        />
+        <SettingsSwitch
+          data-setting-id="dock.showOnSearchFocus"
           v-model="settings.dock.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
         <ShowCustomLinksSwitch
+          data-setting-id="dock.showCustomLinks"
           :model-value="effective.dockShowCustomLinks.value"
           @update:model-value="handleDockShowCustomLinksChange"
         />
         <SettingsSwitch
           v-if="CAP_TOP_SITES"
+          data-setting-id="dock.topSites"
           v-model="settings.dock.topSites"
           :label="t('quickLinks.topSites')"
         />
-        <RestoreTopSitesSetting />
-        <FallbackIconSwitch />
-        <div class="settings__item settings__item--horizontal settings-control-wide">
+        <RestoreTopSitesSetting data-setting-id="dock.restoreTopSites" />
+        <FallbackIconSwitch data-setting-id="dock.fallbackToTitleInitial" />
+        <div
+          data-setting-id="dock.grouping"
+          class="settings__item settings__item--horizontal settings-control-wide"
+        >
           <div class="settings__label">{{ t('quickLinks.grouping') }}</div>
           <el-switch
             :aria-label="t('quickLinks.grouping')"
@@ -114,7 +125,10 @@ const dockGroupId = computed({
           />
         </div>
         <template v-if="settings.quickLinks.grouping">
-          <div class="settings__item settings__item--horizontal settings-control-wide">
+          <div
+            data-setting-id="dock.displayGroup"
+            class="settings__item settings__item--horizontal settings-control-wide"
+          >
             <div class="settings__label">{{ t('dock.displayGroup') }}</div>
             <el-select
               v-model="dockGroupId"
@@ -131,7 +145,10 @@ const dockGroupId = computed({
               />
             </el-select>
           </div>
-          <div class="settings__item settings__item--horizontal">
+          <div
+            data-setting-id="dock.showOtherGroups"
+            class="settings__item settings__item--horizontal"
+          >
             <div class="settings__label">{{ t('dock.showOtherGroups') }}</div>
             <el-tooltip
               :content="t('dock.showOtherGroupsDisabledTip')"
@@ -151,6 +168,7 @@ const dockGroupId = computed({
           </div>
           <SettingsNumberSlider
             v-if="settings.dock.showOtherGroups || dockGroupId === ''"
+            data-setting-id="dock.folderCount"
             v-model="folderCount"
             :aria-label="t('dock.folderCount')"
             :min="1"
@@ -162,21 +180,28 @@ const dockGroupId = computed({
     </SettingsSection>
 
     <SettingsSection v-if="settings.dock.enabled" section="layout" grid>
-      <SettingsSwitch v-model="settings.dock.limitCount" :label="t('dock.limitCount')" />
+      <SettingsSwitch
+        data-setting-id="dock.limitCount"
+        v-model="settings.dock.limitCount"
+        :label="t('dock.limitCount')"
+      />
       <SettingsNumberSlider
         v-if="settings.dock.limitCount"
+        data-setting-id="dock.maxCount"
         v-model="settings.dock.maxCount"
         :min="3"
         :max="20"
         :label="t('dock.maxCount')"
       />
       <SettingsNumberSlider
+        data-setting-id="dock.iconSize"
         v-model="settings.dock.iconSize"
         :min="30"
         :max="64"
         :label="t('quickLinks.iconSize')"
       />
       <SettingsNumberSlider
+        data-setting-id="dock.iconRatio"
         v-model="settings.dock.iconRatio"
         :min="0.1"
         :max="1"
@@ -184,6 +209,7 @@ const dockGroupId = computed({
         :label="t('quickLinks.iconRatio')"
       />
       <SettingsNumberSlider
+        data-setting-id="dock.gap"
         v-model="settings.dock.gap"
         :min="3"
         :max="10"
@@ -191,6 +217,7 @@ const dockGroupId = computed({
       />
       <SettingsNumberSlider
         v-if="settings.dock.replaceQuickLinks"
+        data-setting-id="dock.marginTop"
         v-model="settings.quickLinks.marginTop"
         :min="10"
         :max="150"
@@ -205,6 +232,7 @@ const dockGroupId = computed({
       grid
     >
       <div
+        data-setting-id="dock.launchpadShow"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">{{ t('dock.launchpad.show') }}</div>
@@ -223,25 +251,29 @@ const dockGroupId = computed({
           {{ launchpadRequiredTip }}
         </p>
       </div>
-      <QuickLinksGroupingSettings />
+      <QuickLinksGroupingSettings data-setting-id="dock.launchpadGrouping" />
       <template v-if="settings.dock.launchpad.enabled">
         <SettingsSwitch
           v-if="CAP_TOP_SITES"
+          data-setting-id="dock.launchpadTopSites"
           v-model="settings.dock.launchpad.topSites"
           :label="t('quickLinks.topSites')"
         />
         <SettingsNumberSlider
+          data-setting-id="dock.launchpadIconSize"
           v-model="settings.dock.launchpad.iconSize"
           :min="40"
           :max="96"
           :label="t('quickLinks.iconSize')"
         />
-        <FallbackIconSwitch />
+        <FallbackIconSwitch data-setting-id="dock.launchpadFallbackIcon" />
         <SettingsSwitch
+          data-setting-id="dock.launchpadOpenInNewTab"
           v-model="settings.dock.launchpad.openInNewTab"
           :label="t('common.openInNewTab')"
         />
         <SettingsSwitch
+          data-setting-id="dock.launchpadRightClickToOpen"
           v-model="settings.dock.launchpad.rightClickToOpen"
           :disabled="CAP_BOOKMARKS && effective.bookmarkRightClickToOpen.value"
           :disabled-tip="CAP_BOOKMARKS ? t('dock.launchpad.rightClickDisabledNote') : undefined"

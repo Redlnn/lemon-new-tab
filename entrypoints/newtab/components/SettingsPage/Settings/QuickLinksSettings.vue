@@ -45,20 +45,23 @@ const hoverAnimOptions = computed(() => [
   <div class="settings-page-grid">
     <SettingsSection section="general" grid mobile-open>
       <SettingsSwitch
+        data-setting-id="quickLinks.enabled"
         class="settings-control-wide"
         v-model="settings.quickLinks.enabled"
         :disabled="settings.dock.replaceQuickLinks"
         :disabled-tip="t('common.disableOptionFirstTip', { option: t('dock.replaceQuickLinks') })"
         :label="t('newtab:common.enable')"
       />
-      <DockReplacementSwitch />
+      <DockReplacementSwitch data-setting-id="quickLinks.replaceByDock" />
       <template v-if="settings.quickLinks.enabled">
         <SettingsSwitch
+          data-setting-id="quickLinks.showOnSearchFocus"
           v-model="settings.quickLinks.showOnSearchFocus"
           :label="t('quickLinks.showOnSearchFocus')"
         />
         <ShowCustomLinksSwitch
           v-if="CAP_TOP_SITES"
+          data-setting-id="quickLinks.showCustomLinks"
           :model-value="effective.quickLinksShowCustomLinks.value"
           :disabled="effective.quickLinksShowCustomLinks.value && !effective.quickLinksTopSites.value"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
@@ -66,13 +69,14 @@ const hoverAnimOptions = computed(() => [
         />
         <SettingsSwitch
           v-if="CAP_TOP_SITES"
+          data-setting-id="quickLinks.topSites"
           v-model="settings.quickLinks.topSites"
           :disabled="effective.quickLinksTopSites.value && !hasCustomLinks"
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           :label="t('quickLinks.topSites')"
         />
-        <RestoreTopSitesSetting show-sync />
-        <QuickLinksGroupingSettings />
+        <RestoreTopSitesSetting data-setting-id="quickLinks.restoreTopSites" show-sync />
+        <QuickLinksGroupingSettings data-setting-id="quickLinks.grouping" />
       </template>
       <el-alert v-if="settings.quickLinks.enabled" :type="alertType" show-icon :closable="false">
         <p style="margin: 0.5em 0">
@@ -87,6 +91,7 @@ const hoverAnimOptions = computed(() => [
 
     <SettingsSection v-if="settings.quickLinks.enabled" section="behavior" grid>
       <div
+        data-setting-id="quickLinks.navigationMode"
         class="settings__item settings__item--horizontal settings__item--with-note settings-control-wide"
       >
         <div class="settings__label">{{ t('quickLinks.navigationMode') }}</div>
@@ -102,32 +107,49 @@ const hoverAnimOptions = computed(() => [
       </div>
       <SettingsSwitch
         v-if="CAP_TOP_SITES"
+        data-setting-id="quickLinks.pinnedIcon"
         v-model="settings.quickLinks.pinnedIcon"
         :disabled="!effective.quickLinksTopSites.value"
         :disabled-tip="t('common.enableOptionFirstTip', { option: t('quickLinks.topSites') })"
         :label="t('quickLinks.pinnedIcon')"
       />
       <SettingsSwitch
+        data-setting-id="quickLinks.openInNewTab"
         v-model="settings.quickLinks.openInNewTab"
         :label="t('common.openInNewTab')"
       />
       <SettingsSwitch
+        data-setting-id="quickLinks.hideAddButton"
         v-model="settings.quickLinks.hideAddButton"
         :label="t('quickLinks.hideAddButton')"
       />
       <SettingsSwitch
         v-if="!settings.quickLinks.useScroll"
+        data-setting-id="quickLinks.pagingLoop"
         v-model="settings.quickLinks.pagingLoop"
         :label="t('quickLinks.pagingLoop')"
       />
     </SettingsSection>
 
     <SettingsSection v-if="settings.quickLinks.enabled" section="appearance" grid>
-      <SettingsSwitch v-model="settings.quickLinks.style.shadow" :label="t('quickLinks.shadow')" />
-      <SettingsSwitch v-model="settings.quickLinks.style.border" :label="t('quickLinks.border')" />
-      <SettingsSwitch v-model="settings.quickLinks.title.show" :label="t('quickLinks.showTitle')" />
-      <FallbackIconSwitch />
+      <SettingsSwitch
+        data-setting-id="quickLinks.shadow"
+        v-model="settings.quickLinks.style.shadow"
+        :label="t('quickLinks.shadow')"
+      />
+      <SettingsSwitch
+        data-setting-id="quickLinks.border"
+        v-model="settings.quickLinks.style.border"
+        :label="t('quickLinks.border')"
+      />
+      <SettingsSwitch
+        data-setting-id="quickLinks.showTitle"
+        v-model="settings.quickLinks.title.show"
+        :label="t('quickLinks.showTitle')"
+      />
+      <FallbackIconSwitch data-setting-id="quickLinks.fallbackToTitleInitial" />
       <div
+        data-setting-id="quickLinks.hoverAnim"
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
       >
         <div class="settings__label">{{ t('quickLinks.hoverAnim.label') }}</div>
@@ -142,7 +164,7 @@ const hoverAnimOptions = computed(() => [
     </SettingsSection>
 
     <SettingsSection v-if="settings.quickLinks.enabled" section="layout" grid>
-      <div class="settings__item settings__item--vertical">
+      <div data-setting-id="quickLinks.maxRows" class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('quickLinks.maxRows') }}</div>
         <el-slider
           v-model="settings.quickLinks.layout.rows"
@@ -156,7 +178,7 @@ const hoverAnimOptions = computed(() => [
           :disabled="settings.quickLinks.useScroll"
         />
       </div>
-      <div class="settings__item settings__item--vertical">
+      <div data-setting-id="quickLinks.maxColumns" class="settings__item settings__item--vertical">
         <div class="settings__label">{{ t('quickLinks.maxColumns') }}</div>
         <el-slider
           v-model="settings.quickLinks.layout.columns"
@@ -177,12 +199,14 @@ const hoverAnimOptions = computed(() => [
         :closable="false"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.iconSize"
         v-model="settings.quickLinks.iconSize"
         :min="30"
         :max="200"
         :label="t('quickLinks.iconSize')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.iconRatio"
         v-model="settings.quickLinks.iconRatio"
         :min="0.1"
         :max="1"
@@ -190,27 +214,32 @@ const hoverAnimOptions = computed(() => [
         :label="t('quickLinks.iconRatio')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.iconTitleGap"
         v-model="settings.quickLinks.spacing.iconTitleGap"
         :max="50"
         :label="t('quickLinks.spacing.iconTitleGap')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.titleExtraWidth"
         v-model="settings.quickLinks.title.extraWidth"
         :max="100"
         :step="0.5"
         :label="t('quickLinks.titleExtraWidth')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.itemGapX"
         v-model="settings.quickLinks.spacing.itemGapX"
         :max="50"
         :label="t('quickLinks.spacing.itemGapX')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.itemGapY"
         v-model="settings.quickLinks.spacing.itemGapY"
         :max="30"
         :label="t('quickLinks.spacing.itemGapY')"
       />
       <SettingsNumberSlider
+        data-setting-id="quickLinks.marginTop"
         v-model="settings.quickLinks.marginTop"
         :min="10"
         :max="150"

@@ -6,6 +6,7 @@ import { useWindowSize } from '@vueuse/core'
 
 import { useLocale } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
+import SearchOutlined from '~icons/ant-design/search-outlined'
 import CloseRound from '~icons/ic/round-close'
 import KeyboardArrowLeftRound from '~icons/ic/round-keyboard-arrow-left'
 
@@ -17,12 +18,19 @@ import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import SettingsDetailView from './components/SettingsDetailView.vue'
 import SettingsMenuView from './components/SettingsMenuView.vue'
+import SettingsSearchSpotlight, {
+  type MobileSearchAnchor,
+} from './components/SettingsSearchSpotlight.vue'
 import { SETTINGS_PAGES, type SettingsRoute } from './composables/SettingsAsyncViews'
+import type { SettingsSearchMatch } from './composables/settingsSearch'
 import { useSettingsRouter } from './composables/useSettingsRouter'
 
 const MOBILE_BREAKPOINT = 600
 const COLLAPSE_BREAKPOINT = 850
 const DESKTOP_DIALOG_WIDTH = 850
+const IS_APPLE_PLATFORM =
+  typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)
+const SEARCH_SHORTCUT_HINT = IS_APPLE_PLATFORM ? '⌘K' : 'Ctrl K'
 
 const { t } = useTranslation('settings')
 const { t: tElement } = useLocale()
@@ -31,9 +39,15 @@ const settings = useSettingsStore()
 const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const opened = defineModel<boolean>({ required: true })
 const { isComposing } = useImeAwareDialog()
+const layoutRef = useTemplateRef<HTMLElement>('layoutRef')
 const menuViewRef = useTemplateRef<InstanceType<typeof SettingsMenuView>>('menuViewRef')
 const detailViewRef = useTemplateRef<InstanceType<typeof SettingsDetailView>>('detailViewRef')
+const spotlightRef =
+  useTemplateRef<InstanceType<typeof SettingsSearchSpotlight>>('spotlightRef')
 const scrollPositions = { menu: 0, detail: 0 }
+
+const spotlightOpen = ref(false)
+const mobileAnchor = ref<MobileSearchAnchor | null>(null)
 
 const isMobile = computed(() => windowWidth.value < MOBILE_BREAKPOINT)
 const isCollapse = computed(() => windowWidth.value < COLLAPSE_BREAKPOINT && !isMobile.value)
@@ -48,6 +62,94 @@ const currentPageTitle = computed(() => {
 const slideTransitionName = computed(() =>
   isMobile.value ? (router.isForward.value ? 'settings-slide-left' : 'settings-slide-right') : '',
 )
+
+function updateMobileSearchAnchor() {
+  if (!isMobile.value || !router.isAtMenu.value) {
+    mobileAnchor.value = null
+    return
+  }
+  const triggerRect = menuViewRef.value?.getMobileSearchTriggerRect()
+  const dialogEl = layoutRef.value?.closest<HTMLElement>('.settings__dialog')
+  const dialogRect = dialogEl?.getBoundingClientRect()
+  if (triggerRect && dialogEl && dialogRect && triggerRect.width > 0) {
+    mobileAnchor.value = {
+      top: triggerRect.top - dialogRect.top - dialogEl.clientTop,
+      left: triggerRect.left - dialogRect.left - dialogEl.clientLeft,
+      width: triggerRect.width,
+    }
+  } else {
+    mobileAnchor.value = null
+  }
+}
+
+function openSpotlight() {
+  updateMobileSearchAnchor()
+  if (spotlightOpen.value) {
+    spotlightRef.value?.focusInput()
+    return
+  }
+  spotlightOpen.value = true
+}
+
+function isSettingsTopmostDialog(): boolean {
+  const dialogEl = layoutRef.value?.closest('.el-overlay')
+  if (!dialogEl) return true
+  const visibleOverlays = Array.from(document.querySelectorAll<HTMLElement>('.el-overlay')).filter(
+    (el) => el.style.display !== 'none' && getComputedStyle(el).display !== 'none',
+  )
+  const topOverlay = visibleOverlays.at(-1)
+  return !topOverlay || topOverlay === dialogEl
+}
+
+function isEditableElement(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false
+  return (
+    target instanceof HTMLInputElement ||
+    target instanceof HTMLTextAreaElement ||
+    target.isContentEditable
+  )
+}
+
+function handleGlobalKeydown(event: KeyboardEvent) {
+  if (!opened.value || event.isComposing || isComposing.value) return
+  if (!isSettingsTopmostDialog()) return
+
+  if (spotlightOpen.value && event.key === 'Escape') {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    spotlightRef.value?.clearOrClose()
+    return
+  }
+
+  const isModK = (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k'
+  const isSlash =
+    !spotlightOpen.value &&
+    event.key === '/' &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.altKey &&
+    !isEditableElement(event.target)
+
+  if (isModK || isSlash) {
+    event.preventDefault()
+    openSpotlight()
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', handleGlobalKeydown, true)
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', handleGlobalKeydown, true)
+})
+
+async function handleSearchSelect(match: SettingsSearchMatch) {
+  mobileAnchor.value = null
+  router.push(match.page)
+  await nextTick()
+  void detailViewRef.value?.focusSettingItem(match.page, [match.id, ...match.fallbackIds])
+}
 
 function rememberScrollPositions() {
   scrollPositions.menu = settings.disableSettingsScrollRestore
@@ -67,6 +169,8 @@ async function restoreScrollPositions() {
 }
 
 async function handleClose() {
+  spotlightOpen.value = false
+  spotlightRef.value?.resetSearch()
   rememberScrollPositions()
   if (CAP_YIYAN && settings.yiyan.provider === 'custom') {
     settings.yiyan.customLines = settings.yiyan.customLines
@@ -102,6 +206,9 @@ watch(windowWidth, (newWidth, oldWidth) => {
       if (opened.value) void restoreScrollPositions()
     }
   }
+  if (spotlightOpen.value) {
+    void nextTick(updateMobileSearchAnchor)
+  }
 })
 </script>
 
@@ -117,7 +224,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
     ]"
     :draggable="!isOnlyTouchDevice"
     :show-close="false"
-    :close-on-press-escape="!isComposing"
+    :close-on-press-escape="!isComposing && !spotlightOpen"
     header-class="settings-header noselect"
     body-class="settings-dialog-body"
     @open="restoreScrollPositions"
@@ -141,6 +248,23 @@ watch(windowWidth, (newWidth, oldWidth) => {
         {{ currentPageTitle }}
       </div>
       <div v-else style="flex-grow: 1"></div>
+      <button
+        v-if="!(isMobile && router.isAtMenu.value)"
+        type="button"
+        class="settings-header-search-btn"
+        :class="{ 'is-icon-only': isMobile }"
+        :aria-label="t('settingsSearch.trigger')"
+        @mousedown.stop
+        @click="openSpotlight"
+      >
+        <SearchOutlined class="settings-header-search-btn__icon" aria-hidden="true" />
+        <template v-if="!isMobile">
+          <span class="settings-header-search-btn__label">{{ t('settingsSearch.trigger') }}</span>
+          <kbd v-if="!isOnlyTouchDevice" class="settings-header-search-btn__kbd">{{
+            SEARCH_SHORTCUT_HINT
+          }}</kbd>
+        </template>
+      </button>
       <div
         role="button"
         tabindex="0"
@@ -154,7 +278,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
       </div>
     </template>
 
-    <div class="settings-layout">
+    <div ref="layoutRef" class="settings-layout">
       <settings-menu-view
         v-if="!isMobile"
         ref="menuViewRef"
@@ -170,7 +294,9 @@ watch(windowWidth, (newWidth, oldWidth) => {
           ref="menuViewRef"
           is-mobile
           :active-key="router.currentRoute.value"
+          :spotlight-open="spotlightOpen"
           @select="handleMenuSelect"
+          @open-search="openSpotlight"
         />
         <settings-detail-view
           v-else
@@ -189,5 +315,12 @@ watch(windowWidth, (newWidth, oldWidth) => {
         :title="currentPageTitle"
       />
     </div>
+
+    <SettingsSearchSpotlight
+      ref="spotlightRef"
+      v-model="spotlightOpen"
+      :mobile-anchor="mobileAnchor"
+      @select="handleSearchSelect"
+    />
   </el-dialog>
 </template>

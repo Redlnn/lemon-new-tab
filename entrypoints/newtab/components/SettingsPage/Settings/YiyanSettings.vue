@@ -25,6 +25,7 @@ const currentProviderNote = computed(() => {
   <div class="settings-page-grid">
     <SettingsSection section="general" grid mobile-open>
       <SettingsSwitch
+        data-setting-id="yiyan.enabled"
         class="settings-control-wide"
         v-model="settings.yiyan.enabled"
         :label="t('newtab:common.enable')"
@@ -38,16 +39,24 @@ const currentProviderNote = computed(() => {
       />
       <template v-if="settings.yiyan.enabled">
         <SettingsSwitch
+          data-setting-id="yiyan.alwaysShow"
           v-model="settings.yiyan.alwaysShow"
           :label="t('yiyan.alwaysShow')"
           :tip="t('yiyan.normalyShowTip')"
         />
-        <SettingsSwitch v-model="settings.yiyan.style.shadow" :label="t('yiyan.shadow')" />
+        <SettingsSwitch
+          data-setting-id="yiyan.shadow"
+          v-model="settings.yiyan.style.shadow"
+          :label="t('yiyan.shadow')"
+        />
       </template>
     </SettingsSection>
 
     <SettingsSection v-if="settings.yiyan.enabled" section="source">
-      <div class="settings__item settings__item--horizontal settings__item--with-note">
+      <div
+        data-setting-id="yiyan.provider"
+        class="settings__item settings__item--horizontal settings__item--with-note"
+      >
         <div class="settings__label">{{ t('yiyan.provider') }}</div>
         <el-select
           v-model="settings.yiyan.provider"
@@ -68,7 +77,7 @@ const currentProviderNote = computed(() => {
         </p>
       </div>
       <template v-if="settings.yiyan.provider === 'custom'">
-        <div class="settings__item settings__item--vertical">
+        <div data-setting-id="yiyan.customLines" class="settings__item settings__item--vertical">
           <div class="settings__label">{{ t('yiyan.customLinesLabel') }}</div>
           <el-input
             class="yiyan-textarea"
