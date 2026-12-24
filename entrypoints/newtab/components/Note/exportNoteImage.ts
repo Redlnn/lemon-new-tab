@@ -2,7 +2,43 @@ import { resolveDisplayImageUrl } from '@/shared/media'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
-const NOTE_BACKGROUND = '#fefcf7'
+const DEFAULT_PAPER_BACKGROUND = '#fefcf7'
+const EXPORT_STYLE_VARS = [
+  '--note-paper-background',
+  '--note-paper-surface',
+  '--note-paper-text',
+  '--note-paper-muted',
+  '--note-paper-border',
+  '--note-paper-link',
+  '--note-paper-blockquote',
+  '--note-paper-code-bg',
+  '--note-paper-code-text',
+  '--note-paper-footer',
+  '--el-color-primary',
+  '--el-font-family',
+  '--el-text-color-primary',
+] as const
+
+const FRAME_LAYOUT_VARS = [
+  '--note-frame-top',
+  '--note-frame-x',
+  '--note-frame-bottom',
+  '--note-frame-stroke',
+  '--note-frame-gap',
+] as const
+
+interface ExportLayoutMetrics {
+  editorPadding: string
+  canvasVarsCss: string
+  footerBottom: string
+  footerLeft: string
+  footerRight: string
+  footerFontSize: string
+  footerImgHeight: string
+  footerImgMarginRight: string
+  footerSubtitleMarginLeft: string
+  footerSubtitleFontSize: string
+}
 
 // XML 1.0 不允许 C0 控制字符（除 \t \n \r），序列化前剔除以防 SVG 解析失败。
 function stripInvalidXmlChars(input: string): string {
@@ -91,7 +127,53 @@ function collectDocumentStyles(): string {
   return chunks.join('\n')
 }
 
-function buildExportOverrides(width: number, height: number): string {
+function readLiveLayoutMetrics(source: HTMLElement, editor: HTMLElement | null): ExportLayoutMetrics {
+  const editorStyle = editor ? getComputedStyle(editor) : null
+  const canvas = source.querySelector<HTMLElement>('.note-editor-canvas')
+  const canvasStyle = canvas ? getComputedStyle(canvas) : null
+  const outerFrameStyle = canvas ? getComputedStyle(canvas, '::before') : null
+  const footer = source.querySelector<HTMLElement>('.note-editor-footer')
+  const footerStyle = footer ? getComputedStyle(footer) : null
+  const footerImg = footer?.querySelector<HTMLImageElement>('img') ?? null
+  const footerImgStyle = footerImg ? getComputedStyle(footerImg) : null
+  const footerSub = footer?.querySelector<HTMLElement>('.note-editor-footer__subtitle') ?? null
+  const footerSubStyle = footerSub ? getComputedStyle(footerSub) : null
+
+  const canvasVars: string[] = []
+  if (canvasStyle) {
+    for (const name of FRAME_LAYOUT_VARS) {
+      const val = canvasStyle.getPropertyValue(name).trim()
+      if (val) canvasVars.push(`${name}: ${val};`)
+    }
+  }
+  const outerRadius = outerFrameStyle?.borderTopLeftRadius?.trim()
+  if (outerRadius) {
+    canvasVars.push(`--note-frame-radius: ${outerRadius};`)
+  }
+  const canvasVarsCss = canvasVars.join('\n  ')
+
+  return {
+    editorPadding: editorStyle?.padding || '46px 44px 104px',
+    canvasVarsCss,
+    footerBottom: footerStyle?.bottom || '20px',
+    footerLeft: footerStyle?.left || '24px',
+    footerRight: footerStyle?.right || 'auto',
+    footerFontSize: footerStyle?.fontSize || '14px',
+    footerImgHeight: footerImgStyle?.height || '18px',
+    footerImgMarginRight: footerImgStyle?.marginRight || '8px',
+    footerSubtitleMarginLeft: footerSubStyle?.marginLeft || '10px',
+    footerSubtitleFontSize: footerSubStyle?.fontSize || '11px',
+  }
+}
+
+function buildExportOverrides(
+  width: number,
+  height: number,
+  paperBg: string,
+  varsCss: string,
+  metrics: ExportLayoutMetrics,
+): string {
+  // 导出 SVG 自身宽度可能 <= 599px，显式锁死实时计算布局以避免触发移动端媒体查询错位。
   return `
 html, body {
   margin: 0;
@@ -99,11 +181,13 @@ html, body {
   width: ${width}px;
   height: ${height}px;
   overflow: hidden;
-  background: ${NOTE_BACKGROUND};
+  background: ${paperBg};
 }
-.note-export-root {
+.note-content-container.note-export-root {
+  ${varsCss}
   width: ${width}px;
   height: ${height}px;
+  border: 0;
   border-radius: 0;
   overflow: visible;
 }
@@ -119,33 +203,38 @@ html, body {
   height: ${height}px;
   overflow: visible;
 }
-.note-export-root .milkdown .editor {
-  box-sizing: border-box;
+.note-export-root .note-editor-canvas {
+  ${metrics.canvasVarsCss}
   min-height: ${height}px;
 }
-.note-export-root .note-editor-corner {
-  position-anchor: auto;
-}
-.note-export-root .note-editor-corner[data-index='1'] {
-  bottom: 79px;
-  left: 19px;
-}
-.note-export-root .note-editor-corner[data-index='2'] {
-  top: 19px;
-  left: 19px;
-}
-.note-export-root .note-editor-corner[data-index='3'] {
-  right: 19px;
-  bottom: 79px;
-}
-.note-export-root .note-editor-corner[data-index='4'] {
-  top: 19px;
-  right: 19px;
+.note-content-container.note-export-root .milkdown .editor {
+  box-sizing: border-box;
+  min-height: ${height}px;
+  padding: ${metrics.editorPadding};
 }
 .note-export-root .note-editor-footer {
-  position-anchor: auto;
-  bottom: 55px;
-  left: 35px;
+  top: auto;
+  right: ${metrics.footerRight};
+  bottom: ${metrics.footerBottom};
+  left: ${metrics.footerLeft};
+  font-size: ${metrics.footerFontSize};
+}
+.note-export-root .note-editor-footer img {
+  height: ${metrics.footerImgHeight};
+  margin-right: ${metrics.footerImgMarginRight};
+}
+.note-export-root .note-editor-footer .note-editor-footer__subtitle {
+  margin-left: ${metrics.footerSubtitleMarginLeft};
+  font-size: ${metrics.footerSubtitleFontSize};
+}
+.note-export-root .note-editor-frame .ProseMirror pre {
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.note-export-root .ProseMirror-gapcursor,
+.note-export-root .ProseMirror-widget {
+  display: none;
 }
 `
 }
@@ -159,21 +248,91 @@ function loadSvgImage(svgMarkup: string): Promise<HTMLImageElement> {
   })
 }
 
+function measureWrappedPreExtraHeight(source: HTMLElement): number {
+  const overflowingPres = Array.from(source.querySelectorAll<HTMLElement>('.ProseMirror pre')).filter(
+    (pre) => pre.scrollWidth > pre.clientWidth + 1,
+  )
+  if (overflowingPres.length === 0) return 0
+
+  const probeHost = document.createElement('div')
+  probeHost.style.cssText =
+    'position:fixed;top:0;left:-99999px;visibility:hidden;pointer-events:none;contain:layout style;'
+  document.body.appendChild(probeHost)
+  try {
+    let extra = 0
+    for (const pre of overflowingPres) {
+      const style = getComputedStyle(pre)
+      const rect = pre.getBoundingClientRect()
+      const clonePre = pre.cloneNode(true) as HTMLElement
+      clonePre.style.cssText = [
+        'box-sizing:border-box',
+        `width:${rect.width}px`,
+        `padding:${style.padding}`,
+        'margin:0',
+        `border:${style.border}`,
+        `font:${style.font}`,
+        `line-height:${style.lineHeight}`,
+        `letter-spacing:${style.letterSpacing}`,
+        `tab-size:${style.tabSize}`,
+        'overflow-x:hidden',
+        'white-space:pre-wrap',
+        'overflow-wrap:anywhere',
+      ].join(';')
+      probeHost.appendChild(clonePre)
+      const wrappedHeight = clonePre.getBoundingClientRect().height
+      if (wrappedHeight > rect.height) {
+        extra += Math.ceil(wrappedHeight - rect.height)
+      }
+    }
+    return extra
+  } finally {
+    probeHost.remove()
+  }
+}
+
 export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   const editor = source.querySelector<HTMLElement>('.editor')
   const width = Math.ceil(source.clientWidth)
+  const extraPreHeight = measureWrappedPreExtraHeight(source)
+  const editorPaddingBottom = editor ? parseFloat(getComputedStyle(editor).paddingBottom) || 0 : 0
+  const lastBlock = editor?.lastElementChild as HTMLElement | null
+  const lastBlockMarginBottom = lastBlock
+    ? parseFloat(getComputedStyle(lastBlock).marginBottom) || 0
+    : 0
+  const wrappedContentHeight =
+    editor && lastBlock && extraPreHeight > 0
+      ? Math.ceil(
+          lastBlock.getBoundingClientRect().bottom -
+            editor.getBoundingClientRect().top +
+            lastBlockMarginBottom +
+            editorPaddingBottom +
+            extraPreHeight,
+        )
+      : 0
   const height = Math.ceil(
     Math.max(
       source.clientHeight,
       source.scrollHeight,
       editor?.offsetHeight ?? 0,
       editor?.scrollHeight ?? 0,
+      wrappedContentHeight,
     ),
   )
 
   if (width <= 0 || height <= 0) {
     throw new Error('Note frame has empty dimensions')
   }
+
+  const computed = getComputedStyle(source)
+  const paperBg =
+    computed.getPropertyValue('--note-paper-background').trim() || DEFAULT_PAPER_BACKGROUND
+  const varsCss = EXPORT_STYLE_VARS.map((name) => {
+    const val = computed.getPropertyValue(name).trim()
+    return val ? `${name}: ${val};` : ''
+  })
+    .filter(Boolean)
+    .join('\n  ')
+  const metrics = readLiveLayoutMetrics(source, editor)
 
   const clone = source.cloneNode(true) as HTMLElement
   syncFormState(clone)
@@ -191,7 +350,7 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   }
 
   const styleEl = document.createElementNS(SVG_NS, 'style')
-  styleEl.textContent = `${collectDocumentStyles()}\n${buildExportOverrides(width, height)}`
+  styleEl.textContent = `${collectDocumentStyles()}\n${buildExportOverrides(width, height, paperBg, varsCss, metrics)}`
   svg.appendChild(styleEl)
 
   const foreignObject = document.createElementNS(SVG_NS, 'foreignObject')
@@ -236,7 +395,7 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
     throw new Error('Failed to create canvas 2D context')
   }
 
-  ctx.fillStyle = NOTE_BACKGROUND
+  ctx.fillStyle = paperBg
   ctx.fillRect(0, 0, canvas.width, canvas.height)
   ctx.scale(scale, scale)
   ctx.drawImage(img, 0, 0, width, height)
