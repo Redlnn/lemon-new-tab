@@ -94,7 +94,7 @@ function handleKeyActivate(key: SettingsPageKey, event: KeyboardEvent) {
           }}</span>
         </button>
       </div>
-      <el-scrollbar ref="scrollbar" class="settings-menu__scroll" style="height: calc(100% - 83px)">
+      <el-scrollbar ref="scrollbar" class="settings-menu__scroll">
         <el-menu-item
           v-for="(item, key) in SETTINGS_PAGES"
           :key="key"

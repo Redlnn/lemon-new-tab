@@ -92,12 +92,21 @@ function openSpotlight() {
 }
 
 function isSettingsTopmostDialog(): boolean {
-  const dialogEl = layoutRef.value?.closest('.el-overlay')
+  const dialogEl = layoutRef.value?.closest<HTMLElement>('.el-overlay')
   if (!dialogEl) return true
   const visibleOverlays = Array.from(document.querySelectorAll<HTMLElement>('.el-overlay')).filter(
     (el) => el.style.display !== 'none' && getComputedStyle(el).display !== 'none',
   )
-  const topOverlay = visibleOverlays.at(-1)
+  let topOverlay: HTMLElement | null = null
+  let topZ = -Infinity
+  for (const el of visibleOverlays) {
+    const parsedZ = Number.parseInt(getComputedStyle(el).zIndex, 10)
+    const effectiveZ = Number.isNaN(parsedZ) ? 0 : parsedZ
+    if (effectiveZ >= topZ) {
+      topZ = effectiveZ
+      topOverlay = el
+    }
+  }
   return !topOverlay || topOverlay === dialogEl
 }
 

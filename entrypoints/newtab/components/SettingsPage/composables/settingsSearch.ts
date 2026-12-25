@@ -17,6 +17,7 @@ import {
 import { isSuggestionProviderAvailable } from '@/shared/settings'
 import { SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 
+import { tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isHasTouchDevice } from '@newtab/shared/touch'
 
 import {
@@ -46,11 +47,6 @@ export interface SettingsSearchMatch {
   title: string
   matchedDesc: string
   fallbackIds: readonly string[]
-}
-
-export interface HighlightSegment {
-  text: string
-  matched: boolean
 }
 
 const THEME_COLOR_KEYS = [
@@ -248,14 +244,12 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'layout',
     section: 'radius',
     title: 'layout.quickLinksIconBorderRadius',
-    fallbackIds: ['layout.searchBorderRadius'],
   },
   {
     id: 'layout.dockBorderRadius',
     page: 'layout',
     section: 'radius',
     title: 'layout.dockBorderRadius',
-    fallbackIds: ['layout.searchBorderRadius'],
   },
   {
     id: 'layout.actionBtnBorderRadius',
@@ -590,7 +584,6 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'background',
     section: 'appearance',
     title: 'background.blur',
-    fallbackIds: ['background.vignette'],
   },
   {
     id: 'background.vignette',
@@ -749,13 +742,6 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['quickLinks.enabled'],
   },
   {
-    id: 'quickLinks.fallbackToTitleInitial',
-    page: 'quickLinks',
-    section: 'appearance',
-    title: 'quickLinks.fallbackToTitleInitial',
-    fallbackIds: ['quickLinks.enabled'],
-  },
-  {
     id: 'quickLinks.hoverAnim',
     page: 'quickLinks',
     section: 'appearance',
@@ -883,13 +869,6 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['dock.topSites', 'dock.enabled'],
   },
   {
-    id: 'dock.fallbackToTitleInitial',
-    page: 'dock',
-    section: 'general',
-    title: 'quickLinks.fallbackToTitleInitial',
-    fallbackIds: ['dock.enabled'],
-  },
-  {
     id: 'dock.grouping',
     page: 'dock',
     section: 'general',
@@ -987,13 +966,6 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'dock',
     section: 'dock.launchpad.title',
     title: 'quickLinks.iconSize',
-    fallbackIds: ['dock.launchpadShow', 'dock.enabled'],
-  },
-  {
-    id: 'dock.launchpadFallbackIcon',
-    page: 'dock',
-    section: 'dock.launchpad.title',
-    title: 'quickLinks.fallbackToTitleInitial',
     fallbackIds: ['dock.launchpadShow', 'dock.enabled'],
   },
   {
@@ -1396,14 +1368,6 @@ function resolveDescList(t: TFunction, descKeys?: KeysSource): string[] {
   return keys.map((key) => translateKey(t, key)).filter(Boolean)
 }
 
-export function tokenizeSearchQuery(query: string): string[] {
-  return query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((token) => token.length > 0)
-}
-
 export function searchSettingsEntries(
   query: string,
   t: TFunction,
@@ -1463,31 +1427,4 @@ export function searchSettingsEntries(
 
   scored.sort((a, b) => b.score - a.score)
   return scored.slice(0, limit).map((item) => item.match)
-}
-
-export function splitHighlightSegments(
-  text: string,
-  tokens: readonly string[],
-): HighlightSegment[] {
-  if (!text || tokens.length === 0) return [{ text, matched: false }]
-
-  const escaped = [...new Set(tokens)]
-    .sort((a, b) => b.length - a.length)
-    .map((tk) => tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const regex = new RegExp(`(${escaped.join('|')})`, 'gi')
-
-  const segments: HighlightSegment[] = []
-  let lastIndex = 0
-  for (const match of text.matchAll(regex)) {
-    const idx = match.index ?? 0
-    if (idx > lastIndex) {
-      segments.push({ text: text.slice(lastIndex, idx), matched: false })
-    }
-    segments.push({ text: match[0], matched: true })
-    lastIndex = idx + match[0].length
-  }
-  if (lastIndex < text.length) {
-    segments.push({ text: text.slice(lastIndex), matched: false })
-  }
-  return segments.length > 0 ? segments : [{ text, matched: false }]
 }

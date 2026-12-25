@@ -7,13 +7,10 @@ import CloseRound from '~icons/ic/round-close'
 import { ensureI18nNamespaces } from '@/shared/i18n'
 import { CAP_WEBDAV_SYNC } from '@/shared/platform/capabilities'
 
+import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
+
 import { SETTINGS_PAGES } from '../composables/SettingsAsyncViews'
-import {
-  searchSettingsEntries,
-  splitHighlightSegments,
-  tokenizeSearchQuery,
-  type SettingsSearchMatch,
-} from '../composables/settingsSearch'
+import { searchSettingsEntries, type SettingsSearchMatch } from '../composables/settingsSearch'
 
 export interface MobileSearchAnchor {
   top: number
@@ -199,7 +196,7 @@ defineExpose({
             :aria-label="t('settingsSearch.clear')"
             @click="clearQuery"
           >
-            <CloseRound />
+            <CloseRound class="settings-search-field__clear-icon" />
           </button>
         </div>
 
@@ -221,7 +218,10 @@ defineExpose({
                 @click="handleSelect(item)"
               >
                 <span class="settings-spotlight__item-icon" aria-hidden="true">
-                  <component :is="SETTINGS_PAGES[item.page].icon" />
+                  <component
+                    :is="SETTINGS_PAGES[item.page].icon"
+                    class="settings-spotlight__item-svg"
+                  />
                 </span>
                 <span class="settings-spotlight__item-body">
                   <span class="settings-spotlight__item-title">
