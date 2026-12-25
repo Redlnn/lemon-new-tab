@@ -3,6 +3,24 @@
     "404": "見つかりませんでした",
     "addToQuickLinks": "クイックリンクに追加",
     "added": "クイックリンクに追加しました",
+    "batchAdd": {
+      "added": "{{added}} 件のブックマークをクイックリンクに追加しました",
+      "allSkipped": "選択した {{skipped}} 件はすべて既存のためスキップしました",
+      "hintAllSkipped": "選択した {{skipped}} 件はこのグループにすべて存在します",
+      "hintPartial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップします",
+      "hintWillAdd": "{{added}} 件を追加します",
+      "noValidLinks": "選択したブックマークはクイックリンクに追加できません",
+      "partial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップしました",
+      "selectFolderTarget": "{{count}} 件のブックマークをフォルダに追加",
+      "selectGroupTarget": "{{count}} 件のブックマークをグループに追加"
+    },
+    "batchDelete": {
+      "action": "選択したブックマークを削除",
+      "confirm": "選択した {{count}} 件のブックマークを削除してもよろしいですか？この操作は取り消せません。",
+      "error": "選択したブックマークを削除できませんでした",
+      "partial": "{{deleted}} 件を削除しました（{{failed}} 件は削除に失敗）",
+      "success": "{{count}} 件のブックマークを削除しました"
+    },
     "collapse": {
       "all": "この階層をすべて折りたたむ",
       "other": "同じ階層の他を折りたたむ"
@@ -21,6 +39,12 @@
     },
     "expandHint": "ブックマークを表示するにはサイドバーを広げてください",
     "moveError": "ブックマークを移動できませんでした",
+    "multiSelect": {
+      "clear": "クリア",
+      "done": "完了",
+      "enter": "複数選択",
+      "selectedCount": "{{count}} 件選択"
+    },
     "rightClickDisabledNote": "「背景を右クリックして Launchpad を開く」が有効になっています。先にオフにしてください。",
     "rightClickToOpenTip": "背景の空白部分を右クリックするとブックマークバーが開きます。",
     "showBtn": "右下のボタンを表示",

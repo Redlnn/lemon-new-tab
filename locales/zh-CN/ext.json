@@ -3,6 +3,24 @@
     "404": "什么都没找到",
     "addToQuickLinks": "添加到快速导航",
     "added": "已添加到快速导航",
+    "batchAdd": {
+      "added": "已添加 {{added}} 个书签到快速导航",
+      "allSkipped": "所选 {{skipped}} 个链接已存在，已全部跳过",
+      "hintAllSkipped": "所选 {{skipped}} 项在此分组中均已存在",
+      "hintPartial": "将新增 {{added}} 项，自动跳过 {{skipped}} 个重复链接",
+      "hintWillAdd": "将新增 {{added}} 项",
+      "noValidLinks": "所选书签不支持添加到快速导航",
+      "partial": "已添加 {{added}} 个，跳过 {{skipped}} 个重复链接",
+      "selectFolderTarget": "添加 {{count}} 个书签到文件夹",
+      "selectGroupTarget": "添加 {{count}} 个书签到分组"
+    },
+    "batchDelete": {
+      "action": "删除所选书签",
+      "confirm": "确定要删除选中的 {{count}} 个书签吗？删除后无法恢复。",
+      "error": "删除所选书签失败",
+      "partial": "已删除 {{deleted}} 个书签，{{failed}} 个删除失败",
+      "success": "已删除 {{count}} 个书签"
+    },
     "collapse": {
       "all": "折叠本层全部",
       "other": "折叠同级其他项"
@@ -21,6 +39,12 @@
     },
     "expandHint": "请展开侧边栏以查看书签",
     "moveError": "书签移动失败",
+    "multiSelect": {
+      "clear": "清空",
+      "done": "完成",
+      "enter": "多选",
+      "selectedCount": "已选 {{count}} 项"
+    },
     "rightClickDisabledNote": "已启用右键背景打开启动台，请先将其关闭。",
     "rightClickToOpenTip": "在背景空白处右键即可打开书签栏",
     "showBtn": "显示右下角入口",

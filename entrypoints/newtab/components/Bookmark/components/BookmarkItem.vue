@@ -2,6 +2,7 @@
 import { onLongPress } from '@vueuse/core'
 
 import { useDraggable, useDroppable } from '@dnd-kit/vue'
+import CheckRound from '~icons/ic/round-check'
 import DragIndicatorRound from '~icons/ic/round-drag-indicator'
 import FolderOpenRound from '~icons/ic/round-folder-open'
 
@@ -20,7 +21,8 @@ import {
   bookmarkDndId,
 } from '../composables/useBookmarkDnd'
 
-const { expandedSets } = useBookmarkItemContext()
+const { expandedSets, isSelectMode, selectedIds, folderSelectedCounts, toggleSelection } =
+  useBookmarkItemContext()
 
 const props = withDefaults(
   defineProps<{
@@ -51,8 +53,11 @@ const emit = defineEmits<{
 
 const isFolder = computed(() => !!props.node.children)
 const isTopLevel = computed(() => props.depth === 1)
-// 搜索、非原始排序或显式禁用时不允许改写真实书签顺序。
-const isDragDisabled = computed(() => props.isSearching || props.isSortedMode)
+// 搜索、非原始排序或多选模式时不允许改写真实书签顺序。
+const isDragDisabled = computed(() => props.isSearching || props.isSortedMode || isSelectMode.value)
+const isSelected = computed(
+  () => isSelectMode.value && !isFolder.value && selectedIds.value.has(props.node.id),
+)
 const id = computed(() => props.node.id)
 const faviconRef = props.node.children
   ? ref('')
@@ -106,12 +111,25 @@ const { isDropTarget: isChildrenDropTarget } = useDroppable({
 })
 
 function handleContextmenu(event: MouseEvent | TouchEvent | PointerEvent): void {
+  if (isSelectMode.value) return
   emit('openMenu', {
     node: props.node,
     depth: props.depth,
     favicon: faviconRef.value,
     event,
   })
+}
+
+function handleLinkClick(event: MouseEvent): void {
+  if (!isSelectMode.value) return
+  event.preventDefault()
+  toggleSelection(props.node.id, { shiftKey: event.shiftKey })
+}
+
+function handleLinkSpace(event: KeyboardEvent): void {
+  if (!isSelectMode.value) return
+  event.preventDefault()
+  toggleSelection(props.node.id, { shiftKey: event.shiftKey })
 }
 
 function handleNativeContextmenu(event: MouseEvent): void {
@@ -132,6 +150,11 @@ const activeMap = inject(BOOKMARK_ACTIVE_MAP)
 const isExpanded = computed(() => {
   return expandedSets.value[props.depth]?.has(String(id.value)) ?? false
 })
+const collapsedSelectedCount = computed(() =>
+  isSelectMode.value && isFolder.value && !isExpanded.value
+    ? (folderSelectedCounts.value.get(props.node.id) ?? 0)
+    : 0,
+)
 
 function toggleFolder() {
   if (!activeMap || !isFolder.value) return
@@ -179,6 +202,9 @@ function toggleFolder() {
         <el-icon color="var(--el-color-primary)"><folder-open-round /></el-icon>
         <el-text truncated>{{ node.title || '(未命名)' }}</el-text>
       </span>
+      <span v-if="collapsedSelectedCount > 0" class="bookmark-folder-item__selected-badge">
+        {{ collapsedSelectedCount }}
+      </span>
       <div
         v-if="!isTopLevel"
         ref="dragHandleRef"
@@ -194,10 +220,22 @@ function toggleFolder() {
       v-else
       ref="itemRef"
       class="bookmark-link-item"
-      :class="{ 'is-no-drag': isDragDisabled }"
+      :class="{
+        'is-no-drag': isDragDisabled,
+        'is-select-mode': isSelectMode,
+        'is-selected': isSelected,
+      }"
+      :aria-selected="isSelectMode ? isSelected : undefined"
       draggable="false"
       :href="node.url"
+      @click="handleLinkClick"
+      @keydown.space="handleLinkSpace"
     >
+      <span class="bookmark-select-check" :class="{ 'is-checked': isSelected }" aria-hidden="true">
+        <span class="bookmark-select-check__box">
+          <check-round v-if="isSelected" />
+        </span>
+      </span>
       <img :src="faviconRef" alt="" />
       <el-text line-clamp="2">
         {{ node.title }}

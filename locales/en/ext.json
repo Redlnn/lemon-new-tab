@@ -3,6 +3,24 @@
     "404": "Nothing found",
     "addToQuickLinks": "Add to Quick Links",
     "added": "Added to Quick Links",
+    "batchAdd": {
+      "added": "Added {{added}} bookmarks to Quick Links",
+      "allSkipped": "All {{skipped}} selected links already exist and were skipped",
+      "hintAllSkipped": "All {{skipped}} items already exist in this group",
+      "hintPartial": "Will add {{added}} and skip {{skipped}} duplicates",
+      "hintWillAdd": "Will add {{added}} items",
+      "noValidLinks": "Selected bookmarks cannot be added to Quick Links",
+      "partial": "Added {{added}}, skipped {{skipped}} duplicate links",
+      "selectFolderTarget": "Add {{count}} bookmarks to folder",
+      "selectGroupTarget": "Add {{count}} bookmarks to group"
+    },
+    "batchDelete": {
+      "action": "Delete selected bookmarks",
+      "confirm": "Are you sure you want to delete {{count}} selected bookmarks? This cannot be undone.",
+      "error": "Failed to delete selected bookmarks",
+      "partial": "Deleted {{deleted}} bookmarks, {{failed}} failed",
+      "success": "Deleted {{count}} bookmarks"
+    },
     "collapse": {
       "all": "Collapse All at Level",
       "other": "Collapse Other at Level"
@@ -21,6 +39,12 @@
     },
     "expandHint": "Please expand the sidebar to view bookmarks",
     "moveError": "Failed to move bookmark",
+    "multiSelect": {
+      "clear": "Clear",
+      "done": "Done",
+      "enter": "Select",
+      "selectedCount": "{{count}} selected"
+    },
     "rightClickDisabledNote": "Right-click to open Launchpad is enabled. Turn it off first.",
     "rightClickToOpenTip": "Right-click an empty area of the background to open the bookmarks bar.",
     "showBtn": "Show bottom-right button",

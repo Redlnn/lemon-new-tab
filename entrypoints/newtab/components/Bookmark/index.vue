@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { useDebounceFn, useElementSize, useTimeoutFn, useWindowSize } from '@vueuse/core'
+import {
+  useDebounceFn,
+  useElementSize,
+  useEventListener,
+  useTimeoutFn,
+  useWindowSize,
+} from '@vueuse/core'
 
 import {
   DragDropProvider,
@@ -12,6 +18,7 @@ import { useTranslation } from 'i18next-vue'
 import Dismiss12Regular from '~icons/fluent/dismiss-12-regular'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 import EditOutlined from '~icons/ic/outline-edit'
+import ChecklistRound from '~icons/ic/round-checklist'
 import ContentCopyRound from '~icons/ic/round-content-copy'
 import DeleteOutlineRound from '~icons/ic/round-delete-outline'
 import SearchRound from '~icons/ic/round-search'
@@ -21,7 +28,7 @@ import { browser, type Browser } from 'wxt/browser'
 import { SortMode } from '@/shared/enums'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
-import { isValidUrl } from '@/shared/url'
+import { isSafeUrl, isValidUrl } from '@/shared/url'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -41,6 +48,7 @@ import {
   resolveBookmarkMoveDestination,
   type BookmarkDropPreview,
 } from './composables/useBookmarkDnd'
+import { useBookmarkSelection } from './composables/useBookmarkSelection'
 import { BOOKMARK_SORT_MODE_OPTIONS } from './sortOptions'
 import {
   BOOKMARK_ROW_HEIGHT,
@@ -69,7 +77,12 @@ store._setSortMode(settings.bookmark.defaultSortMode)
 const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const isFullWidthDrawer = computed(() => windowWidth.value <= 600)
 const drawerWidth = ref(settings.bookmark.drawerWidth)
+const canShowTree = computed(() => isFullWidthDrawer.value || drawerWidth.value >= 360)
 const editDialogRef = ref<InstanceType<typeof BookmarkEditDialog>>()
+const isBatchAdding = ref(false)
+const isBatchDeleting = ref(false)
+const isBatchOperating = computed(() => isBatchAdding.value || isBatchDeleting.value)
+const isModalOpen = ref(false)
 const animateTreeChanges = ref(false)
 const { start: finishTreeAnimationLater, stop: stopTreeAnimation } = useTimeoutFn(
   () => (animateTreeChanges.value = false),
@@ -256,6 +269,7 @@ function handleDrawerClosed() {
   preserveMoveView = false
   draggedNodeId.value = null
   dropPreview.value = null
+  exitSelectMode()
   closeOpenedMenu()
   menuTarget.value = null
   searchQuery.value = ''
@@ -293,19 +307,6 @@ function handleInput() {
 const activeMap = ref<Record<number, string[]>>({})
 provide(BOOKMARK_ACTIVE_MAP, activeMap)
 const expandedSets = computed(() => createBookmarkExpandedSets(activeMap.value))
-provideBookmarkItemContext({
-  expandedSets,
-})
-
-watch(
-  activeMap,
-  () => {
-    if (!opened.value) return
-    animateTreeChanges.value = true
-    finishTreeAnimationLater()
-  },
-  { deep: true },
-)
 
 const virtualScrollbarRef = ref<ScrollbarInstance>()
 const virtualViewportRef = computed(() => virtualScrollbarRef.value?.wrapRef)
@@ -316,6 +317,194 @@ const { height: virtualViewportHeight } = useElementSize(virtualViewportRef, {
 })
 const virtualRows = computed(() =>
   flattenVisibleBookmarkTree(store.filteredResult, expandedSets.value),
+)
+const {
+  isSelectMode,
+  selectedIds,
+  selectedCount,
+  folderSelectedCounts,
+  exitSelectMode,
+  toggleSelectMode,
+  clearSelection,
+  setSelectedIds,
+  toggleSelection,
+} = useBookmarkSelection({
+  tree: toRef(store, 'tree'),
+  visibleRows: virtualRows,
+  getNode: store.getBookmarkNode,
+})
+provideBookmarkItemContext({
+  expandedSets,
+  isSelectMode,
+  selectedIds,
+  folderSelectedCounts,
+  toggleSelection,
+})
+
+const showSelectToggle = computed(
+  () => canShowTree.value && (store.tree.length > 0 || isSelectMode.value),
+)
+
+watch(isSelectMode, (selecting) => {
+  if (selecting) closeOpenedMenu()
+})
+
+useEventListener(
+  window,
+  'keydown',
+  (event: KeyboardEvent) => {
+    if (
+      event.key !== 'Escape' ||
+      !opened.value ||
+      !isSelectMode.value ||
+      isImeComposing.value ||
+      isModalOpen.value
+    ) {
+      return
+    }
+    event.preventDefault()
+    event.stopPropagation()
+    exitSelectMode()
+  },
+  { capture: true },
+)
+
+async function batchAddSelectedToQuickLinks() {
+  if (isBatchOperating.value || selectedCount.value === 0) return
+
+  const importableNodes: Browser.bookmarks.BookmarkTreeNode[] = []
+  let invalidCount = 0
+  for (const id of selectedIds.value) {
+    const node = store.getBookmarkNode(id)
+    if (!node || node.children) continue
+    if (!node.url || !isSafeUrl(node.url)) {
+      invalidCount++
+      continue
+    }
+    importableNodes.push(node)
+  }
+
+  if (importableNodes.length === 0) {
+    ElMessage.info(t('ext:bookmark.batchAdd.noValidLinks'))
+    return
+  }
+
+  const urls = importableNodes.map((node) => node.url!)
+  const quickLinks = importableNodes.map((node) => ({
+    url: node.url!,
+    title: node.title || '',
+  }))
+
+  let targetGroupId: string | null = null
+  if (settings.quickLinks.grouping) {
+    isModalOpen.value = true
+    try {
+      targetGroupId = await dialogs.selectQuickLinkGroup({
+        title: t(
+          settings.quickLinks.folderView
+            ? 'ext:bookmark.batchAdd.selectFolderTarget'
+            : 'ext:bookmark.batchAdd.selectGroupTarget',
+          { count: importableNodes.length },
+        ),
+        currentGroupId: getActiveQuickLinkGroupId?.(),
+        getHint: (groupId) => {
+          const { added, skipped } = quickLinksStore.countQuickLinkBatchForGroup(groupId, urls)
+          const totalSkipped = skipped + invalidCount
+          if (added === 0) {
+            return t('ext:bookmark.batchAdd.hintAllSkipped', { skipped: totalSkipped })
+          }
+          if (totalSkipped === 0) {
+            return t('ext:bookmark.batchAdd.hintWillAdd', { added })
+          }
+          return t('ext:bookmark.batchAdd.hintPartial', { added, skipped: totalSkipped })
+        },
+      })
+    } finally {
+      isModalOpen.value = false
+    }
+    if (!targetGroupId) return
+  }
+
+  isBatchAdding.value = true
+  try {
+    const result =
+      settings.quickLinks.grouping && targetGroupId
+        ? await quickLinksStore.addQuickLinksToGroup(targetGroupId, quickLinks)
+        : await quickLinksStore.addFlatQuickLinks(quickLinks)
+
+    const totalSkipped = result.skipped + invalidCount
+    if (result.added > 0 && totalSkipped === 0) {
+      ElMessage.success(t('ext:bookmark.batchAdd.added', { added: result.added }))
+      exitSelectMode()
+    } else if (result.added > 0) {
+      ElMessage.success(
+        t('ext:bookmark.batchAdd.partial', { added: result.added, skipped: totalSkipped }),
+      )
+      exitSelectMode()
+    } else if (totalSkipped > 0) {
+      ElMessage.info(t('ext:bookmark.batchAdd.allSkipped', { skipped: totalSkipped }))
+    }
+  } finally {
+    isBatchAdding.value = false
+  }
+}
+
+async function batchDeleteSelected() {
+  if (isBatchOperating.value || selectedCount.value === 0) return
+
+  const ids: string[] = []
+  for (const id of selectedIds.value) {
+    const node = store.getBookmarkNode(id)
+    if (node && !node.children) ids.push(id)
+  }
+  if (ids.length === 0) return
+
+  isModalOpen.value = true
+  try {
+    await ElMessageBox.confirm(
+      t('ext:bookmark.batchDelete.confirm', { count: ids.length }),
+      t('common.warning'),
+      {
+        confirmButtonText: t('common.delete'),
+        cancelButtonText: t('common.no'),
+        confirmButtonClass: 'el-button--danger',
+        type: 'warning',
+      },
+    )
+  } catch {
+    return
+  } finally {
+    isModalOpen.value = false
+  }
+
+  isBatchDeleting.value = true
+  preserveMoveView = true
+  try {
+    const { deleted, failed } = await store.removeBookmarks(ids)
+    if (failed.length === 0) {
+      ElMessage.success(t('ext:bookmark.batchDelete.success', { count: deleted.length }))
+      exitSelectMode()
+    } else if (deleted.length > 0) {
+      ElMessage.warning(
+        t('ext:bookmark.batchDelete.partial', { deleted: deleted.length, failed: failed.length }),
+      )
+      setSelectedIds(failed)
+    } else {
+      ElMessage.error(t('ext:bookmark.batchDelete.error'))
+    }
+  } finally {
+    isBatchDeleting.value = false
+  }
+}
+
+watch(
+  activeMap,
+  () => {
+    if (!opened.value) return
+    animateTreeChanges.value = true
+    finishTreeAnimationLater()
+  },
+  { deep: true },
 )
 const virtualRange = computed(() =>
   getBookmarkVirtualRange(
@@ -473,10 +662,28 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
     @opened="handleDrawerOpened"
     @closed="handleDrawerClosed"
     close-on-click-modal
-    :close-on-press-escape="!isImeComposing"
+    :close-on-press-escape="!isImeComposing && !isSelectMode"
   >
+    <template #header="{ titleId, titleClass }">
+      <span :id="titleId" role="heading" aria-level="2" :class="titleClass">
+        {{ t('ext:bookmark.title') }}
+      </span>
+      <button
+        v-if="showSelectToggle"
+        type="button"
+        class="bookmark-select-toggle"
+        :class="{ 'is-active': isSelectMode }"
+        :aria-pressed="isSelectMode"
+        @click="toggleSelectMode"
+      >
+        <el-icon v-if="!isSelectMode"><checklist-round /></el-icon>
+        <span>{{
+          t(isSelectMode ? 'ext:bookmark.multiSelect.done' : 'ext:bookmark.multiSelect.enter')
+        }}</span>
+      </button>
+    </template>
     <Transition name="el-fade-in" mode="out-in">
-      <section style="height: 100%" v-if="isFullWidthDrawer || drawerWidth >= 360">
+      <section class="bookmark-body-panel" v-if="canShowTree">
         <div class="bookmark-search">
           <el-input
             v-model="searchQuery"
@@ -507,7 +714,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           >
             <div
               class="bookmark-virtual-list__spacer"
-              :style="{ height: `${virtualRange.totalHeight}px` }"
+              :style="{ height: `${virtualRange.totalHeight + (isSelectMode ? 76 : 0)}px` }"
             >
               <DragDropProvider
                 @dragStart="handleBookmarkDragStart"
@@ -547,6 +754,51 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
             <div class="bookmark-404--desc">{{ t('ext:bookmark.404') }}</div>
           </div>
         </template>
+        <Transition name="bookmark-selection-bar">
+          <div v-if="isSelectMode" class="bookmark-selection-bar">
+            <div class="bookmark-selection-bar__info">
+              <span class="bookmark-selection-bar__count">
+                {{ t('ext:bookmark.multiSelect.selectedCount', { count: selectedCount }) }}
+              </span>
+              <button
+                v-if="selectedCount > 0"
+                type="button"
+                class="bookmark-selection-bar__clear"
+                :disabled="isBatchOperating"
+                @click="clearSelection"
+              >
+                {{ t('ext:bookmark.multiSelect.clear') }}
+              </button>
+            </div>
+            <div class="bookmark-selection-bar__actions">
+              <el-button
+                type="danger"
+                plain
+                circle
+                size="small"
+                class="bookmark-selection-bar__delete"
+                :icon="DeleteOutlineRound"
+                :loading="isBatchDeleting"
+                :disabled="selectedCount === 0 || isBatchOperating"
+                :title="t('ext:bookmark.batchDelete.action')"
+                :aria-label="t('ext:bookmark.batchDelete.action')"
+                @click="batchDeleteSelected"
+              />
+              <el-button
+                type="primary"
+                round
+                size="small"
+                class="bookmark-selection-bar__add"
+                :icon="Pin12Regular"
+                :loading="isBatchAdding"
+                :disabled="selectedCount === 0 || isBatchOperating"
+                @click="batchAddSelectedToQuickLinks"
+              >
+                {{ t('ext:bookmark.addToQuickLinks') }}
+              </el-button>
+            </div>
+          </div>
+        </Transition>
       </section>
       <section v-else class="bookmark-small">
         <div class="bookmark-small__icon">🙈</div>
@@ -666,10 +918,20 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
 
   .el-drawer__body {
     padding: 0;
+    overflow: hidden;
   }
 
   .el-drawer__title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-weight: bold;
+    white-space: nowrap;
+  }
+
+  .el-drawer__header {
+    gap: 8px;
+    overflow: visible;
   }
 
   .el-drawer__close-btn {
@@ -684,6 +946,56 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
       }
     }
   }
+}
+
+.bookmark-select-toggle {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  height: 30px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: var(--el-font-size-extra-small);
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--le-radius-inner);
+  transition:
+    color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    outline: none;
+    background-color: var(--el-fill-color-light);
+  }
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--el-color-primary);
+  }
+
+  &.is-active {
+    color: var(--le-on-primary, var(--el-color-white));
+    background-color: var(--el-color-primary);
+
+    &:hover,
+    &:focus-visible {
+      color: var(--le-on-primary, var(--el-color-white));
+      background-color: var(--el-color-primary-dark-2);
+    }
+  }
+}
+
+.bookmark-body-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
 }
 
 html.colorful .bookmark {
@@ -812,7 +1124,8 @@ html.colorful .bookmark {
 
 .bookmark-virtual-list {
   position: relative;
-  height: calc(100% - 42px);
+  flex: 1;
+  min-height: 0;
   contain: strict;
 
   &__spacer {
@@ -960,6 +1273,23 @@ html.colorful .bookmark {
     min-width: 0;
     color: inherit;
   }
+
+  &__selected-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    padding: 0 6px;
+    margin-left: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--el-color-primary);
+    background-color: color-mix(in oklch, var(--el-color-primary) 16%, transparent);
+    border-radius: 999px;
+  }
 }
 
 .bookmark-link-item {
@@ -970,6 +1300,25 @@ html.colorful .bookmark {
   padding-left: calc(var(--depth) + 20px);
   color: inherit;
   text-decoration: none;
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &.is-select-mode {
+    cursor: pointer;
+
+    .bookmark-select-check {
+      width: 18px;
+      margin-right: 10px;
+      opacity: 1;
+    }
+
+    .bookmark-drag-handle-container {
+      display: none;
+    }
+  }
+
+  &.is-selected {
+    background-color: color-mix(in oklch, var(--el-color-primary) 14%, transparent);
+  }
 
   img {
     flex-shrink: 0;
@@ -993,6 +1342,162 @@ html.colorful .bookmark {
       display: none;
     }
   }
+}
+
+.bookmark-select-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 0;
+  margin-right: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    width var(--el-transition-duration-fast) ease,
+    margin-right var(--el-transition-duration-fast) ease,
+    opacity var(--el-transition-duration-fast) ease;
+
+  &__box {
+    box-sizing: border-box;
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+    color: var(--le-on-primary, var(--el-color-white));
+    background-color: var(--el-fill-color-blank);
+    border: 1.5px solid var(--el-border-color-darker);
+    border-radius: 5px;
+    transition:
+      background-color var(--el-transition-duration-fast) ease,
+      border-color var(--el-transition-duration-fast) ease;
+
+    svg {
+      width: 12px;
+      height: 12px;
+    }
+  }
+
+  &.is-checked .bookmark-select-check__box {
+    background-color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.bookmark-selection-bar {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  left: 14px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 8px 12px;
+  background-color: var(--bookmark-background, var(--el-drawer-bg-color));
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--le-radius-surface);
+  box-shadow: var(--el-box-shadow);
+
+  .bookmark--opacity & {
+    background-color: var(--le-bg-color-overlay-bookmark);
+  }
+
+  .bookmark--blur & {
+    @include acrylic.acrylic(var(--le-bookmark-backdrop-blur, 10px));
+  }
+
+  &__info {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+  }
+
+  &__count {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: var(--el-font-size-extra-small);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--el-text-color-primary);
+    white-space: nowrap;
+  }
+
+  &__clear {
+    flex-shrink: 0;
+    padding: 3px 6px;
+    font-family: inherit;
+    font-size: var(--el-font-size-extra-small);
+    color: var(--el-text-color-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 0;
+    border-radius: var(--le-radius-small);
+    transition:
+      color var(--el-transition-duration-fast) ease,
+      background-color var(--el-transition-duration-fast) ease;
+
+    &:hover:not(:disabled),
+    &:focus-visible {
+      color: var(--el-text-color-primary);
+      outline: none;
+      background-color: var(--el-fill-color-light);
+    }
+
+    &:focus-visible {
+      box-shadow: inset 0 0 0 2px var(--el-color-primary);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+    }
+  }
+
+  &__actions {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+  }
+
+  &__delete.el-button {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+  }
+
+  &__add.el-button {
+    height: 30px;
+    padding: 0 12px;
+    margin: 0;
+  }
+}
+
+@media (width <= 600px) {
+  .bookmark-selection-bar {
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    left: calc(12px + env(safe-area-inset-left, 0px));
+  }
+}
+
+.bookmark-selection-bar-enter-active,
+.bookmark-selection-bar-leave-active {
+  transition:
+    transform var(--el-transition-duration-fast) ease,
+    opacity var(--el-transition-duration-fast) ease;
+}
+
+.bookmark-selection-bar-enter-from,
+.bookmark-selection-bar-leave-to {
+  opacity: 0;
+  transform: translateY(12px);
 }
 
 .bookmark__menu-popper.el-dropdown__popper.el-popper {

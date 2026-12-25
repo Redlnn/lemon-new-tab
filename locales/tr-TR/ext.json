@@ -3,6 +3,24 @@
     "404": "Hiçbir şey bulunamadı",
     "addToQuickLinks": "Hızlı Bağlantılara Ekle",
     "added": "Hızlı Bağlantılara eklendi",
+    "batchAdd": {
+      "added": "{{added}} yer imi Hızlı Bağlantılara eklendi",
+      "allSkipped": "Seçilen {{skipped}} bağlantının tümü zaten mevcut, atlandı",
+      "hintAllSkipped": "Seçilen {{skipped}} öğenin tümü bu grupta zaten mevcut",
+      "hintPartial": "{{added}} öğe eklenecek, {{skipped}} yinelenen atlanacak",
+      "hintWillAdd": "{{added}} öğe eklenecek",
+      "noValidLinks": "Seçilen yer imleri Hızlı Bağlantılara eklenemiyor",
+      "partial": "{{added}} eklendi, {{skipped}} yinelenen bağlantı atlandı",
+      "selectFolderTarget": "{{count}} yer imini klasöre ekle",
+      "selectGroupTarget": "{{count}} yer imini gruba ekle"
+    },
+    "batchDelete": {
+      "action": "Seçili yer imlerini sil",
+      "confirm": "Seçilen {{count}} yer imini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
+      "error": "Seçili yer imleri silinemedi",
+      "partial": "{{deleted}} yer imi silindi, {{failed}} başarısız oldu",
+      "success": "{{count}} yer imi silindi"
+    },
     "collapse": {
       "all": "Düzeyde Tümünü Daralt",
       "other": "Düzeyde Diğerlerini Daralt"
@@ -21,6 +39,12 @@
     },
     "expandHint": "Yer imlerini görüntülemek için lütfen yan çubuğu genişletin",
     "moveError": "Yer imi taşınamadı",
+    "multiSelect": {
+      "clear": "Temizle",
+      "done": "Bitti",
+      "enter": "Seç",
+      "selectedCount": "{{count}} seçildi"
+    },
     "rightClickDisabledNote": "Başlatıcı'yı açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
     "rightClickToOpenTip": "Yer imleri çubuğunu açmak için arka planın boş bir alanına sağ tıklayın.",
     "showBtn": "Sağ alt düğmesini göster",

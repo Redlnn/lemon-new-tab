@@ -1,7 +1,11 @@
-import type { ComputedRef, InjectionKey } from 'vue'
+import type { ComputedRef, InjectionKey, Ref, ShallowRef } from 'vue'
 
 export interface BookmarkItemContext {
   expandedSets: ComputedRef<Readonly<Record<number, ReadonlySet<string>>>>
+  isSelectMode: Ref<boolean>
+  selectedIds: ShallowRef<ReadonlySet<string>>
+  folderSelectedCounts: ComputedRef<ReadonlyMap<string, number>>
+  toggleSelection: (id: string, options?: { shiftKey?: boolean }) => void
 }
 
 const BOOKMARK_ITEM_CONTEXT: InjectionKey<BookmarkItemContext> = Symbol('bookmarkItemContext')

@@ -96,6 +96,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
   let dirty = false
   let filterPending = false
   const pendingMoves = new Set<{ id: string; receivedEvent: boolean }>()
+  const pendingRemoves = new Set<string>()
 
   const applyFirstMatchPath = (path: string[], force = false) => {
     if (
@@ -303,7 +304,10 @@ export const useBookmarkStore = defineStore('bookmark', () => {
         reloadBookmarks('onCreated')
       }
     })
-    listenToBookmarks(browser.bookmarks.onRemoved, () => reloadBookmarks('onRemoved'))
+    listenToBookmarks(browser.bookmarks.onRemoved, (id) => {
+      if (pendingRemoves.has(id)) return
+      reloadBookmarks('onRemoved')
+    })
     listenToBookmarks(browser.bookmarks.onChanged, (id, changeInfo) => {
       if (!active) {
         dirty = true
@@ -448,6 +452,34 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     await loadBookmarks(true)
   }
 
+  const removeBookmarks = async (
+    ids: readonly string[],
+  ): Promise<{ deleted: string[]; failed: string[] }> => {
+    const uniqueIds = Array.from(new Set(ids))
+    if (uniqueIds.length === 0) return { deleted: [], failed: [] }
+
+    for (const id of uniqueIds) pendingRemoves.add(id)
+    const deleted: string[] = []
+    const failed: string[] = []
+    try {
+      const results = await Promise.allSettled(
+        uniqueIds.map((id) => browser.bookmarks.remove(id)),
+      )
+      results.forEach((result, index) => {
+        const id = uniqueIds[index]!
+        if (result.status === 'fulfilled') deleted.push(id)
+        else failed.push(id)
+      })
+    } finally {
+      for (const id of uniqueIds) pendingRemoves.delete(id)
+    }
+
+    if (deleted.length > 0 && active) {
+      await loadBookmarks(true)
+    }
+    return { deleted, failed }
+  }
+
   const _setSortMode = (mode: SortMode) => {
     if (sortMode.value === mode) return
     sortMode.value = mode
@@ -517,6 +549,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     dirty = false
     filterPending = false
     pendingMoves.clear()
+    pendingRemoves.clear()
     terminateWorker()
     hasNativeSnapshot = false
     tree.value = []
@@ -538,6 +571,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     firstMatchPath,
     loadBookmarks,
     moveBookmark,
+    removeBookmarks,
     getBookmarkNode,
     getBookmarkChildrenCount,
     isBookmarkSelfOrDescendant,

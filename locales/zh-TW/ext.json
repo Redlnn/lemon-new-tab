@@ -3,6 +3,24 @@
     "404": "什麼都沒找到",
     "addToQuickLinks": "新增至快速連結",
     "added": "已新增至快速連結",
+    "batchAdd": {
+      "added": "已新增 {{added}} 個書籤至快速連結",
+      "allSkipped": "所選 {{skipped}} 個連結皆已存在，已全部略過",
+      "hintAllSkipped": "所選 {{skipped}} 項在此群組中皆已存在",
+      "hintPartial": "將新增 {{added}} 項，自動略過 {{skipped}} 個重複連結",
+      "hintWillAdd": "將新增 {{added}} 項",
+      "noValidLinks": "所選書籤不支援新增至快速連結",
+      "partial": "已新增 {{added}} 個，略過 {{skipped}} 個重複連結",
+      "selectFolderTarget": "新增 {{count}} 個書籤至資料夾",
+      "selectGroupTarget": "新增 {{count}} 個書籤至群組"
+    },
+    "batchDelete": {
+      "action": "刪除所選書籤",
+      "confirm": "確定要刪除選取的 {{count}} 個書籤嗎？刪除後無法復原。",
+      "error": "刪除所選書籤失敗",
+      "partial": "已刪除 {{deleted}} 個書籤，{{failed}} 個刪除失敗",
+      "success": "已刪除 {{count}} 個書籤"
+    },
     "collapse": {
       "all": "摺疊本層全部",
       "other": "摺疊同層其他"
@@ -21,6 +39,12 @@
     },
     "expandHint": "請展開側欄以查看書籤",
     "moveError": "書籤移動失敗",
+    "multiSelect": {
+      "clear": "清空",
+      "done": "完成",
+      "enter": "多選",
+      "selectedCount": "已選 {{count}} 項"
+    },
     "rightClickDisabledNote": "已啟用右鍵背景開啟啟動台，請先將其關閉。",
     "rightClickToOpenTip": "在背景空白處右鍵即可開啟書籤欄",
     "showBtn": "顯示右下角快捷入口",
