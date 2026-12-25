@@ -141,6 +141,25 @@ function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
   return { ...item, id: item.id ?? current?.id ?? createRandomId() }
 }
 
+function dedupeQuickLinksByUrl<T extends { url: string }>(
+  existingItems: readonly { url: string }[],
+  incoming: readonly T[],
+): { toAdd: T[]; skipped: number } {
+  const seen = new Set(existingItems.map((item) => normalizeUrlForDedup(item.url)))
+  const toAdd: T[] = []
+  let skipped = 0
+  for (const item of incoming) {
+    const key = normalizeUrlForDedup(item.url)
+    if (seen.has(key)) {
+      skipped++
+      continue
+    }
+    seen.add(key)
+    toAdd.push(item)
+  }
+  return { toAdd, skipped }
+}
+
 export const useQuickLinksStore = defineStore('quickLinks', () => {
   const settings = useSettingsStore()
   const flatItems = ref(structuredClone(defaultQuickLinksData.items))
@@ -459,9 +478,50 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     await save()
   }
 
+  const countQuickLinkBatchForGroup = (
+    groupId: string,
+    urls: readonly string[],
+  ): { added: number; skipped: number } => {
+    const existing = getGroup(groupId)?.items ?? []
+    const { toAdd, skipped } = dedupeQuickLinksByUrl(
+      existing,
+      urls.map((url) => ({ url })),
+    )
+    return { added: toAdd.length, skipped }
+  }
+
+  const addQuickLinksToGroup = async (
+    groupId: string,
+    quickLinks: readonly QuickLink[],
+  ): Promise<{ added: number; skipped: number }> => {
+    if (!quickLinks.length) return { added: 0, skipped: 0 }
+    if (!loaded.value) await init()
+    const group = getGroupForInsert(groupId)
+    if (!group) return { added: 0, skipped: quickLinks.length }
+    const { toAdd, skipped } = dedupeQuickLinksByUrl(group.items, quickLinks)
+    if (toAdd.length > 0) {
+      group.items.push(...toAdd.map((item) => withStableId(item)))
+      await save()
+    }
+    return { added: toAdd.length, skipped }
+  }
+
   const addFlatQuickLink = async (quickLink: QuickLink) => {
     flatItems.value.push(withStableId(quickLink))
     await save()
+  }
+
+  const addFlatQuickLinks = async (
+    quickLinks: readonly QuickLink[],
+  ): Promise<{ added: number; skipped: number }> => {
+    if (!quickLinks.length) return { added: 0, skipped: 0 }
+    if (!loaded.value) await init()
+    const { toAdd, skipped } = dedupeQuickLinksByUrl(flatItems.value, quickLinks)
+    if (toAdd.length > 0) {
+      flatItems.value.push(...toAdd.map((item) => withStableId(item)))
+      await save()
+    }
+    return { added: toAdd.length, skipped }
   }
 
   const updateFlatQuickLink = async (index: number, quickLink: QuickLink) => {
@@ -695,7 +755,10 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     currentFolderOrder,
     reorderFolderView,
     addQuickLinkToGroup,
+    countQuickLinkBatchForGroup,
+    addQuickLinksToGroup,
     addFlatQuickLink,
+    addFlatQuickLinks,
     updateFlatQuickLink,
     removeFlatQuickLink,
     updateQuickLinkInGroup,

@@ -22,6 +22,7 @@ const quickLinksStore = useQuickLinksStore()
 const visible = ref(false)
 const selectedGroupId = ref(DEFAULT_QUICK_LINK_GROUP_ID)
 const title = ref('')
+const hint = computed(() => props.request?.getHint?.(selectedGroupId.value) ?? '')
 let pending = false
 
 watch(
@@ -73,6 +74,9 @@ onBeforeUnmount(() => settle(null))
         :value="group.id"
       />
     </el-select>
+    <div v-if="hint" class="quick-link-group-select-dialog__hint">
+      {{ hint }}
+    </div>
     <template #footer>
       <el-button round @click="settle(null)">{{ t('common.cancel') }}</el-button>
       <el-button type="primary" round @click="settle(selectedGroupId)">{{
@@ -81,3 +85,12 @@ onBeforeUnmount(() => settle(null))
     </template>
   </CompactDialog>
 </template>
+
+<style lang="scss">
+.quick-link-group-select-dialog__hint {
+  margin-top: 8px;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+}
+</style>

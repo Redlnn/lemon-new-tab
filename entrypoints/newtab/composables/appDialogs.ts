@@ -9,6 +9,7 @@ export type QuickLinkDialogRequest =
 export interface QuickLinkGroupSelectOptions {
   title?: string
   currentGroupId?: string
+  getHint?: (groupId: string) => string
 }
 export interface QuickLinkGroupSelectRequest extends QuickLinkGroupSelectOptions {
   id: number
