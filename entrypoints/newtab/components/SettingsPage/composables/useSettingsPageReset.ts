@@ -284,7 +284,6 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'openInNewTab',
         'hideAddButton',
         'style',
-        'fallbackToTitleInitial',
         'hoverAnim',
         'layout',
         'iconSize',
@@ -347,12 +346,6 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'topSites',
         defaultSettings.dock.launchpad.topSites,
         { when: () => CAP_TOP_SITES },
-      ),
-      propRule(
-        () => settings.quickLinks,
-        'fallbackToTitleInitial',
-        defaultSettings.quickLinks.fallbackToTitleInitial,
-        { when: () => settings.dock.enabled },
       ),
       propRule(() => settings.quickLinks, 'folderView', defaultSettings.quickLinks.folderView, {
         when: () => settings.dock.enabled && settings.quickLinks.grouping,

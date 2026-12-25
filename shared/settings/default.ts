@@ -184,7 +184,6 @@ export const defaultSettings = {
     useScroll: false,
     pagingLoop: false,
     showOnSearchFocus: false,
-    fallbackToTitleInitial: false,
     hoverAnim: QuickLinksHoverAnim.Scale,
 
     iconSize: 50,

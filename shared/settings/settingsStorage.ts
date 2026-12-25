@@ -9,6 +9,7 @@ import type {
   SettingsSchemaV10,
   SettingsSchemaV11,
   SettingsSchemaV12,
+  SettingsSchemaV13,
   SettingsSchemaV7,
   SettingsSchemaV8,
   SettingsSchemaV9,
@@ -51,7 +52,8 @@ const storedSettings = defineStorageItem<CURRENT_CONFIG_SCHEMA>('local:settings'
       }
       throw new Error('Invalid config version')
     },
-    13: createMigration<SettingsSchemaV12, CURRENT_CONFIG_SCHEMA>(12),
+    13: createMigration<SettingsSchemaV12, SettingsSchemaV13>(12),
+    14: createMigration<SettingsSchemaV13, CURRENT_CONFIG_SCHEMA>(13),
   },
 })
 

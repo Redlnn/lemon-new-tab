@@ -1,4 +1,4 @@
-import type { SettingsSchemaV13 } from './types'
+import type { SettingsSchemaV14 } from './types'
 
-export type CURRENT_CONFIG_SCHEMA = SettingsSchemaV13
-export const CURRENT_CONFIG_VERSION: CURRENT_CONFIG_SCHEMA['version'] = 13
+export type CURRENT_CONFIG_SCHEMA = SettingsSchemaV14
+export const CURRENT_CONFIG_VERSION: CURRENT_CONFIG_SCHEMA['version'] = 14

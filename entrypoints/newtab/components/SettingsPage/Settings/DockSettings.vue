@@ -13,7 +13,6 @@ import { useDockLayout } from '@newtab/components/QuickLinks/composables/useQuic
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
-import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
 import ShowCustomLinksSwitch from '../components/ShowCustomLinksSwitch.vue'
@@ -112,7 +111,6 @@ const dockGroupId = computed({
           :label="t('quickLinks.topSites')"
         />
         <RestoreTopSitesSetting data-setting-id="dock.restoreTopSites" />
-        <FallbackIconSwitch data-setting-id="dock.fallbackToTitleInitial" />
         <div
           data-setting-id="dock.grouping"
           class="settings__item settings__item--horizontal settings-control-wide"
@@ -266,7 +264,6 @@ const dockGroupId = computed({
           :max="96"
           :label="t('quickLinks.iconSize')"
         />
-        <FallbackIconSwitch data-setting-id="dock.launchpadFallbackIcon" />
         <SettingsSwitch
           data-setting-id="dock.launchpadOpenInNewTab"
           v-model="settings.dock.launchpad.openInNewTab"

@@ -461,8 +461,6 @@
   "quickLinks": {
     "atLeastOneSourceTip": "自訂連結與最常瀏覽網站需至少開啟一項",
     "border": "顯示圖示邊框",
-    "fallbackToTitleInitial": "圖示不可用時顯示標題首字元",
-    "fallbackToTitleInitialChromeTip": "在 Chrome 中，需先開啟「圖示快取」才會生效。",
     "folders": "資料夾",
     "groupDisplay": "群組顯示方式",
     "grouping": "群組與資料夾",

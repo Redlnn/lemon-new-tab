@@ -9,7 +9,6 @@ import { CAP_REMOTE_FAVICONS, CAP_TOP_SITES } from '@/shared/platform/capabiliti
 import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
-import FallbackIconSwitch from '../components/FallbackIconSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
 import ShowCustomLinksSwitch from '../components/ShowCustomLinksSwitch.vue'
@@ -147,7 +146,6 @@ const hoverAnimOptions = computed(() => [
         v-model="settings.quickLinks.title.show"
         :label="t('quickLinks.showTitle')"
       />
-      <FallbackIconSwitch data-setting-id="quickLinks.fallbackToTitleInitial" />
       <div
         data-setting-id="quickLinks.hoverAnim"
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"

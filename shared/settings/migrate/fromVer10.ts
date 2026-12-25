@@ -54,7 +54,7 @@ export function migrateFromVer10To11(
     quickLinks: {
       ...shortcut,
       iconBorderRadius: defaultSettings.quickLinks.iconBorderRadius,
-      fallbackToTitleInitial: defaultSettings.quickLinks.fallbackToTitleInitial,
+      fallbackToTitleInitial: false,
     },
     bookmark: {
       ...rest.bookmark,

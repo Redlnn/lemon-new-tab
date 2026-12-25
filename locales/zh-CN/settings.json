@@ -461,8 +461,6 @@
   "quickLinks": {
     "atLeastOneSourceTip": "自定义链接与最常访问需至少开启一项",
     "border": "显示图标边框",
-    "fallbackToTitleInitial": "图标不可用时显示标题首字符",
-    "fallbackToTitleInitialChromeTip": "在 Chrome 中，需要先开启「图标缓存」才会生效。",
     "folders": "文件夹",
     "groupDisplay": "分组显示方式",
     "grouping": "分组与文件夹",

@@ -13,6 +13,7 @@ import type {
   SettingsSchemaV10,
   SettingsSchemaV11,
   SettingsSchemaV12,
+  SettingsSchemaV13,
   SettingsSchemaV7,
   SettingsSchemaV8,
   SettingsSchemaV9,
@@ -25,6 +26,7 @@ export type MigratableSettings =
   | SettingsSchemaV10
   | SettingsSchemaV11
   | SettingsSchemaV12
+  | SettingsSchemaV13
   | CURRENT_CONFIG_SCHEMA
 
 export function migrateSettingsOneVersion(settings: MigratableSettings): MigratableSettings {
