@@ -4,22 +4,22 @@
     "addToQuickLinks": "添加到快速导航",
     "added": "已添加到快速导航",
     "batchAdd": {
-      "added": "已添加 {{added}} 个书签到快速导航",
-      "allSkipped": "所选 {{skipped}} 个链接已存在，已全部跳过",
-      "hintAllSkipped": "所选 {{skipped}} 项在此分组中均已存在",
-      "hintPartial": "将新增 {{added}} 项，自动跳过 {{skipped}} 个重复链接",
-      "hintWillAdd": "将新增 {{added}} 项",
-      "invalidSuffix": "（另有 {{invalid}} 个不支持的链接已忽略）",
-      "noValidLinks": "所选书签不支持添加到快速导航",
-      "partial": "已添加 {{added}} 个，跳过 {{skipped}} 个重复链接",
-      "selectFolderTarget": "添加 {{count}} 个书签到文件夹",
-      "selectGroupTarget": "添加 {{count}} 个书签到分组"
+      "added": "已添加 {{added}} 项",
+      "allSkipped": "{{skipped}} 项都已存在",
+      "hintAllSkipped": "{{skipped}} 项都已存在",
+      "hintPartial": "新增 {{added}} 项，跳过 {{skipped}} 项重复",
+      "hintWillAdd": "新增 {{added}} 项",
+      "invalidSuffix": "（{{invalid}} 项不支持）",
+      "noValidLinks": "没有可添加的链接",
+      "partial": "已添加 {{added}} 项，跳过 {{skipped}} 项重复",
+      "selectFolderTarget": "添加 {{count}} 项到文件夹",
+      "selectGroupTarget": "添加 {{count}} 项到分组"
     },
     "batchDelete": {
-      "action": "删除所选书签",
-      "confirm": "确定要删除选中的 {{count}} 个书签吗？删除后无法恢复。",
-      "error": "删除所选书签失败",
-      "partial": "已删除 {{deleted}} 个书签，{{failed}} 个删除失败",
+      "action": "删除选中",
+      "confirm": "确定删除选中的 {{count}} 个书签吗？删除后无法恢复。",
+      "error": "删除失败",
+      "partial": "已删除 {{deleted}} 个，{{failed}} 个失败",
       "success": "已删除 {{count}} 个书签"
     },
     "collapse": {

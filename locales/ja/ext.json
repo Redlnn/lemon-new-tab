@@ -4,22 +4,22 @@
     "addToQuickLinks": "クイックリンクに追加",
     "added": "クイックリンクに追加しました",
     "batchAdd": {
-      "added": "{{added}} 件のブックマークをクイックリンクに追加しました",
-      "allSkipped": "選択した {{skipped}} 件はすべて既存のためスキップしました",
-      "hintAllSkipped": "選択した {{skipped}} 件はこのグループにすべて存在します",
-      "hintPartial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップします",
-      "hintWillAdd": "{{added}} 件を追加します",
-      "invalidSuffix": "（対象外 {{invalid}} 件を除外）",
-      "noValidLinks": "選択したブックマークはクイックリンクに追加できません",
-      "partial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップしました",
-      "selectFolderTarget": "{{count}} 件のブックマークをフォルダに追加",
-      "selectGroupTarget": "{{count}} 件のブックマークをグループに追加"
+      "added": "{{added}} 件を追加しました",
+      "allSkipped": "{{skipped}} 件はすべて登録済みです",
+      "hintAllSkipped": "{{skipped}} 件はすべて登録済み",
+      "hintPartial": "{{added}} 件を追加、重複 {{skipped}} 件をスキップ",
+      "hintWillAdd": "{{added}} 件を追加",
+      "invalidSuffix": "（対象外 {{invalid}} 件）",
+      "noValidLinks": "追加できるリンクがありません",
+      "partial": "{{added}} 件を追加、重複 {{skipped}} 件をスキップしました",
+      "selectFolderTarget": "{{count}} 件をフォルダに追加",
+      "selectGroupTarget": "{{count}} 件をグループに追加"
     },
     "batchDelete": {
-      "action": "選択したブックマークを削除",
-      "confirm": "選択した {{count}} 件のブックマークを削除してもよろしいですか？この操作は取り消せません。",
-      "error": "選択したブックマークを削除できませんでした",
-      "partial": "{{deleted}} 件を削除しました（{{failed}} 件は削除に失敗）",
+      "action": "選択項目を削除",
+      "confirm": "選択した {{count}} 件のブックマークを削除しますか？元に戻せません。",
+      "error": "削除できませんでした",
+      "partial": "{{deleted}} 件を削除、{{failed}} 件は失敗",
       "success": "{{count}} 件のブックマークを削除しました"
     },
     "collapse": {

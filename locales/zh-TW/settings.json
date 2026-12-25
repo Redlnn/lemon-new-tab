@@ -547,9 +547,9 @@
   },
   "settingsSearch": {
     "clear": "清除搜尋",
-    "empty": "找不到符合的設定項目",
-    "hint": "輸入關鍵字搜尋目前可用的設定",
-    "placeholder": "搜尋設定項目…",
+    "empty": "無符合設定",
+    "hint": "輸入關鍵字搜尋設定",
+    "placeholder": "搜尋設定",
     "trigger": "搜尋"
   },
   "theme": {

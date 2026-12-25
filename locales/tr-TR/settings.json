@@ -547,9 +547,9 @@
   },
   "settingsSearch": {
     "clear": "Aramayı temizle",
-    "empty": "Eşleşen ayar bulunamadı",
-    "hint": "Kullanılabilir ayarları aramak için anahtar kelime yazın",
-    "placeholder": "Ayarlarda ara…",
+    "empty": "Eşleşen ayar yok",
+    "hint": "Ayarları aramak için yazın",
+    "placeholder": "Ayarlarda ara",
     "trigger": "Ara"
   },
   "theme": {

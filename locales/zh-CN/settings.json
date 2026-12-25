@@ -547,9 +547,9 @@
   },
   "settingsSearch": {
     "clear": "清空搜索",
-    "empty": "未找到匹配的设置项",
-    "hint": "输入关键词搜索当前可用设置",
-    "placeholder": "搜索设置项…",
+    "empty": "无匹配设置",
+    "hint": "输入关键词搜索设置",
+    "placeholder": "搜索设置",
     "trigger": "搜索"
   },
   "theme": {

@@ -49,7 +49,7 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "カスタムアイコンをアップロード；文字・内蔵アイコンは「テキストアイコン」へ切替"
+      "uploadFaviconAlert": "カスタムアイコンをアップロード、または「テキストアイコン」へ切替"
     }
   },
   "settings": {

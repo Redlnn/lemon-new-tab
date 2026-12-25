@@ -49,7 +49,7 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "点击上传自定义图标；使用文字或内置图标请切换到「文字图标」"
+      "uploadFaviconAlert": "上传自定义图标，或切换到「文字图标」"
     }
   },
   "settings": {

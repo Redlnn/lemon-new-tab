@@ -49,7 +49,7 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "Upload a custom icon, or switch to \"Text icon\" for a text or built-in icon"
+      "uploadFaviconAlert": "Upload a custom icon, or switch to \"Text icon\""
     }
   },
   "settings": {

@@ -547,9 +547,9 @@
   },
   "settingsSearch": {
     "clear": "検索をクリア",
-    "empty": "一致する設定が見つかりません",
+    "empty": "一致する設定がありません",
     "hint": "キーワードを入力して設定を検索",
-    "placeholder": "設定を検索…",
+    "placeholder": "設定を検索",
     "trigger": "検索"
   },
   "theme": {

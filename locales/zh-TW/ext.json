@@ -4,22 +4,22 @@
     "addToQuickLinks": "新增至快速連結",
     "added": "已新增至快速連結",
     "batchAdd": {
-      "added": "已新增 {{added}} 個書籤至快速連結",
-      "allSkipped": "所選 {{skipped}} 個連結皆已存在，已全部略過",
-      "hintAllSkipped": "所選 {{skipped}} 項在此群組中皆已存在",
-      "hintPartial": "將新增 {{added}} 項，自動略過 {{skipped}} 個重複連結",
-      "hintWillAdd": "將新增 {{added}} 項",
-      "invalidSuffix": "（另有 {{invalid}} 個不支援的連結已略過）",
-      "noValidLinks": "所選書籤不支援新增至快速連結",
-      "partial": "已新增 {{added}} 個，略過 {{skipped}} 個重複連結",
-      "selectFolderTarget": "新增 {{count}} 個書籤至資料夾",
-      "selectGroupTarget": "新增 {{count}} 個書籤至群組"
+      "added": "已新增 {{added}} 項",
+      "allSkipped": "{{skipped}} 項皆已存在",
+      "hintAllSkipped": "{{skipped}} 項皆已存在",
+      "hintPartial": "新增 {{added}} 項，略過 {{skipped}} 項重複",
+      "hintWillAdd": "新增 {{added}} 項",
+      "invalidSuffix": "（{{invalid}} 項不支援）",
+      "noValidLinks": "沒有可新增的連結",
+      "partial": "已新增 {{added}} 項，略過 {{skipped}} 項重複",
+      "selectFolderTarget": "新增 {{count}} 項至資料夾",
+      "selectGroupTarget": "新增 {{count}} 項至群組"
     },
     "batchDelete": {
-      "action": "刪除所選書籤",
-      "confirm": "確定要刪除選取的 {{count}} 個書籤嗎？刪除後無法復原。",
-      "error": "刪除所選書籤失敗",
-      "partial": "已刪除 {{deleted}} 個書籤，{{failed}} 個刪除失敗",
+      "action": "刪除選取",
+      "confirm": "確定刪除選取的 {{count}} 個書籤嗎？刪除後無法復原。",
+      "error": "刪除失敗",
+      "partial": "已刪除 {{deleted}} 個，{{failed}} 個失敗",
       "success": "已刪除 {{count}} 個書籤"
     },
     "collapse": {

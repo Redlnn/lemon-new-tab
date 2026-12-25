@@ -4,22 +4,22 @@
     "addToQuickLinks": "Hızlı Bağlantılara Ekle",
     "added": "Hızlı Bağlantılara eklendi",
     "batchAdd": {
-      "added": "{{added}} yer imi Hızlı Bağlantılara eklendi",
-      "allSkipped": "Seçilen {{skipped}} bağlantının tümü zaten mevcut, atlandı",
-      "hintAllSkipped": "Seçilen {{skipped}} öğenin tümü bu grupta zaten mevcut",
-      "hintPartial": "{{added}} öğe eklenecek, {{skipped}} yinelenen atlanacak",
-      "hintWillAdd": "{{added}} öğe eklenecek",
-      "invalidSuffix": " ({{invalid}} desteklenmeyen bağlantı yoksayıldı)",
-      "noValidLinks": "Seçilen yer imleri Hızlı Bağlantılara eklenemiyor",
-      "partial": "{{added}} eklendi, {{skipped}} yinelenen bağlantı atlandı",
-      "selectFolderTarget": "{{count}} yer imini klasöre ekle",
-      "selectGroupTarget": "{{count}} yer imini gruba ekle"
+      "added": "{{added}} öğe eklendi",
+      "allSkipped": "{{skipped}} öğenin tümü zaten var",
+      "hintAllSkipped": "{{skipped}} öğenin tümü zaten var",
+      "hintPartial": "{{added}} ekle, {{skipped}} yineleneni atla",
+      "hintWillAdd": "{{added}} öğe ekle",
+      "invalidSuffix": " ({{invalid}} desteklenmiyor)",
+      "noValidLinks": "Eklenebilecek bağlantı yok",
+      "partial": "{{added}} eklendi, {{skipped}} yinelenen atlandı",
+      "selectFolderTarget": "{{count}} öğeyi klasöre ekle",
+      "selectGroupTarget": "{{count}} öğeyi gruba ekle"
     },
     "batchDelete": {
-      "action": "Seçili yer imlerini sil",
-      "confirm": "Seçilen {{count}} yer imini silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
-      "error": "Seçili yer imleri silinemedi",
-      "partial": "{{deleted}} yer imi silindi, {{failed}} başarısız oldu",
+      "action": "Seçilenleri sil",
+      "confirm": "Seçilen {{count}} yer imi silinsin mi? Bu işlem geri alınamaz.",
+      "error": "Silinemedi",
+      "partial": "{{deleted}} silindi, {{failed}} başarısız",
       "success": "{{count}} yer imi silindi"
     },
     "collapse": {

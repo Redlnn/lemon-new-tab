@@ -49,7 +49,7 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "Özel simge yükleyin veya metin/yerleşik simge için \"Metin simgesi\"ne geçin"
+      "uploadFaviconAlert": "Özel simge yükleyin veya \"Metin simgesi\"ne geçin"
     }
   },
   "settings": {

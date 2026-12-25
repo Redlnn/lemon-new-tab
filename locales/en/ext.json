@@ -4,22 +4,22 @@
     "addToQuickLinks": "Add to Quick Links",
     "added": "Added to Quick Links",
     "batchAdd": {
-      "added": "Added {{added}} bookmarks to Quick Links",
-      "allSkipped": "All {{skipped}} selected links already exist and were skipped",
-      "hintAllSkipped": "All {{skipped}} items already exist in this group",
-      "hintPartial": "Will add {{added}} and skip {{skipped}} duplicates",
-      "hintWillAdd": "Will add {{added}} items",
-      "invalidSuffix": " ({{invalid}} unsupported links ignored)",
-      "noValidLinks": "Selected bookmarks cannot be added to Quick Links",
-      "partial": "Added {{added}}, skipped {{skipped}} duplicate links",
-      "selectFolderTarget": "Add {{count}} bookmarks to folder",
-      "selectGroupTarget": "Add {{count}} bookmarks to group"
+      "added": "Added {{added}} items",
+      "allSkipped": "All {{skipped}} already exist",
+      "hintAllSkipped": "All {{skipped}} already exist",
+      "hintPartial": "Add {{added}}, skip {{skipped}} duplicates",
+      "hintWillAdd": "Add {{added}} items",
+      "invalidSuffix": " ({{invalid}} unsupported)",
+      "noValidLinks": "No supported links selected",
+      "partial": "Added {{added}}, skipped {{skipped}} duplicates",
+      "selectFolderTarget": "Add {{count}} to folder",
+      "selectGroupTarget": "Add {{count}} to group"
     },
     "batchDelete": {
-      "action": "Delete selected bookmarks",
-      "confirm": "Are you sure you want to delete {{count}} selected bookmarks? This cannot be undone.",
-      "error": "Failed to delete selected bookmarks",
-      "partial": "Deleted {{deleted}} bookmarks, {{failed}} failed",
+      "action": "Delete selected",
+      "confirm": "Delete {{count}} selected bookmarks? This cannot be undone.",
+      "error": "Failed to delete",
+      "partial": "Deleted {{deleted}}, {{failed}} failed",
       "success": "Deleted {{count}} bookmarks"
     },
     "collapse": {
