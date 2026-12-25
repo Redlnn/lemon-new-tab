@@ -77,6 +77,7 @@ store._setSortMode(settings.bookmark.defaultSortMode)
 const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const isFullWidthDrawer = computed(() => windowWidth.value <= 600)
 const drawerWidth = ref(settings.bookmark.drawerWidth)
+const SELECT_BAR_BOTTOM_PADDING = 76
 const canShowTree = computed(() => isFullWidthDrawer.value || drawerWidth.value >= 360)
 const editDialogRef = ref<InstanceType<typeof BookmarkEditDialog>>()
 const isBatchAdding = ref(false)
@@ -156,13 +157,15 @@ async function addMenuTargetToQuickLinks() {
     closeOpenedMenu()
     return
   }
+  const matchedFavicon = target.url === node.url && target.favicon ? target.favicon : undefined
   const quickLink = {
     url: node.url,
     title: node.title || '',
-    favicon: target.url === node.url ? target.favicon : undefined,
-    faviconSource: 'automatic' as const,
+    favicon: matchedFavicon,
+    faviconSource: matchedFavicon ? ('automatic' as const) : undefined,
   }
   if (settings.quickLinks.grouping) {
+    await quickLinksStore.init()
     const groupId = await dialogs.selectQuickLinkGroup({
       title: t(
         settings.quickLinks.folderView
@@ -323,6 +326,7 @@ const {
   selectedIds,
   selectedCount,
   folderSelectedCounts,
+  getSelectedLinks,
   exitSelectMode,
   toggleSelectMode,
   clearSelection,
@@ -347,6 +351,10 @@ const showSelectToggle = computed(
 
 watch(isSelectMode, (selecting) => {
   if (selecting) closeOpenedMenu()
+})
+
+watch(canShowTree, (visible) => {
+  if (!visible && isSelectMode.value) exitSelectMode()
 })
 
 useEventListener(
@@ -374,9 +382,7 @@ async function batchAddSelectedToQuickLinks() {
 
   const importableNodes: Browser.bookmarks.BookmarkTreeNode[] = []
   let invalidCount = 0
-  for (const id of selectedIds.value) {
-    const node = store.getBookmarkNode(id)
-    if (!node || node.children) continue
+  for (const node of getSelectedLinks()) {
     if (!node.url || !isSafeUrl(node.url)) {
       invalidCount++
       continue
@@ -394,9 +400,12 @@ async function batchAddSelectedToQuickLinks() {
     url: node.url!,
     title: node.title || '',
   }))
+  const invalidSuffix =
+    invalidCount > 0 ? t('ext:bookmark.batchAdd.invalidSuffix', { invalid: invalidCount }) : ''
 
   let targetGroupId: string | null = null
   if (settings.quickLinks.grouping) {
+    await quickLinksStore.init()
     isModalOpen.value = true
     try {
       targetGroupId = await dialogs.selectQuickLinkGroup({
@@ -409,14 +418,13 @@ async function batchAddSelectedToQuickLinks() {
         currentGroupId: getActiveQuickLinkGroupId?.(),
         getHint: (groupId) => {
           const { added, skipped } = quickLinksStore.countQuickLinkBatchForGroup(groupId, urls)
-          const totalSkipped = skipped + invalidCount
           if (added === 0) {
-            return t('ext:bookmark.batchAdd.hintAllSkipped', { skipped: totalSkipped })
+            return `${t('ext:bookmark.batchAdd.hintAllSkipped', { skipped })}${invalidSuffix}`
           }
-          if (totalSkipped === 0) {
-            return t('ext:bookmark.batchAdd.hintWillAdd', { added })
+          if (skipped === 0) {
+            return `${t('ext:bookmark.batchAdd.hintWillAdd', { added })}${invalidSuffix}`
           }
-          return t('ext:bookmark.batchAdd.hintPartial', { added, skipped: totalSkipped })
+          return `${t('ext:bookmark.batchAdd.hintPartial', { added, skipped })}${invalidSuffix}`
         },
       })
     } finally {
@@ -432,17 +440,20 @@ async function batchAddSelectedToQuickLinks() {
         ? await quickLinksStore.addQuickLinksToGroup(targetGroupId, quickLinks)
         : await quickLinksStore.addFlatQuickLinks(quickLinks)
 
-    const totalSkipped = result.skipped + invalidCount
-    if (result.added > 0 && totalSkipped === 0) {
-      ElMessage.success(t('ext:bookmark.batchAdd.added', { added: result.added }))
+    if (result.added > 0 && result.skipped === 0) {
+      ElMessage.success(
+        `${t('ext:bookmark.batchAdd.added', { added: result.added })}${invalidSuffix}`,
+      )
       exitSelectMode()
     } else if (result.added > 0) {
       ElMessage.success(
-        t('ext:bookmark.batchAdd.partial', { added: result.added, skipped: totalSkipped }),
+        `${t('ext:bookmark.batchAdd.partial', { added: result.added, skipped: result.skipped })}${invalidSuffix}`,
       )
       exitSelectMode()
-    } else if (totalSkipped > 0) {
-      ElMessage.info(t('ext:bookmark.batchAdd.allSkipped', { skipped: totalSkipped }))
+    } else if (result.skipped > 0) {
+      ElMessage.info(
+        `${t('ext:bookmark.batchAdd.allSkipped', { skipped: result.skipped })}${invalidSuffix}`,
+      )
     }
   } finally {
     isBatchAdding.value = false
@@ -452,11 +463,7 @@ async function batchAddSelectedToQuickLinks() {
 async function batchDeleteSelected() {
   if (isBatchOperating.value || selectedCount.value === 0) return
 
-  const ids: string[] = []
-  for (const id of selectedIds.value) {
-    const node = store.getBookmarkNode(id)
-    if (node && !node.children) ids.push(id)
-  }
+  const ids = getSelectedLinks().map((node) => node.id)
   if (ids.length === 0) return
 
   isModalOpen.value = true
@@ -714,7 +721,9 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           >
             <div
               class="bookmark-virtual-list__spacer"
-              :style="{ height: `${virtualRange.totalHeight + (isSelectMode ? 76 : 0)}px` }"
+              :style="{
+                height: `${virtualRange.totalHeight + (isSelectMode ? SELECT_BAR_BOTTOM_PADDING : 0)}px`,
+              }"
             >
               <DragDropProvider
                 @dragStart="handleBookmarkDragStart"
@@ -1320,11 +1329,41 @@ html.colorful .bookmark {
     background-color: color-mix(in oklch, var(--el-color-primary) 14%, transparent);
   }
 
-  img {
+  &__favicon,
+  &__favicon-placeholder,
+  &__auto-text {
     flex-shrink: 0;
-    height: 1em;
+    width: 18px;
+    height: 18px;
     margin-right: 10px;
     border-radius: var(--le-radius-micro);
+  }
+
+  &__favicon {
+    object-fit: contain;
+  }
+
+  &__auto-text {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(13px * var(--auto-text-scale, 1));
+    font-weight: 700;
+    line-height: 1;
+    color: var(--auto-icon-light);
+    white-space: nowrap;
+    user-select: none;
+
+    html.dark & {
+      color: var(--auto-icon-dark);
+    }
+
+    html.monet & {
+      font-size: calc(11px * var(--auto-text-scale, 1));
+      font-weight: 600;
+      color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+      background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+    }
   }
 
   .el-text {
@@ -1374,7 +1413,7 @@ html.colorful .bookmark {
       background-color var(--el-transition-duration-fast) ease,
       border-color var(--el-transition-duration-fast) ease;
 
-    svg {
+    .bookmark-select-check__icon {
       width: 12px;
       height: 12px;
     }

@@ -141,6 +141,11 @@ function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
   return { ...item, id: item.id ?? current?.id ?? createRandomId() }
 }
 
+export interface QuickLinkBatchAddResult {
+  added: number
+  skipped: number
+}
+
 function dedupeQuickLinksByUrl<T extends { url: string }>(
   existingItems: readonly { url: string }[],
   incoming: readonly T[],
@@ -481,7 +486,7 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
   const countQuickLinkBatchForGroup = (
     groupId: string,
     urls: readonly string[],
-  ): { added: number; skipped: number } => {
+  ): QuickLinkBatchAddResult => {
     const existing = getGroup(groupId)?.items ?? []
     const { toAdd, skipped } = dedupeQuickLinksByUrl(
       existing,
@@ -490,20 +495,27 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
     return { added: toAdd.length, skipped }
   }
 
+  const appendDedupedQuickLinks = async (
+    targetList: QuickLink[],
+    quickLinks: readonly QuickLink[],
+  ): Promise<QuickLinkBatchAddResult> => {
+    const { toAdd, skipped } = dedupeQuickLinksByUrl(targetList, quickLinks)
+    if (toAdd.length > 0) {
+      targetList.push(...toAdd.map((item) => withStableId(item)))
+      await save()
+    }
+    return { added: toAdd.length, skipped }
+  }
+
   const addQuickLinksToGroup = async (
     groupId: string,
     quickLinks: readonly QuickLink[],
-  ): Promise<{ added: number; skipped: number }> => {
+  ): Promise<QuickLinkBatchAddResult> => {
     if (!quickLinks.length) return { added: 0, skipped: 0 }
     if (!loaded.value) await init()
     const group = getGroupForInsert(groupId)
     if (!group) return { added: 0, skipped: quickLinks.length }
-    const { toAdd, skipped } = dedupeQuickLinksByUrl(group.items, quickLinks)
-    if (toAdd.length > 0) {
-      group.items.push(...toAdd.map((item) => withStableId(item)))
-      await save()
-    }
-    return { added: toAdd.length, skipped }
+    return appendDedupedQuickLinks(group.items, quickLinks)
   }
 
   const addFlatQuickLink = async (quickLink: QuickLink) => {
@@ -513,15 +525,10 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const addFlatQuickLinks = async (
     quickLinks: readonly QuickLink[],
-  ): Promise<{ added: number; skipped: number }> => {
+  ): Promise<QuickLinkBatchAddResult> => {
     if (!quickLinks.length) return { added: 0, skipped: 0 }
     if (!loaded.value) await init()
-    const { toAdd, skipped } = dedupeQuickLinksByUrl(flatItems.value, quickLinks)
-    if (toAdd.length > 0) {
-      flatItems.value.push(...toAdd.map((item) => withStableId(item)))
-      await save()
-    }
-    return { added: toAdd.length, skipped }
+    return appendDedupedQuickLinks(flatItems.value, quickLinks)
   }
 
   const updateFlatQuickLink = async (index: number, quickLink: QuickLink) => {

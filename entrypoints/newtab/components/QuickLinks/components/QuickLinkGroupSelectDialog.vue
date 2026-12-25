@@ -86,7 +86,7 @@ onBeforeUnmount(() => settle(null))
   </CompactDialog>
 </template>
 
-<style lang="scss">
+<style>
 .quick-link-group-select-dialog__hint {
   margin-top: 8px;
   font-size: var(--el-font-size-extra-small);

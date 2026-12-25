@@ -8,7 +8,11 @@ import FolderOpenRound from '~icons/ic/round-folder-open'
 
 import type { Browser } from 'wxt/browser'
 
-import { getFaviconURL } from '@/shared/media'
+import {
+  autoTextIconCssVars,
+  buildAutoTextIconPresentation,
+  getFaviconDisplay,
+} from '@/shared/media'
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { BOOKMARK_ACTIVE_MAP } from '@newtab/shared/keys'
@@ -59,9 +63,18 @@ const isSelected = computed(
   () => isSelectMode.value && !isFolder.value && selectedIds.value.has(props.node.id),
 )
 const id = computed(() => props.node.id)
-const faviconRef = props.node.children
-  ? ref('')
-  : getFaviconURL(computed(() => props.node.url ?? null))
+const faviconDisplay = props.node.children
+  ? null
+  : getFaviconDisplay(computed(() => props.node.url ?? null))
+const faviconSrc = computed(() =>
+  faviconDisplay?.value.state === 'ready' ? faviconDisplay.value.src : '',
+)
+const autoTextIcon = computed(() =>
+  faviconDisplay?.value.state === 'fallback'
+    ? buildAutoTextIconPresentation(props.node.url, props.node.title)
+    : null,
+)
+const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
 
 const itemRef = useTemplateRef('itemRef')
 const sortableRef = ref<HTMLElement | null>(null)
@@ -115,18 +128,12 @@ function handleContextmenu(event: MouseEvent | TouchEvent | PointerEvent): void 
   emit('openMenu', {
     node: props.node,
     depth: props.depth,
-    favicon: faviconRef.value,
+    favicon: faviconSrc.value,
     event,
   })
 }
 
-function handleLinkClick(event: MouseEvent): void {
-  if (!isSelectMode.value) return
-  event.preventDefault()
-  toggleSelection(props.node.id, { shiftKey: event.shiftKey })
-}
-
-function handleLinkSpace(event: KeyboardEvent): void {
+function handleSelectActivation(event: MouseEvent | KeyboardEvent): void {
   if (!isSelectMode.value) return
   event.preventDefault()
   toggleSelection(props.node.id, { shiftKey: event.shiftKey })
@@ -228,15 +235,24 @@ function toggleFolder() {
       :aria-selected="isSelectMode ? isSelected : undefined"
       draggable="false"
       :href="node.url"
-      @click="handleLinkClick"
-      @keydown.space="handleLinkSpace"
+      @click="handleSelectActivation"
+      @keydown.space="handleSelectActivation"
     >
       <span class="bookmark-select-check" :class="{ 'is-checked': isSelected }" aria-hidden="true">
         <span class="bookmark-select-check__box">
-          <check-round v-if="isSelected" />
+          <check-round v-if="isSelected" class="bookmark-select-check__icon" />
         </span>
       </span>
-      <img :src="faviconRef" alt="" />
+      <img v-if="faviconSrc" :src="faviconSrc" class="bookmark-link-item__favicon" alt="" />
+      <span
+        v-else-if="autoTextIcon"
+        class="bookmark-link-item__auto-text"
+        :style="autoTextStyle"
+        aria-hidden="true"
+      >
+        {{ autoTextIcon.text }}
+      </span>
+      <span v-else class="bookmark-link-item__favicon-placeholder" aria-hidden="true" />
       <el-text line-clamp="2">
         {{ node.title }}
       </el-text>

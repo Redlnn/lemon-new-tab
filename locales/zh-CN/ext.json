@@ -9,6 +9,7 @@
       "hintAllSkipped": "所选 {{skipped}} 项在此分组中均已存在",
       "hintPartial": "将新增 {{added}} 项，自动跳过 {{skipped}} 个重复链接",
       "hintWillAdd": "将新增 {{added}} 项",
+      "invalidSuffix": "（另有 {{invalid}} 个不支持的链接已忽略）",
       "noValidLinks": "所选书签不支持添加到快速导航",
       "partial": "已添加 {{added}} 个，跳过 {{skipped}} 个重复链接",
       "selectFolderTarget": "添加 {{count}} 个书签到文件夹",

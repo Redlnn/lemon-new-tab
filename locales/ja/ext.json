@@ -9,6 +9,7 @@
       "hintAllSkipped": "選択した {{skipped}} 件はこのグループにすべて存在します",
       "hintPartial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップします",
       "hintWillAdd": "{{added}} 件を追加します",
+      "invalidSuffix": "（対象外 {{invalid}} 件を除外）",
       "noValidLinks": "選択したブックマークはクイックリンクに追加できません",
       "partial": "{{added}} 件を追加し、重複する {{skipped}} 件をスキップしました",
       "selectFolderTarget": "{{count}} 件のブックマークをフォルダに追加",

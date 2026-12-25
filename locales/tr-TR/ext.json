@@ -9,6 +9,7 @@
       "hintAllSkipped": "Seçilen {{skipped}} öğenin tümü bu grupta zaten mevcut",
       "hintPartial": "{{added}} öğe eklenecek, {{skipped}} yinelenen atlanacak",
       "hintWillAdd": "{{added}} öğe eklenecek",
+      "invalidSuffix": " ({{invalid}} desteklenmeyen bağlantı yoksayıldı)",
       "noValidLinks": "Seçilen yer imleri Hızlı Bağlantılara eklenemiyor",
       "partial": "{{added}} eklendi, {{skipped}} yinelenen bağlantı atlandı",
       "selectFolderTarget": "{{count}} yer imini klasöre ekle",

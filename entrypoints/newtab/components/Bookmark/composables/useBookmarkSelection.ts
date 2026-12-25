@@ -17,12 +17,12 @@ export interface UseBookmarkSelectionOptions<TNode extends SelectableBookmarkNod
   getNode: (id: string) => TNode | null
 }
 
-export interface UseBookmarkSelectionReturn {
+export interface UseBookmarkSelectionReturn<TNode extends SelectableBookmarkNode> {
   isSelectMode: Ref<boolean>
   selectedIds: ShallowRef<ReadonlySet<string>>
   selectedCount: ComputedRef<number>
   folderSelectedCounts: ComputedRef<ReadonlyMap<string, number>>
-  enterSelectMode: () => void
+  getSelectedLinks: () => TNode[]
   exitSelectMode: () => void
   toggleSelectMode: () => void
   clearSelection: () => void
@@ -32,7 +32,7 @@ export interface UseBookmarkSelectionReturn {
 
 export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
   options: UseBookmarkSelectionOptions<TNode>,
-): UseBookmarkSelectionReturn {
+): UseBookmarkSelectionReturn<TNode> {
   const isSelectMode = ref(false)
   const selectedIds = shallowRef<ReadonlySet<string>>(new Set())
   const lastToggledId = ref<string | null>(null)
@@ -63,8 +63,13 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     lastToggledId.value = null
   }
 
-  function enterSelectMode() {
-    isSelectMode.value = true
+  function getSelectedLinks(): TNode[] {
+    const result: TNode[] = []
+    for (const id of selectedIds.value) {
+      const node = options.getNode(id)
+      if (node && isSelectableBookmarkLink(node)) result.push(node)
+    }
+    return result
   }
 
   function exitSelectMode() {
@@ -74,7 +79,7 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
 
   function toggleSelectMode() {
     if (isSelectMode.value) exitSelectMode()
-    else enterSelectMode()
+    else isSelectMode.value = true
   }
 
   function setSelectedIds(ids: Iterable<string>) {
@@ -139,7 +144,7 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     selectedIds,
     selectedCount,
     folderSelectedCounts,
-    enterSelectMode,
+    getSelectedLinks,
     exitSelectMode,
     toggleSelectMode,
     clearSelection,

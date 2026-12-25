@@ -9,6 +9,7 @@
       "hintAllSkipped": "所選 {{skipped}} 項在此群組中皆已存在",
       "hintPartial": "將新增 {{added}} 項，自動略過 {{skipped}} 個重複連結",
       "hintWillAdd": "將新增 {{added}} 項",
+      "invalidSuffix": "（另有 {{invalid}} 個不支援的連結已略過）",
       "noValidLinks": "所選書籤不支援新增至快速連結",
       "partial": "已新增 {{added}} 個，略過 {{skipped}} 個重複連結",
       "selectFolderTarget": "新增 {{count}} 個書籤至資料夾",
