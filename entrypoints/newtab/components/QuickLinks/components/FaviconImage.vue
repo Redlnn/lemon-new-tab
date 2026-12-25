@@ -4,7 +4,6 @@ import type { Component } from 'vue'
 import { autoTextIconCssVars } from '@/shared/media'
 
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
-import { hasTextIconBackground, isTextIcon } from '../utils/textIcon'
 
 const props = defineProps<{
   url: string
@@ -14,10 +13,8 @@ const props = defineProps<{
   alt?: string
 }>()
 
-const { src, pending, autoTextIcon } = useQuickLinkFavicon(() => props)
-const textShaped = computed(() => !autoTextIcon.value && hasTextIconBackground(props.favicon))
-const plainTextIcon = computed(
-  () => !autoTextIcon.value && isTextIcon(props.favicon) && !textShaped.value,
+const { src, pending, autoTextIcon, isShapedTextIcon, isPlainTextIcon } = useQuickLinkFavicon(
+  () => props,
 )
 const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
 </script>
@@ -32,9 +29,30 @@ const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
     :src="src"
     :class="{
       'favicon-image--pending': pending,
-      'favicon-image--text': plainTextIcon,
-      'favicon-image--text-shaped': textShaped,
+      'favicon-image--text': isPlainTextIcon,
+      'favicon-image--text-shaped': isShapedTextIcon,
     }"
     :alt="alt"
   />
 </template>
+
+<style>
+.favicon-image--pending {
+  opacity: 0;
+}
+
+.favicon-image__auto-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--auto-icon-light);
+  white-space: nowrap;
+  user-select: none;
+}
+
+html.dark .favicon-image__auto-text {
+  color: var(--auto-icon-dark);
+}
+</style>

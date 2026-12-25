@@ -1,38 +1,27 @@
-import type { ComputedRef, Ref, ShallowRef } from 'vue'
+import type { ComputedRef, Ref } from 'vue'
 
-export interface SelectableBookmarkNode {
+interface SelectableBookmarkNode {
   id: string
   url?: string
   parentId?: string
   children?: readonly SelectableBookmarkNode[]
 }
 
-export function isSelectableBookmarkLink(node: SelectableBookmarkNode | null | undefined): boolean {
+function isSelectableBookmarkLink<TNode extends SelectableBookmarkNode>(
+  node: TNode | null | undefined,
+): node is TNode {
   return Boolean(node && !node.children && node.url !== undefined)
 }
 
-export interface UseBookmarkSelectionOptions<TNode extends SelectableBookmarkNode> {
+interface UseBookmarkSelectionOptions<TNode extends SelectableBookmarkNode> {
   tree: Readonly<Ref<readonly TNode[]>>
   visibleRows: ComputedRef<readonly { node: TNode }[]>
   getNode: (id: string) => TNode | null
 }
 
-export interface UseBookmarkSelectionReturn<TNode extends SelectableBookmarkNode> {
-  isSelectMode: Ref<boolean>
-  selectedIds: ShallowRef<ReadonlySet<string>>
-  selectedCount: ComputedRef<number>
-  folderSelectedCounts: ComputedRef<ReadonlyMap<string, number>>
-  getSelectedLinks: () => TNode[]
-  exitSelectMode: () => void
-  toggleSelectMode: () => void
-  clearSelection: () => void
-  setSelectedIds: (ids: Iterable<string>) => void
-  toggleSelection: (id: string, options?: { shiftKey?: boolean }) => void
-}
-
 export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
   options: UseBookmarkSelectionOptions<TNode>,
-): UseBookmarkSelectionReturn<TNode> {
+) {
   const isSelectMode = ref(false)
   const selectedIds = shallowRef<ReadonlySet<string>>(new Set())
   const lastToggledId = ref<string | null>(null)
@@ -67,7 +56,7 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     const result: TNode[] = []
     for (const id of selectedIds.value) {
       const node = options.getNode(id)
-      if (node && isSelectableBookmarkLink(node)) result.push(node)
+      if (isSelectableBookmarkLink(node)) result.push(node)
     }
     return result
   }

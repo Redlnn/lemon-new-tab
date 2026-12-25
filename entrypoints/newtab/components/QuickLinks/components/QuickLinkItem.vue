@@ -14,7 +14,6 @@ import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayI
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
 import { tryOpenBuiltInApp } from '../utils/quickLink'
-import { hasTextIconBackground } from '../utils/textIcon'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 
@@ -31,10 +30,7 @@ const emit = defineEmits<{
   remove: [id: string]
 }>()
 const dialogs = useAppDialogs()
-const { src, pending, autoTextIcon } = useQuickLinkFavicon(() => props.item)
-const isShapedTextIcon = computed(
-  () => !autoTextIcon.value && hasTextIconBackground(props.item.favicon),
-)
+const { src, pending, autoTextIcon, isShapedTextIcon } = useQuickLinkFavicon(() => props.item)
 const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
 const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
 

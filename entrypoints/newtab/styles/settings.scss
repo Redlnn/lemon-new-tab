@@ -1,7 +1,6 @@
 .settings__dialog.el-dialog {
   --settings-aside-track: 230px;
   --le-dialog-transparent-background: var(--le-bg-color-overlay-dialog-secondary);
-  --settings-items-background: var(--le-dialog-card-background);
   --settings-group-active-background: var(--el-fill-color-dark);
   --settings-option-background: var(--el-bg-color-page);
   --settings-option-active-background: var(--el-color-primary-light-9);
@@ -276,7 +275,7 @@ html.colorful.dialog-transparent .settings__dialog {
   gap: 10px;
   padding: 14px 15px;
   margin-bottom: 10px;
-  background-color: var(--settings-items-background);
+  background-color: var(--le-dialog-card-background);
   border-radius: var(--le-radius-surface);
   transition: background-color var(--el-transition-duration-fast) ease;
 
@@ -987,7 +986,7 @@ html.colorful .settings__dialog {
   font-size: var(--el-font-size-small);
   line-height: 1;
   color: var(--el-text-color-primary);
-  background-color: var(--settings-items-background);
+  background-color: var(--le-dialog-card-background);
   border: 1.5px solid var(--el-border-color);
   border-radius: 999px;
   transition:
@@ -1114,14 +1113,14 @@ html.colorful .settings__dialog {
     width: min(460px, 100%);
     min-height: 0;
     max-height: 100%;
+  }
 
-    &.is-anchored {
-      position: absolute;
-      top: var(--spotlight-anchor-top, 112px);
-      left: var(--spotlight-anchor-left, 30px);
-      width: var(--spotlight-anchor-width, calc(100% - 60px));
-      max-height: calc(100% - var(--spotlight-anchor-top, 112px) - 14px);
-    }
+  &.is-anchored &__panel {
+    position: absolute;
+    top: var(--spotlight-anchor-top, 112px);
+    left: var(--spotlight-anchor-left, 30px);
+    width: var(--spotlight-anchor-width, calc(100% - 60px));
+    max-height: calc(100% - var(--spotlight-anchor-top, 112px) - 14px);
   }
 
   &__results {
@@ -1265,8 +1264,6 @@ html.colorful.dialog-transparent .settings__dialog {
 .settings-spotlight-fade {
   &-enter-active,
   &-leave-active {
-    transition: opacity 0.16s ease;
-
     &::before {
       transition: opacity 0.16s ease;
     }
@@ -1351,8 +1348,6 @@ html.colorful.dialog-transparent .settings__dialog {
 @media (prefers-reduced-motion: reduce) {
   .settings-spotlight-fade-enter-active,
   .settings-spotlight-fade-leave-active {
-    transition-duration: 0ms;
-
     &::before,
     &:not(.is-anchored) .settings-spotlight__panel,
     &.is-anchored .settings-spotlight__results {

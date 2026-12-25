@@ -4,7 +4,7 @@ import { MilkdownProvider } from '@milkdown/vue'
 import MilkdownEditor from './MilkdownEditor.vue'
 
 const content = defineModel<string>('content', { default: '' })
-const readonly = defineModel<boolean>('readonly', { default: false })
+const props = withDefaults(defineProps<{ readonly?: boolean }>(), { readonly: false })
 const editorRef = useTemplateRef<InstanceType<typeof MilkdownEditor>>('editorRef')
 
 defineExpose({
@@ -14,7 +14,7 @@ defineExpose({
 
 <template>
   <MilkdownProvider>
-    <MilkdownEditor ref="editorRef" v-model:content="content" v-model:readonly="readonly" />
+    <MilkdownEditor ref="editorRef" v-model:content="content" :readonly="props.readonly" />
   </MilkdownProvider>
 </template>
 
@@ -25,13 +25,9 @@ defineExpose({
   --crepe-color-background: var(--note-paper-background, #fefcf7);
   --crepe-color-on-background: var(--note-paper-text, #594e42);
   --crepe-color-surface: var(--note-paper-surface, #f5f1e6);
-  --crepe-color-surface-low: var(--note-paper-code-bg, #f3eee4);
   --crepe-color-on-surface: var(--note-paper-text, #594e42);
-  --crepe-color-on-surface-variant: var(--note-paper-muted, #9c8f80);
   --crepe-color-outline: var(--note-paper-muted, #9c8f80);
   --crepe-color-primary: var(--el-color-primary);
-  --crepe-color-secondary: var(--note-paper-border, #e9e4d7);
-  --crepe-color-on-secondary: var(--note-paper-text, #594e42);
   --crepe-color-hover: color-mix(in oklch, var(--note-paper-text, #594e42) 8%, transparent);
   --crepe-color-selected: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
   --crepe-color-inline-area: var(--note-paper-code-bg, #f3eee4);
@@ -160,19 +156,6 @@ defineExpose({
   }
 }
 
-.note-editor-frame .ProseMirror .milkdown-code-block {
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  max-width: 100%;
-  background: #282c34;
-  border: 1px solid var(--note-paper-border, #ebdfd5);
-
-  .tools .language-button {
-    margin-bottom: 0;
-  }
-}
-
 .note-editor-frame .ProseMirror code,
 .note-editor-frame .ProseMirror pre {
   padding: 2px 5px;
@@ -242,7 +225,6 @@ html.dark .note-editor-footer img {
   .note-editor-footer {
     right: calc(var(--note-frame-x) + var(--note-frame-inner-offset));
     bottom: 14px;
-    left: calc(var(--note-frame-x) + var(--note-frame-inner-offset));
     font-size: 12px;
 
     img {

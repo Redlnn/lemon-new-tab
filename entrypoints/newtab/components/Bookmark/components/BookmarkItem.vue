@@ -228,7 +228,6 @@ function toggleFolder() {
       ref="itemRef"
       class="bookmark-link-item"
       :class="{
-        'is-no-drag': isDragDisabled,
         'is-select-mode': isSelectMode,
         'is-selected': isSelected,
       }"

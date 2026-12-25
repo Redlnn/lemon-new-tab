@@ -88,7 +88,7 @@ export function matchNoteQuery(
 ): { matched: boolean; snippet: string } {
   if (tokens.length === 0) return { matched: true, snippet: '' }
 
-  const titleLower = `${displayTitle}\n${note.title ?? ''}`.toLowerCase()
+  const titleLower = displayTitle.toLowerCase()
   const plainBody = markdownToPlainText(note.markdown)
   const bodyLower = `${plainBody}\n${note.markdown}`.toLowerCase()
   const combined = `${titleLower}\n${bodyLower}`

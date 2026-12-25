@@ -1,6 +1,6 @@
 import { normalizeUrlForDedup } from '@/shared/url'
 
-export interface AutoTextIconColorPair {
+interface AutoTextIconColorPair {
   readonly light: string
   readonly dark: string
 }
@@ -13,7 +13,7 @@ export interface AutoTextIconPresentation {
 }
 
 /** 12 组去脏色精选色盘：浅色模式采用高对比宝石色调，深色与暗色毛玻璃底采用高明度柔和色。 */
-export const AUTO_TEXT_ICON_PALETTE: readonly AutoTextIconColorPair[] = [
+const AUTO_TEXT_ICON_PALETTE: readonly AutoTextIconColorPair[] = [
   { light: '#dc4c4c', dark: '#ff7a7a' },
   { light: '#d96b27', dark: '#ffa057' },
   { light: '#c27803', dark: '#fbbf24' },
@@ -52,7 +52,7 @@ export function pickAutoTextIconColor(url?: string, title?: string): AutoTextIco
 }
 
 /** 相对单字符基准字号的缩放因子，确保 1–8 字符均适配不同尺寸容器。 */
-export function getAutoTextIconScale(text: string): number {
+function getAutoTextIconScale(text: string): number {
   const len = Math.max(1, Array.from(text).length)
   if (len === 1) return 1
   if (len === 2) return 0.72

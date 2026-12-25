@@ -80,9 +80,13 @@ watch(visible, async (open) => {
   inputRef.value?.focus()
 })
 
-function clearQuery() {
+function resetSearch() {
   query.value = ''
   activeIndex.value = 0
+}
+
+function clearQuery() {
+  resetSearch()
   inputRef.value?.focus()
 }
 
@@ -90,14 +94,8 @@ function closeSpotlight() {
   visible.value = false
 }
 
-function resetSearch() {
-  query.value = ''
-  activeIndex.value = 0
-}
-
 function handleSelect(match: SettingsSearchMatch) {
-  query.value = ''
-  activeIndex.value = 0
+  resetSearch()
   visible.value = false
   emit('select', match)
 }
@@ -133,17 +131,6 @@ function handleInputKeydown(event: KeyboardEvent) {
     if (!target) return
     event.preventDefault()
     handleSelect(target)
-    return
-  }
-
-  if (event.key === 'Escape') {
-    event.preventDefault()
-    event.stopPropagation()
-    if (query.value.length > 0) {
-      clearQuery()
-    } else {
-      closeSpotlight()
-    }
   }
 }
 
@@ -168,12 +155,7 @@ defineExpose({
       :class="{ 'is-anchored': isAnchored }"
       @mousedown.self="closeSpotlight"
     >
-      <div
-        class="settings-spotlight__panel"
-        :class="{ 'is-anchored': isAnchored }"
-        :style="panelStyle"
-        role="search"
-      >
+      <div class="settings-spotlight__panel" :style="panelStyle" role="search">
         <div class="settings-search-field settings-search-field--active">
           <SearchOutlined class="settings-search-field__icon" aria-hidden="true" />
           <input

@@ -306,8 +306,8 @@ defineExpose({ hide, showEngineToast })
         html.monet & {
           font-size: calc(10px * var(--auto-text-scale, 1));
           font-weight: 600;
-          color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
-          background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+          color: var(--le-monet-icon-fg);
+          background-color: var(--le-monet-icon-bg);
         }
       }
     }

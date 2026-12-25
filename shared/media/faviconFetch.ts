@@ -420,7 +420,6 @@ export function loadImageElement(
 
 /** 使用 Chromium 内部 favicon API 读取浏览器本地图标。 */
 async function fetchViaChromeFaviconApi(pageUrl: string): Promise<string | null> {
-  if (!CAP_REMOTE_FAVICONS) return null
   const blob = await fetchChromiumNativeFavicon(pageUrl)
   if (!blob) return null
   return blobToDataURL(blob).catch(() => null)

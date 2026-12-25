@@ -107,6 +107,7 @@ const iconModeOptions = computed(() =>
       ],
 )
 const textIcon = computed(() => {
+  if (textDraft.value.autoColor) return ''
   const { text, color, hasBackground, bgColor, bgShape, bgRadius } = textDraft.value
   const safeTextColor = /^#[0-9a-f]{6}$/i.test(color) ? color : themeColor.value
   const safeBgColor = /^#[0-9a-f]{6}$/i.test(bgColor) ? bgColor : themeColor.value
@@ -278,14 +279,6 @@ async function saveLink() {
     quickLink.faviconSource = preservedAutoIcon.value.faviconSource
   }
 
-  if (!quickLink.favicon) {
-    const builtin = getBuiltinFavicon(quickLink.url)
-    if (builtin) {
-      quickLink.favicon = builtin
-      quickLink.faviconSource = 'automatic'
-    }
-  }
-
   if (editingId.value !== null) {
     const target = quickLinksStore.findQuickLinkTargetById(editingId.value)
     if (target === null) {
@@ -318,7 +311,7 @@ async function saveLink() {
   showDialog.value = false
   emit('saved')
 
-  if (CAP_REMOTE_FAVICONS && !quickLink.favicon) {
+  if (CAP_REMOTE_FAVICONS && !quickLink.favicon && !getBuiltinFavicon(quickLink.url)) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: quickLink.url,
@@ -379,7 +372,7 @@ function handleDialogClosed() {
           :options="iconModeOptions"
         />
         <div class="link-icon-panel">
-          <template v-if="iconMode === 'auto'">
+          <template v-if="CAP_REMOTE_FAVICONS && iconMode === 'auto'">
             <span
               class="link-icon-preview"
               :class="{
@@ -492,7 +485,7 @@ function handleDialogClosed() {
   box-shadow: inset 0 0 0 1px var(--el-border-color-lighter);
 
   html.monet & {
-    background: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+    background: var(--le-monet-icon-bg);
     box-shadow: none;
   }
 }
@@ -516,7 +509,7 @@ function handleDialogClosed() {
 
   html.monet & {
     font-size: calc(28px * var(--auto-text-scale, 1));
-    color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+    color: var(--le-monet-icon-fg);
   }
 }
 

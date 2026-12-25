@@ -48,7 +48,7 @@ html.dialog-transparent .el-dialog {
   );
   --le-dialog-item-hover-background: color-mix(
     in oklch,
-    var(--el-menu-hover-bg-color),
+    var(--el-color-primary-light-9),
     transparent var(--le-dialog-menu-transparency)
   );
   --le-dialog-item-active-background: color-mix(

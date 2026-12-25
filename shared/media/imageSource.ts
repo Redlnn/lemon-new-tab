@@ -1,4 +1,4 @@
-export function resolvePublicAssetUrl(path: string): string {
+function resolvePublicAssetUrl(path: string): string {
   const cleanPath = path.replace(/^\/+/, '')
   const base = import.meta.env.BASE_URL || '/'
   if (base === './' || base === '.') return `./${cleanPath}`
@@ -60,7 +60,7 @@ function isLocalBlobUrl(raw: string): boolean {
   }
 }
 
-export function isAllowedLocalImageUrl(raw: string | null | undefined): boolean {
+function isAllowedLocalImageUrl(raw: string | null | undefined): boolean {
   if (!raw) return false
   const value = raw.trim()
   if (!value) return false

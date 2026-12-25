@@ -9,7 +9,6 @@ export {
   clearFaviconCache,
   fetchFaviconWithCache,
   hydrateFaviconCache,
-  markFaviconFetchFailed,
   setFaviconCacheEnabled,
   warmFaviconCache,
 } from './faviconFetch'
@@ -27,7 +26,7 @@ import {
 } from './faviconFetch'
 import { createFaviconRequests } from './faviconRequests'
 
-export type FaviconDisplayState = 'pending' | 'ready' | 'fallback'
+type FaviconDisplayState = 'pending' | 'ready' | 'fallback'
 
 export interface FaviconDisplay {
   src: string

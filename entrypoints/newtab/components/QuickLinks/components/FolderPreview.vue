@@ -41,24 +41,12 @@ defineProps<{ items: readonly QuickLink[] }>()
 }
 
 .folder-preview__tile > .favicon-image__auto-text {
-  display: flex;
-  align-items: center;
-  justify-content: center;
   font-size: calc(64cqmin * var(--auto-text-scale, 1));
-  font-weight: 600;
-  line-height: 1;
-  color: var(--auto-icon-light);
-  white-space: nowrap;
-  user-select: none;
-}
-
-html.dark .folder-preview__tile > .favicon-image__auto-text {
-  color: var(--auto-icon-dark);
 }
 
 html.monet .folder-preview__tile > .favicon-image__auto-text {
-  color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
-  background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+  color: var(--le-monet-icon-fg);
+  background-color: var(--le-monet-icon-bg);
 }
 
 html.monet
@@ -67,7 +55,7 @@ html.monet
   > .favicon-image__auto-text {
   background-color: color-mix(
     in oklch,
-    var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback)),
+    var(--le-monet-icon-bg),
     transparent var(--le-quick-links-strong-transparency)
   );
 }

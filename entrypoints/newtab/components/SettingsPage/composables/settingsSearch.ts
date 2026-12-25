@@ -2,13 +2,13 @@ import type { TFunction } from 'i18next'
 
 import { isChinese } from '@/shared/i18n'
 import {
+  CAP_BOOKMARKS,
   CAP_BROWSER_HISTORY,
   CAP_REMOTE_FAVICONS,
   CAP_RETIRED_CLOUD_SYNC,
   CAP_TOP_SITES,
   CAP_YIYAN,
   IS_WEB,
-  isFeatureAvailable,
 } from '@/shared/platform/capabilities'
 import {
   SEARCH_SUGGESTION_PROVIDER_IDS,
@@ -27,14 +27,13 @@ import {
 } from './SettingsAsyncViews'
 
 type TitleSource = string | readonly string[] | ((t: TFunction) => string)
-type KeysSource = readonly string[] | (() => readonly string[])
 
-export interface SettingsSearchEntry {
+interface SettingsSearchEntry {
   id: string
   page: SettingsPageKey
   section?: string
   title: TitleSource
-  descKeys?: KeysSource
+  descKeys?: readonly string[]
   available?: () => boolean
   fallbackIds?: readonly string[]
 }
@@ -71,18 +70,17 @@ const THEME_COLOR_KEYS = [
 
 const WEBDAV_SCOPE_DESC_KEYS = [
   'webdav:scope.summary',
-  ...SYNC_SCOPE_KEYS.map((key) => `webdav:${syncScopeLabelKey(key)}`),
+  ...SYNC_SCOPE_KEYS.map(syncScopeLabelKey),
 ] as const
 
-function getAvailableSuggestionProviderKeys(): readonly string[] {
-  return SEARCH_SUGGESTION_PROVIDER_IDS.filter(isSuggestionProviderAvailable).map((id) =>
+const AVAILABLE_SUGGESTION_PROVIDER_KEYS: readonly string[] =
+  SEARCH_SUGGESTION_PROVIDER_IDS.filter(isSuggestionProviderAvailable).map((id) =>
     IS_WEB && id === 'search-history'
       ? 'web:settings.search.providers.searchHistory'
-      : `settings:${suggestionProviderNameKey(id)}`,
+      : suggestionProviderNameKey(id),
   )
-}
 
-export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
+const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   // --- Theme ---
   {
     id: 'theme.colorMode',
@@ -451,7 +449,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'search',
     section: 'behavior',
     title: 'search.suggestionProviders',
-    descKeys: getAvailableSuggestionProviderKeys,
+    descKeys: AVAILABLE_SUGGESTION_PROVIDER_KEYS,
     fallbackIds: ['search.suggestionsEnabled', 'search.enabled'],
   },
   {
@@ -951,7 +949,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     section: 'dock.launchpad.title',
     title: 'quickLinks.grouping',
     descKeys: ['quickLinks.groupDisplay', 'quickLinks.tabs', 'quickLinks.folders'],
-    fallbackIds: ['dock.launchpadShow', 'dock.enabled'],
+    fallbackIds: ['dock.enabled'],
   },
   {
     id: 'dock.launchpadTopSites',
@@ -1108,7 +1106,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     section: 'perf.effectsTitle',
     title: 'yiyan.title',
     descKeys: ['perf.yiyan.transparent', 'perf.yiyan.blur'],
-    available: () => isFeatureAvailable('yiyan'),
+    available: () => CAP_YIYAN,
   },
   {
     id: 'perf.effect.bookmark',
@@ -1116,7 +1114,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     section: 'perf.effectsTitle',
     title: 'bookmark.title',
     descKeys: ['perf.bookmark.transparent', 'perf.bookmark.blur'],
-    available: () => isFeatureAvailable('bookmarks'),
+    available: () => CAP_BOOKMARKS,
   },
   {
     id: 'perf.effect.dialog',
@@ -1230,7 +1228,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     id: 'webdav.enabled',
     page: 'webdavSync',
     title: 'webdav:enabled',
-    fallbackIds: ['webdav.setup', 'webdav.status'],
+    fallbackIds: ['webdav.setup'],
   },
   {
     id: 'webdav.scope',
@@ -1238,7 +1236,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     section: 'webdav:scope.title',
     title: 'webdav:scope.title',
     descKeys: WEBDAV_SCOPE_DESC_KEYS,
-    fallbackIds: ['webdav.setup', 'webdav.status'],
+    fallbackIds: ['webdav.setup'],
   },
   {
     id: 'webdav.management',
@@ -1252,14 +1250,14 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
       'webdav:encryption.title',
       'webdav:credentials.title',
     ],
-    fallbackIds: ['webdav.setup', 'webdav.status'],
+    fallbackIds: ['webdav.setup'],
   },
   {
     id: 'webdav.connection',
     page: 'webdavSync',
     title: 'webdav:connectionActions.title',
     descKeys: ['webdav:connectionActions.open', 'webdav:disconnect.title'],
-    fallbackIds: ['webdav.setup', 'webdav.status'],
+    fallbackIds: ['webdav.setup'],
   },
   {
     id: 'webdav.legacy',
@@ -1288,9 +1286,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'other',
     section: 'general',
     title: 'other.greeting.label',
-    descKeys: () => [
-      IS_WEB ? 'web:settings.other.greeting.description' : 'other.greeting.description',
-    ],
+    descKeys: [IS_WEB ? 'web:settings.other.greeting.description' : 'other.greeting.description'],
   },
   {
     id: 'other.disableSettingsScrollRestore',
@@ -1302,8 +1298,7 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     id: 'other.backup',
     page: 'other',
     section: 'data',
-    title: (t) =>
-      t(IS_WEB ? 'web:settings.other.importExport.backup' : 'settings:other.importExport.backup'),
+    title: IS_WEB ? 'web:settings.other.importExport.backup' : 'other.importExport.backup',
     descKeys: ['other.importExport.export', 'other.importExport.import'],
   },
   {
@@ -1338,10 +1333,12 @@ export const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     id: 'other.purgeData',
     page: 'other',
     section: 'danger',
-    title: (t) => t(IS_WEB ? 'web:settings.other.purge.data' : 'settings:other.purge.data'),
-    descKeys: () => [IS_WEB ? 'web:settings.other.purge.dataNote' : 'other.purge.dataNote'],
+    title: IS_WEB ? 'web:settings.other.purge.data' : 'other.purge.data',
+    descKeys: [IS_WEB ? 'web:settings.other.purge.dataNote' : 'other.purge.dataNote'],
   },
 ]
+
+const MAX_SEARCH_RESULTS = 40
 
 function translateKey(t: TFunction, key: string): string {
   return t(key.includes(':') ? key : `settings:${key}`)
@@ -1362,17 +1359,12 @@ function resolveSectionTitle(t: TFunction, section?: string): string {
   return t(`settings:common.sections.${section}`)
 }
 
-function resolveDescList(t: TFunction, descKeys?: KeysSource): string[] {
+function resolveDescList(t: TFunction, descKeys?: readonly string[]): string[] {
   if (!descKeys) return []
-  const keys = typeof descKeys === 'function' ? descKeys() : descKeys
-  return keys.map((key) => translateKey(t, key)).filter(Boolean)
+  return descKeys.map((key) => translateKey(t, key)).filter(Boolean)
 }
 
-export function searchSettingsEntries(
-  query: string,
-  t: TFunction,
-  limit = 40,
-): SettingsSearchMatch[] {
+export function searchSettingsEntries(query: string, t: TFunction): SettingsSearchMatch[] {
   const tokens = tokenizeSearchQuery(query)
   if (tokens.length === 0) return []
 
@@ -1426,5 +1418,5 @@ export function searchSettingsEntries(
   }
 
   scored.sort((a, b) => b.score - a.score)
-  return scored.slice(0, limit).map((item) => item.match)
+  return scored.slice(0, MAX_SEARCH_RESULTS).map((item) => item.match)
 }

@@ -2,7 +2,7 @@
 import 'element-plus/theme-chalk/src/dialog.scss'
 import '@newtab/styles/dialog.scss'
 import '@newtab/styles/settings.scss'
-import { useWindowSize } from '@vueuse/core'
+import { useEventListener, useWindowSize } from '@vueuse/core'
 
 import { useLocale } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
@@ -51,6 +51,7 @@ const mobileAnchor = ref<MobileSearchAnchor | null>(null)
 
 const isMobile = computed(() => windowWidth.value < MOBILE_BREAKPOINT)
 const isCollapse = computed(() => windowWidth.value < COLLAPSE_BREAKPOINT && !isMobile.value)
+const isMobileMenu = computed(() => isMobile.value && router.isAtMenu.value)
 
 router.reset(isMobile.value ? 'menu' : 'theme')
 
@@ -64,7 +65,7 @@ const slideTransitionName = computed(() =>
 )
 
 function updateMobileSearchAnchor() {
-  if (!isMobile.value || !router.isAtMenu.value) {
+  if (!isMobileMenu.value) {
     mobileAnchor.value = null
     return
   }
@@ -145,13 +146,7 @@ function handleGlobalKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => {
-  window.addEventListener('keydown', handleGlobalKeydown, true)
-})
-
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', handleGlobalKeydown, true)
-})
+useEventListener(window, 'keydown', handleGlobalKeydown, { capture: true })
 
 async function handleSearchSelect(match: SettingsSearchMatch) {
   mobileAnchor.value = null
@@ -225,12 +220,8 @@ watch(windowWidth, (newWidth, oldWidth) => {
   <el-dialog
     v-model="opened"
     :width="isMobile ? 400 : DESKTOP_DIALOG_WIDTH"
-    class="settings__dialog settings-container--two-column"
-    :class="[
-      { 'is-mobile': isMobile },
-      { 'is-collapse': isCollapse },
-      { 'is-mobile-main-menu': isMobile && router.isAtMenu.value },
-    ]"
+    class="settings__dialog"
+    :class="[{ 'is-mobile': isMobile }, { 'is-collapse': isCollapse }]"
     :draggable="!isOnlyTouchDevice"
     :show-close="false"
     :close-on-press-escape="!isComposing && !spotlightOpen"
@@ -241,7 +232,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
   >
     <template #header="{ close, titleId }">
       <button
-        v-if="!isMobile || !router.isAtMenu.value"
+        v-if="!isMobileMenu"
         class="settings-back-btn"
         :aria-label="t('a11y.back')"
         :disabled="!isMobile && !router.canGoBack.value"
@@ -253,12 +244,12 @@ watch(windowWidth, (newWidth, oldWidth) => {
           <component :is="KeyboardArrowLeftRound" />
         </el-icon>
       </button>
-      <div v-if="!(isMobile && router.isAtMenu.value)" :id="titleId" class="base-dialog-title">
+      <div v-if="!isMobileMenu" :id="titleId" class="base-dialog-title">
         {{ currentPageTitle }}
       </div>
       <div v-else style="flex-grow: 1"></div>
       <button
-        v-if="!(isMobile && router.isAtMenu.value)"
+        v-if="!isMobileMenu"
         type="button"
         class="settings-header-search-btn"
         :class="{ 'is-icon-only': isMobile }"

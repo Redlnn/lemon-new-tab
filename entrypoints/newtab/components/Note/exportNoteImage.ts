@@ -1,4 +1,4 @@
-import { resolveDisplayImageUrl } from '@/shared/media'
+import { blobToDataURL, resolveDisplayImageUrl } from '@/shared/media'
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
 const XHTML_NS = 'http://www.w3.org/1999/xhtml'
@@ -16,7 +16,6 @@ const EXPORT_STYLE_VARS = [
   '--note-paper-footer',
   '--el-color-primary',
   '--el-font-family',
-  '--el-text-color-primary',
 ] as const
 
 const FRAME_LAYOUT_VARS = [
@@ -32,7 +31,6 @@ interface ExportLayoutMetrics {
   canvasVarsCss: string
   footerBottom: string
   footerLeft: string
-  footerRight: string
   footerFontSize: string
   footerImgHeight: string
   footerImgMarginRight: string
@@ -54,20 +52,11 @@ function stripInvalidXmlChars(input: string): string {
   return last === 0 ? input : result + input.slice(last)
 }
 
-function blobToDataUrl(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(reader.error ?? new Error('Failed to read image blob'))
-    reader.readAsDataURL(blob)
-  })
-}
-
 async function toDataUrl(url: string): Promise<string | null> {
   try {
     const response = await fetch(url, { mode: 'cors' })
     if (!response.ok) return null
-    return await blobToDataUrl(await response.blob())
+    return await blobToDataURL(await response.blob())
   } catch {
     return null
   }
@@ -123,17 +112,7 @@ function resolveComputedColor(
 }
 
 function sanitizeExportClone(clone: HTMLElement): void {
-  const editUiSelectors = [
-    '.milkdown-block-handle',
-    '.milkdown-toolbar',
-    '.milkdown-slash-menu',
-    '.milkdown-link-preview',
-    '.milkdown-link-edit',
-    '.milkdown-latex-inline-edit',
-    '.ProseMirror-gapcursor',
-    '.ProseMirror-widget',
-  ].join(', ')
-  for (const el of clone.querySelectorAll(editUiSelectors)) {
+  for (const el of clone.querySelectorAll('.ProseMirror-gapcursor, .ProseMirror-widget')) {
     el.remove()
   }
   for (const el of clone.querySelectorAll<HTMLElement>(
@@ -194,14 +173,11 @@ function readLiveLayoutMetrics(source: HTMLElement, editor: HTMLElement | null):
   }
   const canvasVarsCss = canvasVars.join('\n  ')
 
-  const footerIsCentered = footerStyle?.justifyContent === 'center'
-
   return {
     editorPadding: editorStyle?.padding || '46px 44px 104px',
     canvasVarsCss,
     footerBottom: footerStyle?.bottom || '20px',
     footerLeft: footerStyle?.left || '24px',
-    footerRight: footerIsCentered ? footerStyle?.right || '20px' : 'auto',
     footerFontSize: footerStyle?.fontSize || '14px',
     footerImgHeight: footerImgStyle?.height || '18px',
     footerImgMarginRight: footerImgStyle?.marginRight || '8px',
@@ -258,7 +234,7 @@ html, body {
 }
 .note-export-root .note-editor-footer {
   top: auto;
-  right: ${metrics.footerRight};
+  right: auto;
   bottom: ${metrics.footerBottom};
   left: ${metrics.footerLeft};
   font-size: ${metrics.footerFontSize};
@@ -276,15 +252,6 @@ html, body {
   overflow-x: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.note-export-root .ProseMirror [data-placeholder]::before,
-.note-export-root .ProseMirror .crepe-placeholder::before {
-  display: none !important;
-  content: none !important;
-}
-.note-export-root .ProseMirror-gapcursor,
-.note-export-root .ProseMirror-widget {
-  display: none;
 }
 `
 }
@@ -344,21 +311,19 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   const editor = source.querySelector<HTMLElement>('.editor')
   const width = Math.ceil(source.clientWidth)
   const extraPreHeight = measureWrappedPreExtraHeight(source)
-  const editorPaddingBottom = editor ? parseFloat(getComputedStyle(editor).paddingBottom) || 0 : 0
-  const lastBlock = editor?.lastElementChild as HTMLElement | null
-  const lastBlockMarginBottom = lastBlock
-    ? parseFloat(getComputedStyle(lastBlock).marginBottom) || 0
-    : 0
-  const wrappedContentHeight =
-    editor && lastBlock && extraPreHeight > 0
-      ? Math.ceil(
-          lastBlock.getBoundingClientRect().bottom -
-            editor.getBoundingClientRect().top +
-            lastBlockMarginBottom +
-            editorPaddingBottom +
-            extraPreHeight,
-        )
-      : 0
+  const lastBlock = extraPreHeight > 0 ? (editor?.lastElementChild as HTMLElement | null) : null
+  let wrappedContentHeight = 0
+  if (editor && lastBlock && extraPreHeight > 0) {
+    const editorPaddingBottom = parseFloat(getComputedStyle(editor).paddingBottom) || 0
+    const lastBlockMarginBottom = parseFloat(getComputedStyle(lastBlock).marginBottom) || 0
+    wrappedContentHeight = Math.ceil(
+      lastBlock.getBoundingClientRect().bottom -
+        editor.getBoundingClientRect().top +
+        lastBlockMarginBottom +
+        editorPaddingBottom +
+        extraPreHeight,
+    )
+  }
   const height = Math.ceil(
     Math.max(
       source.clientHeight,
@@ -398,9 +363,6 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   svg.setAttribute('viewBox', `0 0 ${width} ${height}`)
 
   const rootInlineStyle = document.documentElement.getAttribute('style')
-  if (rootInlineStyle) {
-    svg.setAttribute('style', rootInlineStyle)
-  }
 
   const styleEl = document.createElementNS(SVG_NS, 'style')
   styleEl.textContent = `${collectDocumentStyles()}\n${buildExportOverrides(width, height, paperBg, varsCss, metrics)}`

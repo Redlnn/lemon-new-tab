@@ -141,11 +141,7 @@ async function focusSettingItem(targetRoute: SettingsPageKey, candidateIds: read
   void targetEl.offsetWidth
   targetEl.classList.add('is-search-highlighted')
   highlightedEl = targetEl
-  highlightTimer = setTimeout(() => {
-    targetEl?.classList.remove('is-search-highlighted')
-    if (highlightedEl === targetEl) highlightedEl = null
-    highlightTimer = null
-  }, 2000)
+  highlightTimer = setTimeout(clearHighlight, 2000)
 }
 
 onBeforeUnmount(() => {

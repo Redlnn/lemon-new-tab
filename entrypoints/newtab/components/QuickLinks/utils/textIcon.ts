@@ -6,7 +6,7 @@ const encodedMarker = prefix + btoa(marker.slice(0, 18))
 const hexColor = /^#[0-9a-f]{6}$/i
 
 export type TextIconShape = 'rounded' | 'squircle'
-export type TextIconColorMode = 'auto' | 'custom'
+type TextIconColorMode = 'auto' | 'custom'
 
 export const DEFAULT_TEXT_ICON_SHAPE: TextIconShape = 'rounded'
 export const DEFAULT_TEXT_ICON_RADIUS = 24
@@ -17,14 +17,14 @@ export const MAX_TEXT_ICON_RADIUS = 50
 export const SQUIRCLE_SVG_PATH =
   'M 50,0 C 10,0 0,10 0,50 C 0,90 10,100 50,100 C 90,100 100,90 100,50 C 100,10 90,0 50,0 Z'
 
-export interface TextIconBackgroundOptions {
+interface TextIconBackgroundOptions {
   color: string
   shape: TextIconShape
   /** 仅 shape === 'rounded' 时生效：0 为方形、1–49 为圆角矩形、50 为圆形。 */
   radius?: number
 }
 
-export interface TextIconData {
+interface TextIconData {
   text: string
   color?: string
   colorMode: TextIconColorMode
@@ -47,17 +47,8 @@ export function pickContrastTextColor(bgHex: string): string {
   return luminance > 0.42 ? '#1f2329' : '#ffffff'
 }
 
-export function isTextIcon(icon?: string): boolean {
+function isTextIcon(icon?: string): boolean {
   return icon?.startsWith(encodedMarker) ?? false
-}
-
-export function hasTextIconBackground(icon?: string): boolean {
-  if (!icon || !isTextIcon(icon)) return false
-  try {
-    return atob(icon.slice(prefix.length)).includes('data-role="bg"')
-  } catch {
-    return false
-  }
 }
 
 function createBackgroundElement(

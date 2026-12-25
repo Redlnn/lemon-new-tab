@@ -41,5 +41,11 @@ export function useQuickLinkFavicon(getItem: () => FaviconItem) {
     }
     return null
   })
-  return { src, pending, autoTextIcon }
+  const isShapedTextIcon = computed(
+    () => !autoTextIcon.value && Boolean(parsedTextIcon.value?.background),
+  )
+  const isPlainTextIcon = computed(
+    () => !autoTextIcon.value && Boolean(parsedTextIcon.value && !parsedTextIcon.value.background),
+  )
+  return { src, pending, autoTextIcon, isShapedTextIcon, isPlainTextIcon }
 }

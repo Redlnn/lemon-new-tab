@@ -395,7 +395,6 @@ async function batchAddSelectedToQuickLinks() {
     return
   }
 
-  const urls = importableNodes.map((node) => node.url!)
   const quickLinks = importableNodes.map((node) => ({
     url: node.url!,
     title: node.title || '',
@@ -417,7 +416,10 @@ async function batchAddSelectedToQuickLinks() {
         ),
         currentGroupId: getActiveQuickLinkGroupId?.(),
         getHint: (groupId) => {
-          const { added, skipped } = quickLinksStore.countQuickLinkBatchForGroup(groupId, urls)
+          const { added, skipped } = quickLinksStore.countQuickLinkBatchForGroup(
+            groupId,
+            quickLinks,
+          )
           if (added === 0) {
             return `${t('ext:bookmark.batchAdd.hintAllSkipped', { skipped })}${invalidSuffix}`
           }
@@ -1361,8 +1363,8 @@ html.colorful .bookmark {
     html.monet & {
       font-size: calc(11px * var(--auto-text-scale, 1));
       font-weight: 600;
-      color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
-      background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+      color: var(--le-monet-icon-fg);
+      background-color: var(--le-monet-icon-bg);
     }
   }
 
@@ -1374,12 +1376,6 @@ html.colorful .bookmark {
     line-height: 1.2em;
     color: inherit;
     overflow-wrap: anywhere;
-  }
-
-  &.is-no-drag {
-    .bookmark-drag-handle {
-      display: none;
-    }
   }
 }
 

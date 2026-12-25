@@ -350,12 +350,7 @@ async function saveCurrent() {
     if (!draftDirty.value) {
       cancelCrashDraftTimer()
       clearNoteCrashDraft(saved.id)
-      if (submitted.id !== saved.id) clearNoteCrashDraft(submitted.id)
-      if (
-        pendingCrashDraft.value &&
-        (pendingCrashDraft.value.noteId === saved.id ||
-          pendingCrashDraft.value.noteId === submitted.id)
-      ) {
+      if (pendingCrashDraft.value?.noteId === saved.id) {
         checkRecoverableCrashDraft()
       }
     }
@@ -893,7 +888,6 @@ onScopeDispose(() => {
                 v-else
                 ref="titleInputRef"
                 v-model="draft.title"
-                class="note-title-input"
                 :placeholder="displayTitle"
                 @keydown.enter.prevent="submitTitle"
                 @blur="finishTitleEdit"
@@ -994,14 +988,13 @@ onScopeDispose(() => {
               type="textarea"
               resize="none"
             />
-            <template v-else>
-              <MilkdownEditorWrapper
-                ref="milkdownRef"
-                :key="draft.id"
-                v-model:content="draft.markdown"
-                v-model:readonly="isReadonly"
-              />
-            </template>
+            <MilkdownEditorWrapper
+              v-else
+              ref="milkdownRef"
+              :key="draft.id"
+              v-model:content="draft.markdown"
+              :readonly="isReadonly"
+            />
           </div>
         </template>
       </main>
@@ -1516,10 +1509,6 @@ html.dark .note-aside-item.is-active .note-aside-title {
   box-shadow: none;
 }
 
-.note-context-menu .is-danger {
-  color: var(--el-color-danger);
-}
-
 .is-compact .note-draft-banner {
   margin: 0 12px 8px;
 }
@@ -1534,7 +1523,6 @@ html.dark .note-aside-item.is-active .note-aside-title {
   position: absolute;
   inset: 0 12px 12px;
   z-index: 2;
-  overflow: auto;
   background-color: transparent;
   border-radius: 0;
   box-shadow: none;
@@ -1559,17 +1547,15 @@ html.dark .note-aside-item.is-active .note-aside-title {
     width: 100%;
   }
 
-  .note-title-input {
-    max-width: none;
-  }
-
   .note-actions {
     align-self: flex-end;
   }
 }
 
 .note-context-menu {
-  --el-popper-border-radius: var(--le-radius-surface);
+  .is-danger {
+    color: var(--el-color-danger);
+  }
 
   .el-dropdown-menu {
     padding: 4px;

@@ -109,34 +109,23 @@ html.colorful .dock-tooltip {
 }
 
 .dock-folder-panel__favicon .favicon-image__auto-text {
-  display: grid;
-  place-items: center;
   font-size: calc(22px * var(--auto-text-scale, 1));
-  font-weight: 600;
-  line-height: 1;
-  color: var(--auto-icon-light);
-  white-space: nowrap;
-  user-select: none;
-
-  html.dark & {
-    color: var(--auto-icon-dark);
-  }
 }
 
 html.monet .dock-folder-panel__favicon:has(> .favicon-image__auto-text) {
-  background: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+  background: var(--le-monet-icon-bg);
 
   > .favicon-image__auto-text {
     width: 100%;
     height: 100%;
-    color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+    color: var(--le-monet-icon-fg);
   }
 }
 
 html.monet .dock-tooltip--opacity .dock-folder-panel__favicon:has(> .favicon-image__auto-text) {
   background: color-mix(
     in oklch,
-    var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback)),
+    var(--le-monet-icon-bg),
     transparent var(--le-quick-links-strong-transparency)
   );
 }

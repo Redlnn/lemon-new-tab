@@ -174,7 +174,7 @@ function swapColors() {
           class="link-icon-preview__auto-text"
           :style="autoPreviewStyle"
         >
-          {{ autoPreview?.text || placeholder }}
+          {{ autoPreview?.text }}
         </span>
         <img
           v-else

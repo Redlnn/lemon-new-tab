@@ -30,7 +30,7 @@ import { CAP_REMOTE_IMAGES } from '@/shared/platform/capabilities'
 import { ensureWebOnlyStyles } from '@newtab/shared/featureUnavailable'
 
 const content = defineModel<string>('content', { default: '' })
-const readonly = defineModel<boolean>('readonly', { default: false })
+const props = withDefaults(defineProps<{ readonly?: boolean }>(), { readonly: false })
 
 const editorFramePlugin: MilkdownPlugin = (ctx) => {
   return async () => {
@@ -39,7 +39,7 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     const view = ctx.get(editorViewCtx)
     const editorDom = view.dom
 
-    if (editorDom.parentElement?.classList.contains('note-editor-frame')) {
+    if (editorDom.parentElement?.classList.contains('note-editor-canvas')) {
       return
     }
 
@@ -61,7 +61,6 @@ const editorFramePlugin: MilkdownPlugin = (ctx) => {
     footer.appendChild(footerIcon)
 
     const footerTitle = document.createElement('span')
-    footerTitle.classList.add('note-editor-footer__title')
     footerTitle.innerHTML = 'Lemon New Tab'
 
     const footerSubtitle = document.createElement('span')
@@ -168,17 +167,20 @@ useEditor((root) => {
     void ensureWebOnlyStyles()
     crepe.editor.use(createLocalOnlyImagePlugin())
   }
-  crepe.setReadonly(readonly.value)
+  crepe.setReadonly(props.readonly)
   crepeRef.value = crepe
 
   return crepe
 })
 
-watch(readonly, (isReadonly) => {
-  const crepe = crepeRef.value
-  if (!crepe) return
-  crepe.setReadonly(isReadonly)
-})
+watch(
+  () => props.readonly,
+  (isReadonly) => {
+    const crepe = crepeRef.value
+    if (!crepe) return
+    crepe.setReadonly(isReadonly)
+  },
+)
 
 watch(content, (markdown) => {
   const crepe = crepeRef.value

@@ -500,8 +500,8 @@ html.colorful .se-switcher__dialog {
 
       html.monet & {
         font-size: calc(14px * var(--auto-text-scale, 1));
-        color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
-        background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+        color: var(--le-monet-icon-fg);
+        background-color: var(--le-monet-icon-bg);
       }
     }
 

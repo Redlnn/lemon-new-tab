@@ -1414,7 +1414,7 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
     html.monet &:has(> .favicon-image__auto-text) {
       background-color: color-mix(
         in oklch,
-        var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback)),
+        var(--le-monet-icon-bg),
         transparent var(--le-quick-links-strong-transparency)
       );
     }
@@ -1447,31 +1447,20 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
     img {
       object-fit: contain;
 
-      &.favicon-image--pending {
-        opacity: 0;
-      }
-
       &.favicon-image--text-shaped {
         border-radius: 0;
       }
     }
 
     .favicon-image__auto-text {
-      display: flex;
-      align-items: center;
-      justify-content: center;
       font-size: calc(var(--launchpad-icon-size) * 0.5 * var(--auto-text-scale, 1));
-      font-weight: 600;
-      line-height: 1;
       color: var(--auto-icon-dark);
-      white-space: nowrap;
-      user-select: none;
 
       html.monet & {
         width: 100%;
         height: 100%;
         font-size: calc(var(--launchpad-icon-size) * 0.46 * var(--auto-text-scale, 1));
-        color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+        color: var(--le-monet-icon-fg);
       }
     }
 

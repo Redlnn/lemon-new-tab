@@ -24,8 +24,8 @@ $semantic-overlay-roles: (
 
 :root {
   --le-overlay-base: var(--el-bg-color-overlay);
-  --le-monet-icon-bg-fallback: var(--el-color-primary-light-8);
-  --le-monet-icon-fg-fallback: var(--el-color-primary-dark-2);
+  --le-monet-icon-bg: var(--el-color-primary-light-8);
+  --le-monet-icon-fg: var(--el-color-primary-dark-2);
   --le-bg-color-overlay-opacity-60: color-mix(in oklch, var(--le-overlay-base), transparent 60%);
   --le-text-color-primary-opacity-65: color-mix(
     in oklch,
@@ -70,6 +70,6 @@ html.dark.monet.colorful {
 }
 
 html.dark {
-  --le-monet-icon-bg-fallback: var(--el-color-primary-light-7);
-  --le-monet-icon-fg-fallback: var(--el-color-primary);
+  --le-monet-icon-bg: var(--el-color-primary-light-7);
+  --le-monet-icon-fg: var(--el-color-primary);
 }

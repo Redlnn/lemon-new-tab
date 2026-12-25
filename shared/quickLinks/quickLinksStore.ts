@@ -141,7 +141,7 @@ function withStableId(item: QuickLink, current?: QuickLink): QuickLink {
   return { ...item, id: item.id ?? current?.id ?? createRandomId() }
 }
 
-export interface QuickLinkBatchAddResult {
+interface QuickLinkBatchAddResult {
   added: number
   skipped: number
 }
@@ -485,13 +485,10 @@ export const useQuickLinksStore = defineStore('quickLinks', () => {
 
   const countQuickLinkBatchForGroup = (
     groupId: string,
-    urls: readonly string[],
+    items: readonly { url: string }[],
   ): QuickLinkBatchAddResult => {
     const existing = getGroup(groupId)?.items ?? []
-    const { toAdd, skipped } = dedupeQuickLinksByUrl(
-      existing,
-      urls.map((url) => ({ url })),
-    )
+    const { toAdd, skipped } = dedupeQuickLinksByUrl(existing, items)
     return { added: toAdd.length, skipped }
   }
 

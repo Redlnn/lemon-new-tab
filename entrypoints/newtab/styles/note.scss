@@ -91,11 +91,7 @@ html.light.monet.colorful .note__dialog.el-dialog {
     box-shadow: var(--el-box-shadow-light);
     transition: var(--el-transition-duration-fast) ease;
 
-    &:disabled {
-      cursor: auto;
-    }
-
-    &:not(:disabled):hover,
+    &:hover,
     &:focus-visible {
       color: var(--el-text-color-primary);
       background-color: var(--le-dialog-control-hover-background);

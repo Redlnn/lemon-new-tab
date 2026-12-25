@@ -1,4 +1,4 @@
-export interface HighlightSegment {
+interface HighlightSegment {
   text: string
   matched: boolean
 }
@@ -35,5 +35,5 @@ export function splitHighlightSegments(
   if (lastIndex < text.length) {
     segments.push({ text: text.slice(lastIndex), matched: false })
   }
-  return segments.length > 0 ? segments : [{ text, matched: false }]
+  return segments
 }

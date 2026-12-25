@@ -5,7 +5,6 @@ const CRASH_DRAFT_STORAGE_KEY = 'lemon-note-crash-draft-v1'
 const MAX_STORED_DRAFTS = 8
 
 export interface NoteCrashDraft {
-  version: 1
   noteId: string
   isNew: boolean
   baseUpdatedAt?: string
@@ -14,8 +13,8 @@ export interface NoteCrashDraft {
   savedAt: string
 }
 
-interface CrashDraftStoreV2 {
-  version: 2
+interface CrashDraftStore {
+  version: 1
   drafts: Record<string, NoteCrashDraft>
 }
 
@@ -23,7 +22,6 @@ function normalizeDraftEntry(raw: unknown): NoteCrashDraft | null {
   if (!raw || typeof raw !== 'object') return null
   const parsed = raw as Partial<NoteCrashDraft>
   if (
-    parsed.version !== 1 ||
     typeof parsed.noteId !== 'string' ||
     !parsed.noteId ||
     typeof parsed.isNew !== 'boolean' ||
@@ -33,7 +31,6 @@ function normalizeDraftEntry(raw: unknown): NoteCrashDraft | null {
     return null
   }
   return {
-    version: 1,
     noteId: parsed.noteId,
     isNew: parsed.isNew,
     ...(typeof parsed.baseUpdatedAt === 'string' ? { baseUpdatedAt: parsed.baseUpdatedAt } : {}),
@@ -49,19 +46,14 @@ function readDraftMap(): Record<string, NoteCrashDraft> {
   try {
     const raw = localStorage.getItem(CRASH_DRAFT_STORAGE_KEY)
     if (!raw) return {}
-    const parsed = JSON.parse(raw) as Partial<CrashDraftStoreV2> | Partial<NoteCrashDraft> | null
-    if (!parsed || typeof parsed !== 'object') {
-      localStorage.removeItem(CRASH_DRAFT_STORAGE_KEY)
-      return {}
-    }
-
-    // 兼容旧版单槽位格式（v1）
-    if (parsed.version === 1) {
-      const single = normalizeDraftEntry(parsed)
-      return single ? { [single.noteId]: single } : {}
-    }
-
-    if (parsed.version === 2 && parsed.drafts && typeof parsed.drafts === 'object') {
+    const parsed = JSON.parse(raw) as Partial<CrashDraftStore> | null
+    if (
+      parsed &&
+      typeof parsed === 'object' &&
+      parsed.version === 1 &&
+      parsed.drafts &&
+      typeof parsed.drafts === 'object'
+    ) {
       const map: Record<string, NoteCrashDraft> = {}
       for (const entry of Object.values(parsed.drafts)) {
         const normalized = normalizeDraftEntry(entry)
@@ -82,7 +74,7 @@ function readDraftMap(): Record<string, NoteCrashDraft> {
   }
 }
 
-function writeDraftMap(map: Record<string, NoteCrashDraft>): boolean {
+function writeDraftMap(map: Record<string, NoteCrashDraft>): void {
   const entries = Object.values(map).sort((a, b) => b.savedAt.localeCompare(a.savedAt))
   if (entries.length === 0) {
     try {
@@ -90,7 +82,7 @@ function writeDraftMap(map: Record<string, NoteCrashDraft>): boolean {
     } catch {
       // 忽略受限环境下的存储清理失败
     }
-    return true
+    return
   }
 
   const bounded = entries.slice(0, MAX_STORED_DRAFTS)
@@ -101,24 +93,22 @@ function writeDraftMap(map: Record<string, NoteCrashDraft>): boolean {
       subset[item.noteId] = item
     }
     try {
-      const payload: CrashDraftStoreV2 = { version: 2, drafts: subset }
+      const payload: CrashDraftStore = { version: 1, drafts: subset }
       localStorage.setItem(CRASH_DRAFT_STORAGE_KEY, JSON.stringify(payload))
-      return true
+      return
     } catch {
       // 空间不足时缩减条目数重试
     }
   }
-  return false
 }
 
 export function loadNoteCrashDrafts(): NoteCrashDraft[] {
   return Object.values(readDraftMap()).sort((a, b) => b.savedAt.localeCompare(a.savedAt))
 }
 
-export function saveNoteCrashDraft(draft: NoteRecord, baseline: NoteRecord | null): boolean {
+export function saveNoteCrashDraft(draft: NoteRecord, baseline: NoteRecord | null): void {
   const title = draft.title?.trim() || undefined
   const payload: NoteCrashDraft = {
-    version: 1,
     noteId: draft.id,
     isNew: !baseline,
     ...(baseline ? { baseUpdatedAt: baseline.updatedAt } : {}),
@@ -127,23 +117,17 @@ export function saveNoteCrashDraft(draft: NoteRecord, baseline: NoteRecord | nul
     savedAt: new Date().toISOString(),
   }
 
-  if (utf8Encoder.encode(JSON.stringify(payload)).byteLength > MAX_NOTE_BYTES) {
-    return false
-  }
+  if (utf8Encoder.encode(JSON.stringify(payload)).byteLength > MAX_NOTE_BYTES) return
 
   const map = readDraftMap()
   map[payload.noteId] = payload
-  return writeDraftMap(map)
+  writeDraftMap(map)
 }
 
 export function clearNoteCrashDraft(noteId: string): void {
   if (!noteId) return
-  try {
-    const map = readDraftMap()
-    if (!(noteId in map)) return
-    delete map[noteId]
-    writeDraftMap(map)
-  } catch {
-    // 忽略受限环境下的存储清理失败
-  }
+  const map = readDraftMap()
+  if (!(noteId in map)) return
+  delete map[noteId]
+  writeDraftMap(map)
 }

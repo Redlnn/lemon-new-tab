@@ -22,11 +22,7 @@ const folder = computed(() =>
 
 <template>
   <DragOverlay :drop-animation="null">
-    <div
-      v-if="folder || data?.kind === 'quick-link'"
-      class="quick-link-dnd-overlay"
-      :class="data && `quick-link-dnd-overlay--${data.source}`"
-    >
+    <div v-if="folder || data?.kind === 'quick-link'" class="quick-link-dnd-overlay">
       <div class="quick-link-dnd-overlay__icon">
         <folder-preview v-if="folder" :items="folder.items" />
         <favicon-image

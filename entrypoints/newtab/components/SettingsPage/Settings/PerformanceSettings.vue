@@ -349,7 +349,7 @@ const animationGroups = computed(() => [
 
 .perf-panel {
   padding: 15px;
-  background-color: var(--settings-items-background);
+  background-color: var(--le-dialog-card-background);
   border-radius: var(--le-radius-surface);
   transition: background-color var(--el-transition-duration-fast) ease;
 }
