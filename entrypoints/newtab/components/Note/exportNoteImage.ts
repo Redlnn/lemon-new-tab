@@ -102,6 +102,48 @@ async function inlineImages(root: HTMLElement): Promise<void> {
   )
 }
 
+function resolveComputedColor(
+  host: HTMLElement,
+  cssValue: string,
+  fallback: string,
+): string {
+  const probe = document.createElement('span')
+  probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;'
+  probe.style.backgroundColor = cssValue
+  host.appendChild(probe)
+  try {
+    const resolved = getComputedStyle(probe).backgroundColor.trim()
+    if (resolved && resolved !== 'rgba(0, 0, 0, 0)' && resolved !== 'transparent') {
+      return resolved
+    }
+    return fallback
+  } finally {
+    probe.remove()
+  }
+}
+
+function sanitizeExportClone(clone: HTMLElement): void {
+  const editUiSelectors = [
+    '.milkdown-block-handle',
+    '.milkdown-toolbar',
+    '.milkdown-slash-menu',
+    '.milkdown-link-preview',
+    '.milkdown-link-edit',
+    '.milkdown-latex-inline-edit',
+    '.ProseMirror-gapcursor',
+    '.ProseMirror-widget',
+  ].join(', ')
+  for (const el of clone.querySelectorAll(editUiSelectors)) {
+    el.remove()
+  }
+  for (const el of clone.querySelectorAll<HTMLElement>(
+    '[contenteditable], [data-placeholder], .crepe-placeholder, .ProseMirror-selectednode',
+  )) {
+    el.removeAttribute('contenteditable')
+    el.removeAttribute('data-placeholder')
+    el.classList.remove('crepe-placeholder', 'ProseMirror-selectednode')
+  }
+}
 function syncFormState(root: HTMLElement): void {
   for (const input of root.querySelectorAll('input')) {
     if (input.type === 'checkbox' || input.type === 'radio') {
@@ -152,12 +194,14 @@ function readLiveLayoutMetrics(source: HTMLElement, editor: HTMLElement | null):
   }
   const canvasVarsCss = canvasVars.join('\n  ')
 
+  const footerIsCentered = footerStyle?.justifyContent === 'center'
+
   return {
     editorPadding: editorStyle?.padding || '46px 44px 104px',
     canvasVarsCss,
     footerBottom: footerStyle?.bottom || '20px',
     footerLeft: footerStyle?.left || '24px',
-    footerRight: footerStyle?.right || 'auto',
+    footerRight: footerIsCentered ? footerStyle?.right || '20px' : 'auto',
     footerFontSize: footerStyle?.fontSize || '14px',
     footerImgHeight: footerImgStyle?.height || '18px',
     footerImgMarginRight: footerImgStyle?.marginRight || '8px',
@@ -218,6 +262,7 @@ html, body {
   bottom: ${metrics.footerBottom};
   left: ${metrics.footerLeft};
   font-size: ${metrics.footerFontSize};
+  white-space: nowrap;
 }
 .note-export-root .note-editor-footer img {
   height: ${metrics.footerImgHeight};
@@ -231,6 +276,11 @@ html, body {
   overflow-x: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.note-export-root .ProseMirror [data-placeholder]::before,
+.note-export-root .ProseMirror .crepe-placeholder::before {
+  display: none !important;
+  content: none !important;
 }
 .note-export-root .ProseMirror-gapcursor,
 .note-export-root .ProseMirror-widget {
@@ -324,8 +374,10 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   }
 
   const computed = getComputedStyle(source)
-  const paperBg =
+  const rawPaperBg =
     computed.getPropertyValue('--note-paper-background').trim() || DEFAULT_PAPER_BACKGROUND
+  // 将可能包含 var() / color-mix() 的背景色解析为浏览器具体色值，避免 Canvas 2D fillStyle 回退为黑色。
+  const paperBg = resolveComputedColor(source, rawPaperBg, DEFAULT_PAPER_BACKGROUND)
   const varsCss = EXPORT_STYLE_VARS.map((name) => {
     const val = computed.getPropertyValue(name).trim()
     return val ? `${name}: ${val};` : ''
@@ -335,6 +387,7 @@ export async function exportNoteFrameToPng(source: HTMLElement): Promise<Blob> {
   const metrics = readLiveLayoutMetrics(source, editor)
 
   const clone = source.cloneNode(true) as HTMLElement
+  sanitizeExportClone(clone)
   syncFormState(clone)
   await inlineImages(clone)
 

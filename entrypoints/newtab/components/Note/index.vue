@@ -41,13 +41,14 @@ import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
 import { exportNoteFrameToPng } from './exportNoteImage'
 import MilkdownEditorWrapper from './MilkdownEditorWrapper.vue'
 import {
   clearNoteCrashDraft,
-  loadNoteCrashDraft,
+  loadNoteCrashDrafts,
   saveNoteCrashDraft,
   type NoteCrashDraft,
 } from './noteCrashDraft'
@@ -56,8 +57,6 @@ import {
   buildNoteMarkdown,
   markdownToPlainText,
   matchNoteQuery,
-  splitHighlightSegments,
-  tokenizeNoteQuery,
 } from './noteUtils'
 
 const COLLAPSE_BREAKPOINT = 640
@@ -103,7 +102,7 @@ const milkdownRef = useTemplateRef<InstanceType<typeof MilkdownEditorWrapper>>('
 const isReadonly = computed(() => mode.value !== 'edit')
 const showAside = computed(() => !isCompact.value || mode.value === 'list')
 const displayTitle = computed(() => draft.value.title || t('note.untitled'))
-const searchTokens = computed(() => tokenizeNoteQuery(searchQuery.value))
+const searchTokens = computed(() => tokenizeSearchQuery(searchQuery.value))
 const draftDirty = computed(() => {
   const title = draft.value.title?.trim() || undefined
   if (!selected.value) return Boolean(title || draft.value.markdown.trim())
@@ -144,31 +143,32 @@ function scheduleCrashDraftSave() {
   }, CRASH_DRAFT_DEBOUNCE_MS)
 }
 
-function checkRecoverableCrashDraft() {
-  const recovered = loadNoteCrashDraft()
-  if (!recovered) {
-    pendingCrashDraft.value = null
-    return
-  }
-  const hasContent = Boolean(recovered.title?.trim() || recovered.markdown.trim())
-  if (!hasContent) {
-    clearNoteCrashDraft()
-    pendingCrashDraft.value = null
-    return
-  }
-  if (!recovered.isNew) {
-    const existing = notes.value.find((note) => note.id === recovered.noteId)
-    if (
-      existing &&
-      (existing.title?.trim() || undefined) === (recovered.title?.trim() || undefined) &&
-      existing.markdown === recovered.markdown
-    ) {
-      clearNoteCrashDraft()
-      pendingCrashDraft.value = null
-      return
+function checkRecoverableCrashDraft(excludeNoteId?: string) {
+  const drafts = loadNoteCrashDrafts()
+  for (const recovered of drafts) {
+    const hasContent = Boolean(recovered.title?.trim() || recovered.markdown.trim())
+    if (!hasContent) {
+      clearNoteCrashDraft(recovered.noteId)
+      continue
     }
+    if (!recovered.isNew) {
+      const existing = notes.value.find((note) => note.id === recovered.noteId)
+      if (
+        existing &&
+        (existing.title?.trim() || undefined) === (recovered.title?.trim() || undefined) &&
+        existing.markdown === recovered.markdown
+      ) {
+        clearNoteCrashDraft(recovered.noteId)
+        continue
+      }
+    }
+    if (excludeNoteId && recovered.noteId === excludeNoteId) {
+      continue
+    }
+    pendingCrashDraft.value = recovered
+    return
   }
-  pendingCrashDraft.value = recovered
+  pendingCrashDraft.value = null
 }
 
 async function refreshNotes() {
@@ -301,18 +301,26 @@ async function restoreCrashDraft() {
     }
   }
 
-  pendingCrashDraft.value = null
+  if (draft.value.id !== recovered.noteId) {
+    clearNoteCrashDraft(recovered.noteId)
+  }
   mode.value = 'edit'
   isTitleEditing.value = false
   showCode.value = false
   closeMenu()
   saveNoteCrashDraft(draft.value, selected.value)
+  checkRecoverableCrashDraft(draft.value.id)
   focusBodyEditor()
 }
 
 function discardCrashDraft() {
+  const discardedId = pendingCrashDraft.value?.noteId
   pendingCrashDraft.value = null
-  clearNoteCrashDraft()
+  if (discardedId) {
+    clearNoteCrashDraft(discardedId)
+  }
+  const activeEditingId = mode.value === 'edit' && draftDirty.value ? draft.value.id : undefined
+  checkRecoverableCrashDraft(activeEditingId)
 }
 
 async function saveCurrent() {
@@ -341,8 +349,15 @@ async function saveCurrent() {
     }
     if (!draftDirty.value) {
       cancelCrashDraftTimer()
-      clearNoteCrashDraft()
-      pendingCrashDraft.value = null
+      clearNoteCrashDraft(saved.id)
+      if (submitted.id !== saved.id) clearNoteCrashDraft(submitted.id)
+      if (
+        pendingCrashDraft.value &&
+        (pendingCrashDraft.value.noteId === saved.id ||
+          pendingCrashDraft.value.noteId === submitted.id)
+      ) {
+        checkRecoverableCrashDraft()
+      }
     }
     await refreshNotes()
     ElMessage.success(t('note.saved'))
@@ -533,9 +548,10 @@ async function removeNote(note: NoteRecord) {
   }
   try {
     await deleteNote(note.id)
+    clearNoteCrashDraft(note.id)
     if (pendingCrashDraft.value?.noteId === note.id) {
-      pendingCrashDraft.value = null
-      clearNoteCrashDraft(note.id)
+      const activeEditingId = mode.value === 'edit' && draftDirty.value ? draft.value.id : undefined
+      checkRecoverableCrashDraft(activeEditingId)
     }
     const wasSelected = selected.value?.id === note.id
     if (lastOpenedNoteId === note.id) lastOpenedNoteId = null
@@ -660,7 +676,7 @@ watch(
       scheduleCrashDraftSave()
     } else if (!draftDirty.value) {
       cancelCrashDraftTimer()
-      if (!pendingCrashDraft.value) {
+      if (pendingCrashDraft.value?.noteId !== draft.value.id) {
         clearNoteCrashDraft(draft.value.id)
       }
     }
@@ -782,7 +798,7 @@ onScopeDispose(() => {
                 :aria-label="t('note.clearSearch')"
                 @click="clearSearch"
               >
-                <CloseRound />
+                <CloseRound class="note-search-field__clear-icon" />
               </button>
             </div>
             <el-button
@@ -1165,7 +1181,7 @@ onScopeDispose(() => {
       background-color: var(--el-fill-color-dark);
     }
 
-    svg {
+    &-icon {
       width: 12px;
       height: 12px;
     }
