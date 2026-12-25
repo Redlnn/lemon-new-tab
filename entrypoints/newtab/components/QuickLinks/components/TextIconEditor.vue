@@ -2,6 +2,7 @@
 import { useTranslation } from 'i18next-vue'
 import SwapHorizRound from '~icons/ic/round-swap-horiz'
 
+import { autoTextIconCssVars, type AutoTextIconPresentation } from '@/shared/media'
 import {
   clampTextIconRadius,
   DEFAULT_TEXT_ICON_RADIUS,
@@ -14,6 +15,7 @@ import {
 
 export interface TextIconDraft {
   text: string
+  autoColor: boolean
   color: string
   hasBackground: boolean
   bgColor: string
@@ -26,6 +28,8 @@ type ShapePreset = 'rounded' | 'circle' | 'square' | 'squircle'
 
 const props = defineProps<{
   previewSrc: string
+  autoPreview: AutoTextIconPresentation | null
+  builtinPreview?: string | null
   placeholder: string
   themeColor: string
 }>()
@@ -60,6 +64,7 @@ const shapeOptions: ReadonlyArray<{ value: ShapePreset; labelKey: string }> = [
 const normalizedBgColor = computed(() => draft.value.bgColor.toLowerCase())
 const displayRadius = computed(() => clampTextIconRadius(draft.value.bgRadius))
 const isSquircle = computed(() => draft.value.bgShape === 'squircle')
+const autoPreviewStyle = computed(() => autoTextIconCssVars(props.autoPreview))
 
 /** 记住用户最近使用的自定义圆角值（1–49），从方形/圆形切回圆角矩形时自动还原。 */
 const lastCustomRadius = ref(DEFAULT_TEXT_ICON_RADIUS)
@@ -96,6 +101,16 @@ function selectShapePreset(preset: ShapePreset) {
     displayRadius.value >= MAX_TEXT_ICON_RADIUS
   ) {
     draft.value.bgRadius = lastCustomRadius.value
+  }
+}
+
+function handleAutoColorToggle(enabled: string | number | boolean) {
+  if (enabled) return
+  if (!draft.value.textColorTouched && !draft.value.hasBackground && props.autoPreview) {
+    const isDark = document.documentElement.classList.contains('dark')
+    const currentAutoColor = isDark ? props.autoPreview.darkColor : props.autoPreview.lightColor
+    draft.value.color = currentAutoColor
+    draft.value.bgColor = currentAutoColor
   }
 }
 
@@ -142,9 +157,27 @@ function swapColors() {
     <div class="text-icon-editor__top">
       <span
         class="link-icon-preview"
-        :class="{ 'link-icon-preview--shaped': draft.hasBackground }"
+        :class="{
+          'link-icon-preview--shaped': !draft.autoColor && draft.hasBackground,
+          'link-icon-preview--auto': draft.autoColor && !builtinPreview,
+        }"
       >
         <img
+          v-if="draft.autoColor && builtinPreview"
+          :src="builtinPreview"
+          width="36"
+          height="36"
+          alt=""
+        />
+        <span
+          v-else-if="draft.autoColor"
+          class="link-icon-preview__auto-text"
+          :style="autoPreviewStyle"
+        >
+          {{ autoPreview?.text || placeholder }}
+        </span>
+        <img
+          v-else
           :src="previewSrc"
           :width="draft.hasBackground ? 50 : 42"
           :height="draft.hasBackground ? 50 : 42"
@@ -152,22 +185,11 @@ function swapColors() {
           alt=""
         />
       </span>
-      <div class="link-icon-fields">
+      <div class="text-icon-editor__top-fields">
         <label class="text-icon-editor__field">
           <span>{{ t('quickLinks.iconLetters') }}</span>
           <el-input v-model="draft.text" :placeholder="placeholder" maxlength="8" />
         </label>
-        <div class="link-icon-fields__color">
-          <span>{{ t('quickLinks.textColor') }}</span>
-          <el-color-picker
-            :model-value="draft.color"
-            :aria-label="t('quickLinks.textColor')"
-            :clearable="false"
-            color-format="hex"
-            :value-on-clear="() => draft.color"
-            @update:model-value="handleTextColorUpdate"
-          />
-        </div>
         <small class="link-icon-hint">{{ t('quickLinks.textHint') }}</small>
       </div>
     </div>
@@ -175,116 +197,169 @@ function swapColors() {
     <div class="text-icon-editor__divider" aria-hidden="true" />
 
     <div class="text-icon-editor__toggle-row">
-      <span class="text-icon-editor__section-label">{{ t('quickLinks.textStyle.background') }}</span>
+      <span class="text-icon-editor__section-label">{{ t('quickLinks.textStyle.autoColor') }}</span>
       <el-switch
-        v-model="draft.hasBackground"
+        v-model="draft.autoColor"
         size="small"
-        :aria-label="t('quickLinks.textStyle.background')"
-        @change="handleBackgroundToggle"
+        :aria-label="t('quickLinks.textStyle.autoColor')"
+        @change="handleAutoColorToggle"
       />
     </div>
 
     <div
       class="text-icon-editor__collapse"
-      :class="{ 'is-open': draft.hasBackground }"
-      :inert="!draft.hasBackground"
+      :class="{ 'is-open': !draft.autoColor }"
+      :inert="draft.autoColor"
     >
       <div class="text-icon-editor__collapse-inner">
-        <div class="text-icon-editor__controls">
-          <div class="text-icon-editor__control-block">
-            <span class="text-icon-editor__sub-label">{{ t('quickLinks.textStyle.shape') }}</span>
-            <div
-              class="text-icon-editor__shapes"
-              role="radiogroup"
-              :aria-label="t('quickLinks.textStyle.shape')"
-            >
-              <button
-                v-for="option in shapeOptions"
-                :key="option.value"
-                type="button"
-                role="radio"
-                class="text-icon-editor__shape-btn"
-                :class="{ 'is-active': activePreset === option.value }"
-                :aria-checked="activePreset === option.value"
-                @click="selectShapePreset(option.value)"
-              >
-                <svg class="text-icon-editor__shape-svg" viewBox="0 0 100 100" aria-hidden="true">
-                  <rect
-                    v-if="option.value === 'rounded'"
-                    x="6"
-                    y="6"
-                    width="88"
-                    height="88"
-                    :rx="Math.round((lastCustomRadius / 50) * 44)"
-                    :ry="Math.round((lastCustomRadius / 50) * 44)"
-                  />
-                  <circle v-else-if="option.value === 'circle'" cx="50" cy="50" r="44" />
-                  <rect v-else-if="option.value === 'square'" x="6" y="6" width="88" height="88" />
-                  <path v-else :d="SQUIRCLE_SVG_PATH" transform="translate(6 6) scale(0.88)" />
-                </svg>
-                <span class="text-icon-editor__shape-label">{{ t(option.labelKey) }}</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="text-icon-editor__radius-row" :class="{ 'is-disabled': isSquircle }">
-            <span class="text-icon-editor__sub-label">{{ t('quickLinks.textStyle.radius') }}</span>
-            <el-slider
-              v-model="draft.bgRadius"
-              class="text-icon-editor__radius-slider"
-              :min="MIN_TEXT_ICON_RADIUS"
-              :max="MAX_TEXT_ICON_RADIUS"
-              :disabled="isSquircle"
-              :show-tooltip="false"
-              :aria-label="t('quickLinks.textStyle.radius')"
+        <div class="text-icon-editor__custom-body">
+          <div class="text-icon-editor__toggle-row">
+            <span class="text-icon-editor__sub-label">{{ t('quickLinks.textColor') }}</span>
+            <el-color-picker
+              :model-value="draft.color"
+              size="small"
+              :aria-label="t('quickLinks.textColor')"
+              :clearable="false"
+              color-format="hex"
+              :value-on-clear="() => draft.color"
+              @update:model-value="handleTextColorUpdate"
             />
-            <span class="text-icon-editor__radius-value">
-              {{ isSquircle ? '—' : `${displayRadius}%` }}
-            </span>
           </div>
 
-          <div class="text-icon-editor__control-block">
-            <span class="text-icon-editor__sub-label">{{
-              t('quickLinks.textStyle.backgroundColor')
+          <div class="text-icon-editor__toggle-row">
+            <span class="text-icon-editor__section-label">{{
+              t('quickLinks.textStyle.background')
             }}</span>
-            <div class="text-icon-editor__bg-row">
-              <div
-                class="text-icon-editor__swatches"
-                role="radiogroup"
-                :aria-label="t('quickLinks.textStyle.backgroundColor')"
-              >
-                <button
-                  v-for="color in colorSwatches"
-                  :key="color"
-                  type="button"
-                  role="radio"
-                  class="text-icon-editor__swatch"
-                  :class="{ 'is-active': normalizedBgColor === color }"
-                  :style="{ '--swatch-color': color }"
-                  :aria-label="color"
-                  :aria-checked="normalizedBgColor === color"
-                  @click="selectBgColor(color)"
-                />
-              </div>
-              <div class="text-icon-editor__bg-actions">
-                <el-color-picker
-                  :model-value="draft.bgColor"
-                  size="small"
-                  :aria-label="t('quickLinks.textStyle.backgroundColor')"
-                  :clearable="false"
-                  color-format="hex"
-                  :value-on-clear="() => draft.bgColor"
-                  @update:model-value="selectBgColor"
-                />
-                <button
-                  type="button"
-                  class="text-icon-editor__swap-btn"
-                  :title="t('quickLinks.textStyle.swapColors')"
-                  :aria-label="t('quickLinks.textStyle.swapColors')"
-                  @click="swapColors"
-                >
-                  <SwapHorizRound />
-                </button>
+            <el-switch
+              v-model="draft.hasBackground"
+              size="small"
+              :aria-label="t('quickLinks.textStyle.background')"
+              @change="handleBackgroundToggle"
+            />
+          </div>
+
+          <div
+            class="text-icon-editor__collapse"
+            :class="{ 'is-open': draft.hasBackground }"
+            :inert="!draft.hasBackground"
+          >
+            <div class="text-icon-editor__collapse-inner">
+              <div class="text-icon-editor__controls">
+                <div class="text-icon-editor__control-block">
+                  <span class="text-icon-editor__sub-label">{{
+                    t('quickLinks.textStyle.shape')
+                  }}</span>
+                  <div
+                    class="text-icon-editor__shapes"
+                    role="radiogroup"
+                    :aria-label="t('quickLinks.textStyle.shape')"
+                  >
+                    <button
+                      v-for="option in shapeOptions"
+                      :key="option.value"
+                      type="button"
+                      role="radio"
+                      class="text-icon-editor__shape-btn"
+                      :class="{ 'is-active': activePreset === option.value }"
+                      :aria-checked="activePreset === option.value"
+                      @click="selectShapePreset(option.value)"
+                    >
+                      <svg
+                        class="text-icon-editor__shape-svg"
+                        viewBox="0 0 100 100"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          v-if="option.value === 'rounded'"
+                          x="6"
+                          y="6"
+                          width="88"
+                          height="88"
+                          :rx="Math.round((lastCustomRadius / 50) * 44)"
+                          :ry="Math.round((lastCustomRadius / 50) * 44)"
+                        />
+                        <circle v-else-if="option.value === 'circle'" cx="50" cy="50" r="44" />
+                        <rect
+                          v-else-if="option.value === 'square'"
+                          x="6"
+                          y="6"
+                          width="88"
+                          height="88"
+                        />
+                        <path
+                          v-else
+                          :d="SQUIRCLE_SVG_PATH"
+                          transform="translate(6 6) scale(0.88)"
+                        />
+                      </svg>
+                      <span class="text-icon-editor__shape-label">{{ t(option.labelKey) }}</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="text-icon-editor__radius-row" :class="{ 'is-disabled': isSquircle }">
+                  <span class="text-icon-editor__sub-label">{{
+                    t('quickLinks.textStyle.radius')
+                  }}</span>
+                  <el-slider
+                    v-model="draft.bgRadius"
+                    class="text-icon-editor__radius-slider"
+                    :min="MIN_TEXT_ICON_RADIUS"
+                    :max="MAX_TEXT_ICON_RADIUS"
+                    :disabled="isSquircle"
+                    :show-tooltip="false"
+                    :aria-label="t('quickLinks.textStyle.radius')"
+                  />
+                  <span class="text-icon-editor__radius-value">
+                    {{ isSquircle ? '—' : `${displayRadius}%` }}
+                  </span>
+                </div>
+
+                <div class="text-icon-editor__control-block">
+                  <span class="text-icon-editor__sub-label">{{
+                    t('quickLinks.textStyle.backgroundColor')
+                  }}</span>
+                  <div class="text-icon-editor__bg-row">
+                    <div
+                      class="text-icon-editor__swatches"
+                      role="radiogroup"
+                      :aria-label="t('quickLinks.textStyle.backgroundColor')"
+                    >
+                      <button
+                        v-for="color in colorSwatches"
+                        :key="color"
+                        type="button"
+                        role="radio"
+                        class="text-icon-editor__swatch"
+                        :class="{ 'is-active': normalizedBgColor === color }"
+                        :style="{ '--swatch-color': color }"
+                        :aria-label="color"
+                        :aria-checked="normalizedBgColor === color"
+                        @click="selectBgColor(color)"
+                      />
+                    </div>
+                    <div class="text-icon-editor__bg-actions">
+                      <el-color-picker
+                        :model-value="draft.bgColor"
+                        size="small"
+                        :aria-label="t('quickLinks.textStyle.backgroundColor')"
+                        :clearable="false"
+                        color-format="hex"
+                        :value-on-clear="() => draft.bgColor"
+                        @update:model-value="selectBgColor"
+                      />
+                      <button
+                        type="button"
+                        class="text-icon-editor__swap-btn"
+                        :title="t('quickLinks.textStyle.swapColors')"
+                        :aria-label="t('quickLinks.textStyle.swapColors')"
+                        @click="swapColors"
+                      >
+                        <SwapHorizRound />
+                      </button>
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -308,6 +383,13 @@ function swapColors() {
   min-width: 0;
 }
 
+.text-icon-editor__top-fields {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+
 .text-icon-editor__field {
   display: grid;
   gap: 3px;
@@ -321,11 +403,6 @@ function swapColors() {
     height var(--el-transition-duration-fast) ease;
 }
 
-.link-icon-preview--shaped {
-  background: var(--el-fill-color-blank);
-  box-shadow: inset 0 0 0 1px var(--el-border-color-lighter);
-}
-
 .text-icon-editor__divider {
   height: 1px;
   margin: 8px 0 6px;
@@ -336,7 +413,15 @@ function swapColors() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 24px;
+  min-height: 26px;
+}
+
+.text-icon-editor__custom-body {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--el-border-color-lighter);
 }
 
 .text-icon-editor__section-label {
@@ -373,7 +458,7 @@ function swapColors() {
 .text-icon-editor__controls {
   display: grid;
   gap: 8px;
-  padding: 8px 4px 4px;
+  padding: 6px 4px 4px;
 }
 
 .text-icon-editor__control-block {

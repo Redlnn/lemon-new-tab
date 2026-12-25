@@ -296,6 +296,7 @@
     "textHint": "建議使用 1–2 個字元",
     "textIcon": "文字圖示",
     "textStyle": {
+      "autoColor": "自動配色",
       "background": "背景與形狀",
       "backgroundColor": "背景顏色",
       "radius": "圓角半徑",

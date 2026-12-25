@@ -49,11 +49,8 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "Upload a custom icon, or switch to \"Default\" for a built-in or default icon"
-    },
-    "defaultHint": "Clear custom icon and use built-in, title initial, or default icon locally",
-    "defaultIcon": "Default icon",
-    "defaultShort": "Default"
+      "uploadFaviconAlert": "Upload a custom icon, or switch to \"Text icon\" for a text or built-in icon"
+    }
   },
   "settings": {
     "background": {

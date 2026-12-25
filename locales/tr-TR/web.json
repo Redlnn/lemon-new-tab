@@ -49,11 +49,8 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "Özel simge yükleyin veya yerleşik/varsayılan simge için \"Varsayılan\"a geçin"
-    },
-    "defaultHint": "Özel simgeyi temizler ve yerel olarak yerleşik simge, baş harf veya varsayılan simge kullanır",
-    "defaultIcon": "Varsayılan simge",
-    "defaultShort": "Varsayılan"
+      "uploadFaviconAlert": "Özel simge yükleyin veya metin/yerleşik simge için \"Metin simgesi\"ne geçin"
+    }
   },
   "settings": {
     "background": {

@@ -49,11 +49,8 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "点击上传自定义图标；使用内置或默认图标请切换到「默认」"
-    },
-    "defaultHint": "清除自定义图标，优先使用内置图标、标题首字或默认图标",
-    "defaultIcon": "使用默认图标",
-    "defaultShort": "默认图标"
+      "uploadFaviconAlert": "点击上传自定义图标；使用文字或内置图标请切换到「文字图标」"
+    }
   },
   "settings": {
     "background": {

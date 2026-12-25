@@ -3,7 +3,14 @@ import { useTranslation } from 'i18next-vue'
 import Globe from '~icons/fluent/globe-20-regular'
 
 import { createRandomId } from '@/shared/id'
-import { fetchFaviconWithCache, getBuiltinFavicon } from '@/shared/media'
+import {
+  autoTextIconCssVars,
+  buildAutoTextIconPresentation,
+  extractTextIconInitial,
+  fetchFaviconWithCache,
+  getBuiltinFavicon,
+  pickAutoTextIconColor,
+} from '@/shared/media'
 import { CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 import {
   DEFAULT_QUICK_LINK_GROUP_ID,
@@ -60,11 +67,13 @@ const data: QuickLink = reactive({
   favicon: '',
 })
 
-const iconMode = ref<'auto' | 'text' | 'image'>('auto')
+const defaultIconMode = CAP_REMOTE_FAVICONS ? 'auto' : 'text'
+const iconMode = ref<'auto' | 'text' | 'image'>(defaultIconMode)
 const defaultThemeHex = normalizeTo6Hex(settings.theme.primaryColor).slice(0, 7)
 const themeColor = ref(defaultThemeHex)
 const textDraft = ref<TextIconDraft>({
   text: '',
+  autoColor: true,
   color: defaultThemeHex,
   hasBackground: false,
   bgColor: defaultThemeHex,
@@ -72,7 +81,31 @@ const textDraft = ref<TextIconDraft>({
   bgRadius: DEFAULT_TEXT_ICON_RADIUS,
   textColorTouched: false,
 })
-const initial = computed(() => Array.from(data.title.trim())[0] || '')
+const initial = computed(() => extractTextIconInitial(data.title))
+const autoTextPreview = computed(() =>
+  buildAutoTextIconPresentation(data.url, data.title, textDraft.value.text),
+)
+const autoFallbackPreview = computed(() => buildAutoTextIconPresentation(data.url, data.title))
+const autoBuiltinPreview = computed(() => {
+  const trimmed = data.url.trim()
+  return trimmed ? getBuiltinFavicon(formatUrl(trimmed)) : null
+})
+const autoFallbackStyle = computed(() => autoTextIconCssVars(autoFallbackPreview.value))
+const textBuiltinPreview = computed(() =>
+  !CAP_REMOTE_FAVICONS && !textDraft.value.text.trim() ? autoBuiltinPreview.value : null,
+)
+const iconModeOptions = computed(() =>
+  CAP_REMOTE_FAVICONS
+    ? [
+        { value: 'auto', label: t('quickLinks.autoShort') },
+        { value: 'text', label: t('quickLinks.textIcon') },
+        { value: 'image', label: t('quickLinks.uploadIcon') },
+      ]
+    : [
+        { value: 'text', label: t('quickLinks.textIcon') },
+        { value: 'image', label: t('quickLinks.uploadIcon') },
+      ],
+)
 const textIcon = computed(() => {
   const { text, color, hasBackground, bgColor, bgShape, bgRadius } = textDraft.value
   const safeTextColor = /^#[0-9a-f]{6}$/i.test(color) ? color : themeColor.value
@@ -107,9 +140,10 @@ function resetFields() {
   const primary = getThemeColor()
   themeColor.value = primary
   Object.assign(data, { url: '', title: '', favicon: '', faviconSource: undefined })
-  iconMode.value = 'auto'
+  iconMode.value = defaultIconMode
   textDraft.value = {
     text: '',
+    autoColor: true,
     color: primary,
     hasBackground: false,
     bgColor: primary,
@@ -136,10 +170,11 @@ function prepareEditDialog(targetRef: QuickLinkTarget) {
   const primary = getThemeColor()
   themeColor.value = primary
   const parsed = readTextIcon(target.favicon)
-  iconMode.value =
-    !target.favicon || target.faviconSource === 'automatic' ? 'auto' : parsed ? 'text' : 'image'
+  const isDefaultAuto = !target.favicon || target.faviconSource === 'automatic'
+  iconMode.value = isDefaultAuto ? defaultIconMode : parsed ? 'text' : 'image'
   textDraft.value = {
     text: parsed?.text ?? '',
+    autoColor: isDefaultAuto || parsed?.colorMode === 'auto' || !parsed,
     color: parsed?.color ?? primary,
     hasBackground: Boolean(parsed?.background),
     bgColor: parsed?.background?.color ?? primary,
@@ -217,13 +252,26 @@ async function saveLink() {
   }
 
   const quickLink: QuickLink = { url: formatUrl(data.url), title }
-  if (iconMode.value !== 'auto') {
-    const icon = iconMode.value === 'text' ? textIcon.value : data.favicon
-    if (!icon) {
+  if (iconMode.value === 'text') {
+    if (textDraft.value.autoColor) {
+      const customText = textDraft.value.text.trim()
+      // 网页版未自定义文字时留空，自动走内置图标或实时标题首字；扩展版显式选文字图标则持久化自动色文字 SVG 避免触发远端抓取。
+      if (customText || CAP_REMOTE_FAVICONS) {
+        const label = customText || extractTextIconInitial(title)
+        const fallbackColor = pickAutoTextIconColor(quickLink.url, title).light
+        quickLink.favicon = makeTextIcon(label, fallbackColor, undefined, { colorMode: 'auto' })
+        quickLink.faviconSource = 'user-selected'
+      }
+    } else {
+      quickLink.favicon = textIcon.value
+      quickLink.faviconSource = 'user-selected'
+    }
+  } else if (iconMode.value === 'image') {
+    if (!data.favicon) {
       ElMessage.warning(t('quickLinks.chooseImage'))
       return
     }
-    quickLink.favicon = icon
+    quickLink.favicon = data.favicon
     quickLink.faviconSource = 'user-selected'
   } else if (preservedAutoIcon.value && preservedAutoIcon.value.url === quickLink.url) {
     quickLink.favicon = preservedAutoIcon.value.favicon
@@ -328,45 +376,43 @@ function handleDialogClosed() {
           block
           class="quick-links-segmented"
           :aria-label="t('common.icon')"
-          :options="[
-            {
-              value: 'auto',
-              label: t(
-                CAP_REMOTE_FAVICONS
-                  ? 'quickLinks.autoShort'
-                  : 'web:quickLinks.defaultShort',
-              ),
-            },
-            { value: 'text', label: t('quickLinks.textIcon') },
-            { value: 'image', label: t('quickLinks.uploadIcon') },
-          ]"
+          :options="iconModeOptions"
         />
         <div class="link-icon-panel">
           <template v-if="iconMode === 'auto'">
-            <span class="link-icon-preview"><globe /></span>
+            <span
+              class="link-icon-preview"
+              :class="{
+                'link-icon-preview--auto': !autoBuiltinPreview && Boolean(autoFallbackPreview),
+              }"
+            >
+              <img
+                v-if="autoBuiltinPreview"
+                :src="autoBuiltinPreview"
+                width="36"
+                height="36"
+                alt=""
+              />
+              <span
+                v-else-if="autoFallbackPreview"
+                class="link-icon-preview__auto-text"
+                :style="autoFallbackStyle"
+              >
+                {{ autoFallbackPreview.text }}
+              </span>
+              <globe v-else />
+            </span>
             <div>
-              <strong>{{
-                t(
-                  CAP_REMOTE_FAVICONS
-                    ? 'quickLinks.autoIcon'
-                    : 'web:quickLinks.defaultIcon',
-                )
-              }}</strong>
-              <div class="link-icon-hint">
-                {{
-                  t(
-                    CAP_REMOTE_FAVICONS
-                      ? 'quickLinks.autoHint'
-                      : 'web:quickLinks.defaultHint',
-                  )
-                }}
-              </div>
+              <strong>{{ t('quickLinks.autoIcon') }}</strong>
+              <div class="link-icon-hint">{{ t('quickLinks.autoHint') }}</div>
             </div>
           </template>
           <TextIconEditor
             v-else-if="iconMode === 'text'"
             v-model="textDraft"
             :preview-src="textIcon"
+            :auto-preview="autoTextPreview"
+            :builtin-preview="textBuiltinPreview"
             :placeholder="initial"
             :theme-color="themeColor"
           />
@@ -435,17 +481,43 @@ function handleDialogClosed() {
   border-radius: 12px;
 }
 
-.link-icon-fields {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 8px;
-  min-width: 0;
+.link-icon-preview--shaped {
+  background: var(--el-fill-color-blank);
+  box-shadow: inset 0 0 0 1px var(--el-border-color-lighter);
 }
 
-.link-icon-fields__color {
-  display: grid;
-  gap: 3px;
+.link-icon-preview--auto {
+  overflow: hidden;
+  background: var(--el-fill-color-blank);
+  box-shadow: inset 0 0 0 1px var(--el-border-color-lighter);
+
+  html.monet & {
+    background: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+    box-shadow: none;
+  }
+}
+
+.link-icon-preview__auto-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: calc(30px * var(--auto-text-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--auto-icon-light, var(--el-color-primary));
+  white-space: nowrap;
+  user-select: none;
+
+  html.dark & {
+    color: var(--auto-icon-dark, var(--el-color-primary));
+  }
+
+  html.monet & {
+    font-size: calc(28px * var(--auto-text-scale, 1));
+    color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+  }
 }
 
 .link-icon-hint {
@@ -479,10 +551,6 @@ function handleDialogClosed() {
   @media (width <= 420px) {
     .link-icon-panel {
       flex-wrap: wrap;
-    }
-
-    .link-icon-fields {
-      min-width: min(180px, 100%);
     }
   }
 }

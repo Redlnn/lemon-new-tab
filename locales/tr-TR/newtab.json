@@ -296,6 +296,7 @@
     "textHint": "1–2 karakter önerilir",
     "textIcon": "Metin simgesi",
     "textStyle": {
+      "autoColor": "Otomatik renk",
       "background": "Arka plan ve şekil",
       "backgroundColor": "Arka plan rengi",
       "radius": "Köşe yarıçapı",

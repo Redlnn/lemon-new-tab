@@ -49,11 +49,8 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "カスタムアイコンをアップロード；内蔵・既定アイコンは「デフォルト」へ切替"
-    },
-    "defaultHint": "カスタムアイコンを解除し、内蔵アイコン・頭文字・既定アイコンを使用します",
-    "defaultIcon": "デフォルトアイコン",
-    "defaultShort": "デフォルト"
+      "uploadFaviconAlert": "カスタムアイコンをアップロード；文字・内蔵アイコンは「テキストアイコン」へ切替"
+    }
   },
   "settings": {
     "background": {

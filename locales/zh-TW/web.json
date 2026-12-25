@@ -49,11 +49,8 @@
   },
   "quickLinks": {
     "addDialog": {
-      "uploadFaviconAlert": "點擊上傳自訂圖示；使用內建或預設圖示請切換到「預設」"
-    },
-    "defaultHint": "清除自訂圖示，優先使用內建圖示、標題首字或預設圖示",
-    "defaultIcon": "使用預設圖示",
-    "defaultShort": "預設圖示"
+      "uploadFaviconAlert": "點擊上傳自訂圖示；使用文字或內建圖示請切換到「文字圖示」"
+    }
   },
   "settings": {
     "background": {

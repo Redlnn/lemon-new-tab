@@ -296,6 +296,7 @@
     "textHint": "1〜2 文字がおすすめです",
     "textIcon": "テキストアイコン",
     "textStyle": {
+      "autoColor": "自動配色",
       "background": "背景と形状",
       "backgroundColor": "背景色",
       "radius": "角丸の半径",
