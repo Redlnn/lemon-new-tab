@@ -82,8 +82,13 @@ export function subscribePermissionChanges(
   }
 }
 
-export async function fetchChromiumNativeFavicon(pageUrl: string): Promise<Blob | null> {
-  if (!IS_CHROMIUM) return null
+const CHROMIUM_DEFAULT_FAVICON_PROBE_URL = 'https://__lemon_default_favicon_probe__.invalid/'
+let cachedDefaultFaviconProbe: { dark: boolean; bytes: Uint8Array | null } | null = null
+let pendingDefaultFaviconProbe: { dark: boolean; task: Promise<Uint8Array | null> } | null = null
+
+async function readChromiumFaviconBytes(
+  pageUrl: string,
+): Promise<{ blob: Blob; bytes: Uint8Array } | null> {
   try {
     const apiUrl = new URL(chrome.runtime.getURL('/_favicon/'))
     apiUrl.searchParams.set('pageUrl', pageUrl)
@@ -91,10 +96,48 @@ export async function fetchChromiumNativeFavicon(pageUrl: string): Promise<Blob 
     const resp = await fetch(apiUrl.toString())
     if (!resp.ok) return null
     const blob = await resp.blob()
-    return blob.size > 0 ? blob : null
+    if (blob.size <= 0) return null
+    return { blob, bytes: new Uint8Array(await blob.arrayBuffer()) }
   } catch {
     return null
   }
+}
+
+async function getChromiumDefaultFaviconBytes(): Promise<Uint8Array | null> {
+  const dark =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-color-scheme: dark)').matches
+  if (cachedDefaultFaviconProbe?.dark === dark) return cachedDefaultFaviconProbe.bytes
+  if (pendingDefaultFaviconProbe?.dark === dark) return pendingDefaultFaviconProbe.task
+
+  const task = readChromiumFaviconBytes(CHROMIUM_DEFAULT_FAVICON_PROBE_URL).then((res) => {
+    const bytes = res?.bytes ?? null
+    cachedDefaultFaviconProbe = { dark, bytes }
+    if (pendingDefaultFaviconProbe?.task === task) pendingDefaultFaviconProbe = null
+    return bytes
+  })
+  pendingDefaultFaviconProbe = { dark, task }
+  return task
+}
+
+function bytesEqual(a: Uint8Array, b: Uint8Array): boolean {
+  if (a.byteLength !== b.byteLength) return false
+  for (let i = 0; i < a.byteLength; i++) {
+    if (a[i] !== b[i]) return false
+  }
+  return true
+}
+
+export async function fetchChromiumNativeFavicon(pageUrl: string): Promise<Blob | null> {
+  if (!IS_CHROMIUM) return null
+  const [target, defaultBytes] = await Promise.all([
+    readChromiumFaviconBytes(pageUrl),
+    getChromiumDefaultFaviconBytes(),
+  ])
+  if (!target) return null
+  if (defaultBytes && bytesEqual(target.bytes, defaultBytes)) return null
+  return target.blob
 }
 
 export function requestExtensionUpdateNotice(): Promise<ExtensionUpdateNoticeType> {

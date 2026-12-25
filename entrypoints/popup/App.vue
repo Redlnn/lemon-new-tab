@@ -3,7 +3,13 @@ import { useTranslation } from 'i18next-vue'
 
 import { browser } from 'wxt/browser'
 
-import { fetchFaviconWithCache, getBuiltinFavicon, warmFaviconCache } from '@/shared/media'
+import {
+  autoTextIconCssVars,
+  buildAutoTextIconPresentation,
+  fetchFaviconWithCache,
+  getBuiltinFavicon,
+  warmFaviconCache,
+} from '@/shared/media'
 import { DEFAULT_QUICK_LINK_GROUP_ID, useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 import {
@@ -67,8 +73,14 @@ async function getFaviconFromTabDOM(tabId: number): Promise<string | null> {
   }
 }
 
-/** 稳定的 favicon 引用，会在加载当前标签页后异步更新。 */
-const currentTabFaviconRef = shallowRef('/favicon.png')
+/** 稳定的 favicon 引用，会在加载当前标签页后异步更新；无图标时为 null，回退自动配色文字图标。 */
+const currentTabFaviconRef = shallowRef<string | null>(null)
+const currentTabAutoIcon = computed(() =>
+  currentTab.value
+    ? buildAutoTextIconPresentation(currentTab.value.url, currentTab.value.title)
+    : null,
+)
+const currentTabAutoIconStyle = computed(() => autoTextIconCssVars(currentTabAutoIcon.value))
 
 async function loadCurrentTabFavicon(tab: { url: string; favIconUrl?: string; tabId?: number }) {
   const icon =
@@ -118,19 +130,15 @@ onMounted(async () => {
 async function addCurrentPage() {
   if (!currentTab.value) return
 
-  const hasValidFavicon =
-    currentTabFaviconRef.value && currentTabFaviconRef.value !== '/favicon.png'
-
   let finalFavicon: string | null = null
-  if (hasValidFavicon) {
+  if (currentTabFaviconRef.value) {
     finalFavicon = await warmFaviconCache(currentTab.value.url, currentTabFaviconRef.value)
   }
 
   const quickLink = {
     url: currentTab.value.url,
     title: currentTab.value.title,
-    // 此处若获取到图标则同时把缓存的base64结果存储到quickLinksStore
-    // 后续QuickLinkItem组件优先使用该字段，避免每次都调用getFaviconURL函数获取图标
+    // 此处若获取到图标则同时把缓存的 base64 结果存储到 quickLinksStore；无图标时留空自动走文字图标。
     favicon: finalFavicon ?? undefined,
     faviconSource: finalFavicon ? ('automatic' as const) : undefined,
   }
@@ -249,11 +257,20 @@ function reloadPage() {
           <div class="popup__content">
             <div class="popup__site-info">
               <img
+                v-if="currentTabFaviconRef"
                 :src="currentTabFaviconRef"
                 :alt="currentTab.title"
                 class="popup__favicon"
-                @error="currentTabFaviconRef = '/favicon.png'"
+                @error="currentTabFaviconRef = null"
               />
+              <span
+                v-else-if="currentTabAutoIcon"
+                class="popup__favicon popup__favicon--auto-text"
+                :style="currentTabAutoIconStyle"
+                aria-hidden="true"
+              >
+                {{ currentTabAutoIcon.text }}
+              </span>
               <div class="popup__site-text">
                 <span class="popup__site-title">{{ currentTab.title }}</span>
                 <span class="popup__site-url">{{ currentTab.url }}</span>
@@ -412,6 +429,28 @@ function reloadPage() {
   height: 26px;
   object-fit: cover;
   border-radius: 6px;
+}
+
+.popup__favicon--auto-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(17px * var(--auto-text-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--auto-icon-light);
+  white-space: nowrap;
+  user-select: none;
+
+  html.dark & {
+    color: var(--auto-icon-dark);
+  }
+
+  html.monet & {
+    font-size: calc(14px * var(--auto-text-scale, 1));
+    color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+    background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+  }
 }
 
 .popup__site-text {

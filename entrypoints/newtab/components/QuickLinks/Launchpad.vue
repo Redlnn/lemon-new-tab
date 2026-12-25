@@ -1161,9 +1161,17 @@ onBeforeUnmount(() => {
 
 <style lang="scss">
 .launchpad-item__icon
-  .folder-preview__tile:has(> .favicon-image--text, > .favicon-image__title-initial) {
+  .folder-preview__tile:has(> .favicon-image--text, > .favicon-image__auto-text) {
   background-color: rgb(255 255 255 / 15%);
   border-radius: 8px;
+}
+
+html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__auto-text) {
+  background-color: transparent;
+}
+
+.launchpad-item__icon .folder-preview__tile > .favicon-image__auto-text {
+  color: var(--auto-icon-dark);
 }
 
 .launchpad-overlay {
@@ -1399,9 +1407,18 @@ onBeforeUnmount(() => {
   }
 
   &__icon {
-    &:has(> .favicon-image--text, > .favicon-image__title-initial) {
+    &:has(> .favicon-image--text, > .favicon-image__auto-text) {
       background-color: rgb(255 255 255 / 15%);
     }
+
+    html.monet &:has(> .favicon-image__auto-text) {
+      background-color: color-mix(
+        in oklch,
+        var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback)),
+        transparent var(--le-quick-links-strong-transparency)
+      );
+    }
+
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -1420,7 +1437,7 @@ onBeforeUnmount(() => {
 
     img,
     .favicon-image__component,
-    .favicon-image__title-initial {
+    .favicon-image__auto-text {
       width: 75%;
       height: 75%;
       border-radius: 6px;
@@ -1439,13 +1456,23 @@ onBeforeUnmount(() => {
       }
     }
 
-    .favicon-image__title-initial {
+    .favicon-image__auto-text {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: calc(var(--launchpad-icon-size) * 0.55);
-      font-weight: 500;
-      color: #fff;
+      font-size: calc(var(--launchpad-icon-size) * 0.5 * var(--auto-text-scale, 1));
+      font-weight: 600;
+      line-height: 1;
+      color: var(--auto-icon-dark);
+      white-space: nowrap;
+      user-select: none;
+
+      html.monet & {
+        width: 100%;
+        height: 100%;
+        font-size: calc(var(--launchpad-icon-size) * 0.46 * var(--auto-text-scale, 1));
+        color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+      }
     }
 
     &--add {

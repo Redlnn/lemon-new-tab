@@ -5,7 +5,7 @@ import type { MonetScheme } from '@/shared/enums'
 import { cacheBootPrimaryColors, getOrCreateStyleElement } from './utils'
 
 export const MONET_SPEC_VERSION = '2025' as const
-export const MONET_PALETTE_VERSION = 2 as const
+export const MONET_PALETTE_VERSION = 3 as const
 
 export interface MonetColors {
   cssLight: Record<string, string>

@@ -35,7 +35,13 @@ const opened = defineModel<boolean>({ required: true })
 
 const settings = useSettingsStore()
 const customSearchEngineStore = useCustomSearchEngineStore()
-const { getCustomEngineFavicon } = useCustomEngineFavicon()
+const { resolveCustomEngineIcon } = useCustomEngineFavicon()
+const customEngineItems = computed(() =>
+  customSearchEngineStore.items.map((engine) => ({
+    engine,
+    icon: resolveCustomEngineIcon(engine),
+  })),
+)
 
 const perf = usePerfClasses(() => settings.perf.dialog)
 const enginePopperClass = perf('se-switcher-item__menu-popper')
@@ -245,7 +251,7 @@ async function handleDragEnd(event: DragEndEvent) {
         </div>
         <div class="se-switcher-container noselect">
           <SearchEngineItem
-            v-for="(engine, index) in customSearchEngineStore.items"
+            v-for="({ engine, icon }, index) in customEngineItems"
             :id="engine.id"
             :key="engine.id"
             :index="index"
@@ -253,7 +259,8 @@ async function handleDragEnd(event: DragEndEvent) {
             :name="engine.name"
             :url="engine.url"
             :is-active="settings.search.engine === engine.id"
-            :icon-url="getCustomEngineFavicon(engine)"
+            :icon-url="icon.src"
+            :auto-text-icon="icon.autoTextIcon"
             @select="selectCustomEngine"
             @open-menu="openEngineMenu({ group: 'custom', id: engine.id }, $event)"
           />
@@ -459,24 +466,43 @@ html.colorful .se-switcher__dialog {
   }
 
   &__icon {
+    display: flex;
     flex-grow: 0;
     flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
     width: 30px;
     height: 30px;
     margin-right: 8px;
+    overflow: hidden;
     background-color: var(--se-icon-background);
     border-radius: 50%;
-
-    &:has(img) {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
 
     img {
       width: 16px;
       height: 16px;
       object-fit: cover;
+    }
+
+    .se-switcher-item__auto-text {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      font-size: calc(15px * var(--auto-text-scale, 1));
+      font-weight: 600;
+      line-height: 1;
+      color: var(--auto-icon-light);
+      white-space: nowrap;
+      user-select: none;
+      border-radius: 50%;
+
+      html.monet & {
+        font-size: calc(14px * var(--auto-text-scale, 1));
+        color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+        background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+      }
     }
 
     .se-switcher-item:hover &,

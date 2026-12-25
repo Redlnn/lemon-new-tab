@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 
+import { autoTextIconCssVars } from '@/shared/media'
+
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
 import { hasTextIconBackground, isTextIcon } from '../utils/textIcon'
 
@@ -12,15 +14,18 @@ const props = defineProps<{
   alt?: string
 }>()
 
-const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLinkFavicon(() => props)
-const textShaped = computed(() => hasTextIconBackground(props.favicon))
-const plainTextIcon = computed(() => isTextIcon(props.favicon) && !textShaped.value)
+const { src, pending, autoTextIcon } = useQuickLinkFavicon(() => props)
+const textShaped = computed(() => !autoTextIcon.value && hasTextIconBackground(props.favicon))
+const plainTextIcon = computed(
+  () => !autoTextIcon.value && isTextIcon(props.favicon) && !textShaped.value,
+)
+const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
 </script>
 
 <template>
   <component v-if="icon" :is="icon" class="favicon-image__component" aria-hidden="true" />
-  <span v-else-if="showTitleInitialFallback" class="favicon-image__title-initial">
-    {{ fallbackInitial }}
+  <span v-else-if="autoTextIcon" class="favicon-image__auto-text" :style="autoTextStyle">
+    {{ autoTextIcon.text }}
   </span>
   <img
     v-else

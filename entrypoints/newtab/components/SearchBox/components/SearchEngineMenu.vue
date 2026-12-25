@@ -5,6 +5,7 @@ import type { TooltipInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Search from '~icons/fa7-solid/magnifying-glass'
 
+import { autoTextIconCssVars } from '@/shared/media'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -25,7 +26,7 @@ const settings = useSettingsStore()
 const customSearchEngineStore = useCustomSearchEngineStore()
 const searchEngineMenu = ref<TooltipInstance>()
 const dialogs = useAppDialogs()
-const { getCustomEngineFavicon } = useCustomEngineFavicon()
+const { resolveCustomEngineIcon } = useCustomEngineFavicon()
 const visibleBuiltInKeys = computed(() =>
   getVisibleBuiltInSearchEngineKeys(
     settings.search.builtInEngineOrder,
@@ -37,15 +38,20 @@ const menuSections = computed(() => {
   const builtIn = visibleBuiltInKeys.value.map((key) => ({
     id: key,
     name: t(searchEngines[key].nameKey),
-    iconUrl: searchEngines[key].iconUrl,
+    iconUrl: searchEngines[key].iconUrl as string | null,
+    autoTextIcon: null,
     custom: false,
   }))
-  const custom = customSearchEngineStore.items.map((engine) => ({
-    id: engine.id,
-    name: engine.name,
-    iconUrl: getCustomEngineFavicon(engine),
-    custom: true,
-  }))
+  const custom = customSearchEngineStore.items.map((engine) => {
+    const icon = resolveCustomEngineIcon(engine)
+    return {
+      id: engine.id,
+      name: engine.name,
+      iconUrl: icon.src,
+      autoTextIcon: icon.autoTextIcon,
+      custom: true,
+    }
+  })
   return [builtIn, custom].filter((items) => items.length > 0)
 })
 
@@ -60,6 +66,10 @@ const currentCustomEngine = computed(() => {
     return customSearchEngineStore.items.find((engine) => engine.id === settings.search.engine)
   }
 })
+
+const currentCustomEngineIcon = computed(() =>
+  currentCustomEngine.value ? resolveCustomEngineIcon(currentCustomEngine.value) : null,
+)
 
 function hide() {
   searchEngineMenu.value?.hide()
@@ -125,13 +135,28 @@ defineExpose({ hide, showEngineToast })
             @click="settings.search.engine = item.id"
           >
             <div style="display: flex; align-items: center">
-              <div
-                v-if="item.custom"
-                class="search-engine-menu-item__icon search-engine-menu-item__icon--custom"
-                :style="{ backgroundImage: `url(${item.iconUrl})` }"
-              ></div>
+              <template v-if="item.custom">
+                <div
+                  v-if="item.iconUrl"
+                  class="search-engine-menu-item__icon search-engine-menu-item__icon--custom"
+                  :style="{ backgroundImage: `url(${item.iconUrl})` }"
+                ></div>
+                <span
+                  v-else-if="item.autoTextIcon"
+                  class="search-engine-menu-item__icon search-engine-menu-item__auto-text"
+                  :style="autoTextIconCssVars(item.autoTextIcon)"
+                  aria-hidden="true"
+                >
+                  {{ item.autoTextIcon.text }}
+                </span>
+                <span
+                  v-else
+                  class="search-engine-menu-item__icon search-engine-menu-item__icon--custom"
+                  aria-hidden="true"
+                ></span>
+              </template>
               <el-icon v-else class="search-engine-menu-item__icon">
-                <img :src="item.iconUrl" class="search-engine-menu__image" alt="" />
+                <img :src="item.iconUrl!" class="search-engine-menu__image" alt="" />
               </el-icon>
               <span>{{ item.name }}</span>
             </div>
@@ -169,7 +194,15 @@ defineExpose({ hide, showEngineToast })
         <search />
       </el-icon>
       <div v-else class="search-engine-menu__icon search-engine-menu__icon--custom">
-        <img :src="getCustomEngineFavicon(currentCustomEngine!)" alt="" />
+        <img v-if="currentCustomEngineIcon?.src" :src="currentCustomEngineIcon.src" alt="" />
+        <span
+          v-else-if="currentCustomEngineIcon?.autoTextIcon"
+          class="search-engine-menu__auto-text"
+          :style="autoTextIconCssVars(currentCustomEngineIcon.autoTextIcon)"
+          aria-hidden="true"
+        >
+          {{ currentCustomEngineIcon.autoTextIcon.text }}
+        </span>
       </div>
     </el-tooltip>
     <transition name="engine-toast" mode="out-in">
@@ -249,6 +282,33 @@ defineExpose({ hide, showEngineToast })
         background-repeat: no-repeat;
         background-position: center;
         background-size: contain;
+      }
+
+      &.search-engine-menu-item__auto-text {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        font-size: calc(12px * var(--auto-text-scale, 1));
+        font-weight: 700;
+        line-height: 1;
+        color: var(--auto-icon-light);
+        white-space: nowrap;
+        user-select: none;
+        border-radius: var(--le-radius-micro);
+
+        html.dark & {
+          color: var(--auto-icon-dark);
+        }
+
+        html.monet & {
+          font-size: calc(10px * var(--auto-text-scale, 1));
+          font-weight: 600;
+          color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+          background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+        }
       }
     }
   }

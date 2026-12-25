@@ -3,6 +3,7 @@ import { OnLongPress } from '@vueuse/components'
 
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 
+import { autoTextIconCssVars } from '@/shared/media'
 import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -30,10 +31,11 @@ const emit = defineEmits<{
   remove: [id: string]
 }>()
 const dialogs = useAppDialogs()
-const { src, pending, fallbackInitial, showTitleInitialFallback } = useQuickLinkFavicon(
-  () => props.item,
+const { src, pending, autoTextIcon } = useQuickLinkFavicon(() => props.item)
+const isShapedTextIcon = computed(
+  () => !autoTextIcon.value && hasTextIconBackground(props.item.favicon),
 )
-const isShapedTextIcon = computed(() => hasTextIconBackground(props.item.favicon))
+const autoTextStyle = computed(() => autoTextIconCssVars(autoTextIcon.value))
 const safeUrl = computed(() => (isValidUrl(props.item.url) ? props.item.url : '#'))
 
 const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
@@ -112,24 +114,31 @@ function openFocusedLink(event: KeyboardEvent) {
         </div>
         <div
           class="quick-links__icon"
-          :class="[presentation.iconClass, { border: presentation.iconBorder }]"
+          :class="[
+            presentation.iconClass,
+            {
+              border: presentation.iconBorder,
+              'quick-links__icon--auto-monet': Boolean(autoTextIcon),
+            },
+          ]"
         >
           <span v-if="item.icon" class="span">
             <component :is="item.icon" aria-hidden="true" />
+          </span>
+          <span v-else-if="autoTextIcon" class="span span--auto-text" :style="autoTextStyle">
+            {{ autoTextIcon.text }}
           </span>
           <span
             v-else
             class="span"
             :class="{
               'span--pending': pending,
-              'span--title-initial': showTitleInitialFallback,
               'span--text-shaped': isShapedTextIcon,
             }"
             :style="{
-              backgroundImage: !showTitleInitialFallback && src ? `url(${src})` : undefined,
+              backgroundImage: src ? `url(${src})` : undefined,
             }"
-            >{{ showTitleInitialFallback ? fallbackInitial : '' }}</span
-          >
+          />
         </div>
       </div>
       <el-text

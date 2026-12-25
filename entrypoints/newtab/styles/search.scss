@@ -99,6 +99,32 @@
         height: 1em;
         object-fit: contain;
       }
+
+      .search-engine-menu__auto-text {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        font-size: calc(14px * var(--auto-text-scale, 1));
+        font-weight: 700;
+        line-height: 1;
+        color: var(--auto-icon-light);
+        white-space: nowrap;
+        user-select: none;
+        border-radius: 50%;
+
+        html.dark & {
+          color: var(--auto-icon-dark);
+        }
+
+        html.monet & {
+          font-size: calc(12px * var(--auto-text-scale, 1));
+          font-weight: 600;
+          color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+          background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+        }
+      }
     }
 
     .search-box__btn {

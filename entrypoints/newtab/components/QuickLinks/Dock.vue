@@ -701,7 +701,7 @@ html.colorful .dock:not(.dock--opacity) {
 
   img,
   .favicon-image__component,
-  .favicon-image__title-initial {
+  .favicon-image__auto-text {
     width: var(--item-ratio);
     height: var(--item-ratio);
     border-radius: calc(var(--scale, 1) * var(--dock-icon-radius));
@@ -722,13 +722,21 @@ html.colorful .dock:not(.dock--opacity) {
     }
   }
 
-  .favicon-image__title-initial {
+  .favicon-image__auto-text {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: calc(var(--item-size) * 0.4);
-    font-weight: 500;
-    color: var(--el-text-color-primary);
+    font-size: calc(var(--scale, 1) * var(--item-size) * 0.44 * var(--auto-text-scale, 1));
+    font-weight: 600;
+    line-height: 1;
+    color: var(--auto-icon-light);
+    white-space: nowrap;
+    user-select: none;
+    transition: font-size var(--td, 0s);
+
+    html.dark & {
+      color: var(--auto-icon-dark);
+    }
   }
 
   svg {
@@ -741,6 +749,25 @@ html.colorful .dock:not(.dock--opacity) {
     outline: 2px solid var(--el-color-primary);
     outline-offset: -2px;
   }
+}
+
+html.monet .dock-item:has(> .favicon-image__auto-text) {
+  background-color: var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback));
+
+  > .favicon-image__auto-text {
+    width: 100%;
+    height: 100%;
+    font-size: calc(var(--scale, 1) * var(--item-size) * 0.46 * var(--auto-text-scale, 1));
+    color: var(--le-monet-icon-fg, var(--le-monet-icon-fg-fallback));
+  }
+}
+
+html.monet .dock--opacity .dock-item:has(> .favicon-image__auto-text) {
+  background-color: color-mix(
+    in oklch,
+    var(--le-monet-icon-bg, var(--le-monet-icon-bg-fallback)),
+    transparent var(--le-quick-links-strong-transparency)
+  );
 }
 
 .dock-gap {

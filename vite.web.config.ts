@@ -237,7 +237,6 @@ function webEntryAndPublicPlugin(): Plugin {
         const rootStaticPrecache = [
           './theme-init.js',
           './icon-64.png',
-          './favicon.png',
           './note-icon.png',
         ].filter((rel) => existsSync(path.join(outDir, rel.slice(2))))
         const precacheRels = [

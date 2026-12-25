@@ -2,6 +2,8 @@
 import { useSortable } from '@dnd-kit/vue/sortable'
 import CheckmarkCircle12Filled from '~icons/fluent/checkmark-circle-12-filled'
 
+import { autoTextIconCssVars, type AutoTextIconPresentation } from '@/shared/media'
+
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { TOUCH_CONTEXT_MENU_EVENT } from '@newtab/shared/dnd'
 
@@ -11,7 +13,8 @@ const props = defineProps<{
   group: 'built-in' | 'custom'
   name: string
   url: string
-  iconUrl: string
+  iconUrl?: string | null
+  autoTextIcon?: AutoTextIconPresentation | null
   isActive?: boolean
 }>()
 
@@ -78,7 +81,15 @@ function handleContextMenu(event: MouseEvent) {
     @[TOUCH_CONTEXT_MENU_EVENT].stop="openTouchMenu"
   >
     <div class="se-switcher-item__icon">
-      <img :src="iconUrl" alt="" />
+      <img v-if="iconUrl" :src="iconUrl" alt="" />
+      <span
+        v-else-if="autoTextIcon"
+        class="se-switcher-item__auto-text"
+        :style="autoTextIconCssVars(autoTextIcon)"
+        aria-hidden="true"
+      >
+        {{ autoTextIcon.text }}
+      </span>
     </div>
     <div class="se-switcher-item__content">
       <div class="se-switcher-item__label">{{ name }}</div>

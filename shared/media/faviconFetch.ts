@@ -103,6 +103,7 @@ export async function clearFaviconCache(): Promise<void> {
   cancelScheduledCleanup()
   lastCleanupAt = 0
   pendingFetches.clear()
+  timedOutFaviconUntil.clear()
   l1Cache.clear()
   await queueL2Mutation(clearFaviconCacheEntries)
 }
@@ -149,6 +150,17 @@ const faviconFailureStorage = defineStorageItem<string[]>('session:faviconFetchF
 const failedFaviconKeys = new Set<string>()
 let faviconFailureHydrationTask: Promise<void> | null = null
 const queueFaviconFailureWrite = createSerialQueue()
+// 近期超时的站点在当前页面内短时退避，避免翻页、拖拽或打开弹窗时反复等待超时并闪烁空白。
+const TIMED_OUT_COOLDOWN_MS = 60_000
+const timedOutFaviconUntil = new Map<string, number>()
+
+function isTemporarilyTimedOut(key: string): boolean {
+  const until = timedOutFaviconUntil.get(key)
+  if (until === undefined) return false
+  if (Date.now() < until) return true
+  timedOutFaviconUntil.delete(key)
+  return false
+}
 
 // 常见 favicon 路径
 const COMMON_FAVICON_PATHS = [
@@ -270,6 +282,15 @@ export function markFaviconFetchFailed(pageUrl: string): void {
   if (!CAP_REMOTE_FAVICONS) return
   const origin = toOrigin(pageUrl)
   if (origin) rememberFaviconFailure(origin)
+}
+
+/** 同步检查当前会话内是否已确认该站点无可用图标（含近期超时退避），避免切换视图时短暂空白闪烁。 */
+export function isKnownFaviconFailure(pageUrl: string): boolean {
+  if (!CAP_REMOTE_FAVICONS) return false
+  const origin = toOrigin(pageUrl)
+  if (!origin) return false
+  const key = faviconFailureKey(origin)
+  return failedFaviconKeys.has(key) || isTemporarilyTimedOut(key)
 }
 
 /** 从 <link> 标签字符串中解析出属性键值对。 */
@@ -493,10 +514,7 @@ function probeViaImageElement(origin: string, signal: AbortSignal): Promise<stri
  * 获取 pageUrl 的 favicon：优先内置图标，其次查 L1/L2 缓存；过期条目先返回旧值再后台刷新。
  * 返回 base64 数据 URL、图片 URL 或 null。
  */
-export async function fetchFaviconWithCache(
-  pageUrl: string,
-  allowChromiumNativeFallback = false,
-): Promise<string | null> {
+export async function fetchFaviconWithCache(pageUrl: string): Promise<string | null> {
   const builtin = getBuiltinFavicon(pageUrl)
   if (builtin) return builtin
   if (!CAP_REMOTE_FAVICONS) return null
@@ -508,10 +526,9 @@ export async function fetchFaviconWithCache(
   if (!origin) return null
 
   await hydrateFaviconFailures()
-  if (failedFaviconKeys.has(faviconFailureKey(origin))) {
-    return allowChromiumNativeFallback && _cacheEnabled && IS_CHROMIUM
-      ? fetchViaChromeFaviconApi(pageUrl)
-      : null
+  const failureKey = faviconFailureKey(origin)
+  if (failedFaviconKeys.has(failureKey) || isTemporarilyTimedOut(failureKey)) {
+    return null
   }
 
   const l1 = l1Get(origin)
@@ -532,7 +549,7 @@ export async function fetchFaviconWithCache(
     }
   }
 
-  return await doFetch(pageUrl, origin, allowChromiumNativeFallback)
+  return await doFetch(pageUrl, origin)
 }
 
 /** 后台异步刷新（不等待结果） */
@@ -541,14 +558,9 @@ function refreshInBackground(pageUrl: string, origin: string): void {
 }
 
 /** 对指定 origin 执行完整抓取（已去重）。 */
-async function doFetch(
-  pageUrl: string,
-  origin: string,
-  allowChromiumNativeFallback = false,
-): Promise<string | null> {
+async function doFetch(pageUrl: string, origin: string): Promise<string | null> {
   // 去重处理
-  const pendingKey = `${origin}:${allowChromiumNativeFallback}`
-  const existing = pendingFetches.get(pendingKey)
+  const existing = pendingFetches.get(origin)
   if (existing) return existing
 
   const generationAtStart = cacheGeneration
@@ -557,15 +569,14 @@ async function doFetch(
   const promise = withFetchSlot(async (): Promise<string | null> => {
     let data: string | null = null
     let type: 'base64' | 'url' = 'base64'
-    let usedChromiumNativeFallback = false
     let probeTimedOut = false
 
-    // 缓存关闭时优先复用浏览器已经拥有的图标，避免每次新标签页都重新发起网络请求。
+    // 缓存关闭时优先复用浏览器已经拥有的真实图标，避免每次新标签页都重新发起网络请求。
     if (!_cacheEnabled && IS_CHROMIUM) {
       data = await fetchViaChromeFaviconApi(pageUrl)
     }
 
-    // Chromium 内部接口失败或其他浏览器才需要检查泛域名权限。
+    // Chromium 内部接口未命中真实图标或其他浏览器时，再检查泛域名权限并回退探测。
     const hasHostPerm = data ? false : await hasAllHostPermission()
 
     // 策略 A：读取页面声明的 icon 链接（需要主机权限）
@@ -588,28 +599,28 @@ async function doFetch(
       if (data) type = 'url'
     }
 
-    // 缓存开启时，所有常规策略都失败且未启用标题首字母兜底，才使用 Chromium
-    // 自带的图标。该结果只用于当前展示，不能写入任意一级缓存。
-    if (!data && cacheEnabledAtStart && allowChromiumNativeFallback && IS_CHROMIUM) {
-      data = await fetchViaChromeFaviconApi(pageUrl)
-      usedChromiumNativeFallback = Boolean(data)
-    }
-
-    if (data && !usedChromiumNativeFallback && generationAtStart === cacheGeneration) {
+    if (data && generationAtStart === cacheGeneration) {
       const entry: FaviconCacheEntry = { data, type, fetchedAt: Date.now() }
       await writeFaviconCacheEntry(origin, entry, generationAtStart)
-    } else if (!data && !probeTimedOut && generationAtStart === cacheGeneration) {
-      rememberFaviconFailure(origin, cacheEnabledAtStart)
+    } else if (!data && generationAtStart === cacheGeneration) {
+      if (probeTimedOut) {
+        timedOutFaviconUntil.set(
+          faviconFailureKey(origin, cacheEnabledAtStart),
+          Date.now() + TIMED_OUT_COOLDOWN_MS,
+        )
+      } else {
+        rememberFaviconFailure(origin, cacheEnabledAtStart)
+      }
     }
 
     return data
   })
 
-  pendingFetches.set(pendingKey, promise)
+  pendingFetches.set(origin, promise)
   try {
     return await promise
   } finally {
-    if (pendingFetches.get(pendingKey) === promise) pendingFetches.delete(pendingKey)
+    if (pendingFetches.get(origin) === promise) pendingFetches.delete(origin)
   }
 }
 

@@ -5,12 +5,11 @@ export function resolvePublicAssetUrl(path: string): string {
   return `${base.endsWith('/') ? base : `${base}/`}${cleanPath}`
 }
 
-export const DEFAULT_FAVICON_URL = resolvePublicAssetUrl('favicon.png')
 export const NOTE_FOOTER_ICON_URL = resolvePublicAssetUrl('note-icon.png')
 
 const DATA_IMAGE_RE =
   /^data:image\/[a-z0-9.+-]+(?:;\s*(?:[a-z0-9.+-]+=[^;,]+|utf-?8))*(?:;\s*base64)?,/i
-const registeredBundledAssets = new Set<string>([DEFAULT_FAVICON_URL, NOTE_FOOTER_ICON_URL])
+const registeredBundledAssets = new Set<string>([NOTE_FOOTER_ICON_URL])
 let normalizedBundledAssets: Set<string> | null = null
 
 function normalizeAssetUrl(raw: string): string | null {

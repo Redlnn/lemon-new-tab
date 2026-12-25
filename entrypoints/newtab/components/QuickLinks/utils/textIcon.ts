@@ -6,6 +6,7 @@ const encodedMarker = prefix + btoa(marker.slice(0, 18))
 const hexColor = /^#[0-9a-f]{6}$/i
 
 export type TextIconShape = 'rounded' | 'squircle'
+export type TextIconColorMode = 'auto' | 'custom'
 
 export const DEFAULT_TEXT_ICON_SHAPE: TextIconShape = 'rounded'
 export const DEFAULT_TEXT_ICON_RADIUS = 24
@@ -26,6 +27,7 @@ export interface TextIconBackgroundOptions {
 export interface TextIconData {
   text: string
   color?: string
+  colorMode: TextIconColorMode
   background?: TextIconBackgroundOptions
 }
 
@@ -95,7 +97,10 @@ function computeFontSize(text: string, background?: TextIconBackgroundOptions): 
     return Math.min(54, Math.round(76 / len))
   }
   const radius = clampTextIconRadius(background.radius)
-  const t = Math.max(0, (radius - DEFAULT_TEXT_ICON_RADIUS) / (MAX_TEXT_ICON_RADIUS - DEFAULT_TEXT_ICON_RADIUS))
+  const t = Math.max(
+    0,
+    (radius - DEFAULT_TEXT_ICON_RADIUS) / (MAX_TEXT_ICON_RADIUS - DEFAULT_TEXT_ICON_RADIUS),
+  )
   const maxSize = 58 - 4 * t
   const scale = 82 - 6 * t
   return Math.round(Math.min(maxSize, scale / len))
@@ -105,10 +110,15 @@ export function makeTextIcon(
   text: string,
   color: string,
   background?: TextIconBackgroundOptions,
+  options?: { colorMode?: TextIconColorMode },
 ): string {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
   svg.setAttribute('viewBox', '0 0 100 100')
-  if (background && hexColor.test(background.color)) {
+  const isAuto = options?.colorMode === 'auto'
+  if (isAuto) {
+    svg.setAttribute('data-color-mode', 'auto')
+  }
+  if (!isAuto && background && hexColor.test(background.color)) {
     svg.append(createBackgroundElement(svg.namespaceURI, background))
   }
   const label = document.createElementNS(svg.namespaceURI, 'text')
@@ -118,7 +128,7 @@ export function makeTextIcon(
   label.setAttribute('text-anchor', 'middle')
   label.setAttribute('font-family', 'system-ui, sans-serif')
   label.setAttribute('font-weight', '600')
-  label.setAttribute('font-size', String(computeFontSize(text, background)))
+  label.setAttribute('font-size', String(computeFontSize(text, isAuto ? undefined : background)))
   label.setAttribute('fill', color)
   label.textContent = text
   svg.append(label)
@@ -150,13 +160,17 @@ export function readTextIcon(icon?: string): TextIconData | undefined {
     const source = utf8Decoder.decode(bytes)
     if (!source.startsWith(marker)) return
     const doc = new DOMParser().parseFromString(source, 'image/svg+xml')
+    const svg = doc.documentElement
     const label = doc.querySelector('text')
     const color = label?.getAttribute('fill')
+    const colorMode: TextIconColorMode =
+      svg?.getAttribute('data-color-mode') === 'auto' ? 'auto' : 'custom'
     if (label?.textContent) {
       return {
         text: label.textContent,
         color: color && hexColor.test(color) ? color : undefined,
-        background: parseBackgroundElement(doc),
+        colorMode,
+        background: colorMode === 'auto' ? undefined : parseBackgroundElement(doc),
       }
     }
   } catch {

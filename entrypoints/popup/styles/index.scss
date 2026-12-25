@@ -2,7 +2,15 @@
 @use 'element-plus/theme-chalk/src/dark/css-vars.scss' as *;
 
 :root {
+  --le-monet-icon-bg-fallback: var(--el-color-primary-light-8);
+  --le-monet-icon-fg-fallback: var(--el-color-primary-dark-2);
+
   color-scheme: light dark;
+}
+
+html.dark {
+  --le-monet-icon-bg-fallback: var(--el-color-primary-light-7);
+  --le-monet-icon-fg-fallback: var(--el-color-primary);
 }
 
 * {

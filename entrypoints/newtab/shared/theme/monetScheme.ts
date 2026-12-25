@@ -157,6 +157,10 @@ function buildCssVars(scheme: DynamicScheme, mode: 'light' | 'dark') {
     '--le-on-danger': hexFromArgb(scheme.onError),
     '--le-on-info': hexFromArgb(scheme.onSecondary),
 
+    // MD 2025 主题图标配色（类 Android Material You Monet 图标）
+    '--le-monet-icon-bg': hexFromArgb(scheme.primaryContainer),
+    '--le-monet-icon-fg': hexFromArgb(scheme.onPrimaryContainer),
+
     '--el-bg-color': hexFromArgb(surfaceArgb),
     '--el-bg-color-page': hexFromArgb(pageBgArgb),
     '--el-bg-color-overlay': hexFromArgb(overlayBgArgb),
