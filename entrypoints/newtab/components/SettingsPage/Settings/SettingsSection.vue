@@ -54,7 +54,7 @@ function handleToggle(event: Event) {
     :open="open"
     @toggle="handleToggle"
   >
-    <summary @click="handleSummaryClick">
+    <summary class="settings-section__summary" @click="handleSummaryClick">
       <span>
         <strong>{{ title ?? t(`common.sections.${section}`) }}</strong>
         <small v-if="summary || section">{{
@@ -66,7 +66,7 @@ function handleToggle(event: Event) {
         <span v-if="tip" class="settings-section__tip" @click.stop.prevent>
           <SettingsInfoTip :content="tip" />
         </span>
-        <i aria-hidden="true"></i>
+        <i class="settings-section__chevron" aria-hidden="true"></i>
       </div>
     </summary>
     <div class="settings-section__content" :class="{ 'settings-control-grid': grid }">

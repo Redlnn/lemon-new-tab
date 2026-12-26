@@ -479,7 +479,7 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
-.settings-section--collapsible {
+@mixin settings-section-collapsible {
   &::details-content {
     display: grid;
     grid-template-rows: 0fr;
@@ -502,12 +502,12 @@ html.colorful.dialog-transparent .settings__dialog {
     transition: none !important;
   }
 
-  summary {
+  .settings-section__summary {
     cursor: pointer;
+  }
 
-    i {
-      display: block;
-    }
+  .settings-section__chevron {
+    display: block;
   }
 
   .settings-section__content {
@@ -518,8 +518,12 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 
   &[open] .settings-section__content {
-    padding-top: 10px;
+    padding-top: 8px;
   }
+}
+
+.settings-section--collapsible {
+  @include settings-section-collapsible;
 }
 
 .settings-control-grid {
@@ -596,35 +600,14 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 
   .settings-section {
+    @include settings-section-collapsible;
+
     grid-column: auto;
     padding: 14px 16px;
-
-    &::details-content {
-      display: grid;
-      grid-template-rows: 0fr;
-      padding-inline: 8px;
-      margin-inline: -8px;
-      overflow: hidden;
-      transition:
-        grid-template-rows var(--el-transition-duration) ease,
-        content-visibility var(--el-transition-duration) allow-discrete;
-    }
-
-    &[open]::details-content {
-      grid-template-rows: 1fr;
-      padding-bottom: 8px;
-      margin-bottom: -8px;
-    }
-
-    &.is-instant-open::details-content,
-    &.is-instant-open .settings-section__content {
-      transition: none !important;
-    }
   }
 
   .settings-section summary {
     min-height: 44px;
-    cursor: pointer;
 
     > span {
       display: grid;
@@ -635,21 +618,9 @@ html.colorful.dialog-transparent .settings__dialog {
       font-size: var(--el-font-size-base);
     }
 
-    small,
-    i {
+    small {
       display: block;
     }
-  }
-
-  .settings-section__content {
-    min-height: 0;
-    padding-top: 0;
-    margin-top: 0;
-    transition: padding-top var(--el-transition-duration) ease;
-  }
-
-  .settings-section[open] .settings-section__content {
-    padding-top: 8px;
   }
 
   .settings-control-grid {

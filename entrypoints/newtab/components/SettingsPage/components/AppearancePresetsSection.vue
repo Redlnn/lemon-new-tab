@@ -5,17 +5,17 @@ import { useTranslation } from 'i18next-vue'
 
 import {
   APPEARANCE_PRESETS,
+  getAppearancePresetGroup,
   useAppearancePresets,
   type AppearancePreset,
-  type AppearancePresetGroup,
 } from '../composables/appearancePresets'
 import SettingsSection from '../Settings/SettingsSection.vue'
 
 const { t } = useTranslation('settings')
 const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
 
-const currentGroup = computed<AppearancePresetGroup>(() =>
-  windowWidth.value < 640 || windowWidth.value < windowHeight.value ? 'narrow' : 'wide',
+const currentGroup = computed(() =>
+  getAppearancePresetGroup(windowWidth.value, windowHeight.value),
 )
 
 const visiblePresets = computed(() =>
@@ -67,7 +67,7 @@ async function handleSelect(preset: AppearancePreset) {
   </SettingsSection>
 </template>
 
-<style lang="scss">
+<style>
 .appearance-presets__restore {
   height: 24px;
   padding: 0 8px;

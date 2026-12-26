@@ -10,6 +10,10 @@ import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
 export type AppearancePresetGroup = 'wide' | 'narrow'
 
+export function getAppearancePresetGroup(width: number, height: number): AppearancePresetGroup {
+  return width < 640 || width < height ? 'narrow' : 'wide'
+}
+
 export type AppearancePresetId =
   | 'classic'
   | 'desktopDock'
@@ -134,98 +138,105 @@ export interface AppearancePreset {
   patch: AppearancePresetSnapshot
 }
 
-function createBaseSnapshot(): AppearancePresetSnapshot {
+type AppearanceSettingsSource = Pick<
+  ReturnType<typeof useSettingsStore>,
+  'theme' | 'background' | 'layout' | 'clock' | 'search' | 'quickLinks' | 'dock' | 'yiyan' | 'perf'
+>
+
+export function captureAppearanceSnapshot(
+  source: AppearanceSettingsSource,
+): AppearancePresetSnapshot {
   return {
     theme: {
-      monetColor: defaultSettings.theme.monetColor,
-      monetScheme: defaultSettings.theme.monetScheme,
-      colorfulMode: defaultSettings.theme.colorfulMode,
-      idleHide: defaultSettings.theme.idleHide,
-      keepClockVisibleOnIdle: defaultSettings.theme.keepClockVisibleOnIdle,
+      monetColor: source.theme.monetColor,
+      monetScheme: source.theme.monetScheme,
+      colorfulMode: source.theme.colorfulMode,
+      idleHide: source.theme.idleHide,
+      keepClockVisibleOnIdle: source.theme.keepClockVisibleOnIdle,
     },
     background: {
-      vignette: defaultSettings.background.vignette,
+      vignette: source.background.vignette,
     },
     layout: {
-      mainPosition: { ...defaultSettings.layout.mainPosition },
-      actionBtnPosition: defaultSettings.layout.actionBtnPosition,
-      actionBtnBorderRadius: defaultSettings.layout.actionBtnBorderRadius,
-      globalBorderRadius: defaultSettings.layout.globalBorderRadius,
-      minimalModeOnDoubleClick: defaultSettings.layout.minimalModeOnDoubleClick,
+      mainPosition: { ...source.layout.mainPosition },
+      actionBtnPosition: source.layout.actionBtnPosition,
+      actionBtnBorderRadius: source.layout.actionBtnBorderRadius,
+      globalBorderRadius: source.layout.globalBorderRadius,
+      minimalModeOnDoubleClick: source.layout.minimalModeOnDoubleClick,
     },
     clock: {
-      enabled: defaultSettings.clock.enabled,
-      newStyle: defaultSettings.clock.newStyle,
-      colorfulNum: defaultSettings.clock.colorfulNum,
-      gradient: defaultSettings.clock.gradient,
-      showDate: defaultSettings.clock.showDate,
-      size: defaultSettings.clock.size,
-      weight: { ...defaultSettings.clock.weight },
+      enabled: source.clock.enabled,
+      newStyle: source.clock.newStyle,
+      colorfulNum: source.clock.colorfulNum,
+      gradient: source.clock.gradient,
+      showDate: source.clock.showDate,
+      size: source.clock.size,
+      weight: { ...source.clock.weight },
       style: {
-        shadow: defaultSettings.clock.style.shadow,
-        blink: defaultSettings.clock.style.blink,
-        transparency: defaultSettings.clock.style.transparency,
+        shadow: source.clock.style.shadow,
+        blink: source.clock.style.blink,
+        transparency: source.clock.style.transparency,
       },
     },
     search: {
-      enabled: defaultSettings.search.enabled,
-      expandAlways: defaultSettings.search.expandAlways,
-      showIconAlways: defaultSettings.search.showIconAlways,
-      leftAlignInput: defaultSettings.search.leftAlignInput,
-      expandWidth: defaultSettings.search.expandWidth,
-      borderRadius: defaultSettings.search.borderRadius,
-      style: { ...defaultSettings.search.style },
+      enabled: source.search.enabled,
+      expandAlways: source.search.expandAlways,
+      showIconAlways: source.search.showIconAlways,
+      leftAlignInput: source.search.leftAlignInput,
+      expandWidth: source.search.expandWidth,
+      borderRadius: source.search.borderRadius,
+      style: { ...source.search.style },
     },
     quickLinks: {
-      enabled: defaultSettings.quickLinks.enabled,
-      paging: defaultSettings.quickLinks.paging,
-      useScroll: defaultSettings.quickLinks.useScroll,
-      hoverAnim: defaultSettings.quickLinks.hoverAnim,
-      iconSize: defaultSettings.quickLinks.iconSize,
-      iconBorderRadius: defaultSettings.quickLinks.iconBorderRadius,
-      style: { ...defaultSettings.quickLinks.style },
-      layout: { ...defaultSettings.quickLinks.layout },
-      marginTop: defaultSettings.quickLinks.marginTop,
-      spacing: { ...defaultSettings.quickLinks.spacing },
+      enabled: source.quickLinks.enabled,
+      paging: source.quickLinks.paging,
+      useScroll: source.quickLinks.useScroll,
+      hoverAnim: source.quickLinks.hoverAnim,
+      iconSize: source.quickLinks.iconSize,
+      iconBorderRadius: source.quickLinks.iconBorderRadius,
+      style: { ...source.quickLinks.style },
+      layout: { ...source.quickLinks.layout },
+      marginTop: source.quickLinks.marginTop,
+      spacing: { ...source.quickLinks.spacing },
       title: {
-        show: defaultSettings.quickLinks.title.show,
+        show: source.quickLinks.title.show,
       },
     },
     dock: {
-      enabled: defaultSettings.dock.enabled,
-      replaceQuickLinks: defaultSettings.dock.replaceQuickLinks,
-      limitCount: defaultSettings.dock.limitCount,
-      maxCount: defaultSettings.dock.maxCount,
-      gap: defaultSettings.dock.gap,
-      iconSize: defaultSettings.dock.iconSize,
-      borderRadius: defaultSettings.dock.borderRadius,
+      enabled: source.dock.enabled,
+      replaceQuickLinks: source.dock.replaceQuickLinks,
+      limitCount: source.dock.limitCount,
+      maxCount: source.dock.maxCount,
+      gap: source.dock.gap,
+      iconSize: source.dock.iconSize,
+      borderRadius: source.dock.borderRadius,
       launchpad: {
-        enabled: defaultSettings.dock.launchpad.enabled,
+        enabled: source.dock.launchpad.enabled,
       },
     },
     yiyan: {
-      enabled: defaultSettings.yiyan.enabled,
-      alwaysShow: defaultSettings.yiyan.alwaysShow,
-      borderRadius: defaultSettings.yiyan.borderRadius,
+      enabled: source.yiyan.enabled,
+      alwaysShow: source.yiyan.alwaysShow,
+      borderRadius: source.yiyan.borderRadius,
     },
     perf: {
       searchBar: {
-        transparent: defaultSettings.perf.searchBar.transparent,
-        transparency: defaultSettings.perf.searchBar.transparency,
-        blur: defaultSettings.perf.searchBar.blur,
-        blurIntensity: defaultSettings.perf.searchBar.blurIntensity,
+        transparent: source.perf.searchBar.transparent,
+        transparency: source.perf.searchBar.transparency,
+        blur: source.perf.searchBar.blur,
+        blurIntensity: source.perf.searchBar.blurIntensity,
       },
       quickLinks: {
-        transparent: defaultSettings.perf.quickLinks.transparent,
-        transparency: defaultSettings.perf.quickLinks.transparency,
-        blur: defaultSettings.perf.quickLinks.blur,
-        blurIntensity: defaultSettings.perf.quickLinks.blurIntensity,
+        transparent: source.perf.quickLinks.transparent,
+        transparency: source.perf.quickLinks.transparency,
+        blur: source.perf.quickLinks.blur,
+        blurIntensity: source.perf.quickLinks.blurIntensity,
       },
       yiyan: {
-        transparent: defaultSettings.perf.yiyan.transparent,
-        transparency: defaultSettings.perf.yiyan.transparency,
-        blur: defaultSettings.perf.yiyan.blur,
-        blurIntensity: defaultSettings.perf.yiyan.blurIntensity,
+        transparent: source.perf.yiyan.transparent,
+        transparency: source.perf.yiyan.transparency,
+        blur: source.perf.yiyan.blur,
+        blurIntensity: source.perf.yiyan.blurIntensity,
       },
     },
   }
@@ -262,7 +273,7 @@ function definePreset(
 ): AppearancePreset {
   return {
     ...preset,
-    patch: mergeDeep(createBaseSnapshot(), preset.patch),
+    patch: mergeDeep(captureAppearanceSnapshot(defaultSettings), preset.patch),
   }
 }
 
@@ -573,105 +584,6 @@ export async function canAutoEnableMonet(
   return await hasAllHostPermission()
 }
 
-export function captureAppearanceSnapshot(
-  settings: ReturnType<typeof useSettingsStore>,
-): AppearancePresetSnapshot {
-  return {
-    theme: {
-      monetColor: settings.theme.monetColor,
-      monetScheme: settings.theme.monetScheme,
-      colorfulMode: settings.theme.colorfulMode,
-      idleHide: settings.theme.idleHide,
-      keepClockVisibleOnIdle: settings.theme.keepClockVisibleOnIdle,
-    },
-    background: {
-      vignette: settings.background.vignette,
-    },
-    layout: {
-      mainPosition: { ...settings.layout.mainPosition },
-      actionBtnPosition: settings.layout.actionBtnPosition,
-      actionBtnBorderRadius: settings.layout.actionBtnBorderRadius,
-      globalBorderRadius: settings.layout.globalBorderRadius,
-      minimalModeOnDoubleClick: settings.layout.minimalModeOnDoubleClick,
-    },
-    clock: {
-      enabled: settings.clock.enabled,
-      newStyle: settings.clock.newStyle,
-      colorfulNum: settings.clock.colorfulNum,
-      gradient: settings.clock.gradient,
-      showDate: settings.clock.showDate,
-      size: settings.clock.size,
-      weight: { ...settings.clock.weight },
-      style: {
-        shadow: settings.clock.style.shadow,
-        blink: settings.clock.style.blink,
-        transparency: settings.clock.style.transparency,
-      },
-    },
-    search: {
-      enabled: settings.search.enabled,
-      expandAlways: settings.search.expandAlways,
-      showIconAlways: settings.search.showIconAlways,
-      leftAlignInput: settings.search.leftAlignInput,
-      expandWidth: settings.search.expandWidth,
-      borderRadius: settings.search.borderRadius,
-      style: { ...settings.search.style },
-    },
-    quickLinks: {
-      enabled: settings.quickLinks.enabled,
-      paging: settings.quickLinks.paging,
-      useScroll: settings.quickLinks.useScroll,
-      hoverAnim: settings.quickLinks.hoverAnim,
-      iconSize: settings.quickLinks.iconSize,
-      iconBorderRadius: settings.quickLinks.iconBorderRadius,
-      style: { ...settings.quickLinks.style },
-      layout: { ...settings.quickLinks.layout },
-      marginTop: settings.quickLinks.marginTop,
-      spacing: { ...settings.quickLinks.spacing },
-      title: {
-        show: settings.quickLinks.title.show,
-      },
-    },
-    dock: {
-      enabled: settings.dock.enabled,
-      replaceQuickLinks: settings.dock.replaceQuickLinks,
-      limitCount: settings.dock.limitCount,
-      maxCount: settings.dock.maxCount,
-      gap: settings.dock.gap,
-      iconSize: settings.dock.iconSize,
-      borderRadius: settings.dock.borderRadius,
-      launchpad: {
-        enabled: settings.dock.launchpad.enabled,
-      },
-    },
-    yiyan: {
-      enabled: settings.yiyan.enabled,
-      alwaysShow: settings.yiyan.alwaysShow,
-      borderRadius: settings.yiyan.borderRadius,
-    },
-    perf: {
-      searchBar: {
-        transparent: settings.perf.searchBar.transparent,
-        transparency: settings.perf.searchBar.transparency,
-        blur: settings.perf.searchBar.blur,
-        blurIntensity: settings.perf.searchBar.blurIntensity,
-      },
-      quickLinks: {
-        transparent: settings.perf.quickLinks.transparent,
-        transparency: settings.perf.quickLinks.transparency,
-        blur: settings.perf.quickLinks.blur,
-        blurIntensity: settings.perf.quickLinks.blurIntensity,
-      },
-      yiyan: {
-        transparent: settings.perf.yiyan.transparent,
-        transparency: settings.perf.yiyan.transparency,
-        blur: settings.perf.yiyan.blur,
-        blurIntensity: settings.perf.yiyan.blurIntensity,
-      },
-    },
-  }
-}
-
 export function applyAppearanceSnapshot(
   settings: ReturnType<typeof useSettingsStore>,
   snapshot: AppearancePresetSnapshot,
@@ -690,8 +602,14 @@ export function applyAppearanceSnapshot(
 
   const targetBottomDock = snapshot.dock.enabled && !snapshot.dock.replaceQuickLinks
   const applyDock = () => {
-    settings.dock.replaceQuickLinks = snapshot.dock.replaceQuickLinks
-    settings.dock.enabled = snapshot.dock.enabled
+    // 关闭 Dock 时先置 enabled=false，避免内联 Dock 切回非 Dock 预设时瞬时触发 bottomDockEnabled=true 误弹提示
+    if (snapshot.dock.enabled) {
+      settings.dock.replaceQuickLinks = snapshot.dock.replaceQuickLinks
+      settings.dock.enabled = true
+    } else {
+      settings.dock.enabled = false
+      settings.dock.replaceQuickLinks = snapshot.dock.replaceQuickLinks
+    }
     settings.dock.limitCount = snapshot.dock.limitCount
     settings.dock.maxCount = snapshot.dock.maxCount
     settings.dock.gap = snapshot.dock.gap
@@ -825,11 +743,18 @@ export function useAppearancePresets() {
   )
 
   async function applyPreset(preset: AppearancePreset): Promise<void> {
+    const allowMonet = preset.patch.theme.monetColor ? await canAutoEnableMonet(settings) : true
+    monetAvailable.value = allowMonet
+    if (
+      matchesAppearancePreset(currentSnapshot.value, preset.patch, {
+        ignoreMonet: preset.patch.theme.monetColor && !allowMonet,
+      })
+    ) {
+      return
+    }
     if (!previousSnapshot.value) {
       previousSnapshot.value = captureAppearanceSnapshot(settings)
     }
-    const allowMonet = preset.patch.theme.monetColor ? await canAutoEnableMonet(settings) : true
-    monetAvailable.value = allowMonet
     applyAppearanceSnapshot(settings, preset.patch, { allowMonet })
     void settings.save().catch((error: unknown) => {
       console.error('[appearance-presets] Failed to save preset:', error)

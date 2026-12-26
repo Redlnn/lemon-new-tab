@@ -20,6 +20,7 @@ import { SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 import { tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isHasTouchDevice } from '@newtab/shared/touch'
 
+import { APPEARANCE_PRESETS, getAppearancePresetGroup } from './appearancePresets'
 import {
   isSettingsPageDisabled,
   SETTINGS_PAGES,
@@ -27,13 +28,14 @@ import {
 } from './SettingsAsyncViews'
 
 type TitleSource = string | readonly string[] | ((t: TFunction) => string)
+type DescKeysSource = readonly string[] | (() => readonly string[])
 
 interface SettingsSearchEntry {
   id: string
   page: SettingsPageKey
   section?: string
   title: TitleSource
-  descKeys?: readonly string[]
+  descKeys?: DescKeysSource
   available?: () => boolean
   fallbackIds?: readonly string[]
 }
@@ -99,18 +101,18 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'theme',
     section: 'theme.presets.title',
     title: 'theme.presets.title',
-    descKeys: [
-      'theme.presets.summary',
-      'theme.presets.items.classic',
-      'theme.presets.items.desktopDock',
-      'theme.presets.items.softMonet',
-      'theme.presets.items.minimalGallery',
-      'theme.presets.items.workbench',
-      'theme.presets.items.oneHandBottom',
-      'theme.presets.items.mobileGrid',
-      'theme.presets.items.lockscreenPoster',
-      'theme.presets.items.compactIcons',
-    ],
+    descKeys: () => {
+      const group = getAppearancePresetGroup(
+        window.visualViewport?.width ?? window.innerWidth,
+        window.visualViewport?.height ?? window.innerHeight,
+      )
+      return [
+        'theme.presets.summary',
+        ...APPEARANCE_PRESETS.filter((preset) => preset.groups.includes(group)).map(
+          (preset) => preset.nameKey,
+        ),
+      ]
+    },
   },
   {
     id: 'theme.monetColor',
@@ -1383,9 +1385,10 @@ function resolveSectionTitle(t: TFunction, section?: string): string {
   return t(`settings:common.sections.${section}`)
 }
 
-function resolveDescList(t: TFunction, descKeys?: readonly string[]): string[] {
+function resolveDescList(t: TFunction, descKeys?: DescKeysSource): string[] {
   if (!descKeys) return []
-  return descKeys.map((key) => translateKey(t, key)).filter(Boolean)
+  const keys = typeof descKeys === 'function' ? descKeys() : descKeys
+  return keys.map((key) => translateKey(t, key)).filter(Boolean)
 }
 
 export function searchSettingsEntries(query: string, t: TFunction): SettingsSearchMatch[] {
