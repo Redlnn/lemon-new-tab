@@ -24,6 +24,8 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Notes:** Added note search.
 - **Notes:** Added local draft autosave.
 - **Notes:** Added Markdown export and copy support.
+- **Notes:** Added copying notes as images.
+- **Notes:** Added Undo and Redo buttons to the editor toolbar.
 - **Theme:** Added one-click appearance presets with restore support.
 - **Performance:** Added background dimming on search focus.
 - **Settings:** Added in-settings keyword search.
@@ -42,6 +44,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Navigation:** Disabled title gap and extra width settings when titles are hidden.
 - **Navigation:** Removed the fallback-to-title-initial icon toggle.
 - **Notes:** Refined the Notes interface and editing experience.
+- **Notes:** Localized the editor toolbar and menus.
 - **Search:** Moved the restore built-in search engines option into the Search Engine Preferences dialog.
 - **Search:** Refined the Search settings layout.
 - **Dock:** Added a notice when enabling Dock automatically moves the action buttons.
