@@ -1,10 +1,5 @@
 <script setup lang="ts">
-import {
-  onClickOutside,
-  useElementBounding,
-  useElementHover,
-  useEventListener,
-} from '@vueuse/core'
+import { onClickOutside, useElementBounding, useElementHover, useEventListener } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
 import ContentCopyTwotone from '~icons/ic/twotone-content-copy'
@@ -210,7 +205,7 @@ async function copyToClipboard() {
     border-radius var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease,
     bottom var(--el-transition-duration-fast) ease;
-  animation: delayedFadeIn 0.25s;
+  animation: delayedFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
   .yiyan__copy-btn {
     position: absolute;

@@ -38,7 +38,7 @@
       border var(--el-transition-duration-fast) ease,
       border-radius var(--el-transition-duration-fast) ease,
       width var(--el-transition-duration-fast) var(--cubic-bezier);
-    animation: delayedFadeIn 0.25s;
+    animation: delayedFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
     &.border {
       border: solid 1px var(--search-form-border-color);

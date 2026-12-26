@@ -42,7 +42,7 @@
     transform 0.25s cubic-bezier(0.5, 0, 0.5, 2),
     text-shadow var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
-  animation: delayedFadeIn 0.25s;
+  animation: delayedFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     &:hover {
