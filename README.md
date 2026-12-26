@@ -3,6 +3,7 @@
 <div align="center">
 
 [English](README_en.md) | 简体中文\
+[网页版](https://online.lemon.redlnn.top) |
 [服务条款](docs/TERMS_OF_SERVICE.md) | [隐私政策](docs/PRIVACY_POLICY.md) |
 [BiliBili](https://www.bilibili.com/video/BV1iEx46KE8M)
 
@@ -13,7 +14,7 @@
 目前扩展已在 [Chrome Web Store](https://chromewebstore.google.com/detail/bhbpmpflnpnkjanfgbjjhldccbckjohb)
 、[Microsoft Edge Add-Ons](https://microsoftedge.microsoft.com/addons/detail/keikkgfgidagjlicckkangkfgnbdjdnh)
 和 [Firefox Browser Add-Ons](https://addons.mozilla.org/firefox/addon/lemon-new-tab/)
-上架；你也可以直接访问 [网页版](https://online.lemon.redlnn.top) 在线体验。
+上架；你也可以直接访问 [网页版](https://online.lemon.redlnn.top) 体验。
 
 > 你也可以 Clone 下来手动 Build 一份来使用
 
@@ -66,7 +67,7 @@
 |             Edge Mobile              |  ❌  |  无法取代原生新标签页  |
 | 其他基于 Chromium<br/>的移动端浏览器 |  ❓  |        未经测试        |
 
-> 柠檬起始页自适应横竖屏模式，但未在移动端浏览器上测试及上架，故不保证兼容性
+> 移动端用户可直接访问 [网页版](https://online.lemon.redlnn.top)（已针对触屏与窄屏适配）；扩展版未在移动端浏览器测试及上架
 
 ## 预览图
 
@@ -99,6 +100,7 @@
 |             一言             |     ✅     |        ✅        |
 |        自定义快速导航        |     ✅     | ✅（需注册账号） |
 |        自定义搜索引擎        |     ✅     | ✅（需注册账号） |
+|      更多深度自定义选项      |     ✅     |        ❌        |
 |             便签             |     ✅     |        ✅        |
 |             天气             |     ❌     |        ✅        |
 |         个人项目推广         |     ❌     |        ✅        |
@@ -111,8 +113,8 @@
 
 1. Chrome 设置默认搜索引擎为非 Google 后新标签页就没有搜索栏和壁纸
 2. Chrome 搜索引擎改成 Bing 后和 Edge 一样新标签页变成了 Bing 首页，多余的按钮、新闻很丑，且搜索栏和快速导航都很靠上，不好看也不中用
-3. 个人喜欢青柠起始页的外观，然而青柠起始页是一个每次打开都会进行一次 http 请求的网页，准确来讲其实是导航页而不是起始页（非常不能理解为什么要放在服务器上）
-4. 青柠并不是原生浏览器扩展，不支持展示经常访问网站（同上，非常不能理解），而我个人更习惯直接打开经常访问的网站
+3. 个人喜欢青柠起始页的外观，然而青柠起始页扩展只是个网页版套壳和视频壁纸资源打包，准确来讲其实算是个导航网站（非常不能理解为什么要放在服务器上）
+4. 青柠并不是原生扩展，不支持展示经常访问网站，而我个人更习惯直接打开经常访问的网站
 5. 青柠起始页把快速导航放在了二级页面，而我更喜欢在新标签页中直接打开常用网站，虽然可以默认进入二级页面但是就看不到搜索栏了
 6. 青柠起始页不是个开源项目不好魔改，所以我决定根据自己需求模仿一个
 7. 怎么会有新标签页添加个快速导航或者搜索引擎都要注册账号的（继续不能理解）

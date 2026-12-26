@@ -3,6 +3,7 @@
 <div align="center">
 
 [Simplified Chinese](README.md) | English\
+[Web Edition](https://online.lemon.redlnn.top) |
 [Terms of Service](docs/TERMS_OF_SERVICE_en.md) | [Privacy Policy](docs/PRIVACY_POLICY_en.md) |
 [BiliBili](https://www.bilibili.com/video/BV1iEx46KE8M)
 
@@ -67,8 +68,7 @@ Lemon New Tab is a local-first, open-source browser extension with no additional
 |               Edge Mobile                |    ❌     | Unable to replace native new tab |
 | Other Chromium-based<br/>Mobile Browsers |    ❓     |             untested             |
 
-> Lemon Start Page adapts to both landscape and portrait modes,
-> but has not been tested or published on mobile browsers, so compatibility is not guaranteed.
+> Mobile users can use the [Web Edition](https://online.lemon.redlnn.top) directly (adapted for touch and narrow screens); the extension has not been tested or published on mobile browsers, so compatibility is not guaranteed.
 
 ## Preview
 

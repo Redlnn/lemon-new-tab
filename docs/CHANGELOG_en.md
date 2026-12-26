@@ -12,12 +12,21 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 
 - Added the Web Edition, with full adaptation for touch, narrow-screen, foldable, and other mobile devices.
 - **Navigation:** Added customizable background colors and shapes for text icons.
+- **Navigation:** Added auto-colored text icons.
 - **Navigation:** Added a hover animation style setting for Quick Links icons.
 - **Navigation:** Added a management dialog for hidden Top Sites.
 - **Wallpaper:** Added parallax effects to animated wallpapers.
 - **Wallpaper:** Added tilt-driven wallpaper parallax on touch devices.
 - **Wallpaper:** Added drag-to-ripple water trails on Beach and Ocean wallpapers.
 - **Bookmarks:** Added swipe gestures on blank areas on touch devices to open the bookmark sidebar.
+- **Bookmarks:** Added multi-select batch adding to Quick Links.
+- **Bookmarks:** Added multi-select batch deletion.
+- **Notes:** Added note search.
+- **Notes:** Added local draft autosave.
+- **Notes:** Added Markdown export and copy support.
+- **Theme:** Added one-click appearance presets with restore support.
+- **Performance:** Added background dimming on search focus.
+- **Settings:** Added in-settings keyword search.
 - **Settings:** Added a “Reset this page” button to each Settings page.
 - **Mobile:** Added adaptive status bar theme colors.
 - **Mobile:** Improved layout adjustment and avoidance when the touch keyboard opens.
@@ -26,9 +35,13 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 ### Improvements⚡️
 
 - **Layout:** Adjusted the default main-area position.
+- **Clock:** Adjusted the clock-to-date spacing range.
 - **Wallpaper:** Adjusted the default animated wallpaper frame rate.
 - **Wallpaper:** Improved the Bing daily wallpaper loading indicator.
 - **Wallpaper:** Random animated wallpaper switches immediately once enabled.
+- **Navigation:** Disabled title gap and extra width settings when titles are hidden.
+- **Navigation:** Removed the fallback-to-title-initial icon toggle.
+- **Notes:** Refined the Notes interface and editing experience.
 - **Search:** Moved the restore built-in search engines option into the Search Engine Preferences dialog.
 - **Search:** Refined the Search settings layout.
 - **Dock:** Added a notice when enabling Dock automatically moves the action buttons.
@@ -48,10 +61,16 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Wallpaper:** Fixed drag-sorting issues in the wallpaper picker.
 - **Navigation:** Fixed Launchpad grid jumping during search.
 - **Navigation:** Fixed unexpected Launchpad repagination when the touch keyboard opens.
+- **Navigation:** Fixed icon shadow clipping and adjacent-page bleed when Quick Links titles are hidden.
+- **Navigation:** Fixed fewer-than-expected Quick Links columns on narrow screens when titles are hidden.
+- **Quote:** Fixed Quote overlapping a tall bottom Dock.
+- **Layout:** Fixed narrow-screen dialog widths and short-viewport clock spacing.
 - **Clock:** Fixed the clock not springing back after being tapped on touch devices.
 - **Settings:** Fixed keyboard navigation issues in Performance settings.
 - **Settings:** Fixed accidental Dock Launchpad locking.
 - **Settings:** Fixed context menu interaction issues.
+- **Sync:** Fixed WebDAV sync timeouts and missed background wake-up triggers in certain scenarios.
+- **Notes:** Fixed exported note images not matching preview styles.
 - **Notes:** Fixed misaligned editor corners and footer on Safari.
 
 ## 4.3.2 (Dec 14, 2026)
