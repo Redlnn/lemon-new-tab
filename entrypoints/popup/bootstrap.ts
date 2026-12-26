@@ -25,9 +25,14 @@ watch(
 )
 
 export async function bootstrapPopup() {
-  await initI18n()
-
-  const { compatible: isCompatible, hasSettings } = await inspectSettings()
+  const {
+    compatible: isCompatible,
+    hasSettings,
+    preloadedSettings,
+    uiPreferences,
+    monetColors,
+  } = await inspectSettings()
+  await initI18n(uiPreferences, ['newtab', 'ext', 'popup'])
   const app = createVaporApp(App, { hasInvalidSettings: !isCompatible })
   app.use(createPinia())
   i18n(app)
@@ -39,16 +44,16 @@ export async function bootstrapPopup() {
   }
 
   const settings = useSettingsStore()
-  await settings.init(hasSettings)
+  await settings.init(hasSettings, preloadedSettings)
   setFaviconCacheEnabled(settings.faviconCacheEnabled)
 
   changeTheme(settings.theme.primaryColor)
   toggleDocumentClass('colorful', settings.theme.colorfulMode)
 
   if (settings.theme.monetColor) {
-    const monetColors = await getMonetColors()
-    if (monetColors) {
-      applyStoredMonetColors(monetColors)
+    const resolvedColors = monetColors ?? (await getMonetColors())
+    if (resolvedColors) {
+      applyStoredMonetColors(resolvedColors)
       toggleDocumentClass('monet', true)
     }
   }

@@ -52,8 +52,14 @@ const onLanguageChanged = (lng: string) => {
   })
 }
 
-export const initDayjs = async () => {
+export const syncDayjsLanguage = async () => {
   const lang = getLang()
+  if (dayjsLanguage.value === lang) return
+  await changeLanguage(lang)
+}
+
+export const initDayjs = async (initialLang?: string) => {
+  const lang = initialLang || getLang()
   await changeLanguage(lang)
 
   // 当语言切换时，同步 dayjs 语言

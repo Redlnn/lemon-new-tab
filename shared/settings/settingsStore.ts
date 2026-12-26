@@ -35,19 +35,32 @@ export const useSettingsStore = defineStore('option', () => {
     toRaw(state),
   )
 
-  const init = async (hasSettings: boolean) => {
-    const settings = await withSyncWriteLock(async () => {
-      const stored = await settingsStorage.raw.getValue()
-      const current = normalizeCurrentSettings(stored)
-      const firstRun = !hasSettings
-      if (firstRun && !isChinese.value) current.yiyan.enabled = false
-      if (firstRun && IS_WEB) {
-        current.background.bgType = BgType.Meadow
-        current.background.dynamic.random = true
+  const init = async (hasSettings: boolean, preloadedSettings?: CURRENT_CONFIG_SCHEMA) => {
+    let settings: CURRENT_CONFIG_SCHEMA
+    if (preloadedSettings) {
+      const normalized = normalizeCurrentSettings(preloadedSettings)
+      if (jsonEquals(preloadedSettings, normalized)) {
+        settings = normalized
+      } else {
+        settings = await withSyncWriteLock(async () => {
+          await settingsStorage.raw.setValue(normalized)
+          return normalized
+        })
       }
-      if (firstRun || !jsonEquals(stored, current)) await settingsStorage.raw.setValue(current)
-      return current
-    })
+    } else {
+      settings = await withSyncWriteLock(async () => {
+        const stored = await settingsStorage.raw.getValue()
+        const current = normalizeCurrentSettings(stored)
+        const firstRun = !hasSettings
+        if (firstRun && !isChinese.value) current.yiyan.enabled = false
+        if (firstRun && IS_WEB) {
+          current.background.bgType = BgType.Meadow
+          current.background.dynamic.random = true
+        }
+        if (firstRun || !jsonEquals(stored, current)) await settingsStorage.raw.setValue(current)
+        return current
+      })
+    }
     if (disposed) return
     console.log('[Settings] Initializing settings storage with config version', settings.version)
 

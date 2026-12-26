@@ -9,8 +9,13 @@ import { BgType, isDynamicBgType } from '@/shared/enums'
 import { ensureI18nNamespaces, i18n, setI18nResourceLoadTracker } from '@/shared/i18n'
 import { hydrateFaviconCache, setFaviconCacheEnabled } from '@/shared/media'
 import { CAP_BOOKMARKS, CAP_REMOTE_FAVICONS, IS_WEB } from '@/shared/platform/capabilities'
-import { useSettingsStore } from '@/shared/settings'
-import { applyStoredMonetColors, cacheBootPrimaryColors, getMonetColors } from '@/shared/theme'
+import { type CURRENT_CONFIG_SCHEMA, useSettingsStore } from '@/shared/settings'
+import {
+  applyStoredMonetColors,
+  cacheBootPrimaryColors,
+  getMonetColors,
+  type MonetColors,
+} from '@/shared/theme'
 
 import {
   adoptBootProgress,
@@ -51,7 +56,17 @@ function registerWebServiceWorker() {
   }
 }
 
-export const main = async (hasSettings: boolean) => {
+export interface NewtabStartupContext {
+  hasSettings: boolean
+  preloadedSettings?: CURRENT_CONFIG_SCHEMA
+  preloadedMonetColors?: MonetColors | null
+}
+
+export const main = async ({
+  hasSettings,
+  preloadedSettings,
+  preloadedMonetColors,
+}: NewtabStartupContext) => {
   try {
     if (IS_WEB) {
       installWebChunkErrorRecovery()
@@ -75,7 +90,7 @@ export const main = async (hasSettings: boolean) => {
     app.use(pinia)
 
     // 必须先加载设置：组件渲染依赖设置（主题、v-if 控制等）
-    await useSettingsStore().init(hasSettings)
+    await useSettingsStore().init(hasSettings, preloadedSettings)
     const settings = useSettingsStore()
 
     // 缓存预热不阻塞应用外壳；图标消费者会复用同一个预热任务。
@@ -90,7 +105,8 @@ export const main = async (hasSettings: boolean) => {
     // 如果开启了莫奈模式，先应用之前存储的莫奈配色并启用 html.monet，避免加载壁纸期间的视觉跳变
     let appliedStoredMonet = false
     if (settings.theme.monetColor) {
-      const storedColors = await getMonetColors()
+      const storedColors =
+        preloadedMonetColors !== undefined ? preloadedMonetColors : await getMonetColors()
       if (storedColors) {
         applyStoredMonetColors(storedColors)
         document.documentElement.classList.add('monet')

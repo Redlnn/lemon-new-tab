@@ -12,6 +12,7 @@ import type {
 import { finalizeBulkStorageReplace, runBulkStorageReplace } from './storage'
 
 const PENDING_APPLY_KEY = 'pending-apply-v1'
+const PENDING_IMPORT_FLAG_KEY = 'lemon-pending-import'
 
 function createDisconnectedSyncState(): PlatformLocalSyncState {
   return {
@@ -29,9 +30,26 @@ function createDisconnectedSyncState(): PlatformLocalSyncState {
 /** 网页端仅在启动前做轻量键探测，仅存在被中断的本地导入时再按需加载恢复逻辑。 */
 export async function prepareStartupSync(): Promise<void> {
   try {
+    if (
+      typeof localStorage !== 'undefined' &&
+      localStorage.getItem(PENDING_IMPORT_FLAG_KEY) !== '1'
+    ) {
+      return
+    }
+  } catch {
+    // 存储受限时回退到 IndexedDB 探测。
+  }
+  try {
     const db = await getDB()
     const pendingKey = await db.getKey('webdavSync', PENDING_APPLY_KEY)
-    if (!pendingKey) return
+    if (!pendingKey) {
+      try {
+        if (typeof localStorage !== 'undefined') localStorage.removeItem(PENDING_IMPORT_FLAG_KEY)
+      } catch {
+        // 忽略清理失败。
+      }
+      return
+    }
     const { resumePendingBrowserApply } = await import('@/shared/webdavSync/browserData')
     await runBulkStorageReplace(() =>
       resumePendingBrowserApply(() => finalizeBulkStorageReplace({ suspendCurrentTab: false })),

@@ -20,34 +20,34 @@ const WEB_ENTRY_HTML = fileURLToPath(new URL('./web/index.html', import.meta.url
 const WEB_SW_TEMPLATE = fileURLToPath(new URL('./web/sw.js', import.meta.url))
 const EXTENSION_ONLY_PUBLIC_ICONS = [
   'icon-16.png',
-  'icon-24.png',
   'icon-32.png',
   'icon-48.png',
   'icon-96.png',
   'icon-128.png',
-  'icon-256.png',
-  'icon-512.png',
 ] as const
 
 interface WebStartupPreloadAssets {
   entryJs: string | null
   preloadJs: string[]
   preloadCss: string[]
-  offlineLocaleJs: string[]
+  offlineLocaleByLang: Record<string, string[]>
 }
 
 function renderWebServiceWorker(
   buildId: string,
   precacheRels: string[],
+  localePrecacheMap: Record<string, string[]>,
   allowedAssetRels: string[],
 ): string {
   const template = readFileSync(WEB_SW_TEMPLATE, 'utf8')
   const buildToken = "'__LEMON_SW_BUILD_ID__'"
   const precacheToken = "['__LEMON_SW_PRECACHE_RELS__']"
+  const localePrecacheToken = "{'__LEMON_SW_LOCALE_PRECACHE_MAP__':[]}"
   const allowedAssetsToken = "['__LEMON_SW_ALLOWED_ASSET_RELS__']"
   if (
     !template.includes(buildToken) ||
     !template.includes(precacheToken) ||
+    !template.includes(localePrecacheToken) ||
     !template.includes(allowedAssetsToken)
   ) {
     throw new Error('web/sw.js is missing build placeholder tokens')
@@ -55,6 +55,7 @@ function renderWebServiceWorker(
   return template
     .replace(buildToken, JSON.stringify(buildId))
     .replace(precacheToken, JSON.stringify(precacheRels))
+    .replace(localePrecacheToken, JSON.stringify(localePrecacheMap))
     .replace(allowedAssetsToken, JSON.stringify(allowedAssetRels))
 }
 
@@ -85,7 +86,7 @@ function webEntryAndPublicPlugin(): Plugin {
     entryJs: null,
     preloadJs: [],
     preloadCss: [],
-    offlineLocaleJs: [],
+    offlineLocaleByLang: {},
   }
   return {
     name: 'lemon-web-entry-and-public',
@@ -172,26 +173,48 @@ function webEntryAndPublicPlugin(): Plugin {
         walkStatic(startupDynamicDep)
       }
 
-      // 收集启动期按语言动态加载的 dayjs 与翻译分包（newtab/settings/faq/web）供 SW 预缓存，确保任意语言离线可完整启动。
-      const offlineLocaleJs = new Set<string>()
+      // 按语言分组收集启动期 dayjs 与翻译分包（newtab/web/settings），供 SW 安装时仅预缓存当前设备语言。
+      const localeSets = new Map<string, Set<string>>()
+      const addLocaleFile = (langKey: string, fileName: string, deps: readonly string[]) => {
+        let bucket = localeSets.get(langKey)
+        if (!bucket) {
+          bucket = new Set<string>()
+          localeSets.set(langKey, bucket)
+        }
+        if (!visitedJs.has(fileName)) bucket.add(fileName)
+        for (const dep of deps) {
+          if (!visitedJs.has(dep)) bucket.add(dep)
+        }
+      }
+      const normalizeDayjsLang = (raw: string): string => {
+        const lower = raw.toLowerCase()
+        if (lower === 'tr') return 'tr-tr'
+        if (lower === 'zh') return 'zh-cn'
+        if (lower === 'zh-mo') return 'zh-hk'
+        return lower
+      }
       for (const chunk of chunks.values()) {
         const id = chunk.facadeModuleId?.replace(/\\/g, '/') ?? ''
-        if (
-          /\/dayjs\/esm\/locale\/[^/]+\.js$/.test(id) ||
-          /\/locales\/[^/]+\/(?:newtab|settings|faq|web)\.json$/.test(id)
-        ) {
-          offlineLocaleJs.add(chunk.fileName)
-          for (const dep of chunk.imports) {
-            if (!visitedJs.has(dep)) offlineLocaleJs.add(dep)
-          }
+        const dayjsMatch = id.match(/\/dayjs\/esm\/locale\/([^/]+)\.js$/)
+        if (dayjsMatch?.[1]) {
+          addLocaleFile(normalizeDayjsLang(dayjsMatch[1]), chunk.fileName, chunk.imports)
+          continue
         }
+        const localeMatch = id.match(/\/locales\/([^/]+)\/(?:newtab|settings|web)\.json$/)
+        if (localeMatch?.[1]) {
+          addLocaleFile(localeMatch[1].toLowerCase(), chunk.fileName, chunk.imports)
+        }
+      }
+      const offlineLocaleByLang: Record<string, string[]> = {}
+      for (const [lang, set] of [...localeSets.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+        offlineLocaleByLang[lang] = [...set].sort()
       }
 
       startupAssets = {
         entryJs: entryFileName,
         preloadJs: [...visitedJs].filter((file) => file !== entryFileName).sort(),
         preloadCss: [...collectedCss].sort(),
-        offlineLocaleJs: [...offlineLocaleJs].filter((file) => !visitedJs.has(file)).sort(),
+        offlineLocaleByLang,
       }
     },
     closeBundle() {
@@ -237,7 +260,7 @@ function webEntryAndPublicPlugin(): Plugin {
         const rootStaticPrecache = [
           './theme-init.js',
           './icon-64.png',
-          './note-icon.png',
+          './note-icon.avif',
         ].filter((rel) => existsSync(path.join(outDir, rel.slice(2))))
         const precacheRels = [
           './',
@@ -245,13 +268,18 @@ function webEntryAndPublicPlugin(): Plugin {
           ...(startupAssets.entryJs ? [`./${startupAssets.entryJs}`] : []),
           ...startupAssets.preloadJs.map((file) => `./${file}`),
           ...startupAssets.preloadCss.map((file) => `./${file}`),
-          ...startupAssets.offlineLocaleJs.map((file) => `./${file}`),
         ]
+        const localePrecacheMap: Record<string, string[]> = {}
+        for (const [lang, files] of Object.entries(startupAssets.offlineLocaleByLang)) {
+          localePrecacheMap[lang] = files.map((file) => `./${file}`)
+        }
         const allowedAssetRels = collectAllowedAssetRels(outDir)
         const buildHash = createHash('sha256')
           .update(html)
           .update('\n')
           .update(precacheRels.join('\n'))
+          .update('\n')
+          .update(JSON.stringify(localePrecacheMap))
           .update('\n')
           .update(allowedAssetRels.join('\n'))
         // 非内容哈希命名的根静态文件（如 theme-init.js）纳入 buildId 计算，避免仅修改此类文件时 SW 不更新。
@@ -270,7 +298,7 @@ function webEntryAndPublicPlugin(): Plugin {
         writeFileSync(path.join(outDir, 'index.html'), html, 'utf8')
         writeFileSync(
           path.join(outDir, 'sw.js'),
-          renderWebServiceWorker(buildId, precacheRels, allowedAssetRels),
+          renderWebServiceWorker(buildId, precacheRels, localePrecacheMap, allowedAssetRels),
           'utf8',
         )
       } else {

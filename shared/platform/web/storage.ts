@@ -24,6 +24,7 @@ const APP_LOCAL_STORAGE_KEYS = [
   'lemon-primary-color:light',
   'lemon-primary-color:dark',
   'lemon-theme-hint',
+  'lemon-pending-import',
 ] as const
 const STORAGE_EPOCH_KEY = '__lemonStorageEpoch__'
 

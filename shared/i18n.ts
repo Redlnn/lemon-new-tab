@@ -90,7 +90,27 @@ export async function ensureI18nNamespaces(
   await i18next.loadNamespaces(missing)
 }
 
-export async function initI18n(initialPreferences?: UiPreferencesV1) {
+export function resolveInitialLanguageHint(initialPreferences?: UiPreferencesV1): string {
+  let lng = initialPreferences?.language
+  if (!lng && typeof localStorage !== 'undefined') {
+    try {
+      lng = localStorage.getItem('lemon-i18next-lng') ?? undefined
+    } catch {
+      // 忽略存储读取失败。
+    }
+  }
+  if (!lng && typeof navigator !== 'undefined') {
+    lng = navigator.language
+  }
+  if (!lng) lng = getDefaultUiLanguage()
+  if (lng === 'zh-TW' && isHKorMO()) return 'zh-HK'
+  return lng
+}
+
+export async function initI18n(
+  initialPreferences?: UiPreferencesV1,
+  namespaces?: readonly string[],
+) {
   const uiPreferences = initialPreferences ?? (await getUiPreferences())
   // 检测用户语言
   // 参考: https://github.com/i18next/i18next-browser-languageDetector
@@ -108,7 +128,7 @@ export async function initI18n(initialPreferences?: UiPreferencesV1) {
       },
       load: 'currentOnly',
       nonExplicitSupportedLngs: true,
-      ns: __LEMON_IS_WEB__ ? ['newtab', 'web'] : ['newtab', 'ext', 'popup'],
+      ns: namespaces ? [...namespaces] : __LEMON_IS_WEB__ ? ['newtab', 'web'] : ['newtab', 'ext'],
       defaultNS: 'newtab',
       debug: import.meta.env.DEV,
       interpolation: {

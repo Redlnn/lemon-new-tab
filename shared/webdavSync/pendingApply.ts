@@ -33,6 +33,17 @@ export interface PendingWallpaperApplyV1 {
 }
 
 const PENDING_APPLY_KEY = 'pending-apply-v1'
+const PENDING_IMPORT_FLAG_KEY = 'lemon-pending-import'
+
+function setPendingImportFlag(active: boolean) {
+  if (typeof localStorage === 'undefined') return
+  try {
+    if (active) localStorage.setItem(PENDING_IMPORT_FLAG_KEY, '1')
+    else localStorage.removeItem(PENDING_IMPORT_FLAG_KEY)
+  } catch {
+    // 存储受限时忽略快速跳过标记，启动时仍可回退到 IndexedDB 检查。
+  }
+}
 
 export function currentSyncSource(): SyncSource {
   return {
@@ -74,6 +85,7 @@ export async function setPendingApply(
   value: PendingApplyV1,
   resources: ReadonlyArray<readonly [string, Blob]> = [],
 ): Promise<void> {
+  setPendingImportFlag(true)
   const record = workingRecord(value)
   const db = await getDB()
   const tx = db.transaction(['webdavSync', 'wallpaperLibrary'], 'readwrite')
@@ -109,6 +121,7 @@ export async function setPendingApply(
   }
 }
 
-export function clearPendingApply(): Promise<void> {
-  return idbDelete('webdavSync', PENDING_APPLY_KEY)
+export async function clearPendingApply(): Promise<void> {
+  await idbDelete('webdavSync', PENDING_APPLY_KEY)
+  setPendingImportFlag(false)
 }

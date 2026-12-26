@@ -33,32 +33,41 @@ async function bootstrapNewtab() {
     prepareStartupSync(),
   )
   // 模块加载与本地恢复并行；读取偏好及检查设置前，先等恢复提交完成。
-  const [{ initI18n }, { shouldStartApp }, { initColorModePreference }, { getUiPreferences }] =
-    await Promise.all([
-      import('@/shared/i18n'),
-      import('@/shared/settings/bootstrap'),
-      import('./shared/colorMode'),
-      import('@/shared/uiPreferences'),
-      syncStartupTask,
-    ])
-  const preferences = getUiPreferences()
-  const i18nReady = preferences.then(initI18n)
-  const dayjsReady = Promise.all([i18nReady, dayjsModuleTask]).then(([, { initDayjs }]) =>
-    initDayjs(),
-  )
-  const [, startup] = await Promise.all([
-    dayjsReady,
-    shouldStartApp(),
-    preferences.then(initColorModePreference),
+  const [
+    { initI18n, resolveInitialLanguageHint },
+    { inspectSettings, runInvalidSettingsRecovery },
+    { initColorModePreference },
+  ] = await Promise.all([
+    import('@/shared/i18n'),
+    import('@/shared/settings/bootstrap'),
+    import('./shared/colorMode'),
+    syncStartupTask,
   ])
-  if (!startup.canStart) {
+  const startup = await inspectSettings()
+  const i18nReady = initI18n(startup.uiPreferences)
+  const colorModeReady = initColorModePreference(startup.uiPreferences)
+
+  if (!startup.compatible) {
     abortBootProgress()
     void mainModuleTask.catch(() => {})
+    await Promise.all([i18nReady, colorModeReady])
+    await runInvalidSettingsRecovery()
     return
   }
 
+  const initialLangHint = resolveInitialLanguageHint(startup.uiPreferences)
+  // dayjs 语言包与 i18n 并行加载，避免冷启多出一轮串行网络往返。
+  const dayjsReady = dayjsModuleTask.then(({ initDayjs }) => initDayjs(initialLangHint))
+  await Promise.all([i18nReady, dayjsReady, colorModeReady])
+  // 若 i18next 最终解析出的语言与初始猜测不同，后台同步一次 dayjs 语言。
+  void dayjsModuleTask.then(({ syncDayjsLanguage }) => syncDayjsLanguage())
+
   const { main } = await mainModuleTask
-  await main(startup.hasSettings)
+  await main({
+    hasSettings: startup.hasSettings,
+    preloadedSettings: startup.preloadedSettings,
+    preloadedMonetColors: startup.monetColors,
+  })
 }
 
 void (async () => {

@@ -1,6 +1,8 @@
 const BUILD_ID = '__LEMON_SW_BUILD_ID__'
 const SHELL_URL_REL = './'
 const PRECACHE_RELS = ['__LEMON_SW_PRECACHE_RELS__']
+/** @type {Record<string, string[]>} */
+const LOCALE_PRECACHE_MAP = {'__LEMON_SW_LOCALE_PRECACHE_MAP__':[]}
 const ALLOWED_ASSET_RELS = ['__LEMON_SW_ALLOWED_ASSET_RELS__']
 const MAX_RUNTIME_ENTRIES = 220
 
@@ -91,12 +93,46 @@ async function normalizeNavigationResponse(res) {
   })
 }
 
+/** @param {string} raw */
+function resolveLocaleBucket(raw) {
+  const normalized = raw.toLowerCase().replace(/_/g, '-')
+  if (LOCALE_PRECACHE_MAP[normalized]) return normalized
+  if (normalized === 'zh-mo') return 'zh-hk'
+  if (normalized === 'zh' || normalized === 'zh-sg' || normalized.startsWith('zh-hans')) {
+    return 'zh-cn'
+  }
+  if (normalized.startsWith('zh-hant')) return 'zh-tw'
+  if (normalized.startsWith('ja')) return 'ja'
+  if (normalized === 'tr' || normalized.startsWith('tr-')) return 'tr-tr'
+  const base = normalized.split('-')[0]
+  if (base && LOCALE_PRECACHE_MAP[base]) return base
+  return null
+}
+
+function getInstallLocaleRels() {
+  const langs =
+    Array.isArray(sw.navigator?.languages) && sw.navigator.languages.length > 0
+      ? sw.navigator.languages
+      : sw.navigator?.language
+        ? [sw.navigator.language]
+        : ['en']
+  for (const lang of langs) {
+    const bucket = resolveLocaleBucket(lang)
+    if (bucket && LOCALE_PRECACHE_MAP[bucket]) return LOCALE_PRECACHE_MAP[bucket]
+  }
+  return LOCALE_PRECACHE_MAP.en || []
+}
+
+function getInstallPrecacheRels() {
+  return [...new Set([...PRECACHE_RELS, ...getInstallLocaleRels()])]
+}
+
 /** @param {Cache} cache */
 async function trimCacheIfNeeded(cache) {
   const keys = await cache.keys()
   let remaining = keys.length
   if (remaining <= MAX_RUNTIME_ENTRIES) return
-  const precacheSet = new Set(PRECACHE_RELS.map(resolveScopedUrl))
+  const precacheSet = new Set(getInstallPrecacheRels().map(resolveScopedUrl))
   for (const req of keys) {
     if (precacheSet.has(req.url)) continue
     if (await cache.delete(req)) {
@@ -120,16 +156,19 @@ sw.addEventListener('install', (event) => {
       }
       await cache.put(shellUrl, await normalizeNavigationResponse(shellRes))
 
+      const installRels = getInstallPrecacheRels()
       await Promise.all(
-        PRECACHE_RELS.filter((rel) => rel !== SHELL_URL_REL).map(async (rel) => {
-          const url = resolveScopedUrl(rel)
-          const req = rel.startsWith('./assets/') ? url : new Request(url, { cache: 'reload' })
-          const res = await fetch(req)
-          if (!isCacheableStaticAssetResponse(res)) {
-            throw new Error(`Failed to precache ${rel}: ${res.status}`)
-          }
-          await cache.put(url, res)
-        }),
+        installRels
+          .filter((rel) => rel !== SHELL_URL_REL)
+          .map(async (rel) => {
+            const url = resolveScopedUrl(rel)
+            const req = rel.startsWith('./assets/') ? url : new Request(url, { cache: 'reload' })
+            const res = await fetch(req)
+            if (!isCacheableStaticAssetResponse(res)) {
+              throw new Error(`Failed to precache ${rel}: ${res.status}`)
+            }
+            await cache.put(url, res)
+          }),
       )
       await sw.skipWaiting()
     })(),
