@@ -43,24 +43,40 @@ export default defineBackground(() => {
 
   initializeBookmarkCache()
 
+  type RuntimeFlags = { configured: boolean; applyingRemote: boolean }
   let applyingRemote: boolean | null = null
   let configured: boolean | null = null
-  let runtimeFlagsTask: Promise<void> | null = null
+  let configEpoch = 0
+  let applyEpoch = 0
+  let runtimeFlagsTask: Promise<RuntimeFlags | null> | null = null
 
-  function hydrateRuntimeFlags(): Promise<void> {
-    if (configured !== null && applyingRemote !== null) return Promise.resolve()
+  function commitRuntimeFlags(
+    next: RuntimeFlags,
+    expectedConfigEpoch: number,
+    expectedApplyEpoch: number,
+  ): void {
+    // 仅在 await 期间 storage.onChanged 未推进版本时回填，防止旧快照覆盖更新后的状态。
+    if (configEpoch === expectedConfigEpoch) configured = next.configured
+    if (applyEpoch === expectedApplyEpoch) applyingRemote = next.applyingRemote
+  }
+
+  function hydrateRuntimeFlags(): Promise<RuntimeFlags | null> {
+    if (configured !== null && applyingRemote !== null) {
+      return Promise.resolve({ configured, applyingRemote })
+    }
     if (!runtimeFlagsTask) {
+      const startConfigEpoch = configEpoch
+      const startApplyEpoch = applyEpoch
       runtimeFlagsTask = Promise.all([webDavSyncConfigStorage.getValue(), getOrCreateSyncState()])
         .then(([config, state]) => {
-          // 仅在 storage.onChanged 尚未写入更新值时回填，避免旧快照覆盖新状态。
-          if (configured === null) configured = Boolean(config)
-          if (applyingRemote === null) {
-            applyingRemote = state.pending?.phase === 'applying-local'
+          const snapshot: RuntimeFlags = {
+            configured: Boolean(config),
+            applyingRemote: state.pending?.phase === 'applying-local',
           }
+          commitRuntimeFlags(snapshot, startConfigEpoch, startApplyEpoch)
+          return snapshot
         })
-        .catch(() => {
-          // 读取失败时保持未水合状态，交由后续事件重试。
-        })
+        .catch(() => null)
         .finally(() => {
           runtimeFlagsTask = null
         })
@@ -70,14 +86,23 @@ export default defineBackground(() => {
 
   const coordinator = new SyncCoordinator({
     isConfigured: async (trigger) => {
+      const startConfigEpoch = configEpoch
+      const startApplyEpoch = applyEpoch
       const config = await webDavSyncConfigStorage.getValue()
-      configured = Boolean(config)
       if (!config) {
-        applyingRemote = false
+        commitRuntimeFlags(
+          { configured: false, applyingRemote: false },
+          startConfigEpoch,
+          startApplyEpoch,
+        )
         return false
       }
       const state = await getOrCreateSyncState()
-      applyingRemote = state.pending?.phase === 'applying-local'
+      commitRuntimeFlags(
+        { configured: true, applyingRemote: state.pending?.phase === 'applying-local' },
+        startConfigEpoch,
+        startApplyEpoch,
+      )
       return Boolean(
         state.configured &&
         state.enabled &&
@@ -100,11 +125,15 @@ export default defineBackground(() => {
 
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return
-    if (changes.webdavSyncConfig) configured = Boolean(changes.webdavSyncConfig.newValue)
+    if (changes.webdavSyncConfig) {
+      configured = Boolean(changes.webdavSyncConfig.newValue)
+      configEpoch += 1
+    }
     const stateChange = changes.webdavSyncState
     if (stateChange) {
       const state = stateChange.newValue as LocalSyncStateV1 | undefined
       applyingRemote = state?.pending?.phase === 'applying-local'
+      applyEpoch += 1
     }
     if (configured === false || applyingRemote === true) return
     const syncDataChanged = Object.entries(changes).some(([key, change]) =>
@@ -118,17 +147,28 @@ export default defineBackground(() => {
       coordinator.dataChanged()
       return
     }
-    void hydrateRuntimeFlags().then(() => {
-      if (configured && !applyingRemote) coordinator.dataChanged()
+    // 捕获事件发生时刻的已知状态与 epoch，避免水合期间 applying-local 结束导致远端回填误触发同步。
+    const observedConfigured = configured
+    const observedApplying = applyingRemote
+    const eventApplyEpoch = applyEpoch
+    void hydrateRuntimeFlags().then((hydrated) => {
+      if (!hydrated) return
+      const wasConfigured = observedConfigured ?? hydrated.configured
+      const wasApplying =
+        observedApplying ?? (hydrated.applyingRemote || applyEpoch !== eventApplyEpoch)
+      if (wasConfigured && !wasApplying) coordinator.dataChanged()
     })
   })
 
   const handleWebDavMessage = async (message: WebDavSyncMessage) => {
     switch (message.type) {
-      case 'webdav-sync:data-changed':
-        await hydrateRuntimeFlags()
-        if (configured && !applyingRemote) coordinator.dataChanged()
+      case 'webdav-sync:data-changed': {
+        const hydrated = await hydrateRuntimeFlags()
+        const isConfigured = configured ?? hydrated?.configured ?? false
+        const isApplying = applyingRemote ?? hydrated?.applyingRemote ?? false
+        if (isConfigured && !isApplying) coordinator.dataChanged()
         return undefined
+      }
       case 'webdav-sync:get-state':
         return getOrCreateSyncState()
       case 'webdav-sync:preview-connection': {
