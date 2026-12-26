@@ -183,8 +183,8 @@ function prepareEditDialog(targetRef: QuickLinkTarget) {
     bgRadius: parsed?.background?.radius ?? DEFAULT_TEXT_ICON_RADIUS,
     textColorTouched: Boolean(
       parsed?.background &&
-        parsed.color &&
-        parsed.color.toLowerCase() !== pickContrastTextColor(parsed.background.color).toLowerCase(),
+      parsed.color &&
+      parsed.color.toLowerCase() !== pickContrastTextColor(parsed.background.color).toLowerCase(),
     ),
   }
   editingId.value = target.id

@@ -139,7 +139,10 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
         elapsed += stepDt
         lastTick = now
         const target = dynamicParallax?.offset
-        if (target && (target.x !== 0 || target.y !== 0 || smoothParallax.x !== 0 || smoothParallax.y !== 0)) {
+        if (
+          target &&
+          (target.x !== 0 || target.y !== 0 || smoothParallax.x !== 0 || smoothParallax.y !== 0)
+        ) {
           if (stepDt > 0) {
             const blend = 1 - Math.exp(-stepDt * 12)
             smoothParallax.x += (target.x - smoothParallax.x) * blend

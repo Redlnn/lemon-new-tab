@@ -42,10 +42,7 @@ export function createAppDialogRegistry(
       onError: () => onLoadError('about'),
     }),
     searchEngines: createTrackedAsyncComponent(
-      withI18nNamespace(
-        () => import('../components/SearchEnginesSwitcher/index.vue'),
-        'settings',
-      ),
+      withI18nNamespace(() => import('../components/SearchEnginesSwitcher/index.vue'), 'settings'),
       { onError: () => onLoadError('searchEngines') },
     ),
     background: createTrackedAsyncComponent(

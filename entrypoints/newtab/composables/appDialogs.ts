@@ -57,9 +57,7 @@ export function createAppDialogs() {
   const reset = (name: AppDialogName) => {
     delete states[name]
   }
-  const selectQuickLinkGroup = (
-    options?: QuickLinkGroupSelectOptions,
-  ): Promise<string | null> => {
+  const selectQuickLinkGroup = (options?: QuickLinkGroupSelectOptions): Promise<string | null> => {
     resolveGroupSelect?.(null)
     groupSelectMounted.value = true
     groupSelect.request = { ...options, id: ++groupSelectSeq }

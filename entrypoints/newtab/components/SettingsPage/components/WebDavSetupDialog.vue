@@ -283,10 +283,7 @@ watch(
                   <el-checkbox v-model="form.encrypted">
                     {{ t('setup.encryption.enable') }}
                   </el-checkbox>
-                  <el-form-item
-                    v-if="form.encrypted"
-                    :label="t('setup.encryption.password')"
-                  >
+                  <el-form-item v-if="form.encrypted" :label="t('setup.encryption.password')">
                     <el-input
                       v-model="form.encryptionPassword"
                       type="password"
@@ -334,18 +331,10 @@ watch(
               <component :is="preview ? CheckCircleRound : CloudDoneRound" />
               <div>
                 <strong>
-                  {{
-                    preview
-                      ? t('setup.test.success')
-                      : t('setup.test.notTested')
-                  }}
+                  {{ preview ? t('setup.test.success') : t('setup.test.notTested') }}
                 </strong>
                 <p>
-                  {{
-                    preview
-                      ? t('setup.test.scanned')
-                      : t('setup.test.permissionNote')
-                  }}
+                  {{ preview ? t('setup.test.scanned') : t('setup.test.permissionNote') }}
                 </p>
               </div>
               <el-button type="primary" :loading="testing" @click="testConnection">
@@ -423,9 +412,7 @@ watch(
                 type="warning"
                 :closable="false"
                 show-icon
-                :title="
-                  t('setup.wallpaper.oversized', { count: wallpaperInfo.oversized })
-                "
+                :title="t('setup.wallpaper.oversized', { count: wallpaperInfo.oversized })"
                 style="grid-column: 1 / -1; margin-top: 10px"
               />
             </div>

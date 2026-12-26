@@ -137,17 +137,10 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'whiteInLightMode',
         defaultSettings.quickLinks.title.whiteInLightMode,
       ),
-      propRule(
-        () => settings.clock.style,
-        'invertColor',
-        defaultSettings.clock.style.invertColor,
-      ),
-      propRule(
-        () => settings.yiyan.style,
-        'invertColor',
-        defaultSettings.yiyan.style.invertColor,
-        { when: () => CAP_YIYAN },
-      ),
+      propRule(() => settings.clock.style, 'invertColor', defaultSettings.clock.style.invertColor),
+      propRule(() => settings.yiyan.style, 'invertColor', defaultSettings.yiyan.style.invertColor, {
+        when: () => CAP_YIYAN,
+      }),
     ]),
 
     layout: createPageHandler([
@@ -217,8 +210,16 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'leftAlignInput',
         'placeholder',
       ]),
-      propRule(() => settings.search, 'builtInEngineOrder', () => [...BUILT_IN_SEARCH_ENGINE_KEYS]),
-      propRule(() => settings.search, 'hiddenBuiltInEngines', () => []),
+      propRule(
+        () => settings.search,
+        'builtInEngineOrder',
+        () => [...BUILT_IN_SEARCH_ENGINE_KEYS],
+      ),
+      propRule(
+        () => settings.search,
+        'hiddenBuiltInEngines',
+        () => [],
+      ),
       {
         // 仅比较并重置当前平台可用的建议来源，保留从其他平台备份导入的不可用项（如 browser-history）。
         isChanged: () =>
@@ -260,11 +261,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'vignette',
         'mask',
       ]),
-      propRule(
-        () => settings.background.online,
-        'cache',
-        defaultSettings.background.online.cache,
-      ),
+      propRule(() => settings.background.online, 'cache', defaultSettings.background.online.cache),
     ]),
 
     quickLinks: createPageHandler([
@@ -291,9 +288,14 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'spacing',
         'marginTop',
       ]),
-      ...propRules(() => settings.quickLinks, defaultSettings.quickLinks, ['topSites', 'pinnedIcon'], {
-        when: () => CAP_TOP_SITES,
-      }),
+      ...propRules(
+        () => settings.quickLinks,
+        defaultSettings.quickLinks,
+        ['topSites', 'pinnedIcon'],
+        {
+          when: () => CAP_TOP_SITES,
+        },
+      ),
       propRule(
         () => settings.quickLinks,
         'topSitesFolder',
@@ -341,12 +343,9 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'iconSize',
         'rightClickToOpen',
       ]),
-      propRule(
-        () => settings.dock.launchpad,
-        'topSites',
-        defaultSettings.dock.launchpad.topSites,
-        { when: () => CAP_TOP_SITES },
-      ),
+      propRule(() => settings.dock.launchpad, 'topSites', defaultSettings.dock.launchpad.topSites, {
+        when: () => CAP_TOP_SITES,
+      }),
       propRule(() => settings.quickLinks, 'folderView', defaultSettings.quickLinks.folderView, {
         when: () => settings.dock.enabled && settings.quickLinks.grouping,
       }),
@@ -372,7 +371,11 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
 
     yiyan: createPageHandler([
       // 保留用户自填的 customLines，仅恢复显示与内容源偏好。
-      propRule(() => settings.yiyan, 'enabled', () => isChinese.value),
+      propRule(
+        () => settings.yiyan,
+        'enabled',
+        () => isChinese.value,
+      ),
       ...propRules(() => settings.yiyan, defaultSettings.yiyan, ['alwaysShow', 'provider']),
       propRule(() => settings.yiyan.style, 'shadow', defaultSettings.yiyan.style.shadow),
     ]),
@@ -433,7 +436,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
 
   const hasChanges = computed(() => handlers[page.value].hasChanges())
 
-  async function resetCurrentPage() {
+  const resetCurrentPage = async () => {
     handlers[page.value].reset()
     await settings.save()
   }

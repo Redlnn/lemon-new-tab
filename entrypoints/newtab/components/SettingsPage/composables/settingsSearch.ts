@@ -21,11 +21,7 @@ import { tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isHasTouchDevice } from '@newtab/shared/touch'
 
 import { APPEARANCE_PRESETS, getAppearancePresetGroup } from './appearancePresets'
-import {
-  isSettingsPageDisabled,
-  SETTINGS_PAGES,
-  type SettingsPageKey,
-} from './SettingsAsyncViews'
+import { isSettingsPageDisabled, SETTINGS_PAGES, type SettingsPageKey } from './SettingsAsyncViews'
 
 type TitleSource = string | readonly string[] | ((t: TFunction) => string)
 type DescKeysSource = readonly string[] | (() => readonly string[])
@@ -75,12 +71,13 @@ const WEBDAV_SCOPE_DESC_KEYS = [
   ...SYNC_SCOPE_KEYS.map(syncScopeLabelKey),
 ] as const
 
-const AVAILABLE_SUGGESTION_PROVIDER_KEYS: readonly string[] =
-  SEARCH_SUGGESTION_PROVIDER_IDS.filter(isSuggestionProviderAvailable).map((id) =>
-    IS_WEB && id === 'search-history'
-      ? 'web:settings.search.providers.searchHistory'
-      : suggestionProviderNameKey(id),
-  )
+const AVAILABLE_SUGGESTION_PROVIDER_KEYS: readonly string[] = SEARCH_SUGGESTION_PROVIDER_IDS.filter(
+  isSuggestionProviderAvailable,
+).map((id) =>
+  IS_WEB && id === 'search-history'
+    ? 'web:settings.search.providers.searchHistory'
+    : suggestionProviderNameKey(id),
+)
 
 const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
   // --- Theme ---

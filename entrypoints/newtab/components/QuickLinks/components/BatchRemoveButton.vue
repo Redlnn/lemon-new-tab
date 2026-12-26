@@ -4,6 +4,7 @@ defineProps<{ title: string }>()
 const emit = defineEmits<{ remove: [] }>()
 const { t } = useTranslation()
 </script>
+
 <template>
   <button
     type="button"
@@ -17,6 +18,7 @@ const { t } = useTranslation()
     −
   </button>
 </template>
+
 <style>
 .quick-batch-remove {
   position: absolute;

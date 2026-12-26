@@ -1,6 +1,5 @@
-import i18next from 'i18next'
-
 import { openUrlInIncognito } from '@platform/runtime'
+import i18next from 'i18next'
 
 import { ensureI18nNamespaces } from '@/shared/i18n'
 import { CAP_OPEN_IN_INCOGNITO } from '@/shared/platform/capabilities'

@@ -63,15 +63,12 @@ const pauseLabels: Record<NonNullable<LocalSyncStateV1['pauseReason']>, string> 
 }
 
 const status = computed(() => {
-  if (!state.value.configured)
-    return { key: 'status.unconfigured', type: 'info' as const }
+  if (!state.value.configured) return { key: 'status.unconfigured', type: 'info' as const }
   if (!state.value.enabled) return { key: 'status.paused', type: 'info' as const }
   if (!hasEnabledScope.value) return { key: 'status.noSelection', type: 'info' as const }
   if (state.value.paused) {
     return {
-      key: state.value.pauseReason
-        ? pauseLabels[state.value.pauseReason]
-        : 'status.paused',
+      key: state.value.pauseReason ? pauseLabels[state.value.pauseReason] : 'status.paused',
       type: 'danger' as const,
     }
   }
@@ -348,9 +345,7 @@ onMounted(() => void refresh())
           <el-button :icon="LockRound" @click="dialogMode = 'encryption'">
             {{ t('encryption.title') }}
           </el-button>
-          <el-button @click="credentialsVisible = true">{{
-            t('credentials.title')
-          }}</el-button>
+          <el-button @click="credentialsVisible = true">{{ t('credentials.title') }}</el-button>
         </div>
       </SettingsSection>
 
@@ -379,29 +374,31 @@ onMounted(() => void refresh())
       @closed="credentials.password = ''"
     >
       <el-form label-position="top">
-        <el-form-item :label="t('credentials.username')"
-          ><el-input v-model="credentials.username" autocomplete="username"
-        /></el-form-item>
-        <el-form-item :label="t('setup.connection.password')"
-          ><el-input
+        <el-form-item :label="t('credentials.username')">
+          <el-input v-model="credentials.username" autocomplete="username" />
+        </el-form-item>
+        <el-form-item :label="t('setup.connection.password')">
+          <el-input
             v-model="credentials.password"
             type="password"
             show-password
             autocomplete="current-password"
-        /></el-form-item>
-        <el-checkbox v-model="credentials.rememberPassword">{{
-          t('setup.connection.remember')
-        }}</el-checkbox>
+          />
+        </el-form-item>
+        <el-checkbox v-model="credentials.rememberPassword">
+          {{ t('setup.connection.remember') }}
+        </el-checkbox>
       </el-form>
-      <template #footer
-        ><el-button
+      <template #footer>
+        <el-button
           type="primary"
           :loading="savingCredentials"
           :disabled="!credentials.password"
           @click="saveCredentials"
-          >{{ t('credentials.save') }}</el-button
-        ></template
-      >
+        >
+          {{ t('credentials.save') }}
+        </el-button>
+      </template>
     </el-dialog>
 
     <component :is="SetupDialog" v-if="setupVisible" v-model="setupVisible" @connected="refresh" />

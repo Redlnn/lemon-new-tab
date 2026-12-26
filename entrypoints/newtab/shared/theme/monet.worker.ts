@@ -27,7 +27,7 @@ const parseSourceColor = (value: number | string) =>
   typeof value === 'string' ? argbFromHex(value) : value
 
 self.onmessage = (e: MessageEvent<MonetWorkerMessage>) => {
-  const data = e.data
+  const { data } = e
 
   try {
     if (data.type === 'source') {

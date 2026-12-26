@@ -1,6 +1,5 @@
-import i18next from 'i18next'
-
 import { ensureWebOnlyStyles } from '@platform/runtime'
+import i18next from 'i18next'
 
 import { IS_WEB, isFeatureAvailable, type PlatformFeatureKey } from '@/shared/platform/capabilities'
 
@@ -10,11 +9,7 @@ export { ensureWebOnlyStyles }
 export const OFFICIAL_WEBSITE_URL = 'https://lemon.redlnn.top'
 export const EXTENSION_LINK_TOKEN = '__LEMON_EXTENSION_LINK__'
 
-export function renderExtensionPromoInline(
-  template: string,
-  linkText: string,
-  linkClass: string,
-) {
+export function renderExtensionPromoInline(template: string, linkText: string, linkClass: string) {
   const [prefix = '', suffix = ''] = template.split(EXTENSION_LINK_TOKEN)
   return [
     prefix,

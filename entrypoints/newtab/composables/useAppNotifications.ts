@@ -1,11 +1,7 @@
-import { useTranslation } from 'i18next-vue'
-
-import {
-  requestExtensionUpdateNotice,
-  subscribeExtensionUpdateAvailable,
-} from '@platform/features'
+import { requestExtensionUpdateNotice, subscribeExtensionUpdateAvailable } from '@platform/features'
 import { getSessionValue, setSessionValue } from '@platform/storage'
 import { getSyncNotificationCategory, subscribeSyncNotificationChanges } from '@platform/sync'
+import { useTranslation } from 'i18next-vue'
 
 import { version } from '@/package.json'
 

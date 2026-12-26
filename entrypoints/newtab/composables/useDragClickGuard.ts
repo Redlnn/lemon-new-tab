@@ -38,7 +38,8 @@ export function useDragClickGuard(
     }
   }
 
-  const isSuppressed = () => waitingPointerUp || Boolean(isDragging?.value) || Date.now() < suppressUntil
+  const isSuppressed = () =>
+    waitingPointerUp || Boolean(isDragging?.value) || Date.now() < suppressUntil
 
   if (isDragging) {
     watch(isDragging, (dragging, wasDragging) => {

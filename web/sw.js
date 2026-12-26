@@ -2,7 +2,7 @@ const BUILD_ID = '__LEMON_SW_BUILD_ID__'
 const SHELL_URL_REL = './'
 const PRECACHE_RELS = ['__LEMON_SW_PRECACHE_RELS__']
 /** @type {Record<string, string[]>} */
-const LOCALE_PRECACHE_MAP = {'__LEMON_SW_LOCALE_PRECACHE_MAP__':[]}
+const LOCALE_PRECACHE_MAP = { __LEMON_SW_LOCALE_PRECACHE_MAP__: [] }
 const ALLOWED_ASSET_RELS = ['__LEMON_SW_ALLOWED_ASSET_RELS__']
 const MAX_RUNTIME_ENTRIES = 220
 

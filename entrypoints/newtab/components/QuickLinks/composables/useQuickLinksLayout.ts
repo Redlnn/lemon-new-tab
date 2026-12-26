@@ -73,8 +73,7 @@ export function useDockLayout() {
 
   // 计算在当前窗口宽度下可容纳的最大列数
   const computeFitColumns = () => {
-    const iconSize = settings.dock.iconSize
-    const gap = settings.dock.gap
+    const { iconSize, gap } = settings.dock
     // .dock 最大宽 93%、左右内边距共 10px，固定包含 1 个启动台或添加按钮及分隔线；桌面端开启缩放时预留悬停放大余量
     const containerWidth = windowWidth.value * 0.93
     const hoverHeadroom =

@@ -62,11 +62,13 @@ defineExpose({ open, close })
     <template #dropdown>
       <el-dropdown-menu class="quick-links__group-menu noselect">
         <template v-if="group">
-          <el-dropdown-item v-if="!surface" :icon="AddRound" @click="emit('create')">{{
-            settings.quickLinks.folderView
-              ? t('quickLinks.groups.addFolder')
-              : t('a11y.addQuickLinksGroup')
-          }}</el-dropdown-item>
+          <el-dropdown-item v-if="!surface" :icon="AddRound" @click="emit('create')">
+            {{
+              settings.quickLinks.folderView
+                ? t('quickLinks.groups.addFolder')
+                : t('a11y.addQuickLinksGroup')
+            }}
+          </el-dropdown-item>
           <el-dropdown-item
             v-if="!surface && !settings.quickLinks.folderView"
             :icon="Edit16Regular"
@@ -85,21 +87,24 @@ defineExpose({ open, close })
             v-if="surface !== 'dock' && (surface || settings.quickLinks.folderView)"
             :icon="Edit16Regular"
             @click="emit('batch')"
-            >{{ t('quickLinks.batchEdit') }}</el-dropdown-item
           >
+            {{ t('quickLinks.batchEdit') }}
+          </el-dropdown-item>
           <template v-if="surface === 'dock' && groups.length > 2">
             <el-dropdown-item
               v-if="groupIndex > 0"
               :icon="ChevronLeft"
               @click="emit('move', group, -1)"
-              >{{ t('quickLinks.moveLeft') }}</el-dropdown-item
             >
+              {{ t('quickLinks.moveLeft') }}
+            </el-dropdown-item>
             <el-dropdown-item
               v-if="groupIndex < groups.length - 1"
               :icon="ChevronRight"
               @click="emit('move', group, 1)"
-              >{{ t('quickLinks.moveRight') }}</el-dropdown-item
             >
+              {{ t('quickLinks.moveRight') }}
+            </el-dropdown-item>
           </template>
           <template v-if="showSortActions">
             <el-dropdown-item

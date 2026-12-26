@@ -646,10 +646,8 @@ void main() {
         const key3 = key0 + 3
         const sizeMin = spec.size[0]
         const sizeSpan = spec.size[1] - sizeMin
-        const minCi = spec.minCi
-        const attach = spec.attach
+        const { minCi, attach, band } = spec
         const rec = spec.recordParent
-        const band = spec.band
         const fullGx0 = Math.floor((bounds.x0 - G) * invG),
           fullGx1 = Math.ceil((bounds.x1 + G) * invG)
         const gy0 = Math.floor((bounds.y0 - G) * invG),
@@ -1294,7 +1292,9 @@ void main() {
         gl.enable(gl.SCISSOR_TEST)
         try {
           const paint = (x: number, y: number, radius: number) => {
-            if (setSceneScissor(gl, resolution.scale, x - radius, y - radius, x + radius, y + radius))
+            if (
+              setSceneScissor(gl, resolution.scale, x - radius, y - radius, x + radius, y + radius)
+            )
               gl.drawArrays(gl.TRIANGLES, 0, 3)
           }
           for (const subject of subjects) {

@@ -10,12 +10,17 @@ export async function inspectSettings() {
   const storedSettings = {
     settings$: (raw.settings$ as { v?: number } | null | undefined) ?? null,
     settings:
-      (raw.settings as { version: string | number | null; [key: string]: unknown } | null | undefined) ??
-      null,
+      (raw.settings as
+        | { version: string | number | null; [key: string]: unknown }
+        | null
+        | undefined) ?? null,
   }
-  const uiPreferences: UiPreferencesV1 =
-    (raw.uiPreferences as UiPreferencesV1 | null | undefined) ?? { version: 1 }
-  const monetColors: MonetColors | null = (raw.monetColors as MonetColors | null | undefined) ?? null
+  const uiPreferences: UiPreferencesV1 = (raw.uiPreferences as
+    | UiPreferencesV1
+    | null
+    | undefined) ?? { version: 1 }
+  const monetColors: MonetColors | null =
+    (raw.monetColors as MonetColors | null | undefined) ?? null
 
   if (storedSettings['settings$']?.v && storedSettings['settings$'].v <= 6) {
     return {

@@ -237,7 +237,9 @@ function handleLanguageChanged() {
   crepe.setLocale(buildEditorLocale())
   try {
     crepe.editor.action((ctx) => {
-      ctx.get(editorViewCtx).dom.setAttribute('aria-label', i18next.t('newtab:note.editor.ariaLabel'))
+      ctx
+        .get(editorViewCtx)
+        .dom.setAttribute('aria-label', i18next.t('newtab:note.editor.ariaLabel'))
     })
   } catch {
     // 编辑器尚未挂载完成时忽略

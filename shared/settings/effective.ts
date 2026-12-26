@@ -74,9 +74,7 @@ const useEffectiveSettingsStore = defineStore('effectiveSettings', () => {
   const launchpadTopSites = CAP_TOP_SITES
     ? computed(() => settings.dock.launchpad.topSites)
     : ALWAYS_FALSE
-  const bookmarkShowBtn = CAP_BOOKMARKS
-    ? computed(() => settings.bookmark.showBtn)
-    : ALWAYS_FALSE
+  const bookmarkShowBtn = CAP_BOOKMARKS ? computed(() => settings.bookmark.showBtn) : ALWAYS_FALSE
   const bookmarkRightClickToOpen = CAP_BOOKMARKS
     ? computed(() => settings.bookmark.rightClickToOpen)
     : ALWAYS_FALSE

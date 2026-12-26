@@ -925,8 +925,8 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                       />
                     </quick-link-sortable-item>
                   </template>
-                  <template #extra="{ position, pageStart, pageEnd }"
-                    ><quick-link-folders
+                  <template #extra="{ position, pageStart, pageEnd }">
+                    <quick-link-folders
                       :controller="scrollDnd"
                       :position="position"
                       v-if="folderView && section.groupId === DEFAULT_QUICK_LINK_GROUP_ID"
@@ -939,7 +939,8 @@ defineExpose({ refresh: closeOpenedMenu, getActiveGroupId })
                       @open="folder = $event"
                       @menu="openGroupCtxMenu"
                       :active="folder"
-                  /></template>
+                    />
+                  </template>
                   <template #add>
                     <add-quick-link
                       v-if="!section.isTopSites && !hideAddButton"

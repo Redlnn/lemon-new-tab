@@ -21,8 +21,7 @@ async function refresh() {
 async function download() {
   loading.value = true
   try {
-    if (await downloadRetiredCloudSnapshot())
-      ElMessage.success(t('syncRetirement.downloadStarted'))
+    if (await downloadRetiredCloudSnapshot()) ElMessage.success(t('syncRetirement.downloadStarted'))
     else ElMessage.info(t('syncRetirement.noCloudData'))
   } catch {
     ElMessage.error(t('syncRetirement.downloadFailed'))

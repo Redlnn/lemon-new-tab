@@ -96,7 +96,10 @@ function selectActionBtn(pos: ActionBtnPosition) {
       />
 
       <!-- 功能按钮位置 -->
-      <div data-setting-id="layout.actionBtnPosition" class="settings__item settings__item--vertical">
+      <div
+        data-setting-id="layout.actionBtnPosition"
+        class="settings__item settings__item--vertical"
+      >
         <div class="settings__label">{{ t('layout.actionBtn.label') }}</div>
         <div class="layout-corner-selector">
           <button

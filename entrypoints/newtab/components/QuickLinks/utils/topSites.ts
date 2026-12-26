@@ -1,6 +1,5 @@
-import i18next from 'i18next'
-
 import { fetchPlatformTopSites } from '@platform/features'
+import i18next from 'i18next'
 
 import { fetchFaviconWithCache, warmFaviconCache } from '@/shared/media'
 import { CAP_TOP_SITES } from '@/shared/platform/capabilities'

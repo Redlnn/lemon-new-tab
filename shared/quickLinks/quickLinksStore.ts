@@ -1,9 +1,8 @@
 import { defineStore } from 'pinia'
 
-import i18next from 'i18next'
-
 import { setLocalValues } from '@platform/storage'
 import { isSyncApplyingLocal, watchSyncApplyingLocal } from '@platform/sync'
+import i18next from 'i18next'
 
 import {
   builtInApps,

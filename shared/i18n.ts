@@ -81,9 +81,7 @@ const resourceBackend: BackendModule = {
   },
 }
 
-export async function ensureI18nNamespaces(
-  namespaces: string | readonly string[],
-): Promise<void> {
+export async function ensureI18nNamespaces(namespaces: string | readonly string[]): Promise<void> {
   const list = typeof namespaces === 'string' ? [namespaces] : [...namespaces]
   const missing = list.filter((ns) => !i18next.hasLoadedNamespace(ns))
   if (missing.length === 0) return

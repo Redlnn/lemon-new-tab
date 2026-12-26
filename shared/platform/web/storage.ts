@@ -271,7 +271,7 @@ async function ensureMigrated<T>(
   }
 
   const targetVersion = options.version
-  const migrations = options.migrations
+  const { migrations } = options
   const task = withNamedLock(`lemon:web-migrate:${name}`, async () => {
     if (migratedVersions.get(name) === targetVersion) return
     const db = await getDB()

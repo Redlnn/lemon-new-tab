@@ -126,21 +126,18 @@ const webDavSyncSecretStorage = defineStorageItem<StoredWebDavSecretV1 | null>(
   { fallback: null },
 )
 
-export const webDavSyncStateStorage = defineStorageItem<LocalSyncStateV1>(
-  'local:webdavSyncState',
-  {
-    fallback: {
-      configured: false,
-      enabled: true,
-      paused: false,
-      deviceId: '',
-      deviceName: '',
-      resourceOmissions: [],
-      scope: { ...DEFAULT_SYNC_SCOPE },
-      encrypted: false,
-    },
+export const webDavSyncStateStorage = defineStorageItem<LocalSyncStateV1>('local:webdavSyncState', {
+  fallback: {
+    configured: false,
+    enabled: true,
+    paused: false,
+    deviceId: '',
+    deviceName: '',
+    resourceOmissions: [],
+    scope: { ...DEFAULT_SYNC_SCOPE },
+    encrypted: false,
   },
-)
+})
 
 async function readSyncState(): Promise<LocalSyncStateV1> {
   const stored = await webDavSyncStateStorage.getValue()

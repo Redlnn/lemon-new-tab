@@ -68,7 +68,11 @@ function closed() {
 }
 
 function openLink(event: MouseEvent) {
-  if (!event.defaultPrevented && event.target instanceof Element && event.target.closest('a[href]')) {
+  if (
+    !event.defaultPrevented &&
+    event.target instanceof Element &&
+    event.target.closest('a[href]')
+  ) {
     visible.value = false
   }
 }

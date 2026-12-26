@@ -80,8 +80,7 @@ export default defineConfig({
         const themeInitIdx = files.findIndex((file) => file.relativeDest === 'theme-init.js')
         if (themeInitIdx !== -1) {
           const entry = files[themeInitIdx]!
-          const raw =
-            'contents' in entry ? entry.contents : readFileSync(entry.absoluteSrc, 'utf8')
+          const raw = 'contents' in entry ? entry.contents : readFileSync(entry.absoluteSrc, 'utf8')
           files[themeInitIdx] = {
             relativeDest: 'theme-init.js',
             contents: minifyThemeInitCode(raw),

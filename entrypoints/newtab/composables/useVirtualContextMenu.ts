@@ -7,11 +7,11 @@ export function useVirtualContextMenu<T>(dropdownRef: Ref<DropdownInstance | nul
   }
   const target = ref<T | null>(null) as Ref<T | null>
 
-  function close() {
+  const close = () => {
     dropdownRef.value?.handleClose()
   }
 
-  function open(nextTarget: T, event: MouseEvent | TouchEvent | PointerEvent) {
+  const open = (nextTarget: T, event: MouseEvent | TouchEvent | PointerEvent) => {
     close()
     const point = 'clientX' in event ? event : event.touches[0]
     if (!point) return

@@ -22,8 +22,7 @@ const mobileSearchTriggerRef = useTemplateRef<HTMLButtonElement>('mobileSearchTr
 defineExpose({
   getScrollTop: () => scrollbarRef.value?.wrapRef?.scrollTop ?? 0,
   setScrollTop: (top: number) => scrollbarRef.value?.setScrollTop(top),
-  getMobileSearchTriggerRect: () =>
-    mobileSearchTriggerRef.value?.getBoundingClientRect() ?? null,
+  getMobileSearchTriggerRect: () => mobileSearchTriggerRef.value?.getBoundingClientRect() ?? null,
 })
 
 interface Props {
@@ -89,9 +88,9 @@ function handleKeyActivate(key: SettingsPageKey, event: KeyboardEvent) {
           @click="emit('openSearch')"
         >
           <SearchOutlined class="settings-search-field__icon" aria-hidden="true" />
-          <span class="settings-search-field__placeholder">{{
-            t('settingsSearch.placeholder')
-          }}</span>
+          <span class="settings-search-field__placeholder">
+            {{ t('settingsSearch.placeholder') }}
+          </span>
         </button>
       </div>
       <el-scrollbar ref="scrollbar" class="settings-menu__scroll">

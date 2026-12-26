@@ -1,6 +1,10 @@
 import type { Component } from 'vue'
 
-import type { LocalSyncStateV1, SyncScopePreferences, SyncSnapshotV1 } from '@/shared/webdavSync/types'
+import type {
+  LocalSyncStateV1,
+  SyncScopePreferences,
+  SyncSnapshotV1,
+} from '@/shared/webdavSync/types'
 
 export type PlatformKind = 'extension' | 'web'
 
@@ -64,10 +68,7 @@ export type IncognitoOpenResult = 'opened' | 'permission-denied' | 'unavailable'
 
 export type SyncNotificationCategory = 'conflict' | 'corrupted' | 'server'
 
-export type SyncApplyResumeCheck =
-  | { action: 'resume' }
-  | { action: 'skip' }
-  | { action: 'discard' }
+export type SyncApplyResumeCheck = { action: 'resume' } | { action: 'skip' } | { action: 'discard' }
 
 export interface PlatformSyncPendingApply {
   operationId: string

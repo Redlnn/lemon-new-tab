@@ -22,8 +22,7 @@ function isTextInput(el: Element | null) {
 
 function updateViewport(allowBlurReset = false) {
   const vv = window.visualViewport
-  const innerWidth = window.innerWidth
-  const innerHeight = window.innerHeight
+  const { innerWidth, innerHeight } = window
   const visualHeight = vv ? vv.height * vv.scale : innerHeight
   const fullHeight = Math.max(innerHeight, visualHeight)
   const sameWidth = Math.abs(innerWidth - baselineWidth) <= 2

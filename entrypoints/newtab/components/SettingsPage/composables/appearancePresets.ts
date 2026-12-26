@@ -1,6 +1,12 @@
 import { hasAllHostPermission } from '@platform/features'
 
-import { BgType, ClockWeight, isDynamicBgType, MonetScheme, QuickLinksHoverAnim } from '@/shared/enums'
+import {
+  BgType,
+  ClockWeight,
+  isDynamicBgType,
+  MonetScheme,
+  QuickLinksHoverAnim,
+} from '@/shared/enums'
 import { jsonEquals } from '@/shared/json'
 import { CAP_PERMISSIONS, CAP_YIYAN } from '@/shared/platform/capabilities'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
@@ -570,7 +576,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePreset[] = [
 export async function canAutoEnableMonet(
   settings: ReturnType<typeof useSettingsStore>,
 ): Promise<boolean> {
-  const bgType = settings.background.bgType
+  const { bgType } = settings.background
   if (bgType === BgType.None || bgType === BgType.Bing || isDynamicBgType(bgType)) return true
   if (bgType === BgType.Local) {
     const library = useLocalWallpaperStore()
@@ -708,7 +714,7 @@ export function useAppearancePresets() {
   const settings = useSettingsStore()
   const monetAvailable = ref(true)
 
-  async function refreshMonetAvailability() {
+  const refreshMonetAvailability = async () => {
     monetAvailable.value = await canAutoEnableMonet(settings)
   }
 
@@ -742,7 +748,7 @@ export function useAppearancePresets() {
       !matchesAppearancePreset(currentSnapshot.value, previousSnapshot.value),
   )
 
-  async function applyPreset(preset: AppearancePreset): Promise<void> {
+  const applyPreset = async (preset: AppearancePreset): Promise<void> => {
     const allowMonet = preset.patch.theme.monetColor ? await canAutoEnableMonet(settings) : true
     monetAvailable.value = allowMonet
     if (
@@ -761,7 +767,7 @@ export function useAppearancePresets() {
     })
   }
 
-  function restorePrevious(): void {
+  const restorePrevious = () => {
     if (!previousSnapshot.value) return
     const snapshot = previousSnapshot.value
     previousSnapshot.value = null

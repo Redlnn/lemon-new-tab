@@ -84,13 +84,7 @@ const dialogs = useAppDialogs()
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="general" mobile-open>
-      <el-alert
-        v-if="!IS_WEB"
-        :title="t('search.tip')"
-        type="info"
-        show-icon
-        :closable="false"
-      />
+      <el-alert v-if="!IS_WEB" :title="t('search.tip')" type="info" show-icon :closable="false" />
       <SettingsSwitch
         data-setting-id="search.enabled"
         v-model="settings.search.enabled"
@@ -112,7 +106,10 @@ const dialogs = useAppDialogs()
 
     <template v-if="settings.search.enabled">
       <SettingsSection section="behavior" grid>
-        <div data-setting-id="search.recordHistory" class="settings__item settings__item--horizontal">
+        <div
+          data-setting-id="search.recordHistory"
+          class="settings__item settings__item--horizontal"
+        >
           <div class="settings__label">
             {{ t('search.recordSearchHistory') }}
             <SyncAvailabilityIcon catalog-key="searchHistory" />
@@ -200,8 +197,9 @@ const dialogs = useAppDialogs()
                     size="small"
                     :loading="historyPermissionPending"
                     @click="authorizeHistory"
-                    >{{ t('search.authorizeHistory') }}</el-button
                   >
+                    {{ t('search.authorizeHistory') }}
+                  </el-button>
                 </div>
 
                 <div
@@ -238,7 +236,9 @@ const dialogs = useAppDialogs()
                       <el-option
                         v-for="name in Object.keys(searchSuggestAPIs)"
                         :key="name"
-                        :label="t(searchSuggestAPIs[name as keyof typeof searchSuggestAPIs].nameKey)"
+                        :label="
+                          t(searchSuggestAPIs[name as keyof typeof searchSuggestAPIs].nameKey)
+                        "
                         :value="name"
                       />
                     </el-select>

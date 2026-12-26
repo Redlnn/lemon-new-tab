@@ -57,7 +57,7 @@ export function calculateExpression(input: string): number | null {
     return token?.type === 'operator' ? token.value : undefined
   }
 
-  function parsePrimary(): number | null {
+  const parsePrimary = (): number | null => {
     const token = consume()
     if (token?.type === 'number') return token.value
     if (token?.type !== 'leftParen') return null
@@ -65,7 +65,7 @@ export function calculateExpression(input: string): number | null {
     return value === null || consume()?.type !== 'rightParen' ? null : value
   }
 
-  function parseUnary(): number | null {
+  const parseUnary = (): number | null => {
     const token = peek()
     if (token?.type === 'operator' && (token.value === '+' || token.value === '-')) {
       consume()
@@ -75,7 +75,7 @@ export function calculateExpression(input: string): number | null {
     return parsePower()
   }
 
-  function parsePower(): number | null {
+  const parsePower = (): number | null => {
     const left = parsePrimary()
     if (left === null) return null
     if (peekOperator() !== '^') return left
@@ -84,7 +84,7 @@ export function calculateExpression(input: string): number | null {
     return right === null ? null : left ** right
   }
 
-  function parseMultiplicative(): number | null {
+  const parseMultiplicative = (): number | null => {
     let value = parseUnary()
     while (value !== null && ['*', '/'].includes(peekOperator() ?? '')) {
       const operator = peekOperator()!
@@ -96,7 +96,7 @@ export function calculateExpression(input: string): number | null {
     return value
   }
 
-  function parseAdditive(): number | null {
+  const parseAdditive = (): number | null => {
     let value = parseMultiplicative()
     while (value !== null && ['+', '-'].includes(peekOperator() ?? '')) {
       const operator = peekOperator()!

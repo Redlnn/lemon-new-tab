@@ -34,6 +34,7 @@ function handleNewStyleChange(val: string | number | boolean) {
   }
 }
 </script>
+
 <template>
   <div class="settings-page-grid">
     <SettingsSection section="display" grid mobile-open>

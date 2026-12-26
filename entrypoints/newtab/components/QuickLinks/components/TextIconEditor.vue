@@ -7,6 +7,7 @@ import {
   MAX_TEXT_ICON_LENGTH,
   type AutoTextIconPresentation,
 } from '@/shared/media'
+
 import {
   clampTextIconRadius,
   DEFAULT_TEXT_ICON_RADIUS,
@@ -235,9 +236,9 @@ function swapColors() {
           </div>
 
           <div class="text-icon-editor__toggle-row">
-            <span class="text-icon-editor__section-label">{{
-              t('quickLinks.textStyle.background')
-            }}</span>
+            <span class="text-icon-editor__section-label">
+              {{ t('quickLinks.textStyle.background') }}
+            </span>
             <el-switch
               v-model="draft.hasBackground"
               size="small"
@@ -254,9 +255,9 @@ function swapColors() {
             <div class="text-icon-editor__collapse-inner">
               <div class="text-icon-editor__controls">
                 <div class="text-icon-editor__control-block">
-                  <span class="text-icon-editor__sub-label">{{
-                    t('quickLinks.textStyle.shape')
-                  }}</span>
+                  <span class="text-icon-editor__sub-label">
+                    {{ t('quickLinks.textStyle.shape') }}
+                  </span>
                   <div
                     class="text-icon-editor__shapes"
                     role="radiogroup"
@@ -306,9 +307,9 @@ function swapColors() {
                 </div>
 
                 <div class="text-icon-editor__radius-row" :class="{ 'is-disabled': isSquircle }">
-                  <span class="text-icon-editor__sub-label">{{
-                    t('quickLinks.textStyle.radius')
-                  }}</span>
+                  <span class="text-icon-editor__sub-label">
+                    {{ t('quickLinks.textStyle.radius') }}
+                  </span>
                   <el-slider
                     v-model="draft.bgRadius"
                     class="text-icon-editor__radius-slider"
@@ -324,9 +325,9 @@ function swapColors() {
                 </div>
 
                 <div class="text-icon-editor__control-block">
-                  <span class="text-icon-editor__sub-label">{{
-                    t('quickLinks.textStyle.backgroundColor')
-                  }}</span>
+                  <span class="text-icon-editor__sub-label">
+                    {{ t('quickLinks.textStyle.backgroundColor') }}
+                  </span>
                   <div class="text-icon-editor__bg-row">
                     <div
                       class="text-icon-editor__swatches"

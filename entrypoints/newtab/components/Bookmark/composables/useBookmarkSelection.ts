@@ -36,7 +36,7 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     for (const id of selectedIds.value) {
       const node = options.getNode(id)
       if (!node) continue
-      let parentId = node.parentId
+      let { parentId } = node
       const visited = new Set<string>([id])
       while (parentId && !visited.has(parentId)) {
         visited.add(parentId)
@@ -47,12 +47,12 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     return counts
   })
 
-  function clearSelection() {
+  const clearSelection = () => {
     if (selectedIds.value.size > 0) selectedIds.value = new Set()
     lastToggledId.value = null
   }
 
-  function getSelectedLinks(): TNode[] {
+  const getSelectedLinks = (): TNode[] => {
     const result: TNode[] = []
     for (const id of selectedIds.value) {
       const node = options.getNode(id)
@@ -61,17 +61,17 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     return result
   }
 
-  function exitSelectMode() {
+  const exitSelectMode = () => {
     isSelectMode.value = false
     clearSelection()
   }
 
-  function toggleSelectMode() {
+  const toggleSelectMode = () => {
     if (isSelectMode.value) exitSelectMode()
     else isSelectMode.value = true
   }
 
-  function setSelectedIds(ids: Iterable<string>) {
+  const setSelectedIds = (ids: Iterable<string>) => {
     const next = new Set<string>()
     for (const id of ids) {
       if (isSelectableBookmarkLink(options.getNode(id))) next.add(id)
@@ -82,7 +82,7 @@ export function useBookmarkSelection<TNode extends SelectableBookmarkNode>(
     }
   }
 
-  function toggleSelection(id: string, toggleOptions?: { shiftKey?: boolean }) {
+  const toggleSelection = (id: string, toggleOptions?: { shiftKey?: boolean }) => {
     if (!isSelectMode.value || !isSelectableBookmarkLink(options.getNode(id))) return
 
     const targetChecked = !selectedIds.value.has(id)

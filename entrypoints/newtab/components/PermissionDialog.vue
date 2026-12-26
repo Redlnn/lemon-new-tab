@@ -87,12 +87,7 @@ function onDeny() {
         <el-button v-if="!props.onlyAll" @click="requestPermission(false)" class="permission-btn">
           {{ t('background.permission.allowCurrent') }}
         </el-button>
-        <el-button
-          type="danger"
-          plain
-          @click="onDeny"
-          class="permission-btn permission-btn--deny"
-        >
+        <el-button type="danger" plain @click="onDeny" class="permission-btn permission-btn--deny">
           {{ t('background.permission.deny') }}
         </el-button>
       </div>

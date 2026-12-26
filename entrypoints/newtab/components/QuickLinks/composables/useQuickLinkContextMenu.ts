@@ -1,6 +1,5 @@
-import { useTranslation } from 'i18next-vue'
-
 import { createBrowserBookmark } from '@platform/features'
+import { useTranslation } from 'i18next-vue'
 
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { CAP_BOOKMARKS } from '@/shared/platform/capabilities'

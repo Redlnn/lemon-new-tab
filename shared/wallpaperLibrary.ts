@@ -104,7 +104,7 @@ export async function prepareWallpaperImport(
   let matchedDuplicate = false
 
   if (item.sha256) {
-    const items = (await readWallpaperLibrary())[variant].items
+    const { items } = (await readWallpaperLibrary())[variant]
     matchedDuplicate = items.some((existing) => existing.sha256 === item.sha256)
     if (!matchedDuplicate) {
       // 旧单图尚未补齐哈希时，在导入路径补齐；若补齐后已命中重复项，则跳过缩略图解析。

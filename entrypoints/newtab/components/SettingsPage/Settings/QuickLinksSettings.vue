@@ -62,7 +62,9 @@ const hoverAnimOptions = computed(() => [
           v-if="CAP_TOP_SITES"
           data-setting-id="quickLinks.showCustomLinks"
           :model-value="effective.quickLinksShowCustomLinks.value"
-          :disabled="effective.quickLinksShowCustomLinks.value && !effective.quickLinksTopSites.value"
+          :disabled="
+            effective.quickLinksShowCustomLinks.value && !effective.quickLinksTopSites.value
+          "
           :disabled-tip="t('quickLinks.atLeastOneSourceTip')"
           @update:model-value="(value) => (settings.quickLinks.showCustomLinks = value)"
         />

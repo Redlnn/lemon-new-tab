@@ -5,7 +5,6 @@ import i18next from 'i18next'
 import { IS_WEB } from '@/shared/platform/capabilities'
 
 import { showMessage } from './feedback'
-
 import {
   installWebChunkErrorRecovery,
   isStaleChunkError,

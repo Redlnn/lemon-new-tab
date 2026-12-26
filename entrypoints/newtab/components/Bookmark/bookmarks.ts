@@ -462,9 +462,7 @@ export const useBookmarkStore = defineStore('bookmark', () => {
     const deleted: string[] = []
     const failed: string[] = []
     try {
-      const results = await Promise.allSettled(
-        uniqueIds.map((id) => browser.bookmarks.remove(id)),
-      )
+      const results = await Promise.allSettled(uniqueIds.map((id) => browser.bookmarks.remove(id)))
       results.forEach((result, index) => {
         const id = uniqueIds[index]!
         if (result.status === 'fulfilled') deleted.push(id)

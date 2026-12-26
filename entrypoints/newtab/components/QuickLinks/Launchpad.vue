@@ -165,13 +165,7 @@ watch(
 
 const COLS = computed(() => {
   const maxCols =
-    windowWidth.value <= 700
-      ? 4
-      : windowWidth.value <= 900
-        ? 5
-        : windowWidth.value <= 1000
-          ? 6
-          : 7
+    windowWidth.value <= 700 ? 4 : windowWidth.value <= 900 ? 5 : windowWidth.value <= 1000 ? 6 : 7
   const hPad = windowWidth.value <= 500 || stableViewportHeight.value <= 500 ? 40 : 80
   const availableWidth = Math.min(1000, windowWidth.value - hPad)
   const minCellWidth = settings.dock.launchpad.iconSize + 16
@@ -648,8 +642,9 @@ onBeforeUnmount(() => {
                 class="launchpad-done"
                 round
                 @click="batchEditing = false"
-                >{{ t('quickLinks.done') }}</el-button
               >
+                {{ t('quickLinks.done') }}
+              </el-button>
               <template v-else>
                 <div
                   v-if="settings.quickLinks.grouping"
@@ -878,8 +873,8 @@ onBeforeUnmount(() => {
                               />
                             </quick-link-sortable-item>
                           </template>
-                          <template #extra="{ position, pageStart, pageEnd }"
-                            ><quick-link-folders
+                          <template #extra="{ position, pageStart, pageEnd }">
+                            <quick-link-folders
                               :controller="virtualDnd"
                               :position="position"
                               v-if="folderView && view.group.id === DEFAULT_QUICK_LINK_GROUP_ID"
@@ -897,7 +892,8 @@ onBeforeUnmount(() => {
                               "
                               @open="folder = $event"
                               :active="folder"
-                          /></template>
+                            />
+                          </template>
                           <template #add>
                             <ReuseAddTile v-if="!isSearching" :group-id="view.group.id" />
                           </template>

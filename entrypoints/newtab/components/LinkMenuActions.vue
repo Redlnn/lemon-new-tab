@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import { openUrlInNewWindow } from '@platform/runtime'
 import { useTranslation } from 'i18next-vue'
 import Incognito16Regular from '~icons/fluent/incognito-16-regular'
 import ContentCopyRound from '~icons/ic/round-content-copy'
 import OpenInNewRound from '~icons/ic/round-open-in-new'
-
-import { openUrlInNewWindow } from '@platform/runtime'
 
 import { CAP_OPEN_IN_INCOGNITO, CAP_OPEN_IN_NEW_WINDOW } from '@/shared/platform/capabilities'
 import { isSafeUrl } from '@/shared/url'
@@ -35,11 +34,7 @@ function copyLink() {
   <el-dropdown-item :icon="OpenInNewRound" @click="url !== undefined && emit('openTab', url)">
     <span>{{ t('settings:common.openInNewTab') }}</span>
   </el-dropdown-item>
-  <el-dropdown-item
-    v-if="CAP_OPEN_IN_NEW_WINDOW"
-    :icon="OpenInNewRound"
-    @click="openWindow(false)"
-  >
+  <el-dropdown-item v-if="CAP_OPEN_IN_NEW_WINDOW" :icon="OpenInNewRound" @click="openWindow(false)">
     <span>{{ t('settings:common.openInNewWindow') }}</span>
   </el-dropdown-item>
   <el-dropdown-item

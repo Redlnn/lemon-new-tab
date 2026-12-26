@@ -1,6 +1,7 @@
-import { storage } from '#imports'
 // 由于 wxt/browser 缺少火狐的 topSites 类型定义，直接用官方的 webextension-polyfill
 import polyfillBrowser from 'webextension-polyfill'
+
+import { storage } from '#imports'
 import { browser } from 'wxt/browser'
 
 import { warmBookmarkCache as warmExtensionBookmarkCache } from '@/shared/bookmarks/cacheBridge'

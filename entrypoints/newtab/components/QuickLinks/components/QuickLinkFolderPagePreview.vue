@@ -19,6 +19,7 @@ defineProps<{
   presentation: QuickLinkItemPresentation
 }>()
 </script>
+
 <template>
   <template v-for="(entry, index) in entries" :key="index">
     <quick-link-item v-if="entry.kind === 'link'" :item="entry.item" :presentation="presentation" />

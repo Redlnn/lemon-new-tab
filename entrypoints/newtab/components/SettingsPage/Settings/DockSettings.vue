@@ -30,8 +30,7 @@ const quickLinksStore = useQuickLinksStore()
 const { handleGroupingChange } = useQuickLinksGroupingChange()
 const { maxFitCols } = useDockLayout()
 const launchpadRequired = computed(
-  () =>
-    !resolveEffectiveDockShowCustomLinks(settings.dock, false) && !effective.dockTopSites.value,
+  () => !resolveEffectiveDockShowCustomLinks(settings.dock, false) && !effective.dockTopSites.value,
 )
 function handleDockShowCustomLinksChange(value: boolean) {
   settings.dock.showCustomLinks = value

@@ -10,6 +10,7 @@ const { t } = useTranslation('settings')
 const settings = useSettingsStore()
 const { handleGroupingChange } = useQuickLinksGroupingChange()
 </script>
+
 <template>
   <div class="grouping-settings">
     <div class="settings__item settings__item--horizontal">
@@ -48,6 +49,7 @@ const { handleGroupingChange } = useQuickLinksGroupingChange()
     </div>
   </div>
 </template>
+
 <style>
 .grouping-settings {
   display: grid;

@@ -49,6 +49,7 @@ function open(event: MouseEvent) {
   })
 }
 </script>
+
 <template>
   <div class="folder-link-cell" :class="{ 'quick-batch-item': editable }">
     <batch-remove-button
@@ -81,6 +82,7 @@ function open(event: MouseEvent) {
     </component>
   </div>
 </template>
+
 <style>
 .folder-link-cell {
   width: 100%;

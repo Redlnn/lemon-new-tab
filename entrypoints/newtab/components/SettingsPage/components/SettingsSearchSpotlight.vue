@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { usePreferredReducedMotion } from '@vueuse/core'
+
 import { useTranslation } from 'i18next-vue'
 import SearchOutlined from '~icons/ant-design/search-outlined'
 import ChevronRightRound from '~icons/ic/round-chevron-right'
@@ -186,10 +187,7 @@ defineExpose({
         </div>
 
         <div class="settings-spotlight__results">
-          <el-scrollbar
-            v-if="hasQuery && matches.length > 0"
-            class="settings-spotlight__scrollbar"
-          >
+          <el-scrollbar v-if="hasQuery && matches.length > 0" class="settings-spotlight__scrollbar">
             <div ref="listRef" class="settings-spotlight__list" role="listbox">
               <button
                 v-for="(item, index) in matches"
@@ -214,9 +212,9 @@ defineExpose({
                       v-for="(seg, segIdx) in splitHighlightSegments(item.title, tokens)"
                       :key="segIdx"
                     >
-                      <mark v-if="seg.matched" class="settings-spotlight__mark">{{
-                        seg.text
-                      }}</mark>
+                      <mark v-if="seg.matched" class="settings-spotlight__mark">
+                        {{ seg.text }}
+                      </mark>
                       <template v-else>{{ seg.text }}</template>
                     </template>
                   </span>
@@ -230,9 +228,9 @@ defineExpose({
                       )"
                       :key="segIdx"
                     >
-                      <mark v-if="seg.matched" class="settings-spotlight__mark">{{
-                        seg.text
-                      }}</mark>
+                      <mark v-if="seg.matched" class="settings-spotlight__mark">
+                        {{ seg.text }}
+                      </mark>
                       <template v-else>{{ seg.text }}</template>
                     </template>
                   </span>
@@ -241,9 +239,9 @@ defineExpose({
                       v-for="(seg, segIdx) in splitHighlightSegments(item.matchedDesc, tokens)"
                       :key="segIdx"
                     >
-                      <mark v-if="seg.matched" class="settings-spotlight__mark">{{
-                        seg.text
-                      }}</mark>
+                      <mark v-if="seg.matched" class="settings-spotlight__mark">
+                        {{ seg.text }}
+                      </mark>
                       <template v-else>{{ seg.text }}</template>
                     </template>
                   </span>

@@ -310,8 +310,7 @@ watch(
               >
                 {{ formatDate(item.lastModified) }}
                 <template v-if="item.recent">
-                  {{ formatDate(item.lastModified) ? ' · ' : ''
-                  }}{{ t('storage.recentTag') }}
+                  {{ formatDate(item.lastModified) ? ' · ' : '' }}{{ t('storage.recentTag') }}
                 </template>
               </span>
             </div>
@@ -333,9 +332,7 @@ watch(
 
       <div v-else-if="!loading" class="webdav-storage__empty">
         <el-empty :description="t('storage.loadFailed')">
-          <el-button size="small" @click="loadStorage">{{
-            t('repair.retry')
-          }}</el-button>
+          <el-button size="small" @click="loadStorage">{{ t('repair.retry') }}</el-button>
         </el-empty>
       </div>
 

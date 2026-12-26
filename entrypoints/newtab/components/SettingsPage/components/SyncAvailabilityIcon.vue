@@ -26,7 +26,9 @@ const availability = computed(() =>
   syncState
     ? getSyncAvailability(props.catalogKey, {
         scope: syncState.value.scope,
-        pendingPermissions: props.pendingPermission ? new Set([props.pendingPermission]) : undefined,
+        pendingPermissions: props.pendingPermission
+          ? new Set([props.pendingPermission])
+          : undefined,
         wallpapers:
           props.wallpaper && props.wallpaperVariant
             ? { [props.wallpaperVariant]: props.wallpaper }

@@ -21,9 +21,7 @@ const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
 const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
-const parallaxDisabled = computed(
-  () => isOnlyTouchDevice.value && !isMotionParallaxSupported,
-)
+const parallaxDisabled = computed(() => isOnlyTouchDevice.value && !isMotionParallaxSupported)
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
 const MAX_WALLPAPER_BLUR = 100
@@ -162,7 +160,13 @@ const animationGroups = computed(() => [
         t('background.dynamicUnsupportedTip'),
         handleFocusScaleOrBlurChange,
       ),
-      toggle('perf.focus.dim', toRef(settings.perf.focus, 'dim'), false, undefined, handleFocusDimChange),
+      toggle(
+        'perf.focus.dim',
+        toRef(settings.perf.focus, 'dim'),
+        false,
+        undefined,
+        handleFocusDimChange,
+      ),
       toggle(
         'background.parallax',
         toRef(settings.background, 'parallax'),
@@ -194,12 +198,12 @@ const animationGroups = computed(() => [
           {{ t(enabled ? 'perf.toggleAll.enable' : 'perf.toggleAll.disable') }}
         </div>
         <el-space class="perf-action-grid">
-          <el-button @click="toggleAnimationSettings(enabled)">{{
-            t('perf.toggleAll.animation')
-          }}</el-button>
-          <el-button @click="toggleTransparentSettings(enabled)">{{
-            t('perf.toggleAll.transparent')
-          }}</el-button>
+          <el-button @click="toggleAnimationSettings(enabled)">
+            {{ t('perf.toggleAll.animation') }}
+          </el-button>
+          <el-button @click="toggleTransparentSettings(enabled)">
+            {{ t('perf.toggleAll.transparent') }}
+          </el-button>
           <el-button @click="toggleBlurSettings(enabled)">{{ t('perf.toggleAll.blur') }}</el-button>
         </el-space>
       </template>

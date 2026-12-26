@@ -693,7 +693,11 @@ const noteItems = computed(() => {
 
 function getNotePreview(markdown: string): string {
   const withoutHeading = markdown.replace(/^\s*#{1,6}[ \t]+[^\r\n]*(?:\r?\n|$)/, '')
-  return markdownToPlainText(withoutHeading).match(/\S[^\r\n]*/)?.[0]?.trim() ?? ''
+  return (
+    markdownToPlainText(withoutHeading)
+      .match(/\S[^\r\n]*/)?.[0]
+      ?.trim() ?? ''
+  )
 }
 
 function formatNoteTime(updatedAt: string, todayYear: number, todayStartMs: number): string {
@@ -1204,7 +1208,11 @@ onScopeDispose(() => {
   margin: 0 14px 10px;
   font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-primary);
-  background-color: color-mix(in oklch, var(--el-color-primary) 12%, var(--le-dialog-card-background));
+  background-color: color-mix(
+    in oklch,
+    var(--el-color-primary) 12%,
+    var(--le-dialog-card-background)
+  );
   border: 1px solid color-mix(in oklch, var(--el-color-primary) 30%, transparent);
   border-radius: var(--le-radius-inner);
 

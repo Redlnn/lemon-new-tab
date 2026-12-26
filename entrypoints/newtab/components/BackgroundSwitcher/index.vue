@@ -616,8 +616,9 @@ function open(url: string) {
               :icon="DownloadRound"
               :disabled="!bingWallpaperURLGetter.uhdUrl.value"
               @click="open(bingWallpaperURLGetter.uhdUrl.value)"
-              >{{ label('download') }}</el-button
             >
+              {{ label('download') }}
+            </el-button>
             <el-select
               :model-value="settings.background.bing.resolution"
               :aria-label="t('background.resolution')"
@@ -985,16 +986,16 @@ function open(url: string) {
                   <span>{{ t('background.meadow.showCat') }}</span>
                   <el-switch v-model="settings.background.meadow.showCat" />
                 </label>
-                <label
-                  ><span>{{ t('background.meadow.catCount') }}</span
-                  ><el-slider v-model="settings.background.meadow.catCount" :min="0" :max="3"
-                /></label>
+                <label>
+                  <span>{{ t('background.meadow.catCount') }}</span>
+                  <el-slider v-model="settings.background.meadow.catCount" :min="0" :max="3" />
+                </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Beach">
-                <label
-                  ><span>{{ t('background.beach.showMainIsland') }}</span
-                  ><el-switch v-model="settings.background.beach.showMainIsland"
-                /></label>
+                <label>
+                  <span>{{ t('background.beach.showMainIsland') }}</span>
+                  <el-switch v-model="settings.background.beach.showMainIsland" />
+                </label>
                 <label>
                   <span>{{ t('background.waterCaustics') }}</span>
                   <el-switch

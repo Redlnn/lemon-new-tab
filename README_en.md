@@ -63,7 +63,7 @@ Lemon New Tab is a local-first, open-source browser extension with no additional
 |                  Chrome                  |    ✅     |       Chrome 125 and above       |
 |                   Edge                   |    ✅     |        Edge 125 and above        |
 |                 Firefox                  |    ✅     |      Firefox 147 and above       |
-|          Safari (Web edition)            |    ✅     |       Safari 18 and above        |
+|           Safari (Web edition)           |    ✅     |       Safari 18 and above        |
 |              Firefox Mobile              |    ❌     | Unable to replace native new tab |
 |               Edge Mobile                |    ❌     | Unable to replace native new tab |
 | Other Chromium-based<br/>Mobile Browsers |    ❓     |             untested             |

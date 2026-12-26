@@ -1,12 +1,11 @@
 <script setup lang="ts">
+import { platformAsyncComponents } from '@platform/asyncComponents'
+import { getAppName } from '@platform/runtime'
 import { useTranslation } from 'i18next-vue'
 import Chrome from '~icons/fa7-brands/chrome'
 import Edge from '~icons/fa7-brands/edge'
 import Firefox from '~icons/fa7-brands/firefox-browser'
 import Github from '~icons/fa7-brands/github'
-
-import { platformAsyncComponents } from '@platform/asyncComponents'
-import { getAppName } from '@platform/runtime'
 
 import { version } from '@/package.json'
 
@@ -37,10 +36,7 @@ const opened = defineModel<boolean>({ required: true })
         ©&nbsp;{{ year }}&nbsp;
         <el-link underline="never" href="https://redlnn.top"> Red_lnn </el-link>
       </div>
-      <component
-        :is="AboutExtensionPromoCard"
-        v-if="IS_WEB && AboutExtensionPromoCard"
-      />
+      <component :is="AboutExtensionPromoCard" v-if="IS_WEB && AboutExtensionPromoCard" />
       <el-space class="ext-links" :size="12">
         <el-link
           :underline="'never'"

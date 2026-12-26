@@ -257,11 +257,9 @@ function webEntryAndPublicPlugin(): Plugin {
         rmSync(nestedDir, { recursive: true, force: true })
         rmSync(path.join(outDir, '_locales'), { recursive: true, force: true })
 
-        const rootStaticPrecache = [
-          './theme-init.js',
-          './icon-64.png',
-          './note-icon.avif',
-        ].filter((rel) => existsSync(path.join(outDir, rel.slice(2))))
+        const rootStaticPrecache = ['./theme-init.js', './icon-64.png', './note-icon.avif'].filter(
+          (rel) => existsSync(path.join(outDir, rel.slice(2))),
+        )
         const precacheRels = [
           './',
           ...rootStaticPrecache,

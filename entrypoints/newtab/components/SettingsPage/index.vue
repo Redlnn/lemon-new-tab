@@ -42,8 +42,7 @@ const { isComposing } = useImeAwareDialog()
 const layoutRef = useTemplateRef<HTMLElement>('layoutRef')
 const menuViewRef = useTemplateRef<InstanceType<typeof SettingsMenuView>>('menuViewRef')
 const detailViewRef = useTemplateRef<InstanceType<typeof SettingsDetailView>>('detailViewRef')
-const spotlightRef =
-  useTemplateRef<InstanceType<typeof SettingsSearchSpotlight>>('spotlightRef')
+const spotlightRef = useTemplateRef<InstanceType<typeof SettingsSearchSpotlight>>('spotlightRef')
 const scrollPositions = { menu: 0, detail: 0 }
 
 const spotlightOpen = ref(false)
@@ -131,7 +130,8 @@ function handleGlobalKeydown(event: KeyboardEvent) {
     return
   }
 
-  const isModK = (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k'
+  const isModK =
+    (event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k'
   const isSlash =
     !spotlightOpen.value &&
     event.key === '/' &&
@@ -260,9 +260,9 @@ watch(windowWidth, (newWidth, oldWidth) => {
         <SearchOutlined class="settings-header-search-btn__icon" aria-hidden="true" />
         <template v-if="!isMobile">
           <span class="settings-header-search-btn__label">{{ t('settingsSearch.trigger') }}</span>
-          <kbd v-if="!isOnlyTouchDevice" class="settings-header-search-btn__kbd">{{
-            SEARCH_SHORTCUT_HINT
-          }}</kbd>
+          <kbd v-if="!isOnlyTouchDevice" class="settings-header-search-btn__kbd">
+            {{ SEARCH_SHORTCUT_HINT }}
+          </kbd>
         </template>
       </button>
       <div

@@ -45,7 +45,10 @@ export function markdownToPlainText(markdown: string, explicitTitle?: string): s
     output.push(line)
   }
 
-  const body = output.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+  const body = output
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
   const cleanTitle = explicitTitle?.trim()
   if (!cleanTitle) return body
   if (!body) return cleanTitle

@@ -79,9 +79,9 @@ onBeforeUnmount(() => settle(null))
     </div>
     <template #footer>
       <el-button round @click="settle(null)">{{ t('common.cancel') }}</el-button>
-      <el-button type="primary" round @click="settle(selectedGroupId)">{{
-        t('common.confirm')
-      }}</el-button>
+      <el-button type="primary" round @click="settle(selectedGroupId)">
+        {{ t('common.confirm') }}
+      </el-button>
     </template>
   </CompactDialog>
 </template>

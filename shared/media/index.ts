@@ -66,9 +66,7 @@ export function getFaviconDisplay(url: string | Ref<string | null>): Ref<Favicon
     }
     if (!CAP_REMOTE_FAVICONS) {
       const builtin = getBuiltinFavicon(u)
-      display.value = builtin
-        ? { src: builtin, state: 'ready' }
-        : { src: '', state: 'fallback' }
+      display.value = builtin ? { src: builtin, state: 'ready' } : { src: '', state: 'fallback' }
       return
     }
 

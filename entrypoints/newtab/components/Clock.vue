@@ -137,8 +137,9 @@ const dateStyle = computed(() => {
                 ? 'colorful'
                 : undefined,
             ]"
-            >{{ formattedTime.minute }}</span
           >
+            {{ formattedTime.minute }}
+          </span>
           <template v-if="settings.clock.showSeconds && !settings.clock.newStyle">
             <span
               class="clock__colon"
@@ -148,8 +149,9 @@ const dateStyle = computed(() => {
             <span
               class="clock__second"
               :class="[settings.clock.colorfulNum ? 'colorful' : undefined]"
-              >{{ formattedSecond }}</span
             >
+              {{ formattedSecond }}
+            </span>
           </template>
         </span>
       </div>

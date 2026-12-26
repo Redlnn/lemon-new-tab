@@ -57,9 +57,9 @@ function handleToggle(event: Event) {
     <summary class="settings-section__summary" @click="handleSummaryClick">
       <span>
         <strong>{{ title ?? t(`common.sections.${section}`) }}</strong>
-        <small v-if="summary || section">{{
-          summary ?? t(`common.sections.summary.${section}`)
-        }}</small>
+        <small v-if="summary || section">
+          {{ summary ?? t(`common.sections.summary.${section}`) }}
+        </small>
       </span>
       <div class="settings-section__summary-actions">
         <slot name="header-extra" />

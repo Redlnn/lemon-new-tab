@@ -1,5 +1,4 @@
 import type { TopSiteItem } from '@/shared/platform/types'
-
 import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 
 export interface QuickLinkItemPresentation {

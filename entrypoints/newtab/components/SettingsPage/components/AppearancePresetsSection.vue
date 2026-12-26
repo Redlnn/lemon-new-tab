@@ -14,9 +14,7 @@ import SettingsSection from '../Settings/SettingsSection.vue'
 const { t } = useTranslation('settings')
 const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
 
-const currentGroup = computed(() =>
-  getAppearancePresetGroup(windowWidth.value, windowHeight.value),
-)
+const currentGroup = computed(() => getAppearancePresetGroup(windowWidth.value, windowHeight.value))
 
 const visiblePresets = computed(() =>
   APPEARANCE_PRESETS.filter((preset) => preset.groups.includes(currentGroup.value)),
@@ -48,11 +46,7 @@ async function handleSelect(preset: AppearancePreset) {
       </el-button>
     </template>
 
-    <div
-      class="appearance-presets__grid"
-      role="group"
-      :aria-label="t('theme.presets.title')"
-    >
+    <div class="appearance-presets__grid" role="group" :aria-label="t('theme.presets.title')">
       <button
         v-for="preset in visiblePresets"
         :key="preset.id"

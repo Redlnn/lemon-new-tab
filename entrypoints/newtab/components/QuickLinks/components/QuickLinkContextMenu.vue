@@ -124,12 +124,13 @@ defineExpose({ open, close })
           v-if="onCreateGroup && settings.quickLinks.grouping"
           :icon="FolderArrowRight16Regular"
           @click="onCreateGroup"
-          >{{
+        >
+          {{
             settings.quickLinks.folderView
               ? t('quickLinks.groups.addFolder')
               : t('a11y.addQuickLinksGroup')
-          }}</el-dropdown-item
-        >
+          }}
+        </el-dropdown-item>
         <link-menu-actions
           v-if="ctxItem && !isBuiltInApp"
           :url="ctxItem.url"
@@ -151,9 +152,9 @@ defineExpose({ open, close })
         >
           <span>{{ t('common.edit') }}</span>
         </el-dropdown-item>
-        <el-dropdown-item v-if="onBatchEdit" :icon="Edit16Regular" @click="onBatchEdit">{{
-          t('quickLinks.batchEdit')
-        }}</el-dropdown-item>
+        <el-dropdown-item v-if="onBatchEdit" :icon="Edit16Regular" @click="onBatchEdit">
+          {{ t('quickLinks.batchEdit') }}
+        </el-dropdown-item>
         <template v-if="ctxItem?.isPinned">
           <el-dropdown-item
             v-if="showMove && settings.quickLinks.grouping && ctxItem?.groupId"
@@ -161,13 +162,15 @@ defineExpose({ open, close })
             :divided="!showEdit"
             @click="ctxMove"
           >
-            <span>{{
-              t(
-                settings.quickLinks.folderView
-                  ? 'quickLinks.folders.moveTo'
-                  : 'quickLinks.groups.moveTo',
-              )
-            }}</span>
+            <span>
+              {{
+                t(
+                  settings.quickLinks.folderView
+                    ? 'quickLinks.folders.moveTo'
+                    : 'quickLinks.groups.moveTo',
+                )
+              }}
+            </span>
           </el-dropdown-item>
           <el-dropdown-item
             v-if="showSortActions && canMoveCurrentItemLeft()"
@@ -196,7 +199,9 @@ defineExpose({ open, close })
           <el-dropdown-item :icon="Pin12Regular" divided @click="ctxPin">
             <span>
               {{
-                settings.quickLinks.grouping ? t('ext:bookmark.addToQuickLinks') : t('quickLinks.pin')
+                settings.quickLinks.grouping
+                  ? t('ext:bookmark.addToQuickLinks')
+                  : t('quickLinks.pin')
               }}
             </span>
           </el-dropdown-item>

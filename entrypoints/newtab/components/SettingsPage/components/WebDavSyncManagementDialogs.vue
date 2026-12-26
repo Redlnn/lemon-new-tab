@@ -275,13 +275,7 @@ async function confirm(description: string, title: string) {
 function restore(preview: BrowserSyncHistoryPreview) {
   return tasks.run(
     async (isCurrent) => {
-      if (
-        !(await confirm(
-          'history.restoreDescription',
-          'history.restoreTitle',
-        )) ||
-        !isCurrent()
-      )
+      if (!(await confirm('history.restoreDescription', 'history.restoreTitle')) || !isCurrent())
         return
       await restoreSyncHistory(preview)
       return getSyncHistory()
@@ -351,10 +345,7 @@ function repairCorruption() {
       if (!isCurrent()) return
       ElMessage.success(t('repair.completed'))
       if (
-        (await confirm(
-          'repair.deleteEvidenceDescription',
-          'repair.deleteEvidenceTitle',
-        )) &&
+        (await confirm('repair.deleteEvidenceDescription', 'repair.deleteEvidenceTitle')) &&
         isCurrent()
       ) {
         await deleteSyncCorruption(item.corruptedRevisionId, item.actualPayloadHash)
@@ -372,10 +363,7 @@ function removeRemoteWallpapers() {
   return tasks.run(
     async (isCurrent) => {
       if (
-        !(await confirm(
-          'repair.removeWallpapersDescription',
-          'repair.removeWallpapersTitle',
-        )) ||
+        !(await confirm('repair.removeWallpapersDescription', 'repair.removeWallpapersTitle')) ||
         !isCurrent()
       )
         return false
@@ -433,12 +421,7 @@ watch(
     destroy-on-close
     append-to-body
   >
-    <el-alert
-      type="warning"
-      :closable="false"
-      show-icon
-      :title="t('conflicts.noticeTitle')"
-    >
+    <el-alert type="warning" :closable="false" show-icon :title="t('conflicts.noticeTitle')">
       {{ t('conflicts.notice') }}
     </el-alert>
     <div class="conflict-sources">
@@ -448,9 +431,7 @@ watch(
       </el-tag>
     </div>
     <el-space v-if="canBatchResolve" wrap class="conflict-batch-actions">
-      <div style="color: var(--el-text-color-secondary)">
-        {{ t('conflicts.batch.prefer') }}:
-      </div>
+      <div style="color: var(--el-text-color-secondary)">{{ t('conflicts.batch.prefer') }}:</div>
       <el-button size="small" @click="preferAllConflicts('local')">
         {{ t('conflicts.local') }}
       </el-button>
@@ -513,10 +494,7 @@ watch(
           </template>
         </el-radio-group>
       </article>
-      <el-empty
-        v-if="!loading && conflicts.length === 0"
-        :description="t('conflicts.empty')"
-      />
+      <el-empty v-if="!loading && conflicts.length === 0" :description="t('conflicts.empty')" />
     </div>
     <template #footer>
       <el-button @click="conflictVisible = false">{{ t('later') }}</el-button>
@@ -570,10 +548,7 @@ watch(
               </span>
             </div>
           </article>
-          <el-empty
-            v-if="historyDiffRows.length === 0"
-            :description="t('history.noDifferences')"
-          />
+          <el-empty v-if="historyDiffRows.length === 0" :description="t('history.noDifferences')" />
         </div>
         <el-alert v-if="historyPreview.truncated" type="info" :closable="false">
           {{ t('history.truncated') }}
@@ -632,12 +607,7 @@ watch(
           </el-tag>
         </div>
       </article>
-      <el-alert
-        type="warning"
-        :closable="false"
-        show-icon
-        :title="t('devices.unknownTitle')"
-      >
+      <el-alert type="warning" :closable="false" show-icon :title="t('devices.unknownTitle')">
         {{ t('devices.unknownDescription') }}
       </el-alert>
     </div>
@@ -654,11 +624,7 @@ watch(
       <security-round />
       <div>
         <strong>
-          {{
-            state.encrypted
-              ? t('encryption.enabled')
-              : t('encryption.disabled')
-          }}
+          {{ state.encrypted ? t('encryption.enabled') : t('encryption.disabled') }}
         </strong>
         <span>{{ t('encryption.description') }}</span>
       </div>
@@ -728,9 +694,7 @@ watch(
         {{ t('repair.missingPayload') }}
       </el-alert>
       <el-button v-else :icon="DownloadRound" :loading="loading" @click="downloadCorruption">
-        {{
-          corruptedDownloaded ? t('repair.downloaded') : t('repair.download')
-        }}
+        {{ corruptedDownloaded ? t('repair.downloaded') : t('repair.download') }}
       </el-button>
       <el-radio-group
         v-if="corruption && !corruption.localMatchesPrevious"
@@ -755,12 +719,7 @@ watch(
       </div>
     </template>
     <template v-else-if="state.pauseReason === 'storage-full' || state.resourceOmissions.length">
-      <el-alert
-        type="warning"
-        :closable="false"
-        show-icon
-        :title="t('repair.wallpaperTitle')"
-      >
+      <el-alert type="warning" :closable="false" show-icon :title="t('repair.wallpaperTitle')">
         {{ t('repair.wallpaperDescription') }}
       </el-alert>
       <ul>
@@ -769,9 +728,7 @@ watch(
           :key="`${item.kind}:${item.kind === 'wallpaper' ? item.variant : item.id}:${item.reason}:${index}`"
         >
           {{
-            item.reason === 'storage-full'
-              ? t('status.storageFull')
-              : t(`omissions.${item.reason}`)
+            item.reason === 'storage-full' ? t('status.storageFull') : t(`omissions.${item.reason}`)
           }}
         </li>
       </ul>

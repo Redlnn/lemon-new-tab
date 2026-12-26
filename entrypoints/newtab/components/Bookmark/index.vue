@@ -688,9 +688,9 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
         @click="toggleSelectMode"
       >
         <el-icon v-if="!isSelectMode"><checklist-round /></el-icon>
-        <span>{{
-          t(isSelectMode ? 'ext:bookmark.multiSelect.done' : 'ext:bookmark.multiSelect.enter')
-        }}</span>
+        <span>
+          {{ t(isSelectMode ? 'ext:bookmark.multiSelect.done' : 'ext:bookmark.multiSelect.enter') }}
+        </span>
       </button>
     </template>
     <Transition name="el-fade-in" mode="out-in">

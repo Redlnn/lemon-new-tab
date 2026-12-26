@@ -9,8 +9,8 @@ import { BgType, DrawerDirection } from '@/shared/enums'
 import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
-import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { showMessage } from '@newtab/shared/feedback'
+import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
@@ -285,7 +285,10 @@ function startTouchWaterDragTracking(event: TouchEvent) {
     stopWaterDrag()
   }
   const onTouchMove = (moveEvent: TouchEvent) => {
-    if (moveEvent.touches.length !== 1 || quickLinksEl?.classList.contains('quick-links--dragging')) {
+    if (
+      moveEvent.touches.length !== 1 ||
+      quickLinksEl?.classList.contains('quick-links--dragging')
+    ) {
       finish()
       return
     }

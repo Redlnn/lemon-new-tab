@@ -100,7 +100,12 @@ async function handleRestoreAll() {
         @confirm="handleRestoreAll"
       >
         <template #reference>
-          <el-button type="primary" plain class="blocked-top-sites__restore-all" :icon="RestoreRound">
+          <el-button
+            type="primary"
+            plain
+            class="blocked-top-sites__restore-all"
+            :icon="RestoreRound"
+          >
             {{ t('quickLinks.restoreAll') }}
           </el-button>
         </template>

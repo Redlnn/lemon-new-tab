@@ -221,12 +221,10 @@ function displayTitle(
   if (path === 'quickLinks.groupOrder') return t('webdav:conflicts.fields.groupOrder')
   if (path === 'quickLinks') return t('quickLinks.title')
   if (path.startsWith('customSearchEngines.items.')) return searchEngineTitle(conflict, context, t)
-  if (path === 'customSearchEngines.order')
-    return t('webdav:conflicts.fields.searchEngineOrder')
+  if (path === 'customSearchEngines.order') return t('webdav:conflicts.fields.searchEngineOrder')
   if (path === 'customSearchEngines') return t('webdav:conflicts.categories.search-engines')
   if (path.startsWith('notes')) return t('webdav:scope.notes')
-  if (path === 'optional.blockedTopSites')
-    return t('webdav:conflicts.categories.blocked-top-sites')
+  if (path === 'optional.blockedTopSites') return t('webdav:conflicts.categories.blocked-top-sites')
   if (path.startsWith('optional.wallpapers.rotation')) return t('background.library.rotation')
   for (const variant of ['light', 'dark'] as const) {
     if (!path.startsWith(`optional.wallpapers.${variant}`)) continue
@@ -315,9 +313,7 @@ function displayValue(
   side?: 'base' | 'local' | 'remote',
 ): string {
   if (value === undefined)
-    return t(
-      side === 'base' ? 'webdav:conflicts.values.noBaseline' : 'webdav:conflicts.deleted',
-    )
+    return t(side === 'base' ? 'webdav:conflicts.values.noBaseline' : 'webdav:conflicts.deleted')
   if (conflict.path === 'settings.search.suggestionProviders' && Array.isArray(value)) {
     const names = normalizeSuggestionProviders(
       value.filter((id): id is string => typeof id === 'string'),
@@ -339,9 +335,7 @@ function displayValue(
     return t(value ? 'quickLinks.folders' : 'quickLinks.tabs')
   if (isOrderPath(conflict.path)) return t('webdav:conflicts.values.orderChanged')
   if (isIconPath(conflict.path)) {
-    return t(
-      value ? 'webdav:conflicts.values.customIcon' : 'webdav:conflicts.values.noCustomIcon',
-    )
+    return t(value ? 'webdav:conflicts.values.customIcon' : 'webdav:conflicts.values.noCustomIcon')
   }
   if (conflict.path === 'optional.onlineWallpaperUrl' || conflict.path.endsWith('.url')) {
     return typeof value === 'string' ? displayUrl(value) : t('webdav:conflicts.values.changed')
@@ -367,8 +361,7 @@ function displayValue(
   if (typeof value === 'boolean')
     return t(value ? 'webdav:conflicts.values.enabled' : 'webdav:conflicts.values.disabled')
   if (typeof value === 'string' || typeof value === 'number') return shorten(String(value))
-  if (Array.isArray(value))
-    return t('webdav:conflicts.values.itemCount', { count: value.length })
+  if (Array.isArray(value)) return t('webdav:conflicts.values.itemCount', { count: value.length })
   return t('webdav:conflicts.values.changed')
 }
 
@@ -403,8 +396,7 @@ function displaySearchEngines(value: JsonValue, t: ConflictTranslator): string {
 
 function displaySearchEngine(value: JsonValue, t: ConflictTranslator): string {
   if (!isJsonObject(value)) return displayPrimitive(value, t)
-  const name =
-    typeof value.name === 'string' ? value.name : t('webdav:conflicts.values.untitled')
+  const name = typeof value.name === 'string' ? value.name : t('webdav:conflicts.values.untitled')
   const url = typeof value.url === 'string' ? ` · ${displayUrl(value.url)}` : ''
   return `${shorten(name)}${url}`
 }
@@ -417,9 +409,7 @@ function displayQuickLinkLocation(
   if (value === 'root') return t('webdav:conflicts.values.rootGroup')
   if (typeof value === 'string') {
     return t('webdav:conflicts.values.group', {
-      name: shorten(
-        context.quickLinkGroups[value] ?? t('webdav:conflicts.values.unknownGroup'),
-      ),
+      name: shorten(context.quickLinkGroups[value] ?? t('webdav:conflicts.values.unknownGroup')),
     })
   }
   return t('webdav:conflicts.values.changed')

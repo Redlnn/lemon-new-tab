@@ -1,6 +1,5 @@
 import { CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import type { TopSiteItem } from '@/shared/platform/types'
-
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 import { normalizeUrlForDedup } from '@/shared/url'

@@ -75,6 +75,7 @@ watchEffect(
   { flush: 'post' },
 )
 </script>
+
 <template>
   <quick-link-sortable-item
     v-for="{ folder, index, key, positionIndex } in folderEntries"
@@ -118,6 +119,7 @@ watchEffect(
     </button>
   </quick-link-sortable-item>
 </template>
+
 <style>
 .quick-folders__item {
   place-self: center;

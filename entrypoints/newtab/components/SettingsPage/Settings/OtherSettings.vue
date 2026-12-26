@@ -1,16 +1,11 @@
 <script setup lang="ts">
+import { hasAllHostPermission } from '@platform/features'
+import { disconnectPlatformSync, getPlatformSyncState, notifySyncDataChanged } from '@platform/sync'
 import { ElCheckbox, ElLoading, ElRadio, ElRadioGroup, type CheckboxValueType } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import DeleteForeverOutlined from '~icons/ic/outline-delete-forever'
 import DownloadRound from '~icons/ic/round-download'
 import FileUploadRound from '~icons/ic/round-file-upload'
-
-import { hasAllHostPermission } from '@platform/features'
-import {
-  disconnectPlatformSync,
-  getPlatformSyncState,
-  notifySyncDataChanged,
-} from '@platform/sync'
 
 import { downloadBlob } from '@/shared/download'
 import { BgType } from '@/shared/enums'
@@ -103,9 +98,7 @@ async function confirmAndRun(
 async function confirmClearExtensionData() {
   const includeSync = ref(false)
   const deleteDirectory = ref(false)
-  const syncState = CAP_WEBDAV_SYNC
-    ? await getPlatformSyncState().catch(() => null)
-    : null
+  const syncState = CAP_WEBDAV_SYNC ? await getPlatformSyncState().catch(() => null) : null
   if (syncState?.configured) await ensureI18nNamespaces('webdav')
   const resetMode = ref<'delete' | 'keep'>('keep')
   try {
@@ -144,9 +137,7 @@ async function confirmClearExtensionData() {
               ]
             : []),
         ]),
-      t(
-        IS_WEB ? 'web:settings.other.purge.confirm.data.title' : 'other.purge.confirm.data.title',
-      ),
+      t(IS_WEB ? 'web:settings.other.purge.confirm.data.title' : 'other.purge.confirm.data.title'),
       {
         confirmButtonText: t('newtab:common.confirm'),
         cancelButtonText: t('newtab:common.no'),
@@ -295,23 +286,20 @@ async function clearExtensionDataAndReload(
 ) {
   await runClearAndReload(
     t(
-      IS_WEB
-        ? 'web:settings.other.purge.confirm.data.purging'
-        : 'other.purge.confirm.data.purging',
+      IS_WEB ? 'web:settings.other.purge.confirm.data.purging' : 'other.purge.confirm.data.purging',
     ),
     async () => {
-    const state = CAP_WEBDAV_SYNC
-      ? await getPlatformSyncState().catch(() => null)
-      : null
-    if (state?.configured) {
-      await disconnectPlatformSync(
-        resetMode === 'delete',
-        resetMode === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
-        deleteDirectory,
-      )
-    }
-    await clearExtensionData({ includeSync: includeLegacySync })
-  })
+      const state = CAP_WEBDAV_SYNC ? await getPlatformSyncState().catch(() => null) : null
+      if (state?.configured) {
+        await disconnectPlatformSync(
+          resetMode === 'delete',
+          resetMode === 'delete' ? DELETE_REMOTE_CONFIRMATION : undefined,
+          deleteDirectory,
+        )
+      }
+      await clearExtensionData({ includeSync: includeLegacySync })
+    },
+  )
 }
 
 async function clearIconCache() {
@@ -591,11 +579,7 @@ function changeLanguage(lang: string) {
         class="settings__item settings__item--horizontal"
       >
         <div class="settings__label">{{ t('other.purge.icon') }}</div>
-        <el-button
-          type="danger"
-          :icon="DeleteForeverOutlined"
-          @click="confirmClearIconCache"
-        >
+        <el-button type="danger" :icon="DeleteForeverOutlined" @click="confirmClearIconCache">
           {{ t('other.purge.btn') }}
         </el-button>
       </div>

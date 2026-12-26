@@ -11,7 +11,7 @@
   const initialScene = dynamicKeys[Math.floor(Math.random() * dynamicKeys.length)] || 'meadow'
   Reflect.set(window, '__LEMON_INITIAL_DYNAMIC_SCENE__', initialScene)
 
-  const currentScript = document.currentScript
+  const { currentScript } = document
   const defaultDynamicRandom =
     currentScript instanceof HTMLScriptElement && currentScript.dataset.defaultDynamicRandom === '1'
 
@@ -36,7 +36,7 @@
    * @param {string} baseColor
    * @param {string} overlayColor
    */
-  function compositeHex(baseColor, overlayColor) {
+  const compositeHex = (baseColor, overlayColor) => {
     if (!overlayColor) return baseColor
     try {
       const canvas = document.createElement('canvas')
@@ -48,7 +48,7 @@
       ctx.fillRect(0, 0, 1, 1)
       ctx.fillStyle = overlayColor
       ctx.fillRect(0, 0, 1, 1)
-      const data = ctx.getImageData(0, 0, 1, 1).data
+      const { data } = ctx.getImageData(0, 0, 1, 1)
       const hex = (/** @type {number} */ n) => n.toString(16).padStart(2, '0')
       return '#' + hex(data[0] ?? 0) + hex(data[1] ?? 0) + hex(data[2] ?? 0)
     } catch {

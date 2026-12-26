@@ -91,11 +91,7 @@ async function inlineImages(root: HTMLElement): Promise<void> {
   )
 }
 
-function resolveComputedColor(
-  host: HTMLElement,
-  cssValue: string,
-  fallback: string,
-): string {
+function resolveComputedColor(host: HTMLElement, cssValue: string, fallback: string): string {
   const probe = document.createElement('span')
   probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;'
   probe.style.backgroundColor = cssValue
@@ -148,7 +144,10 @@ function collectDocumentStyles(): string {
   return chunks.join('\n')
 }
 
-function readLiveLayoutMetrics(source: HTMLElement, editor: HTMLElement | null): ExportLayoutMetrics {
+function readLiveLayoutMetrics(
+  source: HTMLElement,
+  editor: HTMLElement | null,
+): ExportLayoutMetrics {
   const editorStyle = editor ? getComputedStyle(editor) : null
   const canvas = source.querySelector<HTMLElement>('.note-editor-canvas')
   const canvasStyle = canvas ? getComputedStyle(canvas) : null
@@ -266,9 +265,9 @@ function loadSvgImage(svgMarkup: string): Promise<HTMLImageElement> {
 }
 
 function measureWrappedPreExtraHeight(source: HTMLElement): number {
-  const overflowingPres = Array.from(source.querySelectorAll<HTMLElement>('.ProseMirror pre')).filter(
-    (pre) => pre.scrollWidth > pre.clientWidth + 1,
-  )
+  const overflowingPres = Array.from(
+    source.querySelectorAll<HTMLElement>('.ProseMirror pre'),
+  ).filter((pre) => pre.scrollWidth > pre.clientWidth + 1)
   if (overflowingPres.length === 0) return 0
 
   const probeHost = document.createElement('div')

@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { defineAsyncComponent } from 'vue'
 import { onLongPress } from '@vueuse/core'
+import { defineAsyncComponent } from 'vue'
 
 import { MAX_QUICK_LINK_GROUP_NAME_LENGTH } from '@/shared/quickLinks'
 

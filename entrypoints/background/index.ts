@@ -50,17 +50,17 @@ export default defineBackground(() => {
   let applyEpoch = 0
   let runtimeFlagsTask: Promise<RuntimeFlags | null> | null = null
 
-  function commitRuntimeFlags(
+  const commitRuntimeFlags = (
     next: RuntimeFlags,
     expectedConfigEpoch: number,
     expectedApplyEpoch: number,
-  ): void {
+  ): void => {
     // 仅在 await 期间 storage.onChanged 未推进版本时回填，防止旧快照覆盖更新后的状态。
     if (configEpoch === expectedConfigEpoch) configured = next.configured
     if (applyEpoch === expectedApplyEpoch) applyingRemote = next.applyingRemote
   }
 
-  function hydrateRuntimeFlags(): Promise<RuntimeFlags | null> {
+  const hydrateRuntimeFlags = (): Promise<RuntimeFlags | null> => {
     if (configured !== null && applyingRemote !== null) {
       return Promise.resolve({ configured, applyingRemote })
     }
