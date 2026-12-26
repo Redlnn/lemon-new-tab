@@ -1191,6 +1191,12 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'perf.focus.blur',
   },
   {
+    id: 'perf.anim.perf.focus.dim',
+    page: 'performance',
+    section: 'perf.toggleAll.animation',
+    title: 'perf.focus.dim',
+  },
+  {
     id: 'perf.anim.background.parallax',
     page: 'performance',
     section: 'perf.toggleAll.animation',

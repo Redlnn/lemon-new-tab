@@ -265,6 +265,15 @@ const backgroundCss = computed(() => ({
     !isDynamicBgType(renderedType.value) && focusStore.isFocused && settings.perf.focus.blur,
 }))
 
+const hasActiveBackgroundMask = computed(
+  () =>
+    (Boolean(bgURL.value) || isDynamicBgType(renderedType.value)) &&
+    renderedType.value !== BgType.None &&
+    settings.background.mask.enabled,
+)
+
+const isFocusDimActive = computed(() => focusStore.isFocused && settings.perf.focus.dim)
+
 // 视差效果（桌面端鼠标 / 移动端方向传感器）
 const isLayeredDynamicBg = computed(
   () => isDynamicBgType(renderedType.value) && renderedType.value !== BgType.Map,
@@ -844,14 +853,7 @@ onUnmounted(() => {
       '--bg-opacity-duration': bgOpacityDuration,
     }"
   >
-    <div
-      v-if="
-        (bgURL || isDynamicBgType(renderedType)) &&
-        renderedType !== BgType.None &&
-        settings.background.mask.enabled
-      "
-      class="background-mask"
-    ></div>
+    <div v-if="hasActiveBackgroundMask" class="background-mask"></div>
     <div
       v-if="
         (bgURL || isDynamicBgType(renderedType)) &&
@@ -859,6 +861,14 @@ onUnmounted(() => {
         settings.background.vignette
       "
       class="background__vignette"
+    />
+    <div
+      v-if="settings.perf.focus.dim"
+      class="background__focus-dim"
+      :class="{
+        'background__focus-dim--active': isFocusDimActive,
+        'background__focus-dim--with-mask': hasActiveBackgroundMask,
+      }"
     />
     <Transition
       name="bg-fade"
@@ -950,8 +960,40 @@ onUnmounted(() => {
   transition: background-color var(--el-transition-duration-fast) cubic-bezier(0.65, 0.05, 0.1, 1);
 }
 
+.background__focus-dim {
+  --focus-dim-color: rgb(0 0 0 / 32%);
+
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--focus-dim-color);
+  opacity: 0;
+  transition: opacity var(--el-transition-duration-fast) cubic-bezier(0.65, 0.05, 0.1, 1);
+
+  &--with-mask {
+    --focus-dim-color: rgb(0 0 0 / 22%);
+  }
+
+  &--active {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 html.dark .background-wrapper {
   --background-mask-color: var(--mask-color__night);
+
+  .background__focus-dim {
+    --focus-dim-color: rgb(0 0 0 / 42%);
+
+    &--with-mask {
+      --focus-dim-color: rgb(0 0 0 / 28%);
+    }
+  }
 }
 
 .dynamic-background,

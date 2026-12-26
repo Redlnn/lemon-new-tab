@@ -431,6 +431,7 @@
     "effectsTitle": "效果設定",
     "focus": {
       "blur": "點擊搜尋框時背景模糊",
+      "dim": "點擊搜尋框時背景變暗",
       "scale": "點擊搜尋框時縮放背景"
     },
     "quickLinks": {

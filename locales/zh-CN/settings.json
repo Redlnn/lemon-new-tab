@@ -431,6 +431,7 @@
     "effectsTitle": "效果设置",
     "focus": {
       "blur": "点击搜索框模糊背景",
+      "dim": "点击搜索框变暗背景",
       "scale": "点击搜索框缩放背景"
     },
     "quickLinks": {

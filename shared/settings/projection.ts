@@ -157,6 +157,11 @@ export function enforceSettingsInvariants(settings: RecordValue): void {
   const bookmark = settings.bookmark as RecordValue | undefined
   const launchpad = (settings.dock as RecordValue | undefined)?.launchpad as RecordValue | undefined
   if (bookmark?.rightClickToOpen === true && launchpad) launchpad.rightClickToOpen = false
+  const focus = (settings.perf as RecordValue | undefined)?.focus as RecordValue | undefined
+  if (focus?.dim === true) {
+    focus.blur = false
+    focus.scale = false
+  }
 }
 
 export function projectSettings(

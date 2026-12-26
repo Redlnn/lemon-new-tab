@@ -283,6 +283,7 @@ export const defaultSettings = {
     focus: {
       scale: true,
       blur: true,
+      dim: false,
     },
     quickLinks: {
       transparent: true,

@@ -6,6 +6,7 @@ import {
   migrateFromVer8To9,
   migrateFromVer9To10,
   migrateFromVer12To13,
+  migrateFromVer13To14,
 } from './migrate'
 import { SYNC_SETTINGS_MIGRATIONS } from './migrate/sync.ts'
 import { normalizeCurrentSettings } from './normalize'
@@ -39,6 +40,8 @@ export function migrateSettingsOneVersion(settings: MigratableSettings): Migrata
       return migrateFromVer9To10(settings)
     case 12:
       return migrateFromVer12To13(settings)
+    case 13:
+      return migrateFromVer13To14(settings)
     default: {
       const migrate = SYNC_SETTINGS_MIGRATIONS[settings.version]
       if (!migrate) throw new Error(`Unsupported config version: ${settings.version}`)

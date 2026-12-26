@@ -431,6 +431,7 @@
     "effectsTitle": "Efekt Ayarları",
     "focus": {
       "blur": "Arama odağında arka planı bulanıklaştır",
+      "dim": "Arama odağında arka planı karart",
       "scale": "Arama odağında arka planı ölçeklendir"
     },
     "quickLinks": {

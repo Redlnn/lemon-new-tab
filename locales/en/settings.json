@@ -431,6 +431,7 @@
     "effectsTitle": "Effect Settings",
     "focus": {
       "blur": "Blur background on search focus",
+      "dim": "Dim background on search focus",
       "scale": "Scale background on search focus"
     },
     "quickLinks": {

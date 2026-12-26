@@ -66,7 +66,10 @@ function toggleBlurSettings(enable: boolean) {
     if (!isSurfaceAvailable(key)) continue
     settings.perf[key].blur = enable
   }
-  if (!meadowActive.value) settings.perf.focus.blur = enable
+  if (!meadowActive.value) {
+    settings.perf.focus.blur = enable
+    if (enable) settings.perf.focus.dim = false
+  }
 }
 
 function toggleAnimationSettings(enable: boolean) {
@@ -75,7 +78,9 @@ function toggleAnimationSettings(enable: boolean) {
   if (!meadowActive.value) {
     settings.perf.focus.scale = enable
     settings.perf.focus.blur = enable
+    if (enable) settings.perf.focus.dim = false
   }
+  if (!enable) settings.perf.focus.dim = false
   if (!parallaxDisabled.value) {
     void applyBackgroundParallaxSetting(enable, t)
   }
@@ -120,6 +125,17 @@ function toggle(
   return { label, model, disabled, disabledTip, onChange }
 }
 
+function handleFocusScaleOrBlurChange(enabled: boolean) {
+  if (enabled) settings.perf.focus.dim = false
+}
+
+function handleFocusDimChange(enabled: boolean) {
+  if (enabled) {
+    settings.perf.focus.scale = false
+    settings.perf.focus.blur = false
+  }
+}
+
 const animationGroups = computed(() => [
   {
     title: 'perf.wallpaper',
@@ -137,13 +153,16 @@ const animationGroups = computed(() => [
         toRef(settings.perf.focus, 'scale'),
         meadowActive.value,
         t('background.dynamicUnsupportedTip'),
+        handleFocusScaleOrBlurChange,
       ),
       toggle(
         'perf.focus.blur',
         toRef(settings.perf.focus, 'blur'),
         meadowActive.value,
         t('background.dynamicUnsupportedTip'),
+        handleFocusScaleOrBlurChange,
       ),
+      toggle('perf.focus.dim', toRef(settings.perf.focus, 'dim'), false, undefined, handleFocusDimChange),
       toggle(
         'background.parallax',
         toRef(settings.background, 'parallax'),

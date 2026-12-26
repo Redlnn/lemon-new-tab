@@ -1,13 +1,11 @@
 import { isPlainRecord } from '../../json.ts'
+import { defaultSettings } from '../default.ts'
 import type { SettingsSchemaV13, SettingsSchemaV14 } from '../types'
 
 import type { PartialSettings } from './partial.ts'
 
-export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14
-export function migrateFromVer13To14(
-  old: PartialSettings<SettingsSchemaV13>,
-): PartialSettings<SettingsSchemaV14>
-export function migrateFromVer13To14(
+/** 同步迁移仅转换实际存在的旧字段，不向缺失字段补入默认值，避免覆盖基线配置。 */
+export function migrateSyncFromVer13To14(
   old: PartialSettings<SettingsSchemaV13>,
 ): PartialSettings<SettingsSchemaV14> {
   const next = {
@@ -22,4 +20,23 @@ export function migrateFromVer13To14(
   }
 
   return next
+}
+
+export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 {
+  const migrated = migrateSyncFromVer13To14(old)
+  return {
+    ...(migrated as unknown as SettingsSchemaV14),
+    version: 14,
+    quickLinks: {
+      hoverAnim: defaultSettings.quickLinks.hoverAnim,
+      ...(migrated.quickLinks as Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'>),
+    },
+    perf: {
+      ...old.perf,
+      focus: {
+        dim: defaultSettings.perf.focus.dim,
+        ...old.perf.focus,
+      },
+    },
+  }
 }
