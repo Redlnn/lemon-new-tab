@@ -81,11 +81,21 @@
     justify-content: center;
   }
 
+  // 水平分页裁切容器：仅水平裁切且通过等量内外边距预留阴影缓冲，不改变与翻页按钮/分页指示器的视觉间距
+  &__slide-clip {
+    --quick-links-clip-pad: 24px;
+
+    padding-inline: var(--quick-links-clip-pad);
+    margin-inline: calc(var(--quick-links-clip-pad) * -1);
+    overflow: clip visible;
+    pointer-events: none;
+  }
+
   // 滑动视口（可见区域）
-  // 默认不裁切，以便前后页面的阴影可见；翻页时再开启裁切以实现分页效果
   &__slide-viewport {
     position: relative;
     padding: 10px;
+    pointer-events: auto;
     border-radius: calc(var(--le-radius-base) * 1.25);
 
     // 只允许垂直滚动和缩放，水平滑动由 JS 处理
@@ -96,10 +106,14 @@
 
   // 滑动轨道（定位容器）
   &__slide-track {
+    --quick-links-page-gap: 64px;
+
     position: relative;
   }
 
   &__nav-btn {
+    position: relative;
+    z-index: 2;
     display: flex;
     flex-shrink: 0;
     align-items: center;
@@ -250,7 +264,11 @@
     // 前一页
     &--prev {
       pointer-events: none;
-      transform: translateX(-100%);
+      transform: translateX(calc(-100% - var(--quick-links-page-gap, 0px)));
+
+      .quick-links__slide-track:not(.quick-links__slide-track--sliding) & {
+        visibility: hidden;
+      }
     }
 
     // 当前页（保持文档流以撑开容器高度）
@@ -262,17 +280,21 @@
     // 后一页
     &--next {
       pointer-events: none;
-      transform: translateX(100%);
+      transform: translateX(calc(100% + var(--quick-links-page-gap, 0px)));
+
+      .quick-links__slide-track:not(.quick-links__slide-track--sliding) & {
+        visibility: hidden;
+      }
     }
 
     // 向左滑动动画
     &--slide-left {
       &.quick-links__container--prev {
-        transform: translateX(-200%);
+        transform: translateX(calc(-200% - var(--quick-links-page-gap, 0px) * 2));
       }
 
       &.quick-links__container--current {
-        transform: translateX(-100%);
+        transform: translateX(calc(-100% - var(--quick-links-page-gap, 0px)));
       }
 
       &.quick-links__container--next {
@@ -289,12 +311,12 @@
 
       &.quick-links__container--current {
         opacity: 1;
-        transform: translateX(100%);
+        transform: translateX(calc(100% + var(--quick-links-page-gap, 0px)));
       }
 
       &.quick-links__container--next {
         opacity: 1;
-        transform: translateX(200%);
+        transform: translateX(calc(200% + var(--quick-links-page-gap, 0px) * 2));
       }
     }
 

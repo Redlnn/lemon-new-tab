@@ -8,15 +8,26 @@ export function useQuickLinksPagination(
 ) {
   const currentPage = ref(0)
   const isAnimating = ref(false)
+  const isSwiping = ref(false)
+  const isSnapBack = ref(false)
   const slideDirection = ref<'left' | 'right' | null>(null)
   const noTransition = ref(false)
   const preloadTargetPage = ref<number | null>(null)
+  const isSliding = computed(() => isAnimating.value || isSwiping.value || isSnapBack.value)
   let transitionVersion = 0
   let disposed = false
   onScopeDispose(() => {
     disposed = true
     transitionVersion++
   })
+
+  const { start: finishSnapBackLater, stop: stopSnapBack } = useTimeoutFn(
+    () => {
+      isSnapBack.value = false
+    },
+    ANIMATION_DURATION,
+    { immediate: false },
+  )
 
   const totalPages = computed(() => Math.max(1, pageCount.value))
 
@@ -68,8 +79,11 @@ export function useQuickLinksPagination(
     transitionVersion++
     stopPageAnimation()
     stopPreloadedPageAnimation()
+    stopSnapBack()
     pendingPageAnimation = undefined
     isAnimating.value = false
+    isSwiping.value = false
+    isSnapBack.value = false
     slideDirection.value = null
     preloadTargetPage.value = null
     noTransition.value = true
@@ -83,6 +97,8 @@ export function useQuickLinksPagination(
 
     const version = ++transitionVersion
     stopRestoreTransition()
+    stopSnapBack()
+    isSnapBack.value = false
     noTransition.value = false
     isAnimating.value = true
     slideDirection.value = direction
@@ -154,18 +170,29 @@ export function useQuickLinksPagination(
       })
     }
 
-    const { isSwiping, lengthX, lengthY } = useSwipe(containerRef, {
+    const {
+      isSwiping: gestureSwiping,
+      lengthX,
+      lengthY,
+    } = useSwipe(containerRef, {
       threshold: 10,
       onSwipeStart() {
+        stopSnapBack()
+        isSnapBack.value = false
         noTransition.value = true
       },
       onSwipeEnd() {
+        const hadOffset = transX.value !== 0
         transX.value = 0
         noTransition.value = false
+        if (hadOffset && !isAnimating.value) {
+          isSnapBack.value = true
+          finishSnapBackLater()
+        }
       },
     })
 
-    watch([lengthX, lengthY, isSwiping], () => {
+    watch([lengthX, lengthY, gestureSwiping], () => {
       if (
         isDragging?.value ||
         Date.now() < dragCooldownUntil ||
@@ -180,7 +207,7 @@ export function useQuickLinksPagination(
       const absX = Math.abs(lengthX.value)
       const absY = Math.abs(lengthY.value)
 
-      if (isSwiping.value) {
+      if (gestureSwiping.value) {
         if (absY > absX * 0.85) {
           transX.value = 0
           return
@@ -200,12 +227,20 @@ export function useQuickLinksPagination(
     }
 
     watch(transX, () => {
+      isSwiping.value = transX.value !== 0
       updateTransform(
         prevPageRef,
-        transX.value ? `translateX(calc(-100% + ${transX.value}px))` : '',
+        transX.value
+          ? `translateX(calc(-100% - var(--quick-links-page-gap, 0px) + ${transX.value}px))`
+          : '',
       )
       updateTransform(currentPageRef, transX.value ? `translateX(${transX.value}px)` : '')
-      updateTransform(nextPageRef, transX.value ? `translateX(calc(100% + ${transX.value}px))` : '')
+      updateTransform(
+        nextPageRef,
+        transX.value
+          ? `translateX(calc(100% + var(--quick-links-page-gap, 0px) + ${transX.value}px))`
+          : '',
+      )
     })
   }
 
@@ -214,6 +249,7 @@ export function useQuickLinksPagination(
     totalPages,
     showPagination,
     isAnimating,
+    isSliding,
     slideDirection,
     noTransition,
     preloadTargetPage,

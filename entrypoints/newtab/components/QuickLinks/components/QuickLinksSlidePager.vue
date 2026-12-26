@@ -110,9 +110,14 @@ defineExpose({ viewportElement: viewportRef })
       <el-icon :size="20"><chevron-left20-filled /></el-icon>
     </button>
 
-    <div :style="active ? { overflow: 'hidden' } : undefined">
+    <div :class="{ 'quick-links__slide-clip': active }">
       <div ref="viewportRef" :class="{ 'quick-links__slide-viewport': active }">
-        <div :class="{ 'quick-links__slide-track': active }">
+        <div
+          :class="{
+            'quick-links__slide-track': active,
+            'quick-links__slide-track--sliding': active && pagination.isSliding.value,
+          }"
+        >
           <div
             v-if="active"
             ref="prevRef"
