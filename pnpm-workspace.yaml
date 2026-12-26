@@ -4,15 +4,13 @@ overrides:
   '@milkdown/crepe>codemirror': '-'
   '@milkdown/crepe>dompurify': '-'
   '@milkdown/crepe>katex': '-'
-  '@milkdown/crepe>lodash-es': '-'
-  '@milkdown/crepe>@types/lodash-es': '-'
   '@milkdown/crepe>remark-math': '-'
+  '@milkdown/crepe>yaml': '-'
   unplugin-vue-markdown>markdown-exit: 'latest' # 统一版本
   sass: 'npm:sass-embedded@latest' # 替换为高性能实现
   markdown-it: 'npm:markdown-exit@latest' # 替换为高性能实现
   # -----
   'ini': '^7.0.0'
-  # 'config-chain>ini': '^7.0.0' # 修复 CVE-2020-7788
   'package-json>registry-url': '^7.2.0' # 删除了 rc 依赖，rc 依赖旧版本 ini
   # -----
   'gray-matter>js-yaml': '^3.15.2' # 修复 CVE-2025-64718
