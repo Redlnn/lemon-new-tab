@@ -42,8 +42,13 @@ defineExpose({
   padding: 0;
 }
 
+.milkdown .milkdown-top-bar .top-bar-heading-button .top-bar-heading-label {
+  min-width: 36px;
+}
+
 .milkdown .milkdown-top-bar .top-bar-divider {
   height: 14px;
+  margin: 6px;
 }
 
 .note-content-container > div[data-milkdown-root] {
@@ -72,6 +77,12 @@ defineExpose({
   height: 24px;
   padding: 6px;
   margin: 2px;
+
+  &:disabled {
+    pointer-events: none;
+    cursor: default;
+    opacity: 0.35;
+  }
 
   svg {
     width: 20px;
@@ -198,33 +209,94 @@ html.dark .note-editor-footer img {
 
 @media (width <= 639px) {
   .note-content-container .milkdown .milkdown-top-bar {
-    padding: 4px 6px;
+    flex-wrap: nowrap;
+    min-height: 36px;
+    padding: 4px 0;
+    overflow: visible;
+
+    &::after {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      width: 24px;
+      pointer-events: none;
+      content: '';
+      background: linear-gradient(to right, transparent, var(--crepe-color-surface));
+    }
 
     .top-bar-inner {
+      flex-wrap: nowrap;
       gap: 2px;
+      padding: 0 20px 0 6px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .top-bar-divider {
+      height: 14px;
+      margin: 0 4px;
+    }
+
+    .top-bar-heading-selector {
+      position: static;
+    }
+
+    .top-bar-heading-button {
+      height: 28px;
+      padding: 2px 2px 2px 6px;
+
+      .top-bar-heading-label {
+        min-width: auto;
+        font-size: 13px;
+      }
+
+      .top-bar-chevron {
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    .top-bar-heading-dropdown {
+      left: 8px;
+      min-width: 132px;
     }
 
     .top-bar-item {
-      padding: 3px;
-      margin: 1px;
+      width: 28px;
+      height: 28px;
+      padding: 4px;
+      margin: 0;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
     }
   }
 
   .note-editor-canvas {
-    --note-frame-top: 10px;
-    --note-frame-x: 10px;
-    --note-frame-bottom: 44px;
+    --note-frame-top: 8px;
+    --note-frame-x: 8px;
+    --note-frame-bottom: 40px;
+    --note-frame-stroke: 1.5px;
     --note-frame-gap: 3px;
     --note-frame-radius: var(--le-radius-inner, 10px);
   }
 
   .note-content-container .milkdown .editor {
-    padding: 32px 24px 76px;
+    padding: 24px 20px 68px;
   }
 
   .note-editor-footer {
     right: calc(var(--note-frame-x) + var(--note-frame-inner-offset));
-    bottom: 14px;
+    bottom: 12px;
     font-size: 12px;
 
     img {

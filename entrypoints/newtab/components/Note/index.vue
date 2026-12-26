@@ -78,6 +78,7 @@ const searchQuery = ref('')
 const isTitleEditing = ref(false)
 const titleBeforeEdit = ref<string | undefined>(undefined)
 const showCode = ref(false)
+const copying = ref(false)
 const exporting = ref(false)
 const saving = ref(false)
 let lastOpenedNoteId: string | null = null
@@ -101,6 +102,7 @@ const milkdownRef = useTemplateRef<InstanceType<typeof MilkdownEditorWrapper>>('
 
 const isReadonly = computed(() => mode.value !== 'edit')
 const showAside = computed(() => !isCompact.value || mode.value === 'list')
+const isCompactDetail = computed(() => isCompact.value && mode.value !== 'list')
 const displayTitle = computed(() => draft.value.title || t('note.untitled'))
 const searchTokens = computed(() => tokenizeSearchQuery(searchQuery.value))
 const draftDirty = computed(() => {
@@ -563,7 +565,7 @@ async function removeNote(note: NoteRecord) {
 async function exportNoteImage() {
   if (showCode.value) return
   const source = document.querySelector<HTMLElement>('.note-editor-frame')
-  if (!source || exporting.value) return
+  if (!source || exporting.value || copying.value) return
   exporting.value = true
   try {
     const blob = await exportNoteFrameToPng(source)
@@ -574,6 +576,34 @@ async function exportNoteImage() {
     console.error(e)
   } finally {
     exporting.value = false
+  }
+}
+
+async function copyNoteImage() {
+  if (showCode.value) return
+  const source = document.querySelector<HTMLElement>('.note-editor-frame')
+  if (!source || exporting.value || copying.value) return
+  if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+    ElMessage.error(t('note.copyFailed'))
+    return
+  }
+  copying.value = true
+  try {
+    const pngPromise = exportNoteFrameToPng(source)
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngPromise })])
+    } catch (err) {
+      // 部分浏览器不接受 Promise 形式的 ClipboardItem，降级为先生成 Blob 再写入。
+      const blob = await pngPromise
+      if (!blob) throw err
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+    }
+    ElMessage.success(t('common.copied'))
+  } catch (e) {
+    ElMessage.error(t('note.copyFailed'))
+    console.error(e)
+  } finally {
+    copying.value = false
   }
 }
 
@@ -603,8 +633,26 @@ function handleExportCommand(command: 'markdown' | 'image') {
   else void exportNoteImage()
 }
 
-function handleCopyCommand(command: 'markdown' | 'plain') {
-  void copyNoteContent(command)
+function handleCopyCommand(command: 'markdown' | 'plain' | 'image') {
+  if (command === 'image') void copyNoteImage()
+  else void copyNoteContent(command)
+}
+
+function handleCompactMoreCommand(
+  command:
+    | 'toggleSource'
+    | 'copyMarkdown'
+    | 'copyPlain'
+    | 'copyImage'
+    | 'exportMarkdown'
+    | 'exportImage',
+) {
+  if (command === 'toggleSource') showCode.value = !showCode.value
+  else if (command === 'copyMarkdown') void copyNoteContent('markdown')
+  else if (command === 'copyPlain') void copyNoteContent('plain')
+  else if (command === 'copyImage') void copyNoteImage()
+  else if (command === 'exportMarkdown') exportNoteMarkdown()
+  else void exportNoteImage()
 }
 
 const dateFormatters = computed(() => {
@@ -735,14 +783,115 @@ onScopeDispose(() => {
   >
     <template #header="{ close, titleId }">
       <button
-        v-if="isCompact && mode !== 'list'"
+        v-if="isCompactDetail"
         class="note-back-btn"
         :aria-label="t('note.backToList')"
         @click="backToList"
       >
         <el-icon :size="20"><component :is="KeyboardArrowLeftRound" /></el-icon>
       </button>
-      <div :id="titleId" class="base-dialog-title">{{ t('note.title') }}</div>
+
+      <div v-if="isCompactDetail" :id="titleId" class="note-header-title-wrap" @mousedown.stop>
+        <button
+          v-if="!isTitleEditing"
+          type="button"
+          class="note-title note-title--compact"
+          :class="{ 'is-readonly': isReadonly }"
+          :disabled="isReadonly"
+          @click="editTitle"
+        >
+          <span class="note-title__text">{{ displayTitle }}</span>
+          <RoundModeEditIcon v-if="!isReadonly" class="note-title__edit-icon" aria-hidden="true" />
+        </button>
+        <el-input
+          v-else
+          ref="titleInputRef"
+          v-model="draft.title"
+          size="small"
+          :placeholder="displayTitle"
+          @keydown.enter.prevent="submitTitle"
+          @blur="finishTitleEdit"
+        />
+      </div>
+      <div v-else :id="titleId" class="base-dialog-title">{{ t('note.title') }}</div>
+
+      <div v-if="isCompactDetail" class="note-header-actions" @mousedown.stop>
+        <el-button
+          v-if="isReadonly"
+          class="note-action-btn"
+          :icon="RoundModeEditIcon"
+          :aria-label="t('note.edit')"
+          :title="t('note.edit')"
+          @click="enterEditMode"
+        />
+        <template v-else>
+          <el-button
+            class="note-action-btn note-action-btn--save"
+            :class="{ 'is-dirty': draftDirty }"
+            :type="draftDirty ? 'primary' : 'default'"
+            :icon="Save"
+            :loading="saving"
+            :aria-label="t('common.save')"
+            :title="t('common.save')"
+            @click="saveCurrent"
+          />
+          <el-button
+            class="note-action-btn"
+            :icon="CheckRound"
+            :aria-label="t('note.finishEdit')"
+            :title="t('note.finishEdit')"
+            @click="finishEdit"
+          />
+        </template>
+
+        <el-dropdown
+          trigger="click"
+          :show-arrow="false"
+          popper-class="note-context-menu"
+          @command="handleCompactMoreCommand"
+        >
+          <el-button
+            class="note-action-btn"
+            :class="{ 'is-active': !isReadonly && showCode }"
+            :icon="MoreVertRound"
+            :loading="exporting || copying"
+            :aria-label="t('a11y.openActionsMenu')"
+            :title="t('a11y.openActionsMenu')"
+          />
+          <template #dropdown>
+            <el-dropdown-menu class="noselect">
+              <el-dropdown-item
+                v-if="!isReadonly"
+                :icon="Code"
+                :class="{ 'is-active': showCode }"
+                command="toggleSource"
+              >
+                {{ t('note.toggleSource') }}
+              </el-dropdown-item>
+              <el-dropdown-item
+                :icon="DescriptionRound"
+                :divided="!isReadonly"
+                command="copyMarkdown"
+              >
+                {{ t('note.copyMarkdown') }}
+              </el-dropdown-item>
+              <el-dropdown-item :icon="NotesRound" command="copyPlain">
+                {{ t('note.copyPlainText') }}
+              </el-dropdown-item>
+              <el-dropdown-item :icon="ImageRound" :disabled="showCode" command="copyImage">
+                {{ t('note.copyImage') }}
+              </el-dropdown-item>
+              <el-dropdown-item :icon="FileDownload" divided command="exportMarkdown">
+                {{ t('note.exportMarkdown') }}
+              </el-dropdown-item>
+              <el-dropdown-item :icon="ImageRound" :disabled="showCode" command="exportImage">
+                {{ t('note.export') }}
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+      </div>
+
       <div
         role="button"
         tabindex="0"
@@ -867,7 +1016,7 @@ onScopeDispose(() => {
           </section>
         </template>
         <template v-else>
-          <div class="note-actions-container">
+          <div v-if="!isCompactDetail" class="note-actions-container">
             <div class="note-title-wrap">
               <button
                 v-if="!isTitleEditing"
@@ -893,7 +1042,7 @@ onScopeDispose(() => {
                 @blur="finishTitleEdit"
               />
             </div>
-            <el-space class="note-actions" :size="4">
+            <div class="note-actions">
               <el-dropdown
                 trigger="click"
                 :show-arrow="false"
@@ -903,6 +1052,7 @@ onScopeDispose(() => {
                 <el-button
                   class="note-action-btn"
                   :icon="ContentCopyRound"
+                  :loading="copying"
                   :aria-label="t('note.copy')"
                   :title="t('note.copy')"
                 />
@@ -913,6 +1063,9 @@ onScopeDispose(() => {
                     </el-dropdown-item>
                     <el-dropdown-item :icon="NotesRound" command="plain">
                       {{ t('note.copyPlainText') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item :icon="ImageRound" :disabled="showCode" command="image">
+                      {{ t('note.copyImage') }}
                     </el-dropdown-item>
                   </el-dropdown-menu>
                 </template>
@@ -978,7 +1131,7 @@ onScopeDispose(() => {
                   @click="finishEdit"
                 />
               </template>
-            </el-space>
+            </div>
           </div>
           <div class="note-content-container">
             <el-input
@@ -1357,7 +1510,6 @@ html.dark .note-aside-item.is-active .note-aside-title {
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  overflow: hidden;
 }
 
 .note-empty-state {
@@ -1374,12 +1526,14 @@ html.dark .note-aside-item.is-active .note-aside-title {
   gap: 10px;
   align-items: center;
   justify-content: space-between;
-  min-height: 34px;
+  min-height: 32px;
   margin-bottom: 10px;
 }
 
 .note-title-wrap {
+  display: flex;
   flex: 1;
+  align-items: center;
   min-width: 0;
 }
 
@@ -1388,7 +1542,8 @@ html.dark .note-aside-item.is-active .note-aside-title {
   gap: 6px;
   align-items: center;
   max-width: 100%;
-  padding: 5px 8px;
+  height: 32px;
+  padding: 0 10px;
   font-size: 16px;
   font-weight: 700;
   color: var(--el-text-color-primary);
@@ -1433,7 +1588,43 @@ html.dark .note-aside-item.is-active .note-aside-title {
 }
 
 .note-actions {
+  display: inline-flex;
   flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+  height: 32px;
+  padding: 2px;
+  background-color: var(--le-dialog-control-background);
+  border-radius: 999px;
+  box-shadow: var(--el-box-shadow-light);
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  .note-action-btn.el-button {
+    width: 28px;
+    height: 28px;
+    margin-left: 0;
+    border-radius: 50%;
+
+    &:not(.el-button--primary, .is-active) {
+      color: var(--el-text-color-regular);
+
+      &:hover,
+      &:focus-visible {
+        color: var(--el-text-color-primary);
+        background-color: color-mix(in oklch, var(--el-text-color-primary) 10%, transparent);
+      }
+    }
+
+    &.is-active {
+      background-color: color-mix(in oklch, var(--el-color-primary) 20%, transparent);
+    }
+  }
+
+  .note-action-btn--save.is-dirty::after {
+    top: -1px;
+    right: -1px;
+    border-color: var(--le-dialog-control-background);
+  }
 }
 
 .note-action-btn.el-button {
@@ -1488,6 +1679,7 @@ html.dark .note-aside-item.is-active .note-aside-title {
 .note-content-container {
   flex: 1;
   min-width: 0;
+  min-height: 0;
   overflow: hidden;
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-surface);
@@ -1510,18 +1702,18 @@ html.dark .note-aside-item.is-active .note-aside-title {
 }
 
 .is-compact .note-draft-banner {
-  margin: 0 12px 8px;
+  margin: 0 8px 6px;
 }
 
 .is-compact .note-layout {
   position: relative;
   gap: 0;
-  padding: 0 12px 12px;
+  padding: 0 8px 8px;
 }
 
 .is-compact .note-aside-wrapper {
   position: absolute;
-  inset: 0 12px 12px;
+  inset: 0 8px 8px;
   z-index: 2;
   background-color: transparent;
   border-radius: 0;
@@ -1537,22 +1729,37 @@ html.dark .note-aside-item.is-active .note-aside-title {
   background-color: var(--le-dialog-card-background);
 }
 
-@media (width <= 639px) {
-  .note-actions-container {
-    flex-direction: column;
-    align-items: stretch;
-  }
+.note-header-title-wrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
 
-  .note-title-wrap {
-    width: 100%;
-  }
+.note-title--compact {
+  padding: 4px 6px;
+  font-size: 15px;
+  line-height: 1.3;
+}
 
-  .note-actions {
-    align-self: flex-end;
+.note-header-actions {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+
+  .note-action-btn.el-button {
+    width: 30px;
+    height: 30px;
+    margin-left: 0;
   }
 }
 
 .note-context-menu {
+  .is-active {
+    color: var(--el-color-primary);
+  }
+
   .is-danger {
     color: var(--el-color-danger);
   }

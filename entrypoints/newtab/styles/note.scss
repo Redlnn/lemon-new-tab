@@ -111,3 +111,28 @@ html.light.monet.colorful .note__dialog.el-dialog {
     }
   }
 }
+
+.note__dialog.is-compact .note-header {
+  gap: 6px;
+  height: 46px;
+  padding: 0 10px 0 12px;
+  line-height: normal;
+
+  .note-back-btn {
+    flex-shrink: 0;
+    width: 32px;
+    height: 30px;
+    margin-right: 0;
+  }
+
+  .base-dialog-close-btn {
+    flex-shrink: 0;
+    margin-left: 2px;
+
+    @media (pointer: coarse) {
+      &::before {
+        inset: -4px;
+      }
+    }
+  }
+}

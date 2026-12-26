@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { CrepeBuilder } from '@milkdown/crepe/builder'
+import { CrepeBuilder, type CrepeLocale } from '@milkdown/crepe/builder'
 import { cursor } from '@milkdown/crepe/feature/cursor'
 import { listItem } from '@milkdown/crepe/feature/list-item'
 import { placeholder } from '@milkdown/crepe/feature/placeholder'
 import { table } from '@milkdown/crepe/feature/table'
 import { topBar } from '@milkdown/crepe/feature/top-bar'
-import { editorViewCtx } from '@milkdown/kit/core'
-import { EditorViewReady } from '@milkdown/kit/core'
-import type { MilkdownPlugin } from '@milkdown/kit/ctx'
+import { commandsCtx, editorViewCtx, EditorViewReady } from '@milkdown/kit/core'
+import type { Ctx, MilkdownPlugin } from '@milkdown/kit/ctx'
+import { redoCommand, undoCommand } from '@milkdown/kit/plugin/history'
+import { redoDepth, undoDepth } from '@milkdown/kit/prose/history'
 import type { Node as ProseNode } from '@milkdown/kit/prose/model'
 import { Plugin, PluginKey } from '@milkdown/kit/prose/state'
 import type { NodeView } from '@milkdown/kit/prose/view'
@@ -20,7 +21,7 @@ import '@milkdown/crepe/theme/common/table.css'
 import '@milkdown/crepe/theme/common/top-bar.css'
 import '@milkdown/crepe/theme/frame.css'
 
-import { $prose, replaceAll } from '@milkdown/kit/utils'
+import { $prose } from '@milkdown/kit/utils'
 import { Milkdown, useEditor } from '@milkdown/vue'
 import i18next from 'i18next'
 
@@ -129,6 +130,41 @@ function createLocalOnlyImagePlugin() {
   )
 }
 
+const UNDO_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8"/></svg>`
+const REDO_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path d="M18.4 10.6C16.55 8.99 14.15 8 11.5 8c-4.65 0-8.58 3.03-9.96 7.22L3.9 16c1.05-3.19 4.05-5.5 7.6-5.5 1.95 0 3.73.72 5.12 1.88L13 16h9V7z"/></svg>`
+
+function buildEditorLocale(): Partial<CrepeLocale> {
+  const t = (key: string) => i18next.t(`newtab:note.editor.${key}`)
+  return {
+    'placeholder.text': t('placeholder'),
+    'block.paragraph': t('paragraph'),
+    'block.heading1': t('heading1'),
+    'block.heading2': t('heading2'),
+    'block.heading3': t('heading3'),
+    'block.heading4': t('heading4'),
+    'block.heading5': t('heading5'),
+    'block.heading6': t('heading6'),
+    'block.quote': t('quote'),
+    'block.divider': t('divider'),
+    'block.bulletList': t('bulletList'),
+    'block.orderedList': t('orderedList'),
+    'block.taskList': t('taskList'),
+    'block.table': t('table'),
+    'block.codeBlock': t('codeBlock'),
+    'format.bold': t('bold'),
+    'format.italic': t('italic'),
+    'format.strikethrough': t('strikethrough'),
+    'format.inlineCode': t('inlineCode'),
+    'table.addRow': t('addRow'),
+    'table.addColumn': t('addColumn'),
+    'table.deleteRow': t('deleteRow'),
+    'table.deleteColumn': t('deleteColumn'),
+    'table.alignLeft': t('alignLeft'),
+    'table.alignCenter': t('alignCenter'),
+    'table.alignRight': t('alignRight'),
+  }
+}
+
 const crepeRef = shallowRef<CrepeBuilder>()
 let editorMarkdown = content.value
 
@@ -136,21 +172,43 @@ useEditor((root) => {
   const crepe = new CrepeBuilder({
     root,
     defaultValue: content.value,
+    preserveSource: true,
+    ariaLabel: i18next.t('newtab:note.editor.ariaLabel'),
+    tabIndent: true,
+    locale: buildEditorLocale(),
+    exclude: ['Footnote'],
   })
     .addFeature(cursor)
     .addFeature(listItem)
     .addFeature(placeholder)
     .addFeature(table)
     .addFeature(topBar, {
-      headingOptions: [
-        { label: 'Text', level: null },
-        { label: 'H1', level: 1 },
-        { label: 'H2', level: 2 },
-        { label: 'H3', level: 3 },
-        { label: 'H4', level: 4 },
-        { label: 'H5', level: 5 },
-        { label: 'H6', level: 6 },
-      ],
+      buildTopBar(builder) {
+        builder
+          .addGroup('history', 'History')
+          .addItem('undo', {
+            icon: UNDO_ICON,
+            label: i18next.t('newtab:note.editor.undo'),
+            active: () => false,
+            disabled: (ctx: Ctx) => undoDepth(ctx.get(editorViewCtx).state) === 0,
+            onRun: (ctx: Ctx) => {
+              ctx.get(commandsCtx).call(undoCommand.key)
+            },
+          })
+          .addItem('redo', {
+            icon: REDO_ICON,
+            label: i18next.t('newtab:note.editor.redo'),
+            active: () => false,
+            disabled: (ctx: Ctx) => redoDepth(ctx.get(editorViewCtx).state) === 0,
+            onRun: (ctx: Ctx) => {
+              ctx.get(commandsCtx).call(redoCommand.key)
+            },
+          })
+        // 将撤销/重做置于顶栏最前，方便桌面和移动端单手触达。
+        const groups = builder.build()
+        const historyGroup = groups.pop()
+        if (historyGroup) groups.unshift(historyGroup)
+      },
     })
 
   crepe.on((listener) => {
@@ -173,6 +231,24 @@ useEditor((root) => {
   return crepe
 })
 
+function handleLanguageChanged() {
+  const crepe = crepeRef.value
+  if (!crepe) return
+  crepe.setLocale(buildEditorLocale())
+  try {
+    crepe.editor.action((ctx) => {
+      ctx.get(editorViewCtx).dom.setAttribute('aria-label', i18next.t('newtab:note.editor.ariaLabel'))
+    })
+  } catch {
+    // 编辑器尚未挂载完成时忽略
+  }
+}
+
+i18next.on('languageChanged', handleLanguageChanged)
+onBeforeUnmount(() => {
+  i18next.off('languageChanged', handleLanguageChanged)
+})
+
 watch(
   () => props.readonly,
   (isReadonly) => {
@@ -186,7 +262,7 @@ watch(content, (markdown) => {
   const crepe = crepeRef.value
   if (!crepe || editorMarkdown === markdown) return
   editorMarkdown = markdown
-  crepe.editor.action(replaceAll(markdown))
+  crepe.setMarkdown(markdown, { addToHistory: false })
 })
 
 function focus() {
