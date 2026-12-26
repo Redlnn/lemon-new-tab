@@ -5,6 +5,7 @@ defineProps<{
   max: number
   step?: number
   ariaLabel?: string
+  disabled?: boolean
 }>()
 const model = defineModel<number>({ required: true })
 </script>
@@ -18,6 +19,7 @@ const model = defineModel<number>({ required: true })
       :max="max"
       :step="step"
       :aria-label="ariaLabel"
+      :disabled="disabled"
       show-input
       :show-input-controls="false"
       :show-tooltip="false"

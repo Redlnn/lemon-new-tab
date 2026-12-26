@@ -215,6 +215,7 @@ const hoverAnimOptions = computed(() => [
         data-setting-id="quickLinks.iconTitleGap"
         v-model="settings.quickLinks.spacing.iconTitleGap"
         :max="50"
+        :disabled="!settings.quickLinks.title.show"
         :label="t('quickLinks.spacing.iconTitleGap')"
       />
       <SettingsNumberSlider
@@ -222,6 +223,7 @@ const hoverAnimOptions = computed(() => [
         v-model="settings.quickLinks.title.extraWidth"
         :max="100"
         :step="0.5"
+        :disabled="!settings.quickLinks.title.show"
         :label="t('quickLinks.titleExtraWidth')"
       />
       <SettingsNumberSlider

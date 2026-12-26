@@ -547,15 +547,16 @@ const pinIconPerfClass = perf('quick-links__pin-icon', { withoutPrefix: true })
 const quickLinkItemPresentation = computed<QuickLinkItemPresentation>(() => {
   const quickLinks = settings.quickLinks
   const openInNewTab = quickLinks.openInNewTab
+  const showTitle = quickLinks.title.show
 
   return {
     linkTarget: openInNewTab ? '_blank' : '_self',
     linkRel: openInNewTab ? 'noopener noreferrer' : undefined,
-    iconTitleGap: `${quickLinks.spacing.iconTitleGap}px`,
+    iconTitleGap: showTitle ? `${quickLinks.spacing.iconTitleGap}px` : '0px',
     showPinnedIcon: quickLinks.pinnedIcon && effective.quickLinksTopSites.value,
     iconBorder: quickLinks.style.border,
-    showTitle: quickLinks.title.show,
-    titleWidth: `calc(var(--icon_size) + ${quickLinks.title.extraWidth}px)`,
+    showTitle,
+    titleWidth: `calc(var(--icon_size) + ${showTitle ? quickLinks.title.extraWidth : 0}px)`,
     iconClass: iconPerfClass.value,
     pinIconClass: pinIconPerfClass.value,
   }
