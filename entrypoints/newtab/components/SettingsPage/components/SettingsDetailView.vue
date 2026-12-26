@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useTimeoutFn } from '@vueuse/core'
+
 import type { ScrollbarInstance } from 'element-plus'
 
 import {
@@ -33,8 +35,13 @@ const resettablePage = computed<ResettableSettingsPage | null>(() =>
 const isTransitioning = ref(false)
 const scrollbarRef = useTemplateRef<ScrollbarInstance>('scrollbar')
 let focusSeq = 0
-let highlightTimer: ReturnType<typeof setTimeout> | null = null
 let highlightedEl: HTMLElement | null = null
+
+const { start: scheduleClearHighlight, stop: stopHighlightTimer } = useTimeoutFn(
+  clearHighlight,
+  2000,
+  { immediate: false },
+)
 
 watch(
   () => props.disableTransition,
@@ -52,10 +59,7 @@ function handleEnter() {
 }
 
 function clearHighlight() {
-  if (highlightTimer !== null) {
-    clearTimeout(highlightTimer)
-    highlightTimer = null
-  }
+  stopHighlightTimer()
   if (highlightedEl) {
     highlightedEl.classList.remove('is-search-highlighted')
     highlightedEl = null
@@ -141,7 +145,7 @@ async function focusSettingItem(targetRoute: SettingsPageKey, candidateIds: read
   void targetEl.offsetWidth
   targetEl.classList.add('is-search-highlighted')
   highlightedEl = targetEl
-  highlightTimer = setTimeout(clearHighlight, 2000)
+  scheduleClearHighlight()
 }
 
 onBeforeUnmount(() => {

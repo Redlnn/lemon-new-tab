@@ -1,7 +1,6 @@
-import { useWindowSize } from '@vueuse/core'
-
 import { useSettingsStore } from '@/shared/settings'
 
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { stableViewportHeight } from '@newtab/shared/viewport'
 
@@ -21,7 +20,7 @@ export function solveGridColumnFirst(n: number, cMax: number, rMax: number) {
 
 export function usePagedGridLayout() {
   const settings = useSettingsStore()
-  const { width: windowWidth } = useWindowSize({ type: 'visual' })
+  const { width: windowWidth } = useVisualWindowSize()
 
   // 单个项目实际渲染宽度：隐藏标题时仅占图标宽度，显示标题时加上标题扩展宽度
   const getItemWidth = () =>
@@ -69,7 +68,7 @@ export function usePagedGridLayout() {
 
 export function useDockLayout() {
   const settings = useSettingsStore()
-  const { width: windowWidth } = useWindowSize({ type: 'visual' })
+  const { width: windowWidth } = useVisualWindowSize()
 
   // 计算在当前窗口宽度下可容纳的最大列数
   const computeFitColumns = () => {

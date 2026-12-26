@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { useWindowSize } from '@vueuse/core'
-
 import { useTranslation } from 'i18next-vue'
+
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 
 import {
   APPEARANCE_PRESETS,
@@ -12,7 +12,7 @@ import {
 import SettingsSection from '../Settings/SettingsSection.vue'
 
 const { t } = useTranslation('settings')
-const { width: windowWidth, height: windowHeight } = useWindowSize({ type: 'visual' })
+const { width: windowWidth, height: windowHeight } = useVisualWindowSize()
 
 const currentGroup = computed(() => getAppearancePresetGroup(windowWidth.value, windowHeight.value))
 

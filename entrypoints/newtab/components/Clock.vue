@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 import '@newtab/styles/clock.scss'
-import { useDocumentVisibility } from '@vueuse/core'
-
 import dayjs from 'dayjs/esm'
 import { useTranslation } from 'i18next-vue'
 
@@ -9,6 +7,7 @@ import { CLOCK_WEIGHT_VALUES } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 
+import { useSharedDocumentVisibility } from '@newtab/composables/useSharedDocumentVisibility'
 import { dayjsLanguage, formatLunarDate } from '@newtab/shared/dayjs'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
 
@@ -23,7 +22,7 @@ function customMeridiem(hours: number) {
 }
 
 const timeNow = ref(new Date())
-const documentVisibility = useDocumentVisibility()
+const documentVisibility = useSharedDocumentVisibility()
 let clockTimer: ReturnType<typeof setTimeout> | undefined
 
 function updateClock() {

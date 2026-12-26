@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { promiseTimeout, useDocumentVisibility, useEventListener } from '@vueuse/core'
+import { promiseTimeout, useEventListener } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
 
 import { hasAllHostPermission } from '@platform/features'
@@ -21,6 +21,7 @@ import {
   useBackgroundParallax,
 } from '@newtab/composables/useBackgroundParallax'
 import { useFocusState } from '@newtab/composables/useFocus'
+import { useSharedDocumentVisibility } from '@newtab/composables/useSharedDocumentVisibility'
 import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { beginAsyncProgress, defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isDark } from '@newtab/shared/colorMode'
@@ -221,7 +222,7 @@ const initialEntrancePending = ref(true)
 const wallpaperActive = useWallpaperActivity({
   ignoreBlurPause: initialEntrancePending,
 })
-const documentVisibility = useDocumentVisibility()
+const documentVisibility = useSharedDocumentVisibility()
 
 function reportVideoPlaybackError(action: 'pause' | 'play', error: unknown) {
   console.warn(`[background] Failed to ${action} wallpaper video:`, error)

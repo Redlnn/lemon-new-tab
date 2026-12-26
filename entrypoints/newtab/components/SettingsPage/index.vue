@@ -2,7 +2,7 @@
 import 'element-plus/theme-chalk/src/dialog.scss'
 import '@newtab/styles/dialog.scss'
 import '@newtab/styles/settings.scss'
-import { useEventListener, useWindowSize } from '@vueuse/core'
+import { useEventListener } from '@vueuse/core'
 
 import { useLocale } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
@@ -14,6 +14,7 @@ import { CAP_YIYAN } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import SettingsDetailView from './components/SettingsDetailView.vue'
@@ -36,7 +37,7 @@ const { t } = useTranslation('settings')
 const { t: tElement } = useLocale()
 const router = useSettingsRouter()
 const settings = useSettingsStore()
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useVisualWindowSize()
 const opened = defineModel<boolean>({ required: true })
 const { isComposing } = useImeAwareDialog()
 const layoutRef = useTemplateRef<HTMLElement>('layoutRef')

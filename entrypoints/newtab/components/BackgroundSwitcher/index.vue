@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import './bg-switcher.scss'
-import { useElementSize, useWindowSize } from '@vueuse/core'
+import { useElementSize } from '@vueuse/core'
 
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/vue'
 import { useTranslation } from 'i18next-vue'
@@ -35,6 +35,7 @@ import {
 } from '@/shared/wallpaperLibrary'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { isDark } from '@newtab/shared/colorMode'
 import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
@@ -59,7 +60,7 @@ const meadowCharacterOptions = [
 const maskPredefineColors = ['#f2f3f5', '#000']
 
 const opened = defineModel<boolean>({ required: true })
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useVisualWindowSize()
 const { isComposing } = useImeAwareDialog()
 const { t } = useTranslation('settings')
 const settings = useSettingsStore()

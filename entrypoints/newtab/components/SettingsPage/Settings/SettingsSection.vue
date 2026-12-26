@@ -1,7 +1,7 @@
 <script lang="ts">
 import { createSharedComposable, useMediaQuery } from '@vueuse/core'
 
-const useMobileSections = createSharedComposable(() => useMediaQuery('(max-width: 599px)'))
+export const useMobileSections = createSharedComposable(() => useMediaQuery('(max-width: 599px)'))
 </script>
 
 <script setup lang="ts">

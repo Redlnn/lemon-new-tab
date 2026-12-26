@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core'
-
 import { useTranslation } from 'i18next-vue'
 
 import { QuickLinksHoverAnim } from '@/shared/enums'
@@ -15,11 +13,11 @@ import ShowCustomLinksSwitch from '../components/ShowCustomLinksSwitch.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
-import SettingsSection from './SettingsSection.vue'
+import SettingsSection, { useMobileSections } from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
-const isNarrowScreen = useMediaQuery('(max-width: 599px)')
+const isNarrowScreen = useMobileSections()
 
 const settings = useSettingsStore()
 const effective = useEffectiveSettings()

@@ -3,7 +3,7 @@ import 'element-plus/theme-chalk/src/dialog.scss'
 import '@newtab/styles/dialog.scss'
 import '@newtab/styles/note.scss'
 import { OnLongPress } from '@vueuse/components'
-import { useEventListener, useWindowSize } from '@vueuse/core'
+import { useEventListener, useTimeoutFn } from '@vueuse/core'
 
 import { useLocale, type DropdownInstance, type InputInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
@@ -41,6 +41,7 @@ import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
@@ -65,7 +66,7 @@ type NoteMode = 'idle' | 'list' | 'view' | 'edit'
 
 const { t, i18next } = useTranslation('newtab')
 const { t: tElement } = useLocale()
-const { width } = useWindowSize({ type: 'visual' })
+const { width } = useVisualWindowSize()
 const opened = defineModel<boolean>({ required: true })
 const { isComposing } = useImeAwareDialog()
 const isCompact = computed(() => width.value < COLLAPSE_BREAKPOINT)
@@ -83,7 +84,6 @@ const exporting = ref(false)
 const saving = ref(false)
 let lastOpenedNoteId: string | null = null
 let noteWrites: Promise<unknown> = Promise.resolve()
-let crashDraftTimer: ReturnType<typeof setTimeout> | null = null
 
 function enqueueNoteWrite<T>(operation: () => Promise<T>): Promise<T> {
   const result = noteWrites.then(operation)
@@ -121,12 +121,15 @@ function createDraft(): NoteRecord {
   return { id: createRandomId(), markdown: '', createdAt: now, updatedAt: now }
 }
 
-function cancelCrashDraftTimer() {
-  if (crashDraftTimer !== null) {
-    clearTimeout(crashDraftTimer)
-    crashDraftTimer = null
-  }
-}
+const { start: startCrashDraftTimer, stop: cancelCrashDraftTimer } = useTimeoutFn(
+  () => {
+    if (opened.value && mode.value === 'edit' && draftDirty.value && !isComposing.value) {
+      saveNoteCrashDraft(draft.value, selected.value)
+    }
+  },
+  CRASH_DRAFT_DEBOUNCE_MS,
+  { immediate: false },
+)
 
 function flushCrashDraftNow() {
   cancelCrashDraftTimer()
@@ -137,12 +140,7 @@ function flushCrashDraftNow() {
 function scheduleCrashDraftSave() {
   cancelCrashDraftTimer()
   if (!opened.value || mode.value !== 'edit' || !draftDirty.value || isComposing.value) return
-  crashDraftTimer = setTimeout(() => {
-    crashDraftTimer = null
-    if (opened.value && mode.value === 'edit' && draftDirty.value && !isComposing.value) {
-      saveNoteCrashDraft(draft.value, selected.value)
-    }
-  }, CRASH_DRAFT_DEBOUNCE_MS)
+  startCrashDraftTimer()
 }
 
 function checkRecoverableCrashDraft(excludeNoteId?: string) {
@@ -766,7 +764,6 @@ const unwatchNotes = noteStorage.watch(() => {
     .catch(showSaveError)
 })
 onScopeDispose(() => {
-  cancelCrashDraftTimer()
   unwatchNotes()
 })
 </script>

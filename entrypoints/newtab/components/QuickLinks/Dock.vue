@@ -3,13 +3,7 @@ import './folderPopover.scss'
 import { OnLongPress } from '@vueuse/components'
 import '@newtab/styles/quick-links.scss'
 
-import {
-  useDebounceFn,
-  useRafFn,
-  useResizeObserver,
-  useTimeoutFn,
-  useWindowSize,
-} from '@vueuse/core'
+import { useDebounceFn, useRafFn, useResizeObserver, useTimeoutFn } from '@vueuse/core'
 
 import { useTranslation } from 'i18next-vue'
 import Apps24Regular from '~icons/fluent/apps-24-regular'
@@ -23,6 +17,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { showMessage } from '@newtab/shared/feedback'
 import { isTouchEvent } from '@newtab/shared/touch'
@@ -153,7 +148,7 @@ const isHideDock = computed(() => {
 })
 
 // ---- Dock 缩放逻辑（正弦波曲线，直接操作 DOM CSS 变量，不走响应式）----
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useVisualWindowSize()
 
 const CURVE_RANGE = computed(() => {
   if (windowWidth.value <= 600) return 130

@@ -1,13 +1,14 @@
-import { useDocumentVisibility } from '@vueuse/core'
 import { toValue, type MaybeRefOrGetter } from 'vue'
 
 import { subscribeWindowFocus } from '@platform/runtime'
 
 import { useSettingsStore } from '@/shared/settings'
 
+import { useSharedDocumentVisibility } from './useSharedDocumentVisibility'
+
 export function useWallpaperActivity(options?: { ignoreBlurPause?: MaybeRefOrGetter<boolean> }) {
   const settings = useSettingsStore()
-  const visibility = useDocumentVisibility()
+  const visibility = useSharedDocumentVisibility()
   const windowFocused = ref(true)
   let stopWindowFocus: (() => void) | null = null
 

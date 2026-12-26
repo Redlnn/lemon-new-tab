@@ -1,11 +1,5 @@
 <script setup lang="ts">
-import {
-  useDebounceFn,
-  useElementSize,
-  useEventListener,
-  useTimeoutFn,
-  useWindowSize,
-} from '@vueuse/core'
+import { useDebounceFn, useElementSize, useEventListener, useTimeoutFn } from '@vueuse/core'
 
 import {
   DragDropProvider,
@@ -36,6 +30,7 @@ import { useCompositionInput } from '@newtab/composables/useCompositionInput'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 
 import { useBookmarkStore } from './bookmarks'
@@ -74,7 +69,7 @@ const bookmarkMenuPopperClass = perf('bookmark__menu-popper')
 const store = useBookmarkStore()
 store._setSortMode(settings.bookmark.defaultSortMode)
 
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useVisualWindowSize()
 const isFullWidthDrawer = computed(() => windowWidth.value <= 600)
 const drawerWidth = ref(settings.bookmark.drawerWidth)
 const SELECT_BAR_BOTTOM_PADDING = 76

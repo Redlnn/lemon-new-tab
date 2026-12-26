@@ -5,7 +5,6 @@ import {
   useDebounceFn,
   useElementSize,
   useSwipe,
-  useWindowSize,
 } from '@vueuse/core'
 
 import { DragDropProvider } from '@dnd-kit/vue'
@@ -36,6 +35,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { DND_CLICK_SUPPRESS_DURATION } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
+import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { dndSensors } from '@newtab/shared/dnd'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen, stableViewportHeight } from '@newtab/shared/viewport'
@@ -137,7 +137,7 @@ const legacyDndGroupId = FLAT_QUICK_LINK_DND_GROUP_ID
 const topSitesGroupId = TOP_SITES_DND_GROUP_ID
 const { isComposing: isImeComposing } = useImeAwareDialog()
 
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
+const { width: windowWidth } = useVisualWindowSize()
 
 // ---- 状态 ----
 const query = ref('')
