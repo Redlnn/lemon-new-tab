@@ -604,6 +604,22 @@
         "vibrant": "Canlı (Vibrant)"
       }
     },
+    "presets": {
+      "items": {
+        "classic": "Limon Klasik",
+        "compactIcons": "Kompakt",
+        "desktopDock": "Masaüstü Dock",
+        "lockscreenPoster": "Kilit Ekranı",
+        "minimalGallery": "Minimal Galeri",
+        "mobileGrid": "Mobil Ana Ekran",
+        "oneHandBottom": "Tek Elle Alt",
+        "softMonet": "Yumuşak Monet",
+        "workbench": "Çalışma Alanı"
+      },
+      "restore": "Geri yükle",
+      "summary": "Yalnızca görünüm ve düzen",
+      "title": "Ön Ayarlar"
+    },
     "primaryColor": "Ana renk",
     "title": "Tema"
   },

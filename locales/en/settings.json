@@ -604,6 +604,22 @@
         "vibrant": "Vibrant"
       }
     },
+    "presets": {
+      "items": {
+        "classic": "Lemon Classic",
+        "compactIcons": "Compact Grid",
+        "desktopDock": "Desktop Dock",
+        "lockscreenPoster": "Lockscreen",
+        "minimalGallery": "Minimal Gallery",
+        "mobileGrid": "Mobile Home",
+        "oneHandBottom": "One-Handed",
+        "softMonet": "Soft Monet",
+        "workbench": "Workbench"
+      },
+      "restore": "Restore",
+      "summary": "Visual & layout only",
+      "title": "Presets"
+    },
     "primaryColor": "Primary color",
     "title": "Theme"
   },

@@ -604,6 +604,22 @@
         "vibrant": "鲜艳（Vibrant）"
       }
     },
+    "presets": {
+      "items": {
+        "classic": "柠檬经典",
+        "compactIcons": "紧凑效率",
+        "desktopDock": "桌面 Dock",
+        "lockscreenPoster": "锁屏画报",
+        "minimalGallery": "极简画廊",
+        "mobileGrid": "移动桌面",
+        "oneHandBottom": "单手底部",
+        "softMonet": "柔和莫奈",
+        "workbench": "高效工作台"
+      },
+      "restore": "恢复",
+      "summary": "仅调整外观与布局",
+      "title": "预设"
+    },
     "primaryColor": "主题色",
     "title": "主题"
   },

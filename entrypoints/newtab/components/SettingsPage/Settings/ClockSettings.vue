@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { CLOCK_WEIGHT_VALUES, ClockWeight } from '@/shared/enums'
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
-import { TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
+import { CLOCK_DATE_GAP_RANGE, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
@@ -116,8 +116,8 @@ function handleNewStyleChange(val: string | number | boolean) {
         data-setting-id="clock.dateGap"
         class="settings-control-wide"
         v-model="settings.clock.dateGap"
-        :min="-30"
-        :max="30"
+        :min="CLOCK_DATE_GAP_RANGE[0]"
+        :max="CLOCK_DATE_GAP_RANGE[1]"
         :label="t('clock.dateGap')"
       />
       <SettingsNumberSlider

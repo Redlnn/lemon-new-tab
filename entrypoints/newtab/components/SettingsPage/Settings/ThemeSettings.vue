@@ -18,6 +18,7 @@ import {
 import { currentColorMode as currentMode, setColorMode } from '@newtab/shared/colorMode'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
+import AppearancePresetsSection from '../components/AppearancePresetsSection.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
@@ -261,6 +262,8 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
         :tip="t('theme.colorful.desc')"
       />
     </SettingsSection>
+
+    <AppearancePresetsSection />
 
     <SettingsSection
       :title="t('common.sections.display')"

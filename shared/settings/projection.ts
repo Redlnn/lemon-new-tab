@@ -14,6 +14,7 @@ import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
 import {
   BEACH_WATER_TRANSPARENCY_RANGE,
   BLUR_RANGE,
+  CLOCK_DATE_GAP_RANGE,
   DYNAMIC_FPS_OPTIONS,
   EFFECT_SURFACES,
   OCEAN_GLINT_DENSITY_RANGE,
@@ -75,7 +76,7 @@ const FLOAT_RANGES: Record<string, readonly [number, number]> = {
 }
 const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'clock.dateSize': [10, 50],
-  'clock.dateGap': [-30, 30],
+  'clock.dateGap': CLOCK_DATE_GAP_RANGE,
   'clock.style.transparency': TRANSPARENCY_RANGE,
   'search.borderRadius': [0, 50],
   'search.browserHistoryLimit': [1, 5],

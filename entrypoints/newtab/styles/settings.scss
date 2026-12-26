@@ -479,6 +479,49 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
+.settings-section--collapsible {
+  &::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-inline: 8px;
+    margin-inline: -8px;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--el-transition-duration) ease,
+      content-visibility var(--el-transition-duration) allow-discrete;
+  }
+
+  &[open]::details-content {
+    grid-template-rows: 1fr;
+    padding-bottom: 8px;
+    margin-bottom: -8px;
+  }
+
+  &.is-instant-open::details-content,
+  &.is-instant-open .settings-section__content {
+    transition: none !important;
+  }
+
+  summary {
+    cursor: pointer;
+
+    i {
+      display: block;
+    }
+  }
+
+  .settings-section__content {
+    min-height: 0;
+    padding-top: 0;
+    margin-top: 0;
+    transition: padding-top var(--el-transition-duration) ease;
+  }
+
+  &[open] .settings-section__content {
+    padding-top: 10px;
+  }
+}
+
 .settings-control-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -604,6 +604,22 @@
         "vibrant": "鮮やか（Vibrant）"
       }
     },
+    "presets": {
+      "items": {
+        "classic": "レモンクラシック",
+        "compactIcons": "コンパクト",
+        "desktopDock": "デスクトップ Dock",
+        "lockscreenPoster": "ロック画面風",
+        "minimalGallery": "ミニマルギャラリー",
+        "mobileGrid": "モバイルホーム",
+        "oneHandBottom": "片手ボトム",
+        "softMonet": "ソフト Monet",
+        "workbench": "ワークベンチ"
+      },
+      "restore": "元に戻す",
+      "summary": "外観とレイアウトのみ変更",
+      "title": "プリセット"
+    },
     "primaryColor": "テーマカラー",
     "title": "テーマ"
   },
