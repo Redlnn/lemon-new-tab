@@ -54,6 +54,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
   const canDraw = computed(() => !contextLost.value && running.value && (options.ready?.() ?? true))
   const night = useDynamicWallpaperNightTheme()
   let renderer: T | undefined
+  let initRaf: number | undefined
+  let initTimer: ReturnType<typeof setTimeout> | undefined
   let layoutTimer: ReturnType<typeof setTimeout> | undefined
   let resizeTimer: ReturnType<typeof setTimeout> | undefined
   let resizeObserver: ResizeObserver | undefined
@@ -273,7 +275,8 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
     deep: true,
     flush: 'post',
   })
-  onMounted(() => {
+  const initRenderer = () => {
+    if (disposed || failed || renderer) return
     try {
       renderer = options.create()
       resizeObserver = new ResizeObserver(scheduleLayout)
@@ -289,9 +292,21 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
       console.error(`[${options.name}] Could not initialize renderer:`, error)
       fail()
     }
+  }
+  onMounted(() => {
+    // 让出首帧绘制，避免 WebGL 着色器编译或地图初始化阻塞时钟与搜索框上屏。
+    initRaf = requestAnimationFrame(() => {
+      initRaf = undefined
+      initTimer = setTimeout(() => {
+        initTimer = undefined
+        initRenderer()
+      }, 0)
+    })
   })
   onBeforeUnmount(() => {
     disposed = true
+    if (initRaf !== undefined) cancelAnimationFrame(initRaf)
+    clearTimeout(initTimer)
     pauseFrames()
     clearTimeout(layoutTimer)
     clearTimeout(resizeTimer)

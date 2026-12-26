@@ -23,6 +23,7 @@ import {
   createNoiseTexture,
   createSceneContext,
   createSceneProgram,
+  createScenePrograms,
   fullscreenVertexShader,
   setSceneScissor,
 } from '../dynamic/webgl'
@@ -462,10 +463,13 @@ void main() {
 
     const program = (fragment: string) => createSceneProgram(gl, fullscreenVertexShader, fragment)
     const source = ocean ? FS.replace('#version 300 es', '#version 300 es\n#define OCEAN') : FS
-    const PR = program(source)
-    const groundPR = program(
-      source.replace('#version 300 es', '#version 300 es\n#define MEADOW_GROUND'),
-    )
+    const [PR, groundPR] = createScenePrograms(gl, [
+      { vertexSource: fullscreenVertexShader, fragmentSource: source },
+      {
+        vertexSource: fullscreenVertexShader,
+        fragmentSource: source.replace('#version 300 es', '#version 300 es\n#define MEADOW_GROUND'),
+      },
+    ]) as [MeadowProgram, MeadowProgram]
     let oceanPR: MeadowProgram | null = null
     const groundTexture = gl.createTexture()
     const groundFramebuffer = gl.createFramebuffer()

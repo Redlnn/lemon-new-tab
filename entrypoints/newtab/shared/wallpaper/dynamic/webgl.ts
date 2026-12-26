@@ -51,11 +51,17 @@ export function setSceneScissor(
   return true
 }
 
-export function linkSceneProgram(
+interface PendingProgramLink {
+  program: WebGLProgram
+  vertex: WebGLShader
+  fragment: WebGLShader
+}
+
+function startProgramLink(
   gl: WebGL2RenderingContext,
   vertexSource: string,
   fragmentSource: string,
-) {
+): PendingProgramLink {
   const program = gl.createProgram()
   if (!program) throw new Error('Could not create program')
 
@@ -73,6 +79,18 @@ export function linkSceneProgram(
     vertex = compile(gl.VERTEX_SHADER, vertexSource)
     fragment = compile(gl.FRAGMENT_SHADER, fragmentSource)
     gl.linkProgram(program)
+    return { program, vertex, fragment }
+  } catch (error) {
+    if (vertex) gl.deleteShader(vertex)
+    if (fragment) gl.deleteShader(fragment)
+    gl.deleteProgram(program)
+    throw error
+  }
+}
+
+function finalizeProgramLink(gl: WebGL2RenderingContext, pending: PendingProgramLink) {
+  const { program, vertex, fragment } = pending
+  try {
     // 延迟到 linkProgram 之后再统一检查状态，避免每次 compileShader 都触发同步驱动阻塞。
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       const reason =
@@ -88,19 +106,14 @@ export function linkSceneProgram(
     gl.deleteShader(fragment)
     return program
   } catch (error) {
-    if (vertex) gl.deleteShader(vertex)
-    if (fragment) gl.deleteShader(fragment)
+    gl.deleteShader(vertex)
+    gl.deleteShader(fragment)
     gl.deleteProgram(program)
     throw error
   }
 }
 
-export function createSceneProgram(
-  gl: WebGL2RenderingContext,
-  vertexSource: string,
-  fragmentSource: string,
-) {
-  const program = linkSceneProgram(gl, vertexSource, fragmentSource)
+function collectProgramUniforms(gl: WebGL2RenderingContext, program: WebGLProgram) {
   const uniforms: Record<string, WebGLUniformLocation> = {}
   const count = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS)
   for (let i = 0; i < count; i++) {
@@ -108,6 +121,53 @@ export function createSceneProgram(
     uniforms[name] = gl.getUniformLocation(program, name)!
   }
   return { program, uniforms }
+}
+
+export function linkSceneProgram(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+) {
+  return finalizeProgramLink(gl, startProgramLink(gl, vertexSource, fragmentSource))
+}
+
+export function createSceneProgram(
+  gl: WebGL2RenderingContext,
+  vertexSource: string,
+  fragmentSource: string,
+) {
+  return collectProgramUniforms(gl, linkSceneProgram(gl, vertexSource, fragmentSource))
+}
+
+/**
+ * 批量提交着色器编译与链接后再统一检查状态，允许驱动并行编译多个 program。
+ */
+export function createScenePrograms(
+  gl: WebGL2RenderingContext,
+  specs: ReadonlyArray<{ vertexSource: string; fragmentSource: string }>,
+) {
+  const pending: PendingProgramLink[] = []
+  const finalized: WebGLProgram[] = []
+  try {
+    for (const spec of specs) {
+      pending.push(startProgramLink(gl, spec.vertexSource, spec.fragmentSource))
+    }
+    while (pending.length > 0) {
+      const next = pending.shift()!
+      finalized.push(finalizeProgramLink(gl, next))
+    }
+    return finalized.map((program) => collectProgramUniforms(gl, program))
+  } catch (error) {
+    for (const item of pending) {
+      gl.deleteShader(item.vertex)
+      gl.deleteShader(item.fragment)
+      gl.deleteProgram(item.program)
+    }
+    for (const program of finalized) {
+      gl.deleteProgram(program)
+    }
+    throw error
+  }
 }
 
 export function createNoiseTexture(
