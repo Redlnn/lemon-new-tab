@@ -27,7 +27,7 @@ import {
 import type { mergeSyncSnapshots } from './merge.ts'
 import { decideInitialization, findRevisionHeads } from './syncDecision.ts'
 import type { LocalSyncStateV1, SyncRevisionV1, SyncSnapshotV1, VaultMetadataV1 } from './types.ts'
-import { isSyncScope } from './validation.ts'
+import { isSyncScope, MAX_DEVICE_NAME_LENGTH } from './validation.ts'
 import {
   cleanupWebDavProbes,
   probeWebDavAccess,
@@ -224,7 +224,8 @@ export async function connectBrowserWebDav(
     await scanned.repository.initialize(metadata)
   }
 
-  const deviceName = input.deviceName?.trim().slice(0, 80) || (await createPrivateDeviceName())
+  const deviceName =
+    input.deviceName?.trim().slice(0, MAX_DEVICE_NAME_LENGTH) || (await createPrivateDeviceName())
   await webDavSyncConfigStorage.setValue({
     version: 1,
     connection: {

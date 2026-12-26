@@ -23,32 +23,35 @@ export function usePagedGridLayout() {
   const settings = useSettingsStore()
   const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
-  // 单个项目宽度（图标 + 标题额外宽度，至少保留左右内边距共 30px）
+  // 单个项目实际渲染宽度：隐藏标题时仅占图标宽度，显示标题时加上标题扩展宽度
   const getItemWidth = () =>
-    settings.quickLinks.iconSize + Math.max(30, settings.quickLinks.title.extraWidth)
+    settings.quickLinks.title.show
+      ? settings.quickLinks.iconSize + Math.max(0, settings.quickLinks.title.extraWidth)
+      : settings.quickLinks.iconSize
 
   // 计算在当前窗口宽度下可容纳的最大列数
   const computeFitColumns = () => {
-    const containerWidth = windowWidth.value * 0.85
+    const isScrollContainer =
+      settings.quickLinks.useScroll ||
+      (settings.quickLinks.grouping &&
+        settings.quickLinks.folderView &&
+        !settings.quickLinks.paging)
+    const containerWidth = isScrollContainer
+      ? Math.min(1000, windowWidth.value * 0.9)
+      : windowWidth.value * 0.85
     const marginH = settings.quickLinks.spacing.itemGapX
     const unitWidth = getItemWidth() + marginH
-    // magic number：加大避空，把前一页或后一页的padding空间也算上
-    // 避免前一页或后一页的标题露出来，
-    // 还避免了快到极限位置时翻页后图标跳动
-    // 预留padding空间，原始为40，加到到65
-    let extra = 65
-    if (!isOnlyTouchDevice.value && settings.quickLinks.paging) {
-      // 多页模式下预留分页按钮和间距空间：
-      // 原始为80，加到到105
-      extra += 105
+    // 视口/滚动容器与页内网格的水平内边距总计 40px（20px + 20px）
+    let extra = 40
+    if (!isScrollContainer && !isOnlyTouchDevice.value && settings.quickLinks.paging) {
+      // 桌面端左右翻页按钮（2 × 32px）与间距（2 × 10px）
+      extra += 84
     }
 
     // 假设有 n 列，则总宽度为 n * unitWidth - marginH + extra
     // 其中 - marginH 是因为最后一列不需要右侧间距
-    // 要求这个总宽度小于等于 containerWidth
-    // 因此有不等式
+    // 要求这个总宽度小于等于 containerWidth：
     // n * unitWidth - marginH + extra <= containerWidth
-    // n < (containerWidth + marginH - extra) / unitWidth
     const raw = Math.floor((containerWidth + marginH - extra) / unitWidth)
     return Math.max(1, Math.min(settings.quickLinks.layout.columns, raw))
   }
@@ -68,23 +71,24 @@ export function useDockLayout() {
   const settings = useSettingsStore()
   const { width: windowWidth } = useWindowSize({ type: 'visual' })
 
-  // 单个项目宽度（图标 + 左右内边距各15px）
-  const getItemWidth = () => settings.dock.iconSize + 30
-
   // 计算在当前窗口宽度下可容纳的最大列数
   const computeFitColumns = () => {
-    const containerWidth = windowWidth.value
-    const marginH = settings.dock.gap
-    const unitWidth = getItemWidth() + marginH
-
-    // 假设有 n 列，则总宽度为 n * unitWidth - marginH
-    // 其中 - marginH 是因为最后一列不需要右侧间距
-    // 要求这个总宽度小于等于 containerWidth
-    // 因此有不等式
-    // n * unitWidth - marginH <= containerWidth
-    // n < (containerWidth + marginH) / unitWidth
-    const raw = Math.floor((containerWidth + marginH) / unitWidth)
-    return Math.max(3, settings.dock.limitCount ? Math.min(settings.dock.maxCount, raw) : raw)
+    const iconSize = settings.dock.iconSize
+    const gap = settings.dock.gap
+    // .dock 最大宽 93%、左右内边距共 10px，固定包含 1 个启动台或添加按钮及分隔线；桌面端开启缩放时预留悬停放大余量
+    const containerWidth = windowWidth.value * 0.93
+    const hoverHeadroom =
+      settings.perf.dockScale && !isOnlyTouchDevice.value ? Math.round(iconSize * 1.2) : 0
+    const fixedChrome =
+      10 +
+      iconSize +
+      gap +
+      (settings.dock.launchpad.enabled ? gap + 1 : gap * 2 + 2) +
+      hoverHeadroom
+    const unitWidth = iconSize + gap
+    const raw = Math.floor((containerWidth - fixedChrome + gap) / unitWidth)
+    const fitCols = Math.max(1, raw)
+    return settings.dock.limitCount ? Math.min(settings.dock.maxCount, fitCols) : fitCols
   }
 
   return { maxFitCols: computed(computeFitColumns) }

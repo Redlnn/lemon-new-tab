@@ -3,6 +3,7 @@ import { CAP_YIYAN } from '@/shared/platform/capabilities'
 
 const JINRISHICI_TOKEN_KEY = 'jinrishici-token'
 const JINRISHICI_API = 'https://v2.jinrishici.com/one.json'
+const YIYAN_FETCH_TIMEOUT_MS = 8_000
 
 interface JinrishiciResponse {
   status: string
@@ -48,7 +49,7 @@ export const yiyanProviders = {
         const url = token
           ? `${JINRISHICI_API}?X-User-Token=${encodeURIComponent(token)}`
           : JINRISHICI_API
-        const resp = await fetch(url)
+        const resp = await fetch(url, { signal: AbortSignal.timeout(YIYAN_FETCH_TIMEOUT_MS) })
         if (!resp.ok) return { yiyan: undefined, yiyanOrigin: undefined }
         const data: JinrishiciResponse = await resp.json()
         if (data.status !== 'success') return { yiyan: undefined, yiyanOrigin: undefined }
@@ -69,7 +70,9 @@ export const yiyanProviders = {
     load: async (): Promise<YiyanResult> => {
       if (!CAP_YIYAN) return { yiyan: undefined, yiyanOrigin: undefined }
       try {
-        const { hitokoto, from } = await enhancedFetch<Hitokoto>('https://v1.hitokoto.cn')
+        const { hitokoto, from } = await enhancedFetch<Hitokoto>('https://v1.hitokoto.cn', {
+          timeout: YIYAN_FETCH_TIMEOUT_MS,
+        })
         return { yiyan: hitokoto, yiyanOrigin: from }
       } catch (error) {
         console.error('Error fetching hitokoto:', error)

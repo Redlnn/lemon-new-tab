@@ -14,6 +14,7 @@ import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
 import {
   BEACH_WATER_TRANSPARENCY_RANGE,
   BLUR_RANGE,
+  DYNAMIC_FPS_OPTIONS,
   EFFECT_SURFACES,
   OCEAN_GLINT_DENSITY_RANGE,
   TRANSPARENCY_RANGE,
@@ -55,7 +56,7 @@ const ENUMS: Record<string, readonly unknown[]> = {
   'background.bing.resolution': ['1080p', 'uhd'],
   'background.bing.cachedResolution': [null, '1080p', 'uhd'],
   'background.rotation.order': ['random', 'ordered'],
-  'background.dynamic.fps': [25, 30, 45, 60, 120],
+  'background.dynamic.fps': DYNAMIC_FPS_OPTIONS,
   'clock.weight.time': Object.values(ClockWeight),
   'clock.weight.date': Object.values(ClockWeight),
   'bookmark.direction': Object.values(DrawerDirection),

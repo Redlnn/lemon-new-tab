@@ -19,7 +19,7 @@ import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('settings')
-const isNarrowScreen = useMediaQuery('(width < 599px)')
+const isNarrowScreen = useMediaQuery('(max-width: 599px)')
 
 const settings = useSettingsStore()
 const effective = useEffectiveSettings()

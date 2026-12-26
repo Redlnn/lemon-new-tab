@@ -6,6 +6,7 @@ import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import { BgType, isDynamicBgType } from '@/shared/enums'
 import { CAP_PERMISSIONS } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
+import { MAX_SYNC_WALLPAPER_BYTES } from '@/shared/webdavSync/catalog'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import {
@@ -41,7 +42,7 @@ const localWallpaper = computed(() => {
         item.mediaType === 'video' ||
         item.metadataFailed ||
         item.syncEligible === false ||
-        (item.size ?? 0) > 20 * 1024 * 1024,
+        (item.size ?? 0) > MAX_SYNC_WALLPAPER_BYTES,
     ),
   }
 })

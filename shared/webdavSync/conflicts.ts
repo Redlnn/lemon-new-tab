@@ -11,7 +11,7 @@ import type {
   SyncSnapshotV1,
   TombstoneV1,
 } from './types.ts'
-import { validateSyncSnapshot } from './validation.ts'
+import { MAX_ENTITY_ID_LENGTH, validateSyncSnapshot } from './validation.ts'
 
 type EntityValue = { id: string; [key: string]: JsonValue }
 type QuickLinks = NonNullable<SyncSnapshotV1['quickLinks']>
@@ -366,7 +366,7 @@ function keepBothEntities(
   duplicateId: string,
   orderTracker: ConflictOrderTracker,
 ): void {
-  if (!duplicateId || duplicateId.length > 128)
+  if (!duplicateId || duplicateId.length > MAX_ENTITY_ID_LENGTH)
     throw new TypeError('Duplicate entity ID is invalid')
   const { descriptor, rest: originalId } = requireEntityMatch(conflict.path)
   const destination = descriptor.target(target)

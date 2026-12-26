@@ -19,6 +19,7 @@ import { jsonEquals, sha256Hex } from '@/shared/json'
 import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
 import {
   BEACH_WATER_TRANSPARENCY_RANGE,
+  DYNAMIC_FPS_OPTIONS,
   OCEAN_GLINT_DENSITY_RANGE,
 } from '@/shared/settings/constraints'
 import { idbGet } from '@/shared/storage/idb'
@@ -48,7 +49,7 @@ const dynamicWallpaperItems = [
   { type: BgType.Ocean, name: 'ocean' },
   { type: BgType.Map, name: 'map' },
 ] as const
-const dynamicFpsOptions = [25, 30, 45, 60, 120] as const
+const dynamicFpsOptions = DYNAMIC_FPS_OPTIONS
 const meadowCharacterOptions = [
   MeadowCharacter.None,
   MeadowCharacter.Random,
@@ -222,7 +223,7 @@ const busy = ref(false)
 const filesInput = useTemplateRef('filesInput')
 const grid = useTemplateRef('grid')
 const { width } = useElementSize(grid)
-const columns = computed(() => (width.value < 350 ? 2 : width.value < 480 ? 3 : 4))
+const columns = computed(() => (width.value < 350 ? 2 : 3))
 const items = computed(() => local.library[variant.value].items)
 const visibleItems = computed(() =>
   expanded.value || managing.value ? items.value : items.value.slice(0, columns.value * 2 - 1),

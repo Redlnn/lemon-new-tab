@@ -177,7 +177,7 @@ function readLiveLayoutMetrics(source: HTMLElement, editor: HTMLElement | null):
     editorPadding: editorStyle?.padding || '46px 44px 104px',
     canvasVarsCss,
     footerBottom: footerStyle?.bottom || '20px',
-    footerLeft: footerStyle?.left || '24px',
+    footerLeft: footerStyle?.left || '22px',
     footerFontSize: footerStyle?.fontSize || '14px',
     footerImgHeight: footerImgStyle?.height || '18px',
     footerImgMarginRight: footerImgStyle?.marginRight || '8px',

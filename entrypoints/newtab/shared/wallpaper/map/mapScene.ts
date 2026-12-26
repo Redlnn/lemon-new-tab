@@ -3,7 +3,7 @@ import { createExtensionWorker } from '@/shared/worker'
 import { beginAsyncProgress } from '@newtab/shared/asyncProgress'
 
 import { sampleGrid } from '../dynamic/math'
-import { getCanvasHostSize, limitCanvasScale } from '../dynamic/viewport'
+import { getCanvasHostSize, limitCanvasScale, VIEWPORT_BUFFER } from '../dynamic/viewport'
 
 import { createCoastAnimation } from './coastAnimation'
 import type { MapFrame, MapPreview, MapError } from './map.worker'
@@ -446,8 +446,12 @@ export function createMapScene(
       scale === limitCanvasScale(width, height, desiredScale)
     )
       return false
-    const bufferedWidth = trim ? hostWidth : Math.ceil(hostWidth / 256) * 256 + 128
-    const bufferedHeight = trim ? hostHeight : Math.ceil(hostHeight / 256) * 256 + 128
+    const bufferedWidth = trim
+      ? hostWidth
+      : Math.ceil(hostWidth / VIEWPORT_BUFFER) * VIEWPORT_BUFFER + VIEWPORT_BUFFER / 2
+    const bufferedHeight = trim
+      ? hostHeight
+      : Math.ceil(hostHeight / VIEWPORT_BUFFER) * VIEWPORT_BUFFER + VIEWPORT_BUFFER / 2
     const nextScale = limitCanvasScale(bufferedWidth, bufferedHeight, desiredScale)
     const reuse = !trim && nextScale === scale
     const reuseWidth = Math.max(width, bufferedWidth)

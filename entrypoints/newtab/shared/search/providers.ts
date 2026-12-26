@@ -3,6 +3,9 @@ import {
   type SearchSuggestionProviderId,
 } from '../../../../shared/searchSuggestionProviders.ts'
 
+export const MAX_SEARCH_SUGGESTIONS = 10
+const DEFAULT_BROWSER_HISTORY_LIMIT = 3
+
 export type SuggestionAction = 'copy' | 'navigate' | 'search'
 
 export interface SearchSuggestion {
@@ -47,7 +50,7 @@ export async function collectSuggestions({
   enabled,
   providers,
   signal,
-  browserHistoryLimit = 3,
+  browserHistoryLimit = DEFAULT_BROWSER_HISTORY_LIMIT,
   onUpdate,
   onError,
 }: {
@@ -61,16 +64,20 @@ export async function collectSuggestions({
   const items: SearchSuggestion[] = []
   const seen = new Set<string>()
   for (const id of SEARCH_SUGGESTION_PROVIDER_IDS) {
-    if (signal.aborted || items.length >= 10) return
+    if (signal.aborted || items.length >= MAX_SEARCH_SUGGESTIONS) return
     const provider = providers[id]
     if (!enabled.includes(id) || !provider) continue
     try {
-      const result = provider(10 - items.length)
+      const result = provider(MAX_SEARCH_SUGGESTIONS - items.length)
       const candidates = result instanceof Promise ? await result : result
       if (signal.aborted) return
       let added = 0
       for (const item of candidates) {
-        if (items.length >= 10 || (id === 'browser-history' && added >= browserHistoryLimit)) break
+        if (
+          items.length >= MAX_SEARCH_SUGGESTIONS ||
+          (id === 'browser-history' && added >= browserHistoryLimit)
+        )
+          break
         let targetUrl = item.url
         if (targetUrl) {
           try {
@@ -89,7 +96,11 @@ export async function collectSuggestions({
         seen.add(key)
         items.push(item)
         added++
-        if (items.length >= 10 || (id === 'browser-history' && added >= browserHistoryLimit)) break
+        if (
+          items.length >= MAX_SEARCH_SUGGESTIONS ||
+          (id === 'browser-history' && added >= browserHistoryLimit)
+        )
+          break
       }
       onUpdate(items.slice())
     } catch (error) {

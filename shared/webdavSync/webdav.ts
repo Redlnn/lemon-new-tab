@@ -20,6 +20,7 @@ import {
 } from './lifecycle.ts'
 import type { AssetReferenceV1, CommitRecordV1, SyncRevisionV1, VaultMetadataV1 } from './types.ts'
 import {
+  ENCRYPTION_ENVELOPE_OVERHEAD_BYTES,
   isUuid,
   MAX_METADATA_BYTES,
   MAX_STORED_REVISION_BYTES,
@@ -896,6 +897,7 @@ export class WebDavVaultRepository {
       `${this.directory}/${commit.payloadPath}`,
       storedPayload,
       commit.payloadHash,
+      ASSET_TIMEOUT_MS,
     )
     const commitText = canonicalJson(commit)
     await this.putImmutable(commitPath, utf8Encoder.encode(commitText), await sha256Hex(commitText))
@@ -954,7 +956,7 @@ export class WebDavVaultRepository {
       throw new WebDavError('invalid-response', 'Encrypted wallpaper target is invalid')
     }
     const prepared = await prepareWallpaperUpload(blob, precomputed)
-    if (storedPayload.byteLength > prepared.bytes.byteLength + 64 * 1024) {
+    if (storedPayload.byteLength > prepared.bytes.byteLength + ENCRYPTION_ENVELOPE_OVERHEAD_BYTES) {
       throw new WebDavError('response-too-large', 'Encrypted wallpaper exceeds its size limit')
     }
     const id = `sha256-${prepared.sha256}`
@@ -990,7 +992,7 @@ export class WebDavVaultRepository {
   async readEncryptedAsset(asset: AssetReferenceV1): Promise<Uint8Array<ArrayBuffer>> {
     const { bytes } = await this.client.get(
       `${this.directory}/${asset.path}`,
-      asset.size + 64 * 1024,
+      asset.size + ENCRYPTION_ENVELOPE_OVERHEAD_BYTES,
       ASSET_TIMEOUT_MS,
     )
     return bytes
@@ -1598,14 +1600,14 @@ export class WebDavVaultRepository {
     } catch (error) {
       // PUT 响应丢失时核实不可变身份；确认已保存便继续提交。
       try {
-        const saved = await this.client.get(path, bytes.byteLength, ASSET_TIMEOUT_MS)
+        const saved = await this.client.get(path, bytes.byteLength, timeoutMs)
         if (await hasMatchingIntegrity(saved.bytes, bytes.byteLength, expectedHash)) return
       } catch {
         /* 保留原请求的错误分类。 */
       }
       throw error
     }
-    const stored = await this.client.get(path, bytes.byteLength, ASSET_TIMEOUT_MS)
+    const stored = await this.client.get(path, bytes.byteLength, timeoutMs)
     if (!(await hasMatchingIntegrity(stored.bytes, bytes.byteLength, expectedHash))) {
       throw new WebDavError(
         'corrupted',

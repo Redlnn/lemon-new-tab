@@ -33,6 +33,7 @@ import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 import { toggleDocumentClass } from '@/shared/theme'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import { DND_CLICK_SUPPRESS_DURATION } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
@@ -171,7 +172,7 @@ const COLS = computed(() => {
         : windowWidth.value <= 1000
           ? 6
           : 7
-  const hPad = windowWidth.value <= 500 ? 40 : 80
+  const hPad = windowWidth.value <= 500 || stableViewportHeight.value <= 500 ? 40 : 80
   const availableWidth = Math.min(1000, windowWidth.value - hPad)
   const minCellWidth = settings.dock.launchpad.iconSize + 16
   const fitCols = Math.floor((availableWidth + 8) / (minCellWidth + 8))
@@ -180,10 +181,11 @@ const COLS = computed(() => {
 const ROWS = computed(() => {
   const isSmall = windowWidth.value <= 500
   const isShort = stableViewportHeight.value <= 500
-  const headerAllowance = isShort ? 56 : isSmall ? 70 : 88
-  const footerAllowance = isShort ? 44 : 64
+  const headerAllowance = isShort ? 54 : isSmall ? 70 : 88
+  const footerAllowance = isShort ? 42 : 64
   const h = stableContainerHeight.value - headerAllowance - footerAllowance
-  const rowHeight = settings.dock.launchpad.iconSize + 50
+  // 单行步距：.launchpad-item padding(20) + iconSize + icon margin-bottom(8) + 文本高(~18) + grid gap(8)
+  const rowHeight = settings.dock.launchpad.iconSize + 54
   return Math.max(1, Math.floor((h + 8) / rowHeight))
 })
 
@@ -570,7 +572,7 @@ const {
 })
 
 watch(activeDndData, (active, prev) => {
-  if (!active && prev) launchpadDragCooldownUntil = Date.now() + 350
+  if (!active && prev) launchpadDragCooldownUntil = Date.now() + DND_CLICK_SUPPRESS_DURATION
 })
 
 watch(

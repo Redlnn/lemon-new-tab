@@ -14,9 +14,11 @@ import type {
   BrowserWebDavSetupPreview,
 } from '@/shared/webdavSync/browserSetup'
 import { MAX_SYNC_WALLPAPER_BYTES } from '@/shared/webdavSync/catalog'
+import { MIN_ENCRYPTION_PASSWORD_LENGTH } from '@/shared/webdavSync/crypto'
 import { DEFAULT_SYNC_SCOPE, SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 import { formatWebDavError, WebDavError } from '@/shared/webdavSync/errors'
 import { requestExactWebDavPermission } from '@/shared/webdavSync/permissions'
+import { MAX_DEVICE_NAME_LENGTH } from '@/shared/webdavSync/validation'
 
 import { formatBytes } from '@newtab/shared/utils'
 
@@ -78,13 +80,15 @@ const canContinue = computed(() => {
       form.value.username &&
       form.value.password &&
       addressAssessment.value &&
-      httpApproved.value,
+      httpApproved.value &&
+      (!form.value.encrypted ||
+        form.value.encryptionPassword.length >= MIN_ENCRYPTION_PASSWORD_LENGTH),
     )
   }
   if (step.value === 3) return hasEnabledScope.value
   if (step.value === 1) return Boolean(preview.value)
   if (step.value === 5 && effectiveEncryption.value) {
-    return form.value.encryptionPassword.length >= 8
+    return form.value.encryptionPassword.length >= MIN_ENCRYPTION_PASSWORD_LENGTH
   }
   return true
 })
@@ -243,7 +247,7 @@ watch(
                   <el-input
                     v-model="form.deviceName"
                     :placeholder="t('setup.connection.deviceNamePlaceholder')"
-                    maxlength="80"
+                    :maxlength="MAX_DEVICE_NAME_LENGTH"
                   />
                 </el-form-item>
               </div>
@@ -587,10 +591,6 @@ watch(
   }
 
   @media (width <= 480px) {
-    .setup-columns {
-      grid-template-columns: 1fr;
-    }
-
     .setup-steps .el-step__title {
       font-size: 11px;
       line-height: 1.2;

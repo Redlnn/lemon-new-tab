@@ -11,7 +11,12 @@ import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/f
 import { easeInOutQuad, sampleBlendedField, smoothstep } from '../dynamic/math'
 import { glslCommonHelpers, glslFieldSampling } from '../dynamic/shaderChunks'
 import { createTerrain } from '../dynamic/terrain'
-import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import {
+  canvasViewportSize,
+  getCanvasHostSize,
+  MAX_FRAME_DELTA_SECONDS,
+  setCanvasViewportStyle,
+} from '../dynamic/viewport'
 import { createWaterTrail } from '../dynamic/waterTrail'
 import {
   cancelPendingImages,
@@ -1506,7 +1511,9 @@ void main() {
         massList = null
       }
       const dt =
-        lastSceneNow === null ? 0.03 : Math.min(Math.max((sceneNow - lastSceneNow) / 1000, 0), 0.1)
+        lastSceneNow === null
+          ? 0.03
+          : Math.min(Math.max((sceneNow - lastSceneNow) / 1000, 0), MAX_FRAME_DELTA_SECONDS)
       lastSceneNow = sceneNow
       curMix = easeInOutQuad((sceneNow - morphT0) / morphDur)
       stepSkyClouds(dt)

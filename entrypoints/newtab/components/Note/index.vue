@@ -1537,7 +1537,7 @@ html.dark .note-aside-item.is-active .note-aside-title {
   background-color: var(--le-dialog-card-background);
 }
 
-@media (width <= 599px) {
+@media (width <= 639px) {
   .note-actions-container {
     flex-direction: column;
     align-items: stretch;

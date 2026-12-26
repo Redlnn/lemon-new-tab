@@ -39,6 +39,7 @@ import type {
   SyncSnapshotV1,
   VaultMetadataV1,
 } from './types.ts'
+import { MAX_DEVICE_NAME_LENGTH } from './validation.ts'
 import {
   parseJsonBytes,
   requireConfiguredVaultInspection,
@@ -511,7 +512,7 @@ function validateDeviceRecord(
     record.deviceId === expectedDeviceId &&
     typeof record.name === 'string' &&
     record.name.length > 0 &&
-    record.name.length <= 80 &&
+    record.name.length <= MAX_DEVICE_NAME_LENGTH &&
     typeof record.firstSeenAt === 'string' &&
     Number.isFinite(Date.parse(record.firstSeenAt)) &&
     typeof record.lastSeenAt === 'string' &&

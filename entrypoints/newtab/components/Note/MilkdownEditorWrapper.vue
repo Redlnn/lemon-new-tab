@@ -196,7 +196,7 @@ html.dark .note-editor-footer img {
   opacity: 0.65;
 }
 
-@media (width <= 599px) {
+@media (width <= 639px) {
   .note-content-container .milkdown .milkdown-top-bar {
     padding: 4px 6px;
 

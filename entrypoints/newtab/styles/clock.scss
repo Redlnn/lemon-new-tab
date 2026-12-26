@@ -60,7 +60,7 @@
     display: flex;
     align-items: baseline;
     justify-content: center;
-    margin-bottom: 5px;
+    margin-bottom: var(--clock-time-margin-bottom, 5px);
     font-size: 50px;
     font-feature-settings: 'tnum';
     font-variant-numeric: tabular-nums;

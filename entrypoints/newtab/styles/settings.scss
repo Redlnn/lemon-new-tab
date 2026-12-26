@@ -1117,10 +1117,10 @@ html.colorful .settings__dialog {
 
   &.is-anchored &__panel {
     position: absolute;
-    top: var(--spotlight-anchor-top, 112px);
+    top: var(--spotlight-anchor-top, 114px);
     left: var(--spotlight-anchor-left, 30px);
     width: var(--spotlight-anchor-width, calc(100% - 60px));
-    max-height: calc(100% - var(--spotlight-anchor-top, 112px) - 14px);
+    max-height: calc(100% - var(--spotlight-anchor-top, 114px) - 14px);
   }
 
   &__results {
@@ -1145,7 +1145,7 @@ html.colorful .settings__dialog {
   }
 
   &.is-anchored &__scrollbar .el-scrollbar__wrap {
-    max-height: calc(500px - var(--spotlight-anchor-top, 112px) - 66px);
+    max-height: calc(min(500px, 93dvh) - var(--spotlight-anchor-top, 114px) - 66px);
   }
 
   &__list {

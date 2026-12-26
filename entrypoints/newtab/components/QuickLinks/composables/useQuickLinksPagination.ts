@@ -1,5 +1,7 @@
 import { useRafFn, useSwipe, useTimeoutFn } from '@vueuse/core'
 
+import { DND_CLICK_SUPPRESS_DURATION } from '@newtab/composables/useDragClickGuard'
+
 const ANIMATION_DURATION = 300 // ms
 
 export function useQuickLinksPagination(
@@ -166,7 +168,7 @@ export function useQuickLinksPagination(
 
     if (isDragging) {
       watch(isDragging, (dragging, wasDragging) => {
-        if (!dragging && wasDragging) dragCooldownUntil = Date.now() + 350
+        if (!dragging && wasDragging) dragCooldownUntil = Date.now() + DND_CLICK_SUPPRESS_DURATION
       })
     }
 

@@ -161,7 +161,9 @@ const CURVE_RANGE = computed(() => {
   else if (windowWidth.value <= 1000) return 180
   else return 200
 })
-const TRANSITION_DURATION = '0.1s'
+const TRANSITION_DURATION_MS = 100
+const TRANSITION_DURATION = `${TRANSITION_DURATION_MS}ms`
+const POSITION_ANIMATION_DURATION_MS = 300
 const MIN_SCALE = 1
 const MAX_SCALE = computed(() => {
   if (windowWidth.value <= 600) return 1.3
@@ -200,7 +202,7 @@ watch(inlineDock, async (_inline, _previous, onCleanup) => {
   dock.style.removeProperty('transition')
   positionAnimation = dock.animate(
     [{ translate: `${before.x - after.x}px ${before.y - after.y}px` }, { translate: '0 0' }],
-    { duration: 300, easing: 'ease' },
+    { duration: POSITION_ANIMATION_DURATION_MS, easing: 'ease' },
   )
 })
 onBeforeUnmount(() => positionAnimation?.cancel())
@@ -264,9 +266,13 @@ const { resume: measureDockNextFrame } = useRafFn(measureDockScaleLayout, {
   immediate: false,
   once: true,
 })
-const { start: measureDockAfterTransition } = useTimeoutFn(measureDockScaleLayout, 180, {
-  immediate: false,
-})
+const { start: measureDockAfterTransition } = useTimeoutFn(
+  measureDockScaleLayout,
+  POSITION_ANIMATION_DURATION_MS + 20,
+  {
+    immediate: false,
+  },
+)
 
 async function refreshDockScaleLayout() {
   await nextTick()
@@ -283,9 +289,13 @@ watch(
   { flush: 'post' },
 )
 
-const { start: finishScaleTransition } = useTimeoutFn(() => applyTransition('0s'), 80, {
-  immediate: false,
-})
+const { start: finishScaleTransition } = useTimeoutFn(
+  () => applyTransition('0s'),
+  TRANSITION_DURATION_MS + 20,
+  {
+    immediate: false,
+  },
+)
 
 // 追踪当前交互是否来自触屏，用于混合设备（鼠标+触屏）的判断
 const isUsingTouch = ref(false)

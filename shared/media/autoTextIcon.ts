@@ -51,6 +51,8 @@ export function pickAutoTextIconColor(url?: string, title?: string): AutoTextIco
   return AUTO_TEXT_ICON_PALETTE[index]!
 }
 
+export const MAX_TEXT_ICON_LENGTH = 8
+
 /** 相对单字符基准字号的缩放因子，确保 1–8 字符均适配不同尺寸容器。 */
 function getAutoTextIconScale(text: string): number {
   const len = Math.max(1, Array.from(text).length)

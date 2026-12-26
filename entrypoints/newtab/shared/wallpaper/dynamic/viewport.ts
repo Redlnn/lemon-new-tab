@@ -1,6 +1,7 @@
 // Keep a little extra canvas outside the clipped viewport so normal window
 // dragging can reveal already rendered pixels without stretching or reallocating.
-const VIEWPORT_BUFFER = 256
+export const VIEWPORT_BUFFER = 256
+export const MAX_FRAME_DELTA_SECONDS = 0.1
 const MAX_CANVAS_PIXELS = 10 * 1024 * 1024
 
 export function limitCanvasScale(width: number, height: number, scale: number, maxSize = Infinity) {

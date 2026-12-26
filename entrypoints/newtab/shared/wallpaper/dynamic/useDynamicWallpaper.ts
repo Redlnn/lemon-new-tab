@@ -12,6 +12,7 @@ import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
 import { useDynamicWallpaperNightTheme } from './useDynamicWallpaperTheme'
+import { MAX_FRAME_DELTA_SECONDS } from './viewport'
 
 const QUICK_LINKS_BOUNDS_SELECTOR = '.quick-links__slide-track'
 
@@ -132,7 +133,7 @@ export function useDynamicWallpaper<T extends DynamicRenderer>(options: {
             deadline +
             Math.max(1, Math.floor((now + 0.1 - deadline) / frameInterval) + 1) * frameInterval
         }
-        const stepDt = lastTick ? Math.min((now - lastTick) / 1000, 0.1) : 0
+        const stepDt = lastTick ? Math.min((now - lastTick) / 1000, MAX_FRAME_DELTA_SECONDS) : 0
         elapsed += stepDt
         lastTick = now
         const target = dynamicParallax?.offset

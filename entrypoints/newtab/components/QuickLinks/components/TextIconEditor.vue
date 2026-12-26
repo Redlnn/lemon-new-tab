@@ -2,7 +2,11 @@
 import { useTranslation } from 'i18next-vue'
 import SwapHorizRound from '~icons/ic/round-swap-horiz'
 
-import { autoTextIconCssVars, type AutoTextIconPresentation } from '@/shared/media'
+import {
+  autoTextIconCssVars,
+  MAX_TEXT_ICON_LENGTH,
+  type AutoTextIconPresentation,
+} from '@/shared/media'
 import {
   clampTextIconRadius,
   DEFAULT_TEXT_ICON_RADIUS,
@@ -188,7 +192,11 @@ function swapColors() {
       <div class="text-icon-editor__top-fields">
         <label class="text-icon-editor__field">
           <span>{{ t('quickLinks.iconLetters') }}</span>
-          <el-input v-model="draft.text" :placeholder="placeholder" maxlength="8" />
+          <el-input
+            v-model="draft.text"
+            :placeholder="placeholder"
+            :maxlength="MAX_TEXT_ICON_LENGTH"
+          />
         </label>
         <small class="link-icon-hint">{{ t('quickLinks.textHint') }}</small>
       </div>

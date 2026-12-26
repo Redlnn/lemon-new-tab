@@ -13,6 +13,8 @@ import {
   type WallpaperVariant,
 } from '@/shared/wallpaperLibrary'
 
+import { MEDIA_DECODE_TIMEOUT_MS } from './thumbnail'
+
 export const useLocalWallpaperStore = defineStore('localWallpaperLibrary', () => {
   const settings = useSettingsStore()
   const library = shallowRef(emptyWallpaperLibrary())
@@ -144,7 +146,7 @@ export async function prepareWallpaper(url: string, video: boolean): Promise<voi
             `Video preview timed out (readyState: ${element.readyState}, networkState: ${element.networkState})`,
           ),
         ),
-      15000,
+      MEDIA_DECODE_TIMEOUT_MS,
     )
     const finish = (error?: Error) => {
       clearTimeout(timer)

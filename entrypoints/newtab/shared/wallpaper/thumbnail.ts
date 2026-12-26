@@ -1,5 +1,7 @@
 import type { WallpaperItem } from '@/shared/wallpaperLibrary'
 
+export const MEDIA_DECODE_TIMEOUT_MS = 15_000
+
 export async function readWallpaperMetadata(
   blob: Blob,
 ): Promise<{ metadata: Partial<WallpaperItem>; thumbnail?: Blob }> {
@@ -9,7 +11,10 @@ export async function readWallpaperMetadata(
   let timer: ReturnType<typeof setTimeout> | undefined
   try {
     await new Promise<void>((resolve, reject) => {
-      timer = setTimeout(() => reject(new Error('Media metadata timed out')), 15000)
+      timer = setTimeout(
+        () => reject(new Error('Media metadata timed out')),
+        MEDIA_DECODE_TIMEOUT_MS,
+      )
       const loaded = () => {
         clearTimeout(timer)
         resolve()

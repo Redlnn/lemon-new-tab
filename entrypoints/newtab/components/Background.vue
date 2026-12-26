@@ -38,6 +38,8 @@ import {
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import { useDynamicWallpaperNightTheme } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaperTheme'
 
+const ONLINE_WALLPAPER_FETCH_TIMEOUT_MS = 20_000
+
 let animationDuration = 1250
 let hasShortenedFade = false
 const MeadowBackground = defineTrackedAsyncComponent(() => import('./MeadowBackground.vue'))
@@ -461,11 +463,15 @@ const bgTypeProviders: Record<BgType, (bustCache: boolean) => Promise<Background
     const endOnlineFetchProgress = beginAsyncProgress()
     try {
       // 跳过浏览器本地 HTTP 缓存，避免复用此前无 crossorigin 的 <img> 缓存或旧重定向响应。
-      const res = await fetch(rawUrl, { signal, cache: 'no-store' })
+      const fetchSignal = AbortSignal.any([
+        signal,
+        AbortSignal.timeout(ONLINE_WALLPAPER_FETCH_TIMEOUT_MS),
+      ])
+      const res = await fetch(rawUrl, { signal: fetchSignal, cache: 'no-store' })
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`)
       blob = await res.blob()
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') {
+      if (signal.aborted) {
         // This request was invalidated by a newer request or component teardown.
         // updateBackgroundURL's version guard will discard the aborted result.
         return { url: '', sourceKey: '', ownedObjectUrl: false }

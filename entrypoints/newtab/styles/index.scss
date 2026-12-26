@@ -109,7 +109,7 @@ html.dialog-acrylic .el-message-box {
     }
   }
 
-  @media (height <= 460px) {
+  @media (height <= 500px) {
     &--bottom-dock:not(&--quick-links-scroll, &--mobile-search-focus) {
       padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
       padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 74px);

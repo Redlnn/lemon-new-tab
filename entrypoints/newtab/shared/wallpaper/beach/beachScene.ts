@@ -11,7 +11,12 @@ import { createFieldTextures } from '../dynamic/fieldTextures'
 import { fieldGridSize, snapshotField, snapshotResizedField } from '../dynamic/fieldTransition'
 import { easeInOutQuad, sampleBlendedField } from '../dynamic/math'
 import { createTerrain } from '../dynamic/terrain'
-import { canvasViewportSize, getCanvasHostSize, setCanvasViewportStyle } from '../dynamic/viewport'
+import {
+  canvasViewportSize,
+  getCanvasHostSize,
+  MAX_FRAME_DELTA_SECONDS,
+  setCanvasViewportStyle,
+} from '../dynamic/viewport'
 import { createWaterCaustics } from '../dynamic/waterCaustics'
 import { createWaterTrail } from '../dynamic/waterTrail'
 import {
@@ -543,7 +548,7 @@ function initializeBeachScene(
     }
     if (!current || !previous) return
     currentMix = easeInOutQuad((sceneTime - transitionStart) / transitionDuration)
-    const dt = lastTime ? Math.min(time - lastTime, 0.1) : 0
+    const dt = lastTime ? Math.min(time - lastTime, MAX_FRAME_DELTA_SECONDS) : 0
     lastTime = time
     const fromField = previous.s
     const toField = current.s

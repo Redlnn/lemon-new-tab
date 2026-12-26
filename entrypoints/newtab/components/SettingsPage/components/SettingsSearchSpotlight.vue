@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { usePreferredReducedMotion } from '@vueuse/core'
 import { useTranslation } from 'i18next-vue'
 import SearchOutlined from '~icons/ant-design/search-outlined'
 import ChevronRightRound from '~icons/ic/round-chevron-right'
@@ -30,6 +31,8 @@ const emit = defineEmits<{
 }>()
 
 const { t, i18next } = useTranslation('settings')
+const reducedMotion = usePreferredReducedMotion()
+const transitionDuration = computed(() => (reducedMotion.value === 'reduce' ? 0 : 160))
 const query = ref('')
 const activeIndex = ref(0)
 const isComposing = ref(false)
@@ -148,7 +151,7 @@ defineExpose({
 </script>
 
 <template>
-  <Transition name="settings-spotlight-fade" :duration="160">
+  <Transition name="settings-spotlight-fade" :duration="transitionDuration">
     <div
       v-if="visible"
       class="settings-spotlight"

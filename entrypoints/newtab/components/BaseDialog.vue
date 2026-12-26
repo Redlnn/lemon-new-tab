@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import '@newtab/styles/dialog.scss'
-import { useElementVisibility, useWindowSize } from '@vueuse/core'
+import { useElementVisibility } from '@vueuse/core'
 import { useId } from 'vue'
 
 import { useLocale, type ScrollbarInstance } from 'element-plus'
@@ -35,8 +35,16 @@ const scrollReady = computed(() => Boolean(scrollbarRef.value?.wrapRef))
 const { isComposing } = useImeAwareDialog()
 
 const headerIsVisible = useElementVisibility(headerRef)
-const { width: windowWidth } = useWindowSize({ type: 'visual' })
 const { t } = useLocale()
+const dialogWidth = computed(() => {
+  const baseWidth =
+    props.width === undefined
+      ? '600px'
+      : typeof props.width === 'number'
+        ? `${props.width}px`
+        : props.width
+  return `min(${baseWidth}, 93%)`
+})
 
 function onClose() {
   emit('close')
@@ -61,7 +69,7 @@ function onScroll(e: { scrollLeft: number; scrollTop: number }) {
 <template>
   <el-dialog
     v-model="model"
-    :width="windowWidth < 650 ? '93%' : (props.width ?? 600)"
+    :width="dialogWidth"
     :class="[containerClass, 'base-dialog']"
     :style="style"
     :show-close="false"

@@ -128,6 +128,7 @@ class BingWallpaperURLGetter {
   private refreshGeneration = 0
   private activeImageRequest: AbortController | null = null
   private readonly COOLDOWN_MS = 30 * 60 * 1000
+  private readonly METADATA_TIMEOUT_MS = 8 * 1000
   private readonly IMAGE_TIMEOUT_MS = 20 * 1000
 
   public info: ShallowRef<BingWallpaperImage> = shallowRef(createEmptyInfo())
@@ -516,7 +517,7 @@ class BingWallpaperURLGetter {
                 await enhancedFetch<BingWallpaperResp>(
                   'https://www.bing.com/HPImageArchive.aspx?format=js&idx=0&n=1',
                   // 添加 mkt 会使部分地区后续访问 www.bing.com 时发生域名跳转。
-                  { timeout: 1000 },
+                  { timeout: this.METADATA_TIMEOUT_MS },
                 )
               ).images[0]
         } finally {

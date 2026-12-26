@@ -9,6 +9,7 @@ import { createSerialQueue } from '@/shared/serialQueue'
 import { getBuiltinFavicon } from './builtinFavicons'
 import {
   clearFaviconCacheEntries,
+  FAVICON_CACHE_MAX_ENTRIES,
   FAVICON_CACHE_TTL,
   getAllFaviconCacheEntries,
   getFaviconCacheEntry,
@@ -108,13 +109,15 @@ export async function clearFaviconCache(): Promise<void> {
   await queueL2Mutation(clearFaviconCacheEntries)
 }
 
+export const FAVICON_FETCH_TIMEOUT_MS = 5_000
+
 // L1 内存缓存（带 LRU 驱逐）
-const L1_MAX_SIZE = 200
+const L1_MAX_SIZE = FAVICON_CACHE_MAX_ENTRIES
 const l1Cache = new Map<string, FaviconCacheEntry>()
 
 // 去重：防止对同一 origin 发起多个并发请求
 const pendingFetches = new Map<string, Promise<string | null>>()
-const requestOriginProbe = createFaviconRequests<string | null>(5000)
+const requestOriginProbe = createFaviconRequests<string | null>(FAVICON_FETCH_TIMEOUT_MS)
 
 function probeOrigin(origin: string, generation: number, strategy: 'direct' | 'image') {
   return requestOriginProbe(`${generation}:${strategy}:${origin}`, (signal) =>
@@ -143,7 +146,7 @@ async function withFetchSlot<T>(task: () => Promise<T>): Promise<T> {
 }
 
 // 同一浏览器会话内已确认无图标的站点直接回落，避免重复探测。
-const FAVICON_FAILURE_CACHE_MAX_ENTRIES = 200
+const FAVICON_FAILURE_CACHE_MAX_ENTRIES = FAVICON_CACHE_MAX_ENTRIES
 const faviconFailureStorage = defineStorageItem<string[]>('session:faviconFetchFailures', {
   fallback: [],
 })
@@ -311,7 +314,7 @@ function parseHtmlAttributes(tag: string): Record<string, string> {
 async function fetchIconAsDataUrl(iconUrl: string): Promise<string | null> {
   if (iconUrl.startsWith('data:')) return iconUrl
   return fetchResponseAsDataUrl(iconUrl, {
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(FAVICON_FETCH_TIMEOUT_MS),
     requireImageContentType: true,
   })
 }
@@ -462,7 +465,7 @@ function fetchViaDirectUrls(origin: string, signal: AbortSignal): Promise<string
 async function fetchViaPageLinkIcon(pageUrl: string): Promise<string | null> {
   // 只扫描前一小段 HTML / head，避免为找 favicon 读取整页内容。
   try {
-    const resp = await fetch(pageUrl, { signal: AbortSignal.timeout(5000) })
+    const resp = await fetch(pageUrl, { signal: AbortSignal.timeout(FAVICON_FETCH_TIMEOUT_MS) })
     if (!resp.ok) return null
     const contentType = resp.headers.get('content-type') ?? ''
     if (!contentType.includes('html') && !contentType.startsWith('text/')) return null
@@ -668,7 +671,9 @@ export async function warmFaviconCache(
     const fetched = await withFetchSlot(async () => {
       try {
         const targetUrl = new URL(faviconData, pageUrl)
-        return await fetchResponseAsDataUrl(targetUrl, { signal: AbortSignal.timeout(5000) })
+        return await fetchResponseAsDataUrl(targetUrl, {
+          signal: AbortSignal.timeout(FAVICON_FETCH_TIMEOUT_MS),
+        })
       } catch {
         return null
       }

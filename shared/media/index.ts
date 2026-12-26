@@ -17,6 +17,7 @@ import { CAP_REMOTE_FAVICONS } from '@/shared/platform/capabilities'
 
 import { getBuiltinFavicon } from './builtinFavicons'
 import {
+  FAVICON_FETCH_TIMEOUT_MS,
   fetchFaviconWithCache,
   isFaviconCacheHydrating,
   isKnownFaviconFailure,
@@ -33,7 +34,9 @@ export interface FaviconDisplay {
   state: FaviconDisplayState
 }
 
-const requestFaviconPreload = CAP_REMOTE_FAVICONS ? createFaviconRequests<boolean>(5_000) : null
+const requestFaviconPreload = CAP_REMOTE_FAVICONS
+  ? createFaviconRequests<boolean>(FAVICON_FETCH_TIMEOUT_MS)
+  : null
 
 function waitForAnimationFrames(count: number): Promise<void> {
   return new Promise((resolve) => {

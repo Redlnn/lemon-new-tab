@@ -1,4 +1,5 @@
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
+import { BLUR_RANGE, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 import { cacheBootPrimaryColors, changeTheme, toggleDocumentClass } from '@/shared/theme'
 
 type Surface = 'bookmark' | 'dialog' | 'searchBar' | 'quickLinks' | 'yiyan' | 'actionBtns'
@@ -52,10 +53,10 @@ const surfaces: SurfaceStyle[] = [
     transparency: [
       ['hover', 30],
       ['strong', 20],
-      ['subtle', 80, 95],
+      ['subtle', 80, TRANSPARENCY_RANGE[1]],
       ['tooltip', 50],
     ],
-    blur: [['tooltip'], ['launchpad', 40]],
+    blur: [['tooltip'], ['launchpad', BLUR_RANGE[1]]],
   },
   { key: 'yiyan', prefix: 'yiyan', transparency: [['control', 60]], blur: [] },
   {
@@ -96,6 +97,7 @@ function applyQuickLinkMenuBorderRadius(iconSize: number, iconBorderRadius: numb
 
 const ACTION_BTN_SIZE = 33
 const ACTION_BTN_CONTAINER_PADDING = 5
+const ACTION_BTN_MENU_PADDING = 8
 
 function setActionBtnBorderRadiusVariable(name: string, value: number) {
   document.documentElement.style.setProperty(name, `${value}px`)
@@ -103,14 +105,12 @@ function setActionBtnBorderRadiusVariable(name: string, value: number) {
 
 function applyActionBtnBorderRadius(value: number) {
   const buttonRadius = Math.round((ACTION_BTN_SIZE * value) / 100)
+  const containerRadius = buttonRadius + ACTION_BTN_CONTAINER_PADDING
   setActionBtnBorderRadiusVariable('--le-action-btn-border-radius', buttonRadius)
-  setActionBtnBorderRadiusVariable(
-    '--le-action-btn-container-border-radius',
-    buttonRadius + ACTION_BTN_CONTAINER_PADDING,
-  )
+  setActionBtnBorderRadiusVariable('--le-action-btn-container-border-radius', containerRadius)
   setActionBtnBorderRadiusVariable(
     '--le-action-btn-menu-item-border-radius',
-    Math.max(4, buttonRadius - ACTION_BTN_CONTAINER_PADDING),
+    Math.max(0, containerRadius - ACTION_BTN_MENU_PADDING),
   )
 }
 
@@ -208,7 +208,7 @@ export function useThemeWatcher() {
                   defaults.blurIntensity > 0
                     ? (value * childDefault) / defaults.blurIntensity
                     : value,
-                  40,
+                  BLUR_RANGE[1],
                 )
           setBlur(`${prefix}-${suffix}`, derived)
         }

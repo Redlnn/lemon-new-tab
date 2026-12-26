@@ -6,6 +6,7 @@ const MAGIC = new Uint8Array([0x4c, 0x4e, 0x45, 0x01])
 const IV_BYTES = 12
 export const MIN_PBKDF2_ITERATIONS = 600_000
 export const MAX_PBKDF2_ITERATIONS = 2_000_000
+export const MIN_ENCRYPTION_PASSWORD_LENGTH = 8
 
 export function bytesToBase64(bytes: Uint8Array): string {
   const chunks: string[] = []
@@ -122,6 +123,11 @@ export async function createVaultEncryption(
   generationId: string,
   iterations = MIN_PBKDF2_ITERATIONS,
 ): Promise<{ key: CryptoKey; metadata: VaultEncryptionMetadataV1 }> {
+  if (password.length < MIN_ENCRYPTION_PASSWORD_LENGTH) {
+    throw new Error(
+      `Encryption password must be at least ${MIN_ENCRYPTION_PASSWORD_LENGTH} characters`,
+    )
+  }
   const salt = crypto.getRandomValues(new Uint8Array(16))
   const key = await deriveEncryptionKey(password, salt, iterations)
   const keyCheck = await encryptSyncBytes(

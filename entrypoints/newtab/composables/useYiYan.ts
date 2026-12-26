@@ -69,25 +69,22 @@ export function useYiYan() {
 
   const isEnabled = computed(() => {
     if (!yiyan.value) return false
+    const bottomDock = settings.dock.enabled && !settings.dock.replaceQuickLinks
+    const extraDockHeight = bottomDock ? Math.max(0, settings.dock.iconSize - 40) : 0
     if (settings.yiyan.alwaysShow) {
       if (settings.quickLinks.useScroll) {
         return true
       }
 
       if (focusStore.isFocused) {
-        return stableViewportHeight.value >= 500
+        return stableViewportHeight.value > 500
       }
 
-      // 同时开启快速导航与底部 Dock 时需要更高视口，避免一言与底部分页点重叠
-      const minHeight =
-        settings.quickLinks.enabled &&
-        settings.dock.enabled &&
-        !settings.dock.replaceQuickLinks
-          ? 760
-          : 700
+      // 同时开启快速导航与底部 Dock 时需要更高视口，并随 Dock 图标尺寸增高阈值避免重叠
+      const minHeight = (settings.quickLinks.enabled && bottomDock ? 760 : 700) + extraDockHeight
       return stableViewportHeight.value >= minHeight
     } else {
-      return focusStore.isFocused && stableViewportHeight.value >= 500
+      return focusStore.isFocused && stableViewportHeight.value > 500
     }
   })
 

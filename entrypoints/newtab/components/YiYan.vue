@@ -22,6 +22,16 @@ const { t } = useTranslation()
 
 const perf = usePerfClasses(() => settings.perf.yiyan)
 const yiyanPerfClass = perf('yiyan', { withoutPrefix: true })
+const yiyanStyle = computed(() => {
+  const bottomDock = settings.dock.enabled && !settings.dock.replaceQuickLinks
+  // .dock 底部偏移 20px + 上下内边距 10px = 30px，在此基础上为一言留出呼吸间距
+  const dockTopOffset = bottomDock ? settings.dock.iconSize + 30 : 0
+  return {
+    '--yiyan-border-radius': `${settings.yiyan.borderRadius}px`,
+    '--yiyan-dock-bottom': `${dockTopOffset + 16}px`,
+    '--yiyan-dock-bottom-compact': `${dockTopOffset + 12}px`,
+  }
+})
 
 onMounted(load)
 
@@ -140,7 +150,7 @@ async function copyToClipboard() {
         yiyanPerfClass,
       ]"
       ref="yiyan"
-      :style="{ '--yiyan-border-radius': `${settings.yiyan.borderRadius}px` }"
+      :style="yiyanStyle"
       @pointerdown="onPointerDown"
       @click="onTouchToggle"
     >
@@ -187,7 +197,7 @@ async function copyToClipboard() {
   --yiyan-night-hover-color: var(--yiyan-hover-color);
 
   position: absolute;
-  bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(max(100px, var(--yiyan-dock-bottom, 0px)) + env(safe-area-inset-bottom, 0px));
   width: 500px;
   padding: 20px 26px;
   overflow: hidden;
@@ -298,7 +308,9 @@ async function copyToClipboard() {
   }
 
   @media (height <= 800px) {
-    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(
+      max(70px, var(--yiyan-dock-bottom-compact, 0px)) + env(safe-area-inset-bottom, 0px)
+    );
   }
 }
 

@@ -84,10 +84,12 @@ const isBatchAdding = ref(false)
 const isBatchDeleting = ref(false)
 const isBatchOperating = computed(() => isBatchAdding.value || isBatchDeleting.value)
 const isModalOpen = ref(false)
+// 与 .bookmark-tree-move 的 var(--el-transition-duration) (300ms) 对齐，避免提前截断位移动画
+const TREE_ANIMATION_DURATION_MS = 300
 const animateTreeChanges = ref(false)
 const { start: finishTreeAnimationLater, stop: stopTreeAnimation } = useTimeoutFn(
   () => (animateTreeChanges.value = false),
-  200,
+  TREE_ANIMATION_DURATION_MS,
   { immediate: false },
 )
 const draggedNodeId = ref<string | null>(null)
