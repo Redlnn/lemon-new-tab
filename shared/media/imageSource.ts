@@ -5,7 +5,7 @@ function resolvePublicAssetUrl(path: string): string {
   return `${base.endsWith('/') ? base : `${base}/`}${cleanPath}`
 }
 
-export const NOTE_FOOTER_ICON_URL = resolvePublicAssetUrl('note-icon.png')
+export const NOTE_FOOTER_ICON_URL = resolvePublicAssetUrl('note-icon.avif')
 
 const DATA_IMAGE_RE =
   /^data:image\/[a-z0-9.+-]+(?:;\s*(?:[a-z0-9.+-]+=[^;,]+|utf-?8))*(?:;\s*base64)?,/i
