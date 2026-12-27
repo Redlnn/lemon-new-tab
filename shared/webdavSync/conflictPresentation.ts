@@ -53,6 +53,11 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'search.style.shadow': 'search.shadow',
   'search.style.border': 'search.border',
   'background.bgType': 'background.change',
+  'background.dynamic.random': 'background.dynamicRandom',
+  'background.dynamic.randomScope': 'background.dynamicRandomScope',
+  'background.dynamic.autoNightTheme': 'background.dynamicAutoNightTheme',
+  'background.dynamic.nightByTime': 'background.dynamicNightMode',
+  'background.dynamic.disableEntrance': 'background.disableEntrance',
   'background.solid.light': 'background.library.solid',
   'background.solid.dark': 'background.library.solid',
   'background.mask.enabled': 'background.mask.enable',
@@ -360,6 +365,8 @@ function displayValue(
   if (conflict.path === 'settings.theme.monetScheme') return displayMonetScheme(value, t)
   if (conflict.path === 'settings.quickLinks.hoverAnim') return displayQuickLinksHoverAnim(value, t)
   if (conflict.path === 'settings.background.bgType') return displayBackgroundType(value, t)
+  if (conflict.path === 'settings.background.dynamic.randomScope')
+    return displayDynamicRandomScope(value, t)
   if (typeof value === 'boolean')
     return t(value ? 'webdav:conflicts.values.enabled' : 'webdav:conflicts.values.disabled')
   if (typeof value === 'string' || typeof value === 'number') return shorten(String(value))
@@ -498,6 +505,22 @@ function displayBackgroundType(value: JsonValue, t: ConflictTranslator): string 
     bing: 'background.bingFrom',
     local: 'background.type.local',
     online: 'background.type.online',
+    meadow: 'background.meadow.name',
+    beach: 'background.beach.name',
+    ocean: 'background.ocean.name',
+    map: 'background.map.name',
+    cosmos: 'background.cosmos.name',
+    rain: 'background.rain.name',
+    aura: 'background.aura.name',
+  }
+  return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
+}
+
+function displayDynamicRandomScope(value: JsonValue, t: ConflictTranslator): string {
+  const keys: Record<string, string> = {
+    all: 'background.dynamicFilter.all',
+    illustrated: 'background.dynamicFilter.illustrated',
+    ambient: 'background.dynamicFilter.ambient',
   }
   return typeof value === 'string' && keys[value] ? t(keys[value]) : displayPrimitive(value, t)
 }
