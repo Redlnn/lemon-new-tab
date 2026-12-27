@@ -908,8 +908,8 @@ html.colorful.dialog-transparent .settings__dialog {
 }
 
 html.colorful .settings__dialog {
-  .settings-menu-item:hover,
-  .settings-menu-item:focus-visible {
+  .settings-menu-item:not(.is-active):hover,
+  .settings-menu-item:not(.is-active):focus-visible {
     background-color: var(--le-dialog-item-hover-background);
   }
 }

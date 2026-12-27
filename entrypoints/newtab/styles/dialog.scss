@@ -21,6 +21,7 @@ html.colorful .el-dialog {
   --le-dialog-card-background: var(--el-color-primary-light-8);
   --le-dialog-aside-background: var(--el-color-primary-light-8);
   --le-dialog-item-hover-background: var(--el-color-primary-light-9);
+  --le-dialog-item-active-background: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
 }
 
 html.light.monet.colorful .el-dialog {
@@ -93,6 +94,7 @@ html.colorful.dialog-transparent .el-dialog {
     var(--el-color-primary-light-9),
     transparent var(--le-dialog-menu-transparency)
   );
+  --le-dialog-item-active-background: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
 }
 
 .base-dialog {
