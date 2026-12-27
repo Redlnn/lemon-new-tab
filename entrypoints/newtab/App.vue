@@ -205,7 +205,7 @@ function stopBookmarkSwipe() {
 function startMouseWaterDragTracking(event: PointerEvent) {
   stopWaterDrag()
   if (!event.isPrimary || event.button !== 0) return
-  if (!BackgroundRef.value?.isWaterInteractive()) return
+  if (!BackgroundRef.value?.isWallpaperInteractive()) return
 
   const pointerId = event.pointerId
   const startX = event.clientX
@@ -249,9 +249,9 @@ function startMouseWaterDragTracking(event: PointerEvent) {
         }
         dragging = true
         suppressBackgroundClick = true
-        BackgroundRef.value?.startWaterTrail(startX, startY)
+        BackgroundRef.value?.startWallpaperDrag(startX, startY)
       }
-      BackgroundRef.value?.moveWaterTrail(point.clientX, point.clientY)
+      BackgroundRef.value?.moveWallpaperDrag(point.clientX, point.clientY)
     }
   }
   const onWindowBlur = () => finish()
@@ -266,7 +266,7 @@ function startMouseWaterDragTracking(event: PointerEvent) {
   stopWaterDragListeners = () => {
     if (dragging) {
       dragging = false
-      BackgroundRef.value?.endWaterTrail()
+      BackgroundRef.value?.endWallpaperDrag()
     }
     window.removeEventListener('pointermove', onPointerMove)
     window.removeEventListener('pointerup', finish)
@@ -281,7 +281,7 @@ function startMouseWaterDragTracking(event: PointerEvent) {
 function startTouchWaterDragTracking(event: TouchEvent) {
   stopWaterDrag()
   if (event.touches.length !== 1) return
-  if (!BackgroundRef.value?.isWaterInteractive()) return
+  if (!BackgroundRef.value?.isWallpaperInteractive()) return
   if (!isTouchWaterTarget(event.target)) return
 
   const touch = event.touches[0]
@@ -318,9 +318,9 @@ function startTouchWaterDragTracking(event: TouchEvent) {
       }
       dragging = true
       if (startedOnBackground) suppressBackgroundClick = true
-      BackgroundRef.value?.startWaterTrail(startX, startY)
+      BackgroundRef.value?.startWallpaperDrag(startX, startY)
     }
-    BackgroundRef.value?.moveWaterTrail(current.clientX, current.clientY)
+    BackgroundRef.value?.moveWallpaperDrag(current.clientX, current.clientY)
   }
   const onTouchEnd = (endEvent: TouchEvent) => {
     if (findTouchById(endEvent.changedTouches, touchId) || endEvent.touches.length === 0) {
@@ -336,7 +336,7 @@ function startTouchWaterDragTracking(event: TouchEvent) {
   stopWaterDragListeners = () => {
     if (dragging) {
       dragging = false
-      BackgroundRef.value?.endWaterTrail()
+      BackgroundRef.value?.endWallpaperDrag()
     }
     window.removeEventListener('touchmove', onTouchMove)
     window.removeEventListener('touchend', onTouchEnd)
@@ -477,7 +477,7 @@ function handleBackgroundClick(event: MouseEvent) {
     event.detail === 1
   ) {
     BackgroundRef.value?.moveMeadowCharacter(event.clientX, event.clientY)
-    BackgroundRef.value?.rippleBeach(event.clientX, event.clientY)
+    BackgroundRef.value?.triggerWallpaperTap(event.clientX, event.clientY)
   }
 }
 provide(

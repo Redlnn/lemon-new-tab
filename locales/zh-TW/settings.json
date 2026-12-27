@@ -69,6 +69,7 @@
     "dynamicRandomScope": "隨機範圍",
     "dynamicUnsupportedTip": "動態桌布不支援此項",
     "fasterBgAnim": "啟動時更快地顯示背景",
+    "inUse": "使用中",
     "library": {
       "add": "新增",
       "clearPreviews": "清除預覽快取",

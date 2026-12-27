@@ -69,6 +69,7 @@
     "dynamicRandomScope": "Random scope",
     "dynamicUnsupportedTip": "Not supported with live wallpapers.",
     "fasterBgAnim": "Faster background display on startup",
+    "inUse": "Active",
     "library": {
       "add": "Add",
       "clearPreviews": "Clear preview cache",

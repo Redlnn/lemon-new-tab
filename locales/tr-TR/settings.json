@@ -69,6 +69,7 @@
     "dynamicRandomScope": "Rastgele kapsam",
     "dynamicUnsupportedTip": "Canlı duvar kağıtlarında desteklenmez.",
     "fasterBgAnim": "Başlangıçta daha hızlı arka plan gösterimi",
+    "inUse": "Aktif",
     "library": {
       "add": "Ekle",
       "clearPreviews": "Önizleme önbelleğini temizle",

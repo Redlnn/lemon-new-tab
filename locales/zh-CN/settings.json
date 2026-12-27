@@ -69,6 +69,7 @@
     "dynamicRandomScope": "随机范围",
     "dynamicUnsupportedTip": "动态壁纸不支持此项",
     "fasterBgAnim": "启动时更快地显示背景",
+    "inUse": "使用中",
     "library": {
       "add": "添加",
       "clearPreviews": "清理预览缓存",

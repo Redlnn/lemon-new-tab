@@ -810,28 +810,28 @@ const rainRef = useTemplateRef<InstanceType<typeof import('./RainBackground.vue'
 function moveMeadowCharacter(x: number, y: number) {
   meadowRef.value?.moveCharacter(x, y)
 }
-function rippleBeach(x: number, y: number) {
+function triggerWallpaperTap(x: number, y: number) {
   beachRef.value?.ripple(x, y)
   oceanRef.value?.ripple(x, y)
   cosmosRef.value?.burst(x, y)
   rainRef.value?.tap(x, y)
 }
-function isWaterInteractive() {
+function isWallpaperInteractive() {
   return Boolean(beachRef.value || oceanRef.value || cosmosRef.value || rainRef.value)
 }
-function startWaterTrail(x: number, y: number) {
+function startWallpaperDrag(x: number, y: number) {
   beachRef.value?.startWaveTrail(x, y)
   oceanRef.value?.startWaveTrail(x, y)
   cosmosRef.value?.startConstellation(x, y)
   rainRef.value?.startWipe(x, y)
 }
-function moveWaterTrail(x: number, y: number) {
+function moveWallpaperDrag(x: number, y: number) {
   beachRef.value?.moveWaveTrail(x, y)
   oceanRef.value?.moveWaveTrail(x, y)
   cosmosRef.value?.moveConstellation(x, y)
   rainRef.value?.moveWipe(x, y)
 }
-function endWaterTrail() {
+function endWallpaperDrag() {
   beachRef.value?.endWaveTrail()
   oceanRef.value?.endWaveTrail()
   cosmosRef.value?.endConstellation()
@@ -840,11 +840,11 @@ function endWaterTrail() {
 defineExpose({
   refreshBackground,
   moveMeadowCharacter,
-  rippleBeach,
-  isWaterInteractive,
-  startWaterTrail,
-  moveWaterTrail,
-  endWaterTrail,
+  triggerWallpaperTap,
+  isWallpaperInteractive,
+  startWallpaperDrag,
+  moveWallpaperDrag,
+  endWallpaperDrag,
 })
 
 useEventListener('pageshow', async (e) => {

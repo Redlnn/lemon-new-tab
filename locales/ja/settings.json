@@ -69,6 +69,7 @@
     "dynamicRandomScope": "ランダム対象",
     "dynamicUnsupportedTip": "ライブ壁紙では利用できません。",
     "fasterBgAnim": "起動時に背景を素早く表示",
+    "inUse": "使用中",
     "library": {
       "add": "追加",
       "clearPreviews": "プレビューキャッシュを消去",

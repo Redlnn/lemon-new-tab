@@ -207,19 +207,7 @@ function resetDynamicSettings() {
     random: settings.background.dynamic.random,
     randomScope: settings.background.dynamic.randomScope,
   }
-  if (type === BgType.Meadow)
-    settings.background.meadow = structuredClone(defaultSettings.background.meadow)
-  else if (type === BgType.Beach)
-    settings.background.beach = structuredClone(defaultSettings.background.beach)
-  else if (type === BgType.Ocean)
-    settings.background.ocean = structuredClone(defaultSettings.background.ocean)
-  else if (type === BgType.Map)
-    settings.background.map = structuredClone(defaultSettings.background.map)
-  else if (type === BgType.Cosmos)
-    settings.background.cosmos = structuredClone(defaultSettings.background.cosmos)
-  else if (type === BgType.Rain)
-    settings.background.rain = structuredClone(defaultSettings.background.rain)
-  else settings.background.aura = structuredClone(defaultSettings.background.aura)
+  Object.assign(settings.background[type], structuredClone(defaultSettings.background[type]))
 }
 // 只有当前动态壁纸的通用设置或它自己的设置偏离默认值时，才需要“恢复默认”。
 const dynamicSettingsChanged = computed(() => {
@@ -870,14 +858,16 @@ function open(url: string) {
             >
               <span class="bg-switcher-dynamic-name">{{ t(`background.${item.name}.name`) }}</span>
               <span class="bg-switcher-dynamic-art" aria-hidden="true"></span>
-              <span class="bg-switcher-dynamic-using" aria-hidden="true">使用中</span>
+              <span class="bg-switcher-dynamic-using" aria-hidden="true">{{
+                t('background.inUse')
+              }}</span>
             </button>
           </div>
           <div class="bg-switcher-settings">
             <p class="bg-switcher-hint">
               {{ t('background.dynamicPerformanceHint') }}
             </p>
-            <label>
+            <label class="bg-switcher-setting-row">
               <span>{{ t('background.dynamicRandom') }}</span>
               <el-switch
                 :model-value="settings.background.dynamic.random"
@@ -906,7 +896,7 @@ function open(url: string) {
               </div>
             </div>
             <template v-if="dynamicActive">
-              <label>
+              <label class="bg-switcher-setting-row">
                 <span>{{ t('background.meadow.fps') }}</span>
                 <el-select
                   v-model="settings.background.dynamic.fps"
@@ -920,7 +910,7 @@ function open(url: string) {
                   />
                 </el-select>
               </label>
-              <label>
+              <label class="bg-switcher-setting-row">
                 <span>{{ t('background.disableEntrance') }}</span>
                 <el-switch
                   v-model="settings.background.dynamic.disableEntrance"
@@ -928,14 +918,14 @@ function open(url: string) {
                 />
               </label>
               <template v-if="dynamicSupportsNight">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.dynamicAutoNightTheme') }}</span>
                   <el-switch
                     v-model="settings.background.dynamic.autoNightTheme"
                     :aria-label="t('background.dynamicAutoNightTheme')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.dynamicNightMode') }}</span>
                   <el-switch
                     v-model="settings.background.dynamic.nightByTime"
@@ -950,7 +940,7 @@ function open(url: string) {
                   effectiveDynamicType === BgType.Meadow || effectiveDynamicType === BgType.Ocean
                 "
               >
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.navigationCloudSize') }}</span>
                   <el-slider
                     v-model="settings.background.dynamic.navigationCloudSize"
@@ -958,7 +948,7 @@ function open(url: string) {
                     :max="150"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.showNavigationCloud') }}</span>
                   <el-switch
                     v-model="
@@ -967,7 +957,7 @@ function open(url: string) {
                     "
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.cloudSize') }}</span>
                   <el-slider
                     v-model="
@@ -977,7 +967,7 @@ function open(url: string) {
                     :max="200"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.cloudCover') }}</span>
                   <el-slider
                     v-model="
@@ -988,7 +978,7 @@ function open(url: string) {
                     :step="0.05"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.flow') }}</span>
                   <el-slider
                     v-model="settings.background[effectiveDynamicType as 'meadow' | 'ocean'].flow"
@@ -999,7 +989,7 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Map">
-                <label v-for="key in mapCountKeys" :key="key">
+                <label v-for="key in mapCountKeys" :key="key" class="bg-switcher-setting-row">
                   <span>{{ t(`background.map.${key}`) }}</span>
                   <span class="bg-switcher-settings-count">
                     <el-slider
@@ -1010,11 +1000,11 @@ function open(url: string) {
                     />
                   </span>
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.map.showNavigationLake') }}</span>
                   <el-switch v-model="settings.background.map.showNavigationLake" />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.map.navigationLakeSize') }}</span>
                   <el-slider
                     v-model="settings.background.map.navigationLakeSize"
@@ -1024,14 +1014,14 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Ocean">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.ocean.glints') }}</span>
                   <el-switch
                     v-model="settings.background.ocean.waterCaustics"
                     :aria-label="t('background.ocean.glints')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.ocean.glintDensity') }}</span>
                   <el-slider
                     v-model="settings.background.ocean.glintDensity"
@@ -1041,7 +1031,11 @@ function open(url: string) {
                     :aria-label="t('background.ocean.glintDensity')"
                   />
                 </label>
-                <label v-for="control in oceanControls" :key="control.key">
+                <label
+                  v-for="control in oceanControls"
+                  :key="control.key"
+                  class="bg-switcher-setting-row"
+                >
                   <span>{{ t(`background.ocean.${control.key}`) }}</span>
                   <el-slider
                     v-model="settings.background.ocean[control.key]"
@@ -1052,7 +1046,7 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Meadow">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.character') }}</span>
                   <el-select
                     v-model="settings.background.meadow.character"
@@ -1066,7 +1060,7 @@ function open(url: string) {
                     />
                   </el-select>
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.clickToMove') }}</span>
                   <el-switch
                     v-model="settings.background.meadow.clickToMove"
@@ -1074,28 +1068,32 @@ function open(url: string) {
                     :aria-label="t('background.meadow.clickToMove')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.showCat') }}</span>
                   <el-switch v-model="settings.background.meadow.showCat" />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.meadow.catCount') }}</span>
                   <el-slider v-model="settings.background.meadow.catCount" :min="0" :max="3" />
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Beach">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.beach.showMainIsland') }}</span>
                   <el-switch v-model="settings.background.beach.showMainIsland" />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.waterCaustics') }}</span>
                   <el-switch
                     v-model="settings.background.beach.waterCaustics"
                     :aria-label="t('background.waterCaustics')"
                   />
                 </label>
-                <label v-for="control in beachWaterControls" :key="control.key">
+                <label
+                  v-for="control in beachWaterControls"
+                  :key="control.key"
+                  class="bg-switcher-setting-row"
+                >
                   <span>{{ t(`background.beach.${control.key}`) }}</span>
                   <el-slider
                     v-model="settings.background.beach[control.key]"
@@ -1105,14 +1103,18 @@ function open(url: string) {
                     :aria-label="t(`background.beach.${control.key}`)"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.beach.restKayaksAtNight') }}</span>
                   <el-switch
                     v-model="settings.background.beach.restKayaksAtNight"
                     :aria-label="t('background.beach.restKayaksAtNight')"
                   />
                 </label>
-                <label v-for="control in beachControls" :key="control.key">
+                <label
+                  v-for="control in beachControls"
+                  :key="control.key"
+                  class="bg-switcher-setting-row"
+                >
                   <span>{{ t(`background.beach.${control.key}`) }}</span>
                   <el-slider
                     v-model="settings.background.beach[control.key]"
@@ -1123,14 +1125,14 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Cosmos">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.cosmos.showZodiac') }}</span>
                   <el-switch
                     v-model="settings.background.cosmos.showZodiac"
                     :aria-label="t('background.cosmos.showZodiac')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.cosmos.galaxyBrightness') }}</span>
                   <el-slider
                     v-model="settings.background.cosmos.galaxyBrightness"
@@ -1140,7 +1142,7 @@ function open(url: string) {
                     :aria-label="t('background.cosmos.galaxyBrightness')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.cosmos.meteorRate') }}</span>
                   <el-slider
                     v-model="settings.background.cosmos.meteorRate"
@@ -1152,7 +1154,7 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Rain">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.rain.pendant') }}</span>
                   <el-select
                     v-model="settings.background.rain.pendant"
@@ -1166,14 +1168,14 @@ function open(url: string) {
                     />
                   </el-select>
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.rain.showDrops') }}</span>
                   <el-switch
                     v-model="settings.background.rain.showDrops"
                     :aria-label="t('background.rain.showDrops')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.rain.fogLevel') }}</span>
                   <el-slider
                     v-model="settings.background.rain.fogLevel"
@@ -1183,7 +1185,7 @@ function open(url: string) {
                     :aria-label="t('background.rain.fogLevel')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.rain.intensity') }}</span>
                   <el-slider
                     v-model="settings.background.rain.intensity"
@@ -1193,7 +1195,7 @@ function open(url: string) {
                     :aria-label="t('background.rain.intensity')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.rain.lightCount') }}</span>
                   <el-slider
                     v-model="settings.background.rain.lightCount"
@@ -1205,7 +1207,7 @@ function open(url: string) {
                 </label>
               </template>
               <template v-if="effectiveDynamicType === BgType.Aura">
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.aura.orbCount') }}</span>
                   <el-slider
                     v-model="settings.background.aura.orbCount"
@@ -1215,7 +1217,7 @@ function open(url: string) {
                     :aria-label="t('background.aura.orbCount')"
                   />
                 </label>
-                <label>
+                <label class="bg-switcher-setting-row">
                   <span>{{ t('background.aura.speed') }}</span>
                   <el-slider
                     v-model="settings.background.aura.speed"
@@ -1257,7 +1259,7 @@ function open(url: string) {
           {{ t('background.dynamicDisabledNote') }}
         </p>
         <div class="bg-switcher-settings">
-          <label>
+          <label class="bg-switcher-setting-row">
             <span>{{ t('background.blur') }}</span>
             <el-slider
               v-model="settings.background.blur"
@@ -1265,24 +1267,24 @@ function open(url: string) {
               :disabled="blurDisabled"
             />
           </label>
-          <label>
+          <label class="bg-switcher-setting-row">
             <span>{{ t('background.vignette') }}</span>
             <el-switch
               v-model="settings.background.vignette"
               :aria-label="t('background.vignette')"
             />
           </label>
-          <label>
+          <label class="bg-switcher-setting-row">
             <span>{{ t('background.mask.enable') }}</span>
             <el-switch
               v-model="settings.background.mask.enabled"
               :aria-label="t('background.mask.enable')"
             />
           </label>
-          <label class="bg-switcher-mask-colors">
+          <label class="bg-switcher-setting-row bg-switcher-mask-colors">
             <span>{{ t('background.mask.color') }}</span>
             <div class="bg-switcher-mask-options">
-              <label v-for="group in groups" :key="group">
+              <label v-for="group in groups" :key="group" class="bg-switcher-mask-option">
                 <span>{{ label(group) }}</span>
                 <el-color-picker
                   :model-value="maskColors[group]"
