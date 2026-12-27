@@ -1,24 +1,18 @@
 <script setup lang="ts">
-import '@newtab/styles/widgets.scss'
-import type { StyleValue } from 'vue'
-
 import { useTranslation } from 'i18next-vue'
 import WidgetsRound from '~icons/ic/round-widgets'
 
+import { BUILT_IN_APP_IDS, type BuiltInAppId } from '@/shared/builtinAppIds'
 import { useSettingsStore } from '@/shared/settings'
-import type { WidgetId } from '@/shared/widgets'
+import { WIDGET_IDS, type WidgetId } from '@/shared/widgets'
 
-import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 
-import {
-  useInjectedWidgetCorridors,
-  useWidgetSurfaceClasses,
-  WIDGET_DIMENSIONS,
-} from '../Widgets/composables/useWidgetCorridors'
+import { useInjectedWidgetCorridors } from '../Widgets/composables/useWidgetCorridors'
 import { useWidgetsStore } from '../Widgets/composables/useWidgetsState'
-import { WIDGET_CARD_COMPONENTS } from '../Widgets/widgetCards'
-import WidgetPill from '../Widgets/WidgetPill.vue'
+
+const loadWidgetsTray = () => import('../Widgets/WidgetsTray.vue')
+const WidgetsTray = defineAsyncComponent(loadWidgetsTray)
 
 const props = defineProps<{
   minimalMode: boolean
@@ -26,75 +20,65 @@ const props = defineProps<{
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
-const dialogs = useAppDialogs()
 const focusStore = inject(FOCUS_STATE)
 const store = useWidgetsStore()
 const { geometry } = useInjectedWidgetCorridors()
 
 const btnRef = useTemplateRef<HTMLElement>('btnRef')
-const trayRef = useTemplateRef<HTMLElement>('trayRef')
-
 const trayOpen = ref(false)
 const trayClosing = ref(false)
-const expandedWidgetId = ref<WidgetId | null>(null)
+const trayHasExpanded = ref(false)
 const animKey = ref(0)
 let closeTimer: number | null = null
 
 const animEnabled = computed(() => settings.perf.dialog.animation)
 
-const minimalActiveIds = computed<WidgetId[]>(() =>
-  store.pinnedIds.filter((id) => store.isWidgetKeptInMinimal(id)),
+const enabledTrayApps = computed<BuiltInAppId[]>(() => {
+  const hidden = new Set(settings.layout.hiddenTrayApps)
+  return BUILT_IN_APP_IDS.filter((id) => !hidden.has(id))
+})
+
+const alwaysShow = computed(
+  () => settings.layout.showWidgetsBtn && enabledTrayApps.value.length > 0,
 )
+
+watch(
+  alwaysShow,
+  (enabled) => {
+    if (enabled) void store.init(true)
+  },
+  { immediate: true },
+)
+
+const minimalActiveIds = computed<WidgetId[]>(() => {
+  const pool = alwaysShow.value ? WIDGET_IDS : store.pinnedIds
+  return pool.filter((id) => store.isWidgetKeptInMinimal(id))
+})
+
+const trayItems = computed<readonly BuiltInAppId[]>(() => {
+  if (props.minimalMode) return minimalActiveIds.value
+  if (alwaysShow.value) {
+    if (!geometry.value.isCompactActionMode) return enabledTrayApps.value
+    // 窄屏下同时保留已贴到页面的小部件，确保不被隐藏
+    const set = new Set<BuiltInAppId>(enabledTrayApps.value)
+    for (const id of store.pinnedIds) set.add(id)
+    return BUILT_IN_APP_IDS.filter((id) => set.has(id))
+  }
+  return store.pinnedIds
+})
 
 const visibleInActionBar = computed(() => {
-  if (!geometry.value.isCompactActionMode || !store.hasPinnedWidgets) return false
+  const compactPinned =
+    store.ready && geometry.value.isCompactActionMode && store.hasPinnedWidgets
+  if (!alwaysShow.value && !compactPinned) return false
   if (props.minimalMode) return minimalActiveIds.value.length > 0
-  return true
+  return trayItems.value.length > 0
 })
 
-const liveBadgeText = computed(() => store.getUrgentLiveBadgeText(props.minimalMode))
-const showLiveTime = computed(() => Boolean(liveBadgeText.value))
-
-const trayItems = computed<WidgetId[]>(() =>
-  props.minimalMode ? minimalActiveIds.value : store.pinnedIds,
+const liveBadgeText = computed(() =>
+  store.getUrgentLiveBadgeText(props.minimalMode, alwaysShow.value),
 )
-
-const { surfaceClasses, popoverSurfaceClasses: trayCardSurfaceClasses } = useWidgetSurfaceClasses()
-
-const isTop = computed(() => geometry.value.effectiveActionPos.startsWith('top'))
-const isLeft = computed(() => geometry.value.effectiveActionPos.endsWith('left'))
-
-const trayStyle = computed<StyleValue>(() => {
-  const maxWidth = Math.max(220, geometry.value.viewportWidth - 32)
-  const maxHeight = Math.max(180, geometry.value.viewportHeight - 92)
-  const width = expandedWidgetId.value
-    ? Math.min(WIDGET_DIMENSIONS[expandedWidgetId.value].expandedW, maxWidth)
-    : Math.min(252, maxWidth)
-  const height = expandedWidgetId.value
-    ? `${Math.min(WIDGET_DIMENSIONS[expandedWidgetId.value].expandedH, maxHeight)}px`
-    : 'auto'
-
-  return {
-    top: isTop.value ? 'calc(72px + env(safe-area-inset-top, 0px))' : 'auto',
-    bottom: isTop.value ? 'auto' : 'calc(72px + env(safe-area-inset-bottom, 0px))',
-    left: isLeft.value ? 'calc(20px + env(safe-area-inset-left, 0px))' : 'auto',
-    right: isLeft.value ? 'auto' : 'calc(20px + env(safe-area-inset-right, 0px))',
-    width: `${width}px`,
-    height,
-    maxHeight: `${maxHeight}px`,
-  }
-})
-
-function itemAnimStyle(index: number, total: number): StyleValue {
-  // 进场由近及远错峰 70ms；退场 LIFO 后进先出（最远的先缩回），错峰 45ms
-  const reverseIdx = Math.max(0, total - 1 - index)
-  return {
-    '--enter-x': isLeft.value ? '-40px' : '40px',
-    '--enter-y': isTop.value ? '-6px' : '6px',
-    '--stagger': `${index * 70}ms`,
-    '--exit-stagger': `${reverseIdx * 45}ms`,
-  }
-}
+const showLiveTime = computed(() => Boolean(liveBadgeText.value))
 
 function clearCloseTimer() {
   if (closeTimer !== null) {
@@ -103,10 +87,15 @@ function clearCloseTimer() {
   }
 }
 
+function prefetchTray() {
+  void loadWidgetsTray()
+}
+
 function openTray() {
   clearCloseTimer()
+  void store.init(true)
   trayClosing.value = false
-  expandedWidgetId.value = null
+  trayHasExpanded.value = false
   trayOpen.value = true
   animKey.value += 1
 }
@@ -117,18 +106,18 @@ function closeTrayGracefully(immediate = false) {
     clearCloseTimer()
     trayClosing.value = false
     trayOpen.value = false
-    expandedWidgetId.value = null
+    trayHasExpanded.value = false
     return
   }
   if (trayClosing.value) return
   trayClosing.value = true
-  const count = expandedWidgetId.value ? 1 : trayItems.value.length
+  const count = trayHasExpanded.value ? 1 : trayItems.value.length
   const totalMs = 220 + Math.max(0, count - 1) * 45
   clearCloseTimer()
   closeTimer = window.setTimeout(() => {
     trayClosing.value = false
     trayOpen.value = false
-    expandedWidgetId.value = null
+    trayHasExpanded.value = false
     closeTimer = null
   }, totalMs)
 }
@@ -141,64 +130,16 @@ function toggleTray() {
   }
 }
 
-function expandWidgetInTray(id: WidgetId) {
-  expandedWidgetId.value = id
-  animKey.value += 1
-}
-
-function backToList() {
-  expandedWidgetId.value = null
-  animKey.value += 1
-}
-
-function openFullDialog(id: WidgetId) {
-  closeTrayGracefully(true)
-  dialogs.open(id)
-}
-
 watch(
-  () => [geometry.value.isCompactActionMode, focusStore?.isFocused, visibleInActionBar.value],
-  ([compact, focused, visible]) => {
-    if (!compact || focused || !visible) {
+  () => [focusStore?.isFocused, visibleInActionBar.value],
+  ([focused, visible]) => {
+    if (focused || !visible) {
       closeTrayGracefully(true)
     }
   },
 )
 
-function handleDocumentPointerDown(event: PointerEvent) {
-  if (!trayOpen.value || trayClosing.value) return
-  const target = event.target as Node | null
-  // 触摸点击胶囊就地切换卡片时，原胶囊节点已脱离 DOM，必须忽略脱离节点的事件
-  if (!target || !target.isConnected) return
-  const path = event.composedPath()
-  if (
-    (trayRef.value && path.includes(trayRef.value)) ||
-    (btnRef.value && path.includes(btnRef.value))
-  ) {
-    return
-  }
-  closeTrayGracefully()
-}
-
-function handleDocumentKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && trayOpen.value && !trayClosing.value) {
-    closeTrayGracefully()
-  }
-}
-
-watch(trayOpen, (open, _, onCleanup) => {
-  if (!open) return
-  document.addEventListener('pointerdown', handleDocumentPointerDown)
-  document.addEventListener('keydown', handleDocumentKeydown)
-  onCleanup(() => {
-    document.removeEventListener('pointerdown', handleDocumentPointerDown)
-    document.removeEventListener('keydown', handleDocumentKeydown)
-  })
-})
-
-onBeforeUnmount(() => {
-  clearCloseTimer()
-})
+onBeforeUnmount(clearCloseTimer)
 </script>
 
 <template>
@@ -214,6 +155,7 @@ onBeforeUnmount(() => {
       'widgets-action-btn--live': showLiveTime,
       'widgets-action-btn--active': trayOpen && !trayClosing,
     }"
+    @pointerenter="prefetchTray"
     @pointerdown.stop
     @click.stop="toggleTray"
     @keydown.enter.stop="toggleTray"
@@ -229,59 +171,14 @@ onBeforeUnmount(() => {
     </el-badge>
   </div>
 
-  <teleport to="body">
-    <div
-      v-if="trayOpen && visibleInActionBar"
-      ref="trayRef"
-      class="lemon-widgets-tray"
-      :class="[
-        isTop ? 'lemon-widgets-tray--down' : 'lemon-widgets-tray--up',
-        { 'lemon-widget-no-anim': !animEnabled },
-      ]"
-      :style="trayStyle"
-      @pointerdown.stop
-      @touchstart.stop
-      @dblclick.stop
-      @contextmenu.stop
-    >
-      <div
-        v-if="expandedWidgetId"
-        :key="`card-${expandedWidgetId}-${animKey}`"
-        class="lemon-widgets-tray-card lemon-widget-surface"
-        :class="[
-          trayCardSurfaceClasses,
-          trayClosing ? 'lemon-widget-tray-exit' : 'lemon-widget-tray-enter',
-        ]"
-        :style="[itemAnimStyle(0, 1), { width: '100%', height: '100%' }]"
-      >
-        <component
-          :is="WIDGET_CARD_COMPONENTS[expandedWidgetId]"
-          mode="tray"
-          @back="backToList"
-          @close="closeTrayGracefully()"
-          @open-full="openFullDialog(expandedWidgetId)"
-        />
-      </div>
-
-      <template v-else>
-        <div
-          v-for="(id, idx) in trayItems"
-          :key="`pill-${id}-${animKey}`"
-          class="lemon-widgets-tray-pill lemon-widget-surface"
-          :class="[
-            surfaceClasses,
-            trayClosing ? 'lemon-widget-tray-exit' : 'lemon-widget-tray-enter',
-          ]"
-          :style="itemAnimStyle(idx, trayItems.length)"
-        >
-          <widget-pill
-            :widget-id="id"
-            :draggable="false"
-            in-tray
-            @expand="expandWidgetInTray(id)"
-          />
-        </div>
-      </template>
-    </div>
-  </teleport>
+  <widgets-tray
+    v-if="trayOpen && visibleInActionBar"
+    :items="trayItems"
+    :closing="trayClosing"
+    :anim-key="animKey"
+    :btn-el="btnRef"
+    @expanded-change="trayHasExpanded = $event"
+    @close="closeTrayGracefully()"
+    @close-immediate="closeTrayGracefully(true)"
+  />
 </template>

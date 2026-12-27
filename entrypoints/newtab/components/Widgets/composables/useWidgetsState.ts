@@ -273,14 +273,14 @@ export const useWidgetsStore = defineStore('widgets', () => {
     return false
   }
 
-  // 窄屏操作按钮聚合：优先展示剩余时间最短（最紧急）的运行中倒计时，其次秒表；极简模式下遵循 keepInMinimal
-  function getUrgentLiveBadgeText(minimalMode: boolean): string {
+  // 操作按钮聚合：优先展示剩余时间最短（最紧急）的运行中倒计时，其次秒表；极简模式下遵循 keepInMinimal
+  function getUrgentLiveBadgeText(minimalMode: boolean, includeUnpinned = false): string {
     const canShowPomo =
-      layout.value.pomodoro.pinned &&
+      (includeUnpinned || layout.value.pomodoro.pinned) &&
       isPomodoroRunning.value &&
       (!minimalMode || pomodoro.value.settings.keepInMinimal)
     const canShowTimerCountdown =
-      layout.value.timer.pinned &&
+      (includeUnpinned || layout.value.timer.pinned) &&
       isTimerCountdownRunning.value &&
       (!minimalMode || timer.value.keepInMinimal)
 
@@ -292,7 +292,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     if (canShowPomo) return formattedRemaining.value
     if (canShowTimerCountdown) return formatCountdown(timerRemainingMs.value)
     if (
-      layout.value.timer.pinned &&
+      (includeUnpinned || layout.value.timer.pinned) &&
       isStopwatchRunning.value &&
       (!minimalMode || timer.value.keepInMinimal)
     ) {

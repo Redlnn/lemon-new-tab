@@ -5,15 +5,16 @@ import EventRound from '~icons/ic/round-event'
 import PauseRound from '~icons/ic/round-pause'
 import PlayArrowRound from '~icons/ic/round-play-arrow'
 import ScheduleRound from '~icons/ic/round-schedule'
+import StickyNote2Round from '~icons/ic/round-sticky-note-2'
 import TimerRound from '~icons/ic/round-timer'
 
-import type { WidgetId } from '@/shared/widgets'
+import type { BuiltInAppId } from '@/shared/builtinAppIds'
 
 import { formatCountdownCompactDays, useWidgetsStore } from './composables/useWidgetsState'
 
 const props = withDefaults(
   defineProps<{
-    widgetId: WidgetId
+    widgetId: BuiltInAppId
     draggable?: boolean
     inTray?: boolean
   }>(),
@@ -89,13 +90,17 @@ function handleToggleRun() {
       @click="handleBodyClick"
     >
       <el-icon class="lemon-widget-pill-icon">
-        <checklist-round v-if="widgetId === 'todo'" />
+        <sticky-note2-round v-if="widgetId === 'note'" />
+        <checklist-round v-else-if="widgetId === 'todo'" />
         <timer-round v-else-if="widgetId === 'pomodoro'" />
         <schedule-round v-else-if="widgetId === 'timer'" />
         <event-round v-else />
       </el-icon>
       <span class="lemon-widget-pill-text">
-        <template v-if="widgetId === 'todo'">
+        <template v-if="widgetId === 'note'">
+          <span class="lemon-widget-pill-title">{{ t('builtinApps.note') }}</span>
+        </template>
+        <template v-else-if="widgetId === 'todo'">
           <span class="lemon-widget-pill-title">
             {{ t('widgets.todo.pillCount', { count: store.activeTodoCount }) }}
           </span>

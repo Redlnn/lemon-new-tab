@@ -17,6 +17,7 @@ import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 import DownloadBgBtn from './components/ActionBtn/DownloadBgBtn.vue'
 import RefreshBgBtn from './components/ActionBtn/RefreshBgBtn.vue'
 import SettingsBtn from './components/ActionBtn/SettingsBtn.vue'
+import WidgetsBtn from './components/ActionBtn/WidgetsBtn.vue'
 import AppDialogHost from './components/AppDialogHost.vue'
 import Background from './components/Background.vue'
 import Clock from './components/Clock.vue'
@@ -38,7 +39,6 @@ import { useThemeWatcher } from './composables/useThemeWatcher'
 
 const { bookmarkBtn: BookmarkBtn, yiyan: YiYan } = platformAsyncComponents
 const WidgetLayer = defineAsyncComponent(() => import('./components/Widgets/WidgetLayer.vue'))
-const WidgetsBtn = defineAsyncComponent(() => import('./components/ActionBtn/WidgetsBtn.vue'))
 const BackgroundRef = ref<InstanceType<typeof Background>>()
 const QuickLinksRef = ref<InstanceType<typeof QuickLinks>>()
 const DockRef = ref<InstanceType<typeof Dock>>()
@@ -635,10 +635,7 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       :aria-label="t('a11y.actions')"
     >
       <settings-btn />
-      <widgets-btn
-        v-if="widgetsStore.ready && widgetsStore.hasPinnedWidgets"
-        :minimal-mode="minimalMode"
-      />
+      <widgets-btn :minimal-mode="minimalMode" />
       <component
         :is="BookmarkBtn"
         v-if="BookmarkBtn && effective.bookmarkShowBtn.value"
