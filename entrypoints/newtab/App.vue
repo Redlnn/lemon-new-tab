@@ -23,6 +23,11 @@ import Clock from './components/Clock.vue'
 import Dock from './components/QuickLinks/Dock.vue'
 import QuickLinks from './components/QuickLinks/index.vue'
 import SearchBox from './components/SearchBox/index.vue'
+import {
+  useWidgetCorridors,
+  WIDGET_CORRIDORS,
+} from './components/Widgets/composables/useWidgetCorridors'
+import { useWidgetsStore } from './components/Widgets/composables/useWidgetsState'
 import { APP_DIALOGS, createAppDialogs } from './composables/appDialogs'
 import { useAppNotifications } from './composables/useAppNotifications'
 import { useElementLang } from './composables/useElementLang'
@@ -32,6 +37,8 @@ import { useRetiredCloudSync } from './composables/useRetiredCloudSync'
 import { useThemeWatcher } from './composables/useThemeWatcher'
 
 const { bookmarkBtn: BookmarkBtn, yiyan: YiYan } = platformAsyncComponents
+const WidgetLayer = defineAsyncComponent(() => import('./components/Widgets/WidgetLayer.vue'))
+const WidgetsBtn = defineAsyncComponent(() => import('./components/ActionBtn/WidgetsBtn.vue'))
 const BackgroundRef = ref<InstanceType<typeof Background>>()
 const QuickLinksRef = ref<InstanceType<typeof QuickLinks>>()
 const DockRef = ref<InstanceType<typeof Dock>>()
@@ -43,6 +50,12 @@ provide(APP_DIALOGS, dialogs)
 const elLocale = useElementLang()
 const settings = useSettingsStore()
 const effective = useEffectiveSettings()
+const widgetsStore = useWidgetsStore()
+const widgetCorridors = useWidgetCorridors(toRef(widgetsStore, 'layout'))
+provide(WIDGET_CORRIDORS, widgetCorridors)
+onMounted(() => {
+  void widgetsStore.init()
+})
 const { quickLinksReady, quickLinksSettled } = useQuickLinksBootstrap()
 const minimalMode = ref(false)
 const retirement = useRetiredCloudSync()
@@ -544,6 +557,7 @@ const mainClass = computed(() => ({
   'app--bottom':
     settings.layout.mainPosition.type.startsWith('bottom-') && !isMobileSearchFocus.value,
   'app--mobile-search-focus': isMobileSearchFocus.value,
+  'app--search-focused': focusStore.isFocused,
   'app--minimal': minimalMode.value,
 }))
 
@@ -609,6 +623,11 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       </div>
     </main>
     <background ref="BackgroundRef" :quick-links-ready="quickLinksSettled" />
+    <widget-layer
+      v-if="widgetsStore.ready && widgetsStore.hasPinnedWidgets"
+      :minimal-mode="minimalMode"
+      :idle-active="idleActive"
+    />
     <div
       class="action-btn-container"
       :class="actionClass"
@@ -616,6 +635,10 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       :aria-label="t('a11y.actions')"
     >
       <settings-btn />
+      <widgets-btn
+        v-if="widgetsStore.ready && widgetsStore.hasPinnedWidgets"
+        :minimal-mode="minimalMode"
+      />
       <component
         :is="BookmarkBtn"
         v-if="BookmarkBtn && effective.bookmarkShowBtn.value"

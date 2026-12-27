@@ -138,6 +138,10 @@ html.dialog-acrylic .el-message-box {
     opacity: 0;
   }
 
+  &--search-focused {
+    z-index: 12;
+  }
+
   &--bottom &__content {
     flex-shrink: 0;
   }

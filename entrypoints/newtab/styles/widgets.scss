@@ -1,0 +1,1111 @@
+@use './mixins/acrylic.scss' as acrylic;
+
+.lemon-widget-layer {
+  --md-ease-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+  --md-ease-accel: cubic-bezier(0.3, 0, 0.8, 0.15);
+
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+  transition: opacity var(--el-transition-duration) ease-in-out;
+
+  &--search-focused {
+    opacity: 0.14;
+
+    .lemon-widget-card {
+      pointer-events: none;
+    }
+  }
+
+  &--idle {
+    opacity: 0.2;
+  }
+
+  &--minimal {
+    .lemon-widget-card:not(.lemon-widget-card--keep-minimal) {
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.95);
+    }
+  }
+}
+
+html.launchpad-no-blur .lemon-widget-layer,
+html.launchpad-no-blur .lemon-widgets-tray {
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.lemon-widget-surface {
+  --le-widget-bg: var(--el-bg-color-overlay);
+
+  color: var(--el-text-color-primary);
+  background-color: var(--le-widget-bg);
+  border: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 35%);
+  box-shadow: var(--el-box-shadow-light);
+
+  html.colorful & {
+    --le-widget-bg: var(--el-color-primary-light-9);
+  }
+
+  &--tran,
+  html.colorful &--tran {
+    --le-widget-bg: var(--le-bg-color-overlay-quick-links);
+  }
+
+  &--popover-tran,
+  html.colorful &--popover-tran {
+    --le-widget-bg: var(--le-bg-color-overlay-quick-links-strong);
+  }
+
+  &--blur {
+    @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px), 1.4, 1.05);
+  }
+}
+
+.lemon-widget-card {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: auto;
+  border-radius: var(--le-radius-surface, 16px);
+  transition:
+    left 0.22s var(--md-ease-decel),
+    top 0.22s var(--md-ease-decel),
+    width 0.22s var(--md-ease-decel),
+    height 0.22s var(--md-ease-decel),
+    opacity 0.2s ease,
+    transform 0.22s var(--md-ease-decel),
+    box-shadow 0.2s ease;
+  will-change: transform, opacity;
+
+  &--pill {
+    border-radius: 999px;
+  }
+
+  &--dragging {
+    z-index: 15;
+    cursor: grabbing;
+    box-shadow: var(--el-box-shadow);
+    transform: scale(1.02);
+    transition: none;
+  }
+}
+
+.lemon-widget-ghost {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  background-color: color-mix(in oklch, var(--el-color-primary), transparent 84%);
+  border: 2px dashed var(--el-color-primary);
+  border-radius: var(--le-radius-surface, 16px);
+  transition:
+    left 0.14s var(--md-ease-decel),
+    top 0.14s var(--md-ease-decel),
+    width 0.14s var(--md-ease-decel),
+    height 0.14s var(--md-ease-decel);
+
+  &--pill {
+    border-radius: 999px;
+  }
+}
+
+@keyframes lemonWidgetSlideInEdge {
+  0% {
+    opacity: 0;
+    transform: translate3d(var(--enter-x, -44px), var(--enter-y, 0), 0) scale(0.95);
+  }
+
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes lemonWidgetSlideOutEdge {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--enter-x, 36px), var(--enter-y, 0), 0) scale(0.95);
+  }
+}
+
+.lemon-widget-md-enter {
+  opacity: 0;
+  animation: lemonWidgetSlideInEdge 420ms cubic-bezier(0.05, 0.7, 0.1, 1) var(--stagger, 0ms) both;
+}
+
+.lemon-widget-tray-enter {
+  opacity: 0;
+  animation: lemonWidgetSlideInEdge 380ms cubic-bezier(0.05, 0.7, 0.1, 1) var(--stagger, 0ms) both;
+}
+
+.lemon-widget-tray-exit {
+  pointer-events: none;
+  animation: lemonWidgetSlideOutEdge 190ms cubic-bezier(0.3, 0, 0.8, 0.15) var(--exit-stagger, 0ms)
+    both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lemon-widget-md-enter,
+  .lemon-widget-tray-enter,
+  .lemon-widget-tray-exit {
+    animation-duration: 1ms;
+    animation-delay: 0ms;
+  }
+}
+
+.lemon-widget-no-anim {
+  .lemon-widget-md-enter,
+  .lemon-widget-tray-enter,
+  .lemon-widget-tray-exit {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+/* ==================== 小部件卡片内部 ==================== */
+.lemon-widget-inner {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.lemon-widget-header {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 30%);
+
+  &--draggable {
+    cursor: grab;
+
+    &:active {
+      cursor: grabbing;
+    }
+  }
+}
+
+.lemon-widget-title-group {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.lemon-widget-title-icon {
+  flex-shrink: 0;
+  font-size: 16px;
+  color: var(--el-color-primary);
+}
+
+.lemon-widget-badge {
+  padding: 1px 7px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-color-primary);
+  background-color: var(--el-color-primary-light-9);
+  border-radius: 999px;
+}
+
+.lemon-widget-sub {
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-widget-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+}
+
+.lemon-widget-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  font-size: 15px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color);
+  }
+
+  &--active {
+    color: var(--el-color-primary);
+  }
+}
+
+.lemon-widget-icon-btn:focus-visible,
+.lemon-widget-text-btn:focus-visible,
+.lemon-todo-check:focus-visible,
+.lemon-todo-focus-btn:focus-visible,
+.lemon-pomo-tab:focus-visible,
+.lemon-pomo-primary-btn:focus-visible,
+.lemon-pomo-secondary-btn:focus-visible,
+.lemon-widget-pill-main:focus-visible,
+.lemon-widget-pill-action:focus-visible,
+.lemon-todo-composer__estimate:focus-visible,
+.lemon-todo-estimate-picker__chip:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+.lemon-widget-text-btn {
+  padding: 2px 7px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color);
+  }
+
+  &--active {
+    color: var(--el-color-primary);
+  }
+}
+
+.lemon-widget-icon-btn:focus-visible,
+.lemon-widget-text-btn:focus-visible,
+.lemon-todo-check:focus-visible,
+.lemon-todo-focus-btn:focus-visible,
+.lemon-pomo-tab:focus-visible,
+.lemon-pomo-primary-btn:focus-visible,
+.lemon-pomo-secondary-btn:focus-visible,
+.lemon-widget-pill-main:focus-visible,
+.lemon-widget-pill-action:focus-visible,
+.lemon-todo-composer__estimate:focus-visible,
+.lemon-todo-estimate-picker__chip:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}
+
+/* ==================== 待办小部件 ==================== */
+.lemon-todo-add-form {
+  flex-shrink: 0;
+  padding: 8px 10px 4px;
+}
+
+.lemon-todo-add-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--el-text-color-primary);
+  outline: none;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: 1px solid transparent;
+  border-radius: var(--le-radius-small, 10px);
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &::placeholder {
+    color: var(--el-text-color-placeholder);
+  }
+
+  &:focus {
+    background-color: var(--el-bg-color);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-list {
+  flex: 1;
+  min-height: 0;
+  padding: 4px 8px 8px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.lemon-todo-empty {
+  padding: 28px 12px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  text-align: center;
+}
+
+.lemon-todo-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 8px;
+  border-radius: var(--le-radius-small, 10px);
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 30%);
+
+    .lemon-todo-row-actions {
+      opacity: 1;
+    }
+  }
+}
+
+.lemon-todo-check {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  font-size: 12px;
+  color: #fff;
+  cursor: pointer;
+  background: transparent;
+  border: 1.5px solid var(--el-text-color-secondary);
+  border-radius: 50%;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    border-color: var(--el-color-primary);
+  }
+
+  &--done {
+    background-color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.lemon-todo-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  &--done {
+    color: var(--el-text-color-secondary);
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+}
+
+.lemon-todo-dialog-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.lemon-todo-meta {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-todo-row-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+  opacity: 0.65;
+  transition: opacity var(--el-transition-duration-fast) ease;
+
+  &--active {
+    opacity: 1;
+  }
+}
+
+.lemon-todo-focus-btn {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+  padding: 2px 6px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+
+  &--active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+/* ==================== 番茄钟小部件 & Element Plus Progress ==================== */
+.lemon-pomo-tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  justify-content: center;
+  padding: 8px 10px 0;
+}
+
+.lemon-pomo-tab {
+  padding: 3px 9px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color);
+  }
+
+  &--active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+.lemon-pomo-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+}
+
+.lemon-pomo-progress {
+  .el-progress-circle__track {
+    stroke: color-mix(in oklch, var(--el-text-color-primary), transparent 88%);
+  }
+}
+
+.lemon-pomo-ring-center {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  justify-content: center;
+}
+
+.lemon-pomo-time {
+  font-size: 24px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--el-text-color-primary);
+  letter-spacing: -0.02em;
+
+  &--large {
+    font-size: 38px;
+  }
+}
+
+.lemon-pomo-status {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-pomo-task-chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  max-width: 220px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border-radius: 999px;
+
+  &--dialog {
+    max-width: 320px;
+    padding: 4px 10px;
+  }
+}
+
+.lemon-pomo-task-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lemon-pomo-task-select {
+  width: min(260px, 100%);
+}
+
+.lemon-pomo-controls {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px 12px;
+
+  &--dialog {
+    gap: 12px;
+    padding: 2px 0 0;
+  }
+}
+
+.lemon-pomo-primary-btn {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 18px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-color-white);
+  cursor: pointer;
+  background-color: var(--el-color-primary);
+  border: none;
+  border-radius: 999px;
+  transition: opacity var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+
+  &--large {
+    height: 36px;
+    padding: 0 26px;
+    font-size: 13px;
+  }
+}
+
+.lemon-pomo-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: none;
+  border-radius: 50%;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-text-color-primary);
+    background-color: var(--el-fill-color-dark);
+  }
+
+  &--large {
+    width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+}
+
+/* ==================== 迷你胶囊（点击本体展开，无压缩） ==================== */
+.lemon-widget-pill {
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px 6px 12px;
+  overflow: hidden;
+  cursor: pointer;
+  border-radius: 999px;
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 55%);
+  }
+
+  &--tray {
+    padding: 9px 12px 9px 14px;
+  }
+}
+
+.lemon-widget-pill-progress {
+  position: absolute;
+  inset: 0 auto 0 0;
+  pointer-events: none;
+  background-color: color-mix(in oklch, var(--el-color-primary), transparent 82%);
+  transition: width 0.35s linear;
+}
+
+.lemon-widget-pill-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+}
+
+.lemon-widget-pill-icon {
+  flex-shrink: 0;
+  font-size: 17px;
+  color: var(--el-color-primary);
+}
+
+.lemon-widget-pill-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.lemon-widget-pill-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &--time {
+    overflow: visible;
+    text-overflow: clip;
+    font-size: 14px;
+    letter-spacing: 0.01em;
+  }
+}
+
+.lemon-widget-pill-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.lemon-widget-pill-action {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 15%);
+  border: none;
+  border-radius: 50%;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+/* ==================== 桌面浮层 & 窄屏操作按钮浮层 ==================== */
+.lemon-widget-popover {
+  position: fixed;
+  z-index: 22;
+  overflow: hidden;
+  pointer-events: auto;
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-widgets-tray {
+  position: fixed;
+  z-index: 25;
+  display: flex;
+  gap: 8px;
+
+  &--down {
+    flex-direction: column;
+  }
+
+  &--up {
+    flex-direction: column-reverse;
+  }
+}
+
+.lemon-widgets-tray-pill {
+  border-radius: 999px;
+}
+
+.lemon-widgets-tray-card {
+  overflow: hidden;
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+/* ==================== 窄屏操作按钮栏内的「小部件按钮」（红点对齐设置按钮） ==================== */
+.widgets-action-btn {
+  width: auto;
+  min-width: 33px;
+
+  &--live {
+    padding-inline: 7px;
+    border-radius: 999px;
+  }
+
+  &--active {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+.widgets-action-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+}
+
+.widgets-action-btn__content {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  line-height: 1em;
+}
+
+.widgets-action-btn__time {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--el-color-primary);
+}
+
+/* ==================== 重设计完整弹窗（BaseDialog）样式 ==================== */
+.lemon-widget-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0 36px;
+}
+
+.lemon-widget-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lemon-widget-dialog-bar-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lemon-settings-group-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-settings-group-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.lemon-settings-group-row__label {
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.lemon-settings-group-row__control {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lemon-settings-group-row__unit {
+  min-width: 28px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.lemon-compact-number {
+  width: 96px;
+}
+
+/* 番茄钟完整弹窗主舞台 */
+.lemon-pomo-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 16px 16px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-pomo-inline-stats {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+}
+
+.lemon-pomo-inline-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  min-width: 72px;
+}
+
+.lemon-pomo-inline-stat__val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-pomo-inline-stat__lbl {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.lemon-pomo-inline-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--el-border-color-lighter);
+}
+
+/* 待办完整弹窗一体化输入框与列表 */
+.lemon-todo-composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 14px;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:focus-within {
+    background-color: var(--el-bg-color);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-composer__input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+  outline: none;
+  background: transparent;
+  border: none;
+
+  &::placeholder {
+    color: var(--el-text-color-placeholder);
+  }
+}
+
+.lemon-todo-composer__estimate {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 10%);
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &--active {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+.lemon-todo-composer__submit {
+  flex-shrink: 0;
+}
+
+.lemon-todo-estimate-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lemon-todo-estimate-picker__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-todo-estimate-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lemon-todo-estimate-picker__chip {
+  height: 28px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    border-color: var(--el-color-primary);
+  }
+
+  &--active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-dialog-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 14px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+  }
+}
+
+.lemon-todo-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 36px 20px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-todo-empty-card__icon {
+  color: var(--el-color-primary);
+  opacity: 0.45;
+}
+
+.lemon-todo-empty-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-todo-empty-card__hint {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-todo-summary-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-inline-dot {
+  opacity: 0.5;
+}

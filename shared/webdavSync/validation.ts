@@ -1,3 +1,4 @@
+import { isBuiltInAppId } from '../builtinAppIds.ts'
 import { isPlainRecord, jsonByteLength, utf8Encoder } from '../json.ts'
 import { assertNoteSnapshotSize } from '../notes/model.ts'
 
@@ -105,7 +106,7 @@ function isQuickLinks(value: unknown, images: Readonly<Record<string, string>>):
         isEntityId(item.id) &&
         typeof item.url === 'string' &&
         typeof item.title === 'string' &&
-        (item.appId === undefined || item.appId === 'note') &&
+        (item.appId === undefined || isBuiltInAppId(item.appId)) &&
         (item.faviconHash === undefined ||
           (typeof item.faviconHash === 'string' && Object.hasOwn(images, item.faviconHash))) &&
         item.favicon === undefined,

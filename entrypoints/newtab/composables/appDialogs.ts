@@ -23,6 +23,8 @@ type DialogRequests = {
   background: undefined
   bookmark: undefined
   note: undefined
+  todo: undefined
+  pomodoro: undefined
   builtinApps: undefined
   quickLink: QuickLinkDialogRequest
 }

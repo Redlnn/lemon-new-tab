@@ -29,10 +29,18 @@
   },
   "builtinApps": {
     "add": "新增",
+    "desc": {
+      "note": "支援 Markdown 編輯、閱讀預覽與圖片匯出",
+      "pomodoro": "跨分頁精準專注計時，可釘選於頁面邊緣",
+      "todo": "輕量任務清單，支援聯動番茄鐘並釘選於頁面"
+    },
     "hidden": "已隱藏應用入口",
     "note": "便簽",
+    "pomodoro": "番茄鐘",
     "remove": "移除",
-    "title": "內置應用管理"
+    "shortcutSwitch": "快捷入口",
+    "title": "內置應用管理",
+    "todo": "待辦清單"
   },
   "changelog": {
     "hideMajor": "版本升級時不彈出",
@@ -379,5 +387,69 @@
     "morning": "早上",
     "noon": "中午"
   },
-  "title": "新分頁"
+  "title": "新分頁",
+  "widgets": {
+    "common": {
+      "backToList": "返回小工具列表",
+      "close": "關閉",
+      "collapse": "摺疊為膠囊",
+      "openFull": "打開完整檢視",
+      "openWidgets": "打開小工具",
+      "pinToPage": "釘選到頁面",
+      "pinnedOnPage": "已釘選於頁面",
+      "unpinFromPage": "取消釘選於頁面"
+    },
+    "pomodoro": {
+      "breakDone": "休息結束，準備開始下一輪專注吧",
+      "clearTask": "取消關聯任務",
+      "focusDone": "本輪專注完成，休息一下吧",
+      "focusDoneWithTask": "「{{title}}」完成一輪專注，休息一下吧",
+      "pause": "暫停",
+      "phase": {
+        "focus": "專注",
+        "longBreak": "長休",
+        "shortBreak": "短休"
+      },
+      "reset": "重設",
+      "resume": "繼續",
+      "selectTaskPlaceholder": "選擇一項待辦開始專注…",
+      "settingFocusMinutes": "專注時長",
+      "settingInterval": "長休間隔",
+      "settingKeepInMinimal": "極簡模式保持可見",
+      "settingLongBreak": "長休時長",
+      "settingShortBreak": "短休時長",
+      "settingSound": "結束提示音",
+      "skip": "略過",
+      "start": "開始",
+      "startedForTask": "已開始專注「{{title}}」",
+      "statTodayCount": "今日番茄",
+      "statTodayMinutes": "專注分鐘",
+      "statTotalRounds": "累計輪次",
+      "statusFocusing": "專注中",
+      "statusPaused": "已暫停",
+      "statusReady": "準備開始",
+      "statusResting": "休息中",
+      "todayCount": "今日 {{count}}",
+      "unit": "番茄",
+      "unitMinute": "分鐘",
+      "unitRound": "輪"
+    },
+    "todo": {
+      "clearCompleted": "清空已完成",
+      "empty": "暫無待辦事項",
+      "emptyHint": "在上方輸入任務並按 Enter，即可快速記下今日待辦",
+      "estimatePlaceholder": "預計番茄數",
+      "estimateShort": "預計",
+      "filterActive": "未完成",
+      "filterAll": "全部",
+      "filterCompleted": "已完成",
+      "focusTask": "關聯到番茄鐘專注",
+      "focusing": "專注中",
+      "pillCount": "{{count}} 待辦",
+      "quickAddPlaceholder": "新增待辦，按 Enter 儲存",
+      "searchPlaceholder": "搜尋待辦事項…",
+      "statCompleted": "已完成",
+      "statPomodoros": "累計番茄"
+    }
+  }
 }

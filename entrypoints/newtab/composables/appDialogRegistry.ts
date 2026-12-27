@@ -52,6 +52,15 @@ export function createAppDialogRegistry(
     note: createTrackedAsyncComponent(() => import('../components/Note/index.vue'), {
       onError: () => onLoadError('note'),
     }),
+    todo: createTrackedAsyncComponent(() => import('../components/Widgets/TodoDialog.vue'), {
+      onError: () => onLoadError('todo'),
+    }),
+    pomodoro: createTrackedAsyncComponent(
+      () => import('../components/Widgets/PomodoroDialog.vue'),
+      {
+        onError: () => onLoadError('pomodoro'),
+      },
+    ),
     builtinApps: createTrackedAsyncComponent(() => import('../components/BuiltinAppsDialog.vue'), {
       onError: () => onLoadError('builtinApps'),
     }),
@@ -77,6 +86,8 @@ export function createAppDialogRegistry(
     background: tracked.background.component,
     bookmark: platformAsyncComponents.bookmarkDialog,
     note: tracked.note.component,
+    todo: tracked.todo.component,
+    pomodoro: tracked.pomodoro.component,
     builtinApps: tracked.builtinApps.component,
   }
 

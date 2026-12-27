@@ -29,10 +29,18 @@
   },
   "builtinApps": {
     "add": "追加",
+    "desc": {
+      "note": "Markdown 編集・プレビュー・画像書き出しに対応",
+      "pomodoro": "タブ間で同期する集中タイマー、ページ端に固定可能",
+      "todo": "ポモドーロ連携とページ固定に対応した軽量タスク管理"
+    },
     "hidden": "アプリのショートカットを非表示にしました",
     "note": "メモ",
+    "pomodoro": "ポモドーロ",
     "remove": "削除",
-    "title": "内蔵アプリ"
+    "shortcutSwitch": "ショートカット",
+    "title": "内蔵アプリ",
+    "todo": "ToDoリスト"
   },
   "changelog": {
     "hideMajor": "アップデート時に更新履歴を自動で開かない",
@@ -379,5 +387,69 @@
     "morning": "",
     "noon": ""
   },
-  "title": "新しいタブ"
+  "title": "新しいタブ",
+  "widgets": {
+    "common": {
+      "backToList": "ウィジェット一覧へ戻る",
+      "close": "閉じる",
+      "collapse": "コンパクト表示",
+      "openFull": "フル表示を開く",
+      "openWidgets": "ウィジェットを開く",
+      "pinToPage": "ページに固定",
+      "pinnedOnPage": "固定中",
+      "unpinFromPage": "固定を解除"
+    },
+    "pomodoro": {
+      "breakDone": "休憩が終わりました。次の集中を始めましょう。",
+      "clearTask": "タスクの紐付けを解除",
+      "focusDone": "集中セッションが完了しました！少し休憩しましょう。",
+      "focusDoneWithTask": "「{{title}}」の集中が完了しました！少し休憩しましょう。",
+      "pause": "一時停止",
+      "phase": {
+        "focus": "集中",
+        "longBreak": "長休憩",
+        "shortBreak": "小休憩"
+      },
+      "reset": "リセット",
+      "resume": "再開",
+      "selectTaskPlaceholder": "集中するタスクを選択…",
+      "settingFocusMinutes": "集中時間",
+      "settingInterval": "長休憩までの回数",
+      "settingKeepInMinimal": "ミニマルモードでも表示",
+      "settingLongBreak": "長休憩",
+      "settingShortBreak": "小休憩",
+      "settingSound": "終了チャイム",
+      "skip": "スキップ",
+      "start": "開始",
+      "startedForTask": "「{{title}}」の集中を開始しました",
+      "statTodayCount": "今日の完了",
+      "statTodayMinutes": "集中時間(分)",
+      "statTotalRounds": "累計回数",
+      "statusFocusing": "集中中",
+      "statusPaused": "一時停止",
+      "statusReady": "準備完了",
+      "statusResting": "休憩中",
+      "todayCount": "今日 {{count}}",
+      "unit": "ポモドーロ",
+      "unitMinute": "分",
+      "unitRound": "回"
+    },
+    "todo": {
+      "clearCompleted": "完了済みを削除",
+      "empty": "タスクがありません",
+      "emptyHint": "上の入力欄にタスクを入力して Enter で追加できます",
+      "estimatePlaceholder": "予定ポモドーロ数",
+      "estimateShort": "予定",
+      "filterActive": "未完了",
+      "filterAll": "すべて",
+      "filterCompleted": "完了済み",
+      "focusTask": "ポモドーロで集中する",
+      "focusing": "集中中",
+      "pillCount": "{{count}} 件のToDo",
+      "quickAddPlaceholder": "タスクを入力して Enter で追加",
+      "searchPlaceholder": "タスクを検索…",
+      "statCompleted": "完了済み",
+      "statPomodoros": "累計ポモドーロ"
+    }
+  }
 }

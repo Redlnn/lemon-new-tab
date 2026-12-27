@@ -29,10 +29,18 @@
   },
   "builtinApps": {
     "add": "Add",
+    "desc": {
+      "note": "Markdown notes with preview and image export",
+      "pomodoro": "Cross-tab focus timer, pinnable as a page widget",
+      "todo": "Lightweight task list with Pomodoro focus & page widget"
+    },
     "hidden": "App shortcut hidden.",
     "note": "Note",
+    "pomodoro": "Pomodoro",
     "remove": "Remove",
-    "title": "Built-in apps"
+    "shortcutSwitch": "Shortcut",
+    "title": "Built-in apps",
+    "todo": "To-Do"
   },
   "changelog": {
     "hideMajor": "Don't open the changelog on version upgrades",
@@ -379,5 +387,69 @@
     "morning": "",
     "noon": ""
   },
-  "title": "New Tab"
+  "title": "New Tab",
+  "widgets": {
+    "common": {
+      "backToList": "Back to widgets",
+      "close": "Close",
+      "collapse": "Collapse to pill",
+      "openFull": "Open full view",
+      "openWidgets": "Open widgets",
+      "pinToPage": "Pin to page",
+      "pinnedOnPage": "Pinned on page",
+      "unpinFromPage": "Unpin from page"
+    },
+    "pomodoro": {
+      "breakDone": "Break is over. Ready for the next focus session?",
+      "clearTask": "Unlink task",
+      "focusDone": "Focus session complete! Time for a break.",
+      "focusDoneWithTask": "Finished a focus session for \"{{title}}\". Time for a break!",
+      "pause": "Pause",
+      "phase": {
+        "focus": "Focus",
+        "longBreak": "Long break",
+        "shortBreak": "Short break"
+      },
+      "reset": "Reset",
+      "resume": "Resume",
+      "selectTaskPlaceholder": "Pick a task to focus on…",
+      "settingFocusMinutes": "Focus duration",
+      "settingInterval": "Long break interval",
+      "settingKeepInMinimal": "Keep visible in minimal mode",
+      "settingLongBreak": "Long break",
+      "settingShortBreak": "Short break",
+      "settingSound": "Completion chime",
+      "skip": "Skip",
+      "start": "Start",
+      "startedForTask": "Focusing on \"{{title}}\"",
+      "statTodayCount": "Today",
+      "statTodayMinutes": "Minutes",
+      "statTotalRounds": "Rounds",
+      "statusFocusing": "Focusing",
+      "statusPaused": "Paused",
+      "statusReady": "Ready",
+      "statusResting": "Resting",
+      "todayCount": "Today {{count}}",
+      "unit": "pomodoro",
+      "unitMinute": "min",
+      "unitRound": "rounds"
+    },
+    "todo": {
+      "clearCompleted": "Clear completed",
+      "empty": "No tasks yet",
+      "emptyHint": "Type a task above and press Enter to get started",
+      "estimatePlaceholder": "Est. pomodoros",
+      "estimateShort": "Est.",
+      "filterActive": "Active",
+      "filterAll": "All",
+      "filterCompleted": "Done",
+      "focusTask": "Focus with Pomodoro",
+      "focusing": "Focusing",
+      "pillCount": "{{count}} to-do",
+      "quickAddPlaceholder": "Add a task and press Enter",
+      "searchPlaceholder": "Search tasks…",
+      "statCompleted": "Completed",
+      "statPomodoros": "Pomodoros"
+    }
+  }
 }

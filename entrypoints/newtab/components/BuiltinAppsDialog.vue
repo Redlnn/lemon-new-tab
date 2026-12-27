@@ -1,18 +1,51 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
+import OpenInNewRound from '~icons/ic/round-open-in-new'
 
-import { builtInApps, resolveBuiltInAppId } from '@/shared/builtinApps'
+import {
+  BUILT_IN_APP_IDS,
+  builtInApps,
+  isWidgetBuiltInAppId,
+  resolveBuiltInAppId,
+  type BuiltInAppId,
+} from '@/shared/builtinApps'
 import { useQuickLinksStore } from '@/shared/quickLinks'
+import type { WidgetId } from '@/shared/widgets'
+
+import { useAppDialogs } from '@newtab/composables/appDialogs'
 
 import BaseDialog from './BaseDialog.vue'
+import { useWidgetsStore } from './Widgets/composables/useWidgetsState'
 
 const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation('newtab')
-const store = useQuickLinksStore()
-const hasNote = computed(() => store.items.some((item) => resolveBuiltInAppId(item) === 'note'))
+const quickLinksStore = useQuickLinksStore()
+const widgetsStore = useWidgetsStore()
+const dialogs = useAppDialogs()
 
-async function toggleNote() {
-  await store.setBuiltInAppEnabled('note', !hasNote.value)
+onMounted(() => {
+  void widgetsStore.init()
+})
+
+function hasInQuickLinks(id: BuiltInAppId): boolean {
+  return quickLinksStore.items.some((item) => resolveBuiltInAppId(item) === id)
+}
+
+function isPinnedWidget(id: WidgetId): boolean {
+  return widgetsStore.layout[id].pinned
+}
+
+async function setQuickLinkEnabled(id: BuiltInAppId, enabled: boolean) {
+  await quickLinksStore.setBuiltInAppEnabled(id, enabled)
+}
+
+async function setPinnedWidget(id: WidgetId, pinned: boolean) {
+  await widgetsStore.setWidgetPinned(id, pinned)
+}
+
+function openApp(id: BuiltInAppId) {
+  opened.value = false
+  dialogs.open(id)
 }
 </script>
 
@@ -20,47 +53,178 @@ async function toggleNote() {
   <base-dialog
     v-model="opened"
     :title="t('builtinApps.title')"
-    width="420px"
+    width="520px"
     container-class="builtin-apps-dialog"
   >
-    <div class="builtin-apps-grid">
-      <div class="builtin-app-card">
-        <el-icon :size="60" :alt="t('builtinApps.note')">
-          <img :src="builtInApps.note.iconUrl" />
-        </el-icon>
-        <strong>{{ t('builtinApps.note') }}</strong>
-        <el-button :type="hasNote ? 'danger' : 'primary'" plain @click="toggleNote">
-          {{ t(hasNote ? 'builtinApps.remove' : 'builtinApps.add') }}
-        </el-button>
+    <div class="builtin-apps-list">
+      <div v-for="id in BUILT_IN_APP_IDS" :key="id" class="builtin-app-row">
+        <button
+          type="button"
+          class="builtin-app-row__identity"
+          @click="openApp(id)"
+        >
+          <div class="builtin-app-row__icon-wrap">
+            <img
+              class="builtin-app-row__icon"
+              :src="builtInApps[id].iconUrl"
+              :alt="t(builtInApps[id].titleKey)"
+            />
+          </div>
+          <div class="builtin-app-row__meta">
+            <div class="builtin-app-row__name">
+              <span>{{ t(builtInApps[id].titleKey) }}</span>
+              <el-icon class="builtin-app-row__open-icon" :size="14"><open-in-new-round /></el-icon>
+            </div>
+            <div class="builtin-app-row__desc">{{ t(`builtinApps.desc.${id}`) }}</div>
+          </div>
+        </button>
+
+        <div class="builtin-app-row__controls">
+          <div class="builtin-app-row__switch-item">
+            <span class="builtin-app-row__switch-label">{{ t('builtinApps.shortcutSwitch') }}</span>
+            <el-switch
+              :model-value="hasInQuickLinks(id)"
+              :aria-label="`${t(builtInApps[id].titleKey)} - ${t('builtinApps.shortcutSwitch')}`"
+              size="small"
+              @update:model-value="setQuickLinkEnabled(id, Boolean($event))"
+            />
+          </div>
+          <div v-if="isWidgetBuiltInAppId(id)" class="builtin-app-row__switch-item">
+            <span class="builtin-app-row__switch-label">{{ t('widgets.common.pinToPage') }}</span>
+            <el-switch
+              :model-value="isPinnedWidget(id)"
+              :aria-label="`${t(builtInApps[id].titleKey)} - ${t('widgets.common.pinToPage')}`"
+              size="small"
+              @update:model-value="setPinnedWidget(id, Boolean($event))"
+            />
+          </div>
+        </div>
       </div>
     </div>
   </base-dialog>
 </template>
 
 <style>
-.builtin-apps-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-  gap: 12px;
-  margin-top: 20px;
+.builtin-apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 0 8px;
 }
 
-.builtin-app-card {
-  display: grid;
-  gap: 10px;
-  justify-items: center;
-  padding: 18px;
-  background: var(--el-fill-color-light);
-  border-radius: 12px;
+.builtin-app-row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+  transition: background-color var(--el-transition-duration-fast) ease;
 
-  .el-icon {
-    padding: 15px;
-    background-color: var(--el-color-primary-light-8);
-    border-radius: 50%;
+  &:hover {
+    background-color: var(--el-fill-color);
   }
 
-  .el-button {
-    font-size: 13px;
+  @media (width <= 500px) {
+    flex-direction: column;
+    align-items: stretch;
   }
+}
+
+.builtin-app-row__identity {
+  display: flex;
+  flex: 1;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+
+  &:hover .builtin-app-row__open-icon {
+    color: var(--el-color-primary);
+    opacity: 1;
+  }
+}
+
+.builtin-app-row__icon-wrap {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 10px;
+  background-color: var(--el-color-primary-light-9);
+  border-radius: var(--le-radius-medium, 14px);
+}
+
+.builtin-app-row__icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.builtin-app-row__meta {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.builtin-app-row__name {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.builtin-app-row__open-icon {
+  color: var(--el-text-color-secondary);
+  opacity: 0.45;
+  transition:
+    opacity var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+}
+
+.builtin-app-row__desc {
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--el-text-color-secondary);
+}
+
+.builtin-app-row__controls {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+
+  @media (width <= 500px) {
+    flex-direction: row;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--el-border-color-lighter);
+  }
+}
+
+.builtin-app-row__switch-item {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.builtin-app-row__switch-label {
+  font-size: 12px;
+  color: var(--el-text-color-regular);
+  white-space: nowrap;
 }
 </style>

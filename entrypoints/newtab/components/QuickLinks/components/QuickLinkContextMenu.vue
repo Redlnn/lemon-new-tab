@@ -10,11 +10,13 @@ import Pin12Regular from '~icons/fluent/pin-12-regular'
 import Star12Regular from '~icons/fluent/star-12-regular'
 import BlockRound from '~icons/ic/round-block'
 
-import { resolveBuiltInAppId } from '@/shared/builtinApps'
+import { isWidgetBuiltInAppId, resolveBuiltInAppId } from '@/shared/builtinApps'
 import { CAP_BOOKMARKS, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useSettingsStore } from '@/shared/settings'
+import type { WidgetId } from '@/shared/widgets'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
+import { useWidgetsStore } from '@newtab/components/Widgets/composables/useWidgetsState'
 
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
 import type { CtxQuickLinkItem } from '../composables/useQuickLinkContextMenu'
@@ -51,6 +53,7 @@ const emit = defineEmits<{
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
+const widgetsStore = useWidgetsStore()
 
 const dropdownRef = useTemplateRef<DropdownInstance>('dropdownRef')
 
@@ -69,7 +72,20 @@ const {
   onPin: (item) => props.onPin?.(item),
   onMove: (item) => props.onMove?.(item),
 })
-const isBuiltInApp = computed(() => Boolean(ctxItem.value && resolveBuiltInAppId(ctxItem.value)))
+const builtInAppId = computed(() => (ctxItem.value ? resolveBuiltInAppId(ctxItem.value) : null))
+const isBuiltInApp = computed(() => Boolean(builtInAppId.value))
+const builtInWidgetId = computed<WidgetId | null>(() =>
+  isWidgetBuiltInAppId(builtInAppId.value) ? builtInAppId.value : null,
+)
+const isWidgetPinned = computed(() =>
+  builtInWidgetId.value ? widgetsStore.layout[builtInWidgetId.value].pinned : false,
+)
+
+async function ctxToggleWidgetPin() {
+  if (!builtInWidgetId.value) return
+  await widgetsStore.init()
+  await widgetsStore.setWidgetPinned(builtInWidgetId.value, !isWidgetPinned.value)
+}
 
 function open(
   event: MouseEvent | PointerEvent | TouchEvent,
@@ -144,6 +160,15 @@ defineExpose({ open, close })
           <span>{{ t('quickLinks.bookmark.add') }}</span>
         </el-dropdown-item>
 
+        <el-dropdown-item
+          v-if="builtInWidgetId"
+          :icon="Pin12Regular"
+          @click="ctxToggleWidgetPin"
+        >
+          <span>
+            {{ t(isWidgetPinned ? 'widgets.common.unpinFromPage' : 'widgets.common.pinToPage') }}
+          </span>
+        </el-dropdown-item>
         <el-dropdown-item
           v-if="ctxItem?.isPinned && showEdit && !isBuiltInApp"
           :icon="Edit16Regular"

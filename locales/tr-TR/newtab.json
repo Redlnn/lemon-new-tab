@@ -29,10 +29,18 @@
   },
   "builtinApps": {
     "add": "Ekle",
+    "desc": {
+      "note": "Önizleme ve görsel dışa aktarma destekli Markdown notları",
+      "pomodoro": "Sekmeler arası odak zamanlayıcı, sayfaya sabitlenebilir",
+      "todo": "Pomodoro bağlantılı ve sayfaya sabitlenebilir görev listesi"
+    },
     "hidden": "Uygulama kısayolu gizlendi.",
     "note": "Not",
+    "pomodoro": "Pomodoro",
     "remove": "Kaldır",
-    "title": "Yerleşik uygulamalar"
+    "shortcutSwitch": "Kısayol",
+    "title": "Yerleşik uygulamalar",
+    "todo": "Yapılacaklar"
   },
   "changelog": {
     "hideMajor": "Sürüm yükseltmelerinde değişiklik günlüğünü açma",
@@ -379,5 +387,69 @@
     "morning": "",
     "noon": ""
   },
-  "title": "Yeni Sekme"
+  "title": "Yeni Sekme",
+  "widgets": {
+    "common": {
+      "backToList": "Bileşen listesine dön",
+      "close": "Kapat",
+      "collapse": "Kapsüle daralt",
+      "openFull": "Tam görünümü aç",
+      "openWidgets": "Bileşenleri aç",
+      "pinToPage": "Sayfaya sabitle",
+      "pinnedOnPage": "Sayfada sabit",
+      "unpinFromPage": "Sabitlemeyi kaldır"
+    },
+    "pomodoro": {
+      "breakDone": "Mola bitti. Yeni odaklanma oturumuna hazır mısınız?",
+      "clearTask": "Görev bağlantısını kaldır",
+      "focusDone": "Odaklanma tamamlandı! Kısa bir mola zamanı.",
+      "focusDoneWithTask": "\"{{title}}\" için odaklanma tamamlandı! Mola zamanı.",
+      "pause": "Duraklat",
+      "phase": {
+        "focus": "Odak",
+        "longBreak": "Uzun mola",
+        "shortBreak": "Kısa mola"
+      },
+      "reset": "Sıfırla",
+      "resume": "Sürdür",
+      "selectTaskPlaceholder": "Odaklanmak için görev seç…",
+      "settingFocusMinutes": "Odak süresi",
+      "settingInterval": "Uzun mola aralığı",
+      "settingKeepInMinimal": "Minimal modda görünür tut",
+      "settingLongBreak": "Uzun mola",
+      "settingShortBreak": "Kısa mola",
+      "settingSound": "Bitiş sesi",
+      "skip": "Atla",
+      "start": "Başlat",
+      "startedForTask": "\"{{title}}\" için odaklanma başlatıldı",
+      "statTodayCount": "Bugün",
+      "statTodayMinutes": "Dakika",
+      "statTotalRounds": "Tur",
+      "statusFocusing": "Odaklanıyor",
+      "statusPaused": "Duraklatıldı",
+      "statusReady": "Hazır",
+      "statusResting": "Molada",
+      "todayCount": "Bugün {{count}}",
+      "unit": "pomodoro",
+      "unitMinute": "dk",
+      "unitRound": "tur"
+    },
+    "todo": {
+      "clearCompleted": "Tamamlananları temizle",
+      "empty": "Henüz görev yok",
+      "emptyHint": "Başlamak için yukarıya bir görev yazıp Enter'a basın",
+      "estimatePlaceholder": "Tahmini pomodoro",
+      "estimateShort": "Tahmin",
+      "filterActive": "Aktif",
+      "filterAll": "Tümü",
+      "filterCompleted": "Tamamlanan",
+      "focusTask": "Pomodoro ile odaklan",
+      "focusing": "Odaklanıyor",
+      "pillCount": "{{count}} görev",
+      "quickAddPlaceholder": "Görev ekle ve Enter'a bas",
+      "searchPlaceholder": "Görevlerde ara…",
+      "statCompleted": "Tamamlanan",
+      "statPomodoros": "Pomodoro"
+    }
+  }
 }

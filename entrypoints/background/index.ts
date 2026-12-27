@@ -26,6 +26,14 @@ import {
 } from '@/shared/webdavSync/settingsWhitelist'
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
+import {
+  completePomodoroPhase,
+  getPomodoroState,
+  normalizePomodoroState,
+  POMODORO_ALARM_NAME,
+  type PomodoroState,
+} from '@/shared/widgets'
+
 import { initializeBookmarkCache } from './bookmarkCache'
 import { onInternalMessage } from './internalMessage'
 
@@ -42,6 +50,25 @@ export default defineBackground(() => {
   )
 
   initializeBookmarkCache()
+
+  const runPomodoroAlarmTask = createSerialQueue()
+  const syncPomodoroAlarm = (state?: PomodoroState | null) =>
+    runPomodoroAlarmTask(async () => {
+      const current = state ? normalizePomodoroState(state) : await getPomodoroState()
+      if (current.status === 'running' && current.endAt !== null) {
+        if (current.endAt <= Date.now()) {
+          await browser.alarms.clear(POMODORO_ALARM_NAME)
+          await completePomodoroPhase()
+          return
+        }
+        await browser.alarms.create(POMODORO_ALARM_NAME, { when: current.endAt })
+        return
+      }
+      await browser.alarms.clear(POMODORO_ALARM_NAME)
+    })
+  void syncPomodoroAlarm().catch((error) => {
+    console.warn('[Pomodoro] Failed to initialize background alarm:', error)
+  })
 
   type RuntimeFlags = { configured: boolean; applyingRemote: boolean }
   let applyingRemote: boolean | null = null
@@ -125,6 +152,13 @@ export default defineBackground(() => {
 
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return
+    if (changes.pomodoro) {
+      void syncPomodoroAlarm(changes.pomodoro.newValue as PomodoroState | undefined).catch(
+        (error) => {
+          console.warn('[Pomodoro] Failed to sync background alarm:', error)
+        },
+      )
+    }
     if (changes.webdavSyncConfig) {
       configured = Boolean(changes.webdavSyncConfig.newValue)
       configEpoch += 1
@@ -329,6 +363,11 @@ export default defineBackground(() => {
 
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === SYNC_RETRY_ALARM) void coordinator.trigger('natural')
+    if (alarm.name === POMODORO_ALARM_NAME) {
+      void runPomodoroAlarmTask(() => completePomodoroPhase()).catch((error) => {
+        console.warn('[Pomodoro] Failed to complete phase from alarm:', error)
+      })
+    }
   })
 
   void coordinator.trigger('startup')
