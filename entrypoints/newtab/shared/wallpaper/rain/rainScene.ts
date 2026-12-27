@@ -105,8 +105,7 @@ export function createRainScene(
   const streakProg = compiled[1]!
   const blurProg = compiled[2]!
   const glassProg = compiled[3]!
-  let teruProg: SceneProgram | null =
-    initialPendant === RainPendant.TeruBozu ? compiled[4]! : null
+  let teruProg: SceneProgram | null = initialPendant === RainPendant.TeruBozu ? compiled[4]! : null
   let windChimeProg: SceneProgram | null =
     initialPendant === RainPendant.WindChime ? compiled[4]! : null
 
@@ -143,17 +142,7 @@ export function createRainScene(
   const fogTrailTex = gl.createTexture()
   if (!fogTrailTex) throw new Error('Could not create fog trail texture')
   gl.bindTexture(gl.TEXTURE_2D, fogTrailTex)
-  gl.texImage2D(
-    gl.TEXTURE_2D,
-    0,
-    gl.RG8,
-    FOG_W,
-    FOG_H,
-    0,
-    gl.RG,
-    gl.UNSIGNED_BYTE,
-    fogUploadBytes,
-  )
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, FOG_W, FOG_H, 0, gl.RG, gl.UNSIGNED_BYTE, fogUploadBytes)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
@@ -279,8 +268,7 @@ export function createRainScene(
     p.alphaJitter = 0.55 + Math.random() * 0.55
   }
   for (let i = 0; i < MAX_OUTDOOR_RAIN; i++) {
-    const depth =
-      i >= FAR_RAIN_COUNT ? 0.78 + Math.random() * 0.22 : 0.16 + Math.random() * 0.62
+    const depth = i >= FAR_RAIN_COUNT ? 0.78 + Math.random() * 0.22 : 0.16 + Math.random() * 0.62
     const p: OutdoorRainParticle = { x: 0, y: 0, depth, speedJitter: 1, alphaJitter: 1 }
     resetRainParticle(p, true)
     outdoorRain.push(p)
@@ -377,9 +365,7 @@ export function createRainScene(
       for (let gx = minX; gx <= maxX; gx++) {
         const px = ((gx + 0.5) / FOG_W) * aspect
         const h =
-          baLen2 > 1e-8
-            ? Math.max(0, Math.min(1, ((px - ax) * bax + (py - ay) * bay) / baLen2))
-            : 0
+          baLen2 > 1e-8 ? Math.max(0, Math.min(1, ((px - ax) * bax + (py - ay) * bay) / baLen2)) : 0
         const dist = Math.hypot(px - (ax + bax * h), py - (ay + bay * h))
         if (dist >= radiusNorm * 1.35) continue
         const t = Math.max(0, Math.min(1, (dist - radiusNorm * 0.55) / (radiusNorm * 0.8)))
@@ -419,7 +405,8 @@ export function createRainScene(
     cssHeight = host.height
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const next = canvasViewportSize(canvas, dpr, scale, trim, maxTextureSize)
-    const changed = canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
+    const changed =
+      canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
     scale = next.scale
     if (canvas.width !== next.width) canvas.width = next.width
     if (canvas.height !== next.height) canvas.height = next.height
@@ -500,7 +487,8 @@ export function createRainScene(
 
     if (pendant === RainPendant.TeruBozu) {
       const softTargetAngle = 0.34 * Math.tanh((steadyWind + gust) / 0.34)
-      const headAcc = -(10.5 + rain * 3.5) * (teru.headAngle - softTargetAngle) - 2.85 * teru.headVel
+      const headAcc =
+        -(10.5 + rain * 3.5) * (teru.headAngle - softTargetAngle) - 2.85 * teru.headVel
       teru.headVel += headAcc * dt
       teru.headAngle += teru.headVel * dt
 
@@ -510,8 +498,7 @@ export function createRainScene(
         teru.headVel * 0.014 +
         Math.sin(teru.flutterPhase * 0.75) * (0.0014 + rainNorm * 0.0032)
       const softTargetBend = 0.024 * Math.tanh(rawBend / 0.024)
-      const bendAcc =
-        -(18 + rain * 5) * (teru.skirtBend - softTargetBend) - 4.2 * teru.skirtBendVel
+      const bendAcc = -(18 + rain * 5) * (teru.skirtBend - softTargetBend) - 4.2 * teru.skirtBendVel
       teru.skirtBendVel += bendAcc * dt
       teru.skirtBend += teru.skirtBendVel * dt
     } else if (pendant === RainPendant.WindChime) {
@@ -523,12 +510,10 @@ export function createRainScene(
       teru.chimeBellAngle += teru.chimeBellVel * dt
 
       const clapperRelTarget =
-        0.22 *
-        Math.tanh((steadyWind * 0.65 + gust * 1.15 - teru.chimeBellVel * 0.18) / 0.22)
+        0.22 * Math.tanh((steadyWind * 0.65 + gust * 1.15 - teru.chimeBellVel * 0.18) / 0.22)
       const clapperTarget = teru.chimeBellAngle + clapperRelTarget
       const clapperAcc =
-        -(15.5 + rain * 4.2) * (teru.chimeClapperAngle - clapperTarget) -
-        3.1 * teru.chimeClapperVel
+        -(15.5 + rain * 4.2) * (teru.chimeClapperAngle - clapperTarget) - 3.1 * teru.chimeClapperVel
       teru.chimeClapperVel += clapperAcc * dt
       teru.chimeClapperAngle += teru.chimeClapperVel * dt
       const relClapper = teru.chimeClapperAngle - teru.chimeBellAngle
@@ -797,7 +782,17 @@ export function createRainScene(
         fogDirty = anyActive
 
         gl.bindTexture(gl.TEXTURE_2D, fogTrailTex)
-        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, FOG_W, FOG_H, gl.RG, gl.UNSIGNED_BYTE, fogUploadBytes)
+        gl.texSubImage2D(
+          gl.TEXTURE_2D,
+          0,
+          0,
+          0,
+          FOG_W,
+          FOG_H,
+          gl.RG,
+          gl.UNSIGNED_BYTE,
+          fogUploadBytes,
+        )
       }
 
       const activeDropCount = dropsSmooth > 0.002 ? Math.min(MAX_DROPS, drops.length) : 0

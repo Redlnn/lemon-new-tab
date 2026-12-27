@@ -1,5 +1,6 @@
-import i18next from 'i18next'
 import { defineStore } from 'pinia'
+
+import i18next from 'i18next'
 
 import {
   addCountdownItem,
@@ -267,18 +268,20 @@ export const useWidgetsStore = defineStore('widgets', () => {
     return stopwatchElapsedMs.value > 0 ? 'widgets.pomodoro.resume' : 'widgets.pomodoro.start'
   })
 
-  function isWidgetKeptInMinimal(id: WidgetId): boolean {
+  const isWidgetKeptInMinimal = (id: WidgetId): boolean => {
     if (id === 'pomodoro') {
       return isPomodoroRunning.value && pomodoro.value.settings.keepInMinimal
     }
     if (id === 'timer') {
-      return (isTimerCountdownRunning.value || isStopwatchRunning.value) && timer.value.keepInMinimal
+      return (
+        (isTimerCountdownRunning.value || isStopwatchRunning.value) && timer.value.keepInMinimal
+      )
     }
     return false
   }
 
   // 操作按钮聚合：优先展示剩余时间最短（最紧急）的运行中倒计时，其次秒表；极简模式下遵循 keepInMinimal
-  function getUrgentLiveBadgeText(minimalMode: boolean, includeUnpinned = false): string {
+  const getUrgentLiveBadgeText = (minimalMode: boolean, includeUnpinned = false): string => {
     const canShowPomo =
       (includeUnpinned || layout.value.pomodoro.pinned) &&
       isPomodoroRunning.value &&
@@ -325,12 +328,12 @@ export const useWidgetsStore = defineStore('widgets', () => {
   const heroCountdown = computed<CountdownViewItem | null>(() => orderedCountdowns.value[0] ?? null)
 
   // ==================== 完成通知与定时驱动 ====================
-  function notifyIfFreshVisible(
+  const notifyIfFreshVisible = (
     notice: { id: number; finishedAt: number } | null,
     lastSeenId: number | null,
     soundEnabled: boolean,
     buildMessage: () => string,
-  ): number | null {
+  ): number | null => {
     if (!notice || notice.id === lastSeenId) return lastSeenId
     if (Date.now() - notice.finishedAt <= 15_000 && document.visibilityState === 'visible') {
       if (soundEnabled) playChime()
@@ -339,7 +342,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     return notice.id
   }
 
-  function notifyPomodoroCompletionIfNew(state: PomodoroState) {
+  const notifyPomodoroCompletionIfNew = (state: PomodoroState) => {
     const notice = state.lastCompletion
     lastSeenPomoCompletionId = notifyIfFreshVisible(
       notice,
@@ -359,7 +362,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     )
   }
 
-  function notifyTimerCompletionIfNew(state: TimerState) {
+  const notifyTimerCompletionIfNew = (state: TimerState) => {
     const notice = state.lastCompletion
     lastSeenTimerCompletionId = notifyIfFreshVisible(
       notice,
@@ -372,7 +375,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     )
   }
 
-  function refreshTodayKey() {
+  const refreshTodayKey = () => {
     const now = Date.now()
     const nextKey = getLocalDateKey(now)
     if (nextKey !== todayKey.value) {
@@ -383,7 +386,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     }
   }
 
-  function scheduleMidnightRefresh() {
+  const scheduleMidnightRefresh = () => {
     if (typeof window === 'undefined') return
     if (midnightTimer !== null) {
       window.clearTimeout(midnightTimer)
@@ -400,7 +403,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     }, delay)
   }
 
-  function checkOverdueCompletions() {
+  const checkOverdueCompletions = () => {
     const now = Date.now()
     nowMs.value = now
     if (
@@ -445,7 +448,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     }
   }
 
-  function syncTicker() {
+  const syncTicker = () => {
     if (typeof window === 'undefined') return
     const needFast = timer.value.swStatus === 'running'
     const needNormal =
@@ -464,7 +467,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     }
   }
 
-  async function ensureDataLoaded(): Promise<void> {
+  const ensureDataLoaded = async (): Promise<void> => {
     if (dataLoaded) return
     if (dataLoadPromise) return dataLoadPromise
     dataLoadPromise = (async () => {
@@ -534,7 +537,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
     return dataLoadPromise
   }
 
-  async function init(loadAllData = false): Promise<void> {
+  const init = async (loadAllData = false): Promise<void> => {
     if (!layoutInitialized) {
       if (!layoutInitPromise) {
         layoutInitPromise = (async () => {
@@ -560,34 +563,34 @@ export const useWidgetsStore = defineStore('widgets', () => {
   }
 
   // ==================== 待办操作 ====================
-  async function addTodo(title: string, estimate?: number) {
+  const addTodo = async (title: string, estimate?: number) => {
     const res = await addTodoItem(title, estimate)
     if (res) todos.value = res.items
     return res?.item ?? null
   }
 
-  async function toggleTodo(id: string) {
+  const toggleTodo = async (id: string) => {
     const target = todos.value.find((item) => item.id === id)
     if (!target) return
     const items = await updateTodoItem(id, { completed: !target.completed })
     if (items) todos.value = items
   }
 
-  async function toggleTodoPin(id: string) {
+  const toggleTodoPin = async (id: string) => {
     const target = todos.value.find((item) => item.id === id)
     if (!target) return
     const items = await updateTodoItem(id, { pinned: !target.pinned })
     if (items) todos.value = items
   }
 
-  async function removeTodo(id: string) {
+  const removeTodo = async (id: string) => {
     todos.value = await deleteTodoItem(id)
     if (pomodoro.value.activeTodoId === id) {
       pomodoro.value = await setPomodoroActiveTodo(null, false)
     }
   }
 
-  async function clearCompleted() {
+  const clearCompleted = async () => {
     const { removed, items } = await clearCompletedTodos()
     if (removed > 0) {
       todos.value = items
@@ -602,7 +605,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
   }
 
   // ==================== 番茄钟操作 ====================
-  async function togglePomodoro() {
+  const togglePomodoro = async () => {
     nowMs.value = Date.now()
     pomodoro.value =
       pomodoro.value.status === 'running'
@@ -611,26 +614,26 @@ export const useWidgetsStore = defineStore('widgets', () => {
     syncTicker()
   }
 
-  async function resetCurrentPomodoro() {
+  const resetCurrentPomodoro = async () => {
     pomodoro.value = await resetPomodoro()
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function skipCurrentPhase() {
+  const skipCurrentPhase = async () => {
     const { state } = await completePomodoroPhase({ force: true, countProgress: false })
     pomodoro.value = state
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function changePhase(phase: PomodoroPhase) {
+  const changePhase = async (phase: PomodoroPhase) => {
     pomodoro.value = await switchPomodoroPhase(phase)
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function focusOnTodo(todoId: string) {
+  const focusOnTodo = async (todoId: string) => {
     nowMs.value = Date.now()
     pomodoro.value = await setPomodoroActiveTodo(todoId, true, nowMs.value)
     syncTicker()
@@ -643,29 +646,29 @@ export const useWidgetsStore = defineStore('widgets', () => {
     }
   }
 
-  async function clearFocusTodo() {
+  const clearFocusTodo = async () => {
     pomodoro.value = await setPomodoroActiveTodo(null, false)
   }
 
-  async function patchPomodoroSettings(patch: Partial<PomodoroSettings>) {
+  const patchPomodoroSettings = async (patch: Partial<PomodoroSettings>) => {
     pomodoro.value = await updatePomodoroSettings(patch)
     nowMs.value = Date.now()
   }
 
   // ==================== 计时器 & 秒表操作 ====================
-  async function switchTimerMode(mode: TimerMode) {
+  const switchTimerMode = async (mode: TimerMode) => {
     timer.value = await setTimerMode(mode)
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function applyTimerPreset(durationMs: number) {
+  const applyTimerPreset = async (durationMs: number) => {
     timer.value = await setTimerPreset(durationMs)
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function toggleActiveTimer() {
+  const toggleActiveTimer = async () => {
     nowMs.value = Date.now()
     timer.value =
       timer.value.mode === 'countdown'
@@ -674,71 +677,73 @@ export const useWidgetsStore = defineStore('widgets', () => {
     syncTicker()
   }
 
-  async function resetActiveTimer() {
+  const resetActiveTimer = async () => {
     timer.value =
       timer.value.mode === 'countdown' ? await resetTimerCountdown() : await resetStopwatch()
     nowMs.value = Date.now()
     syncTicker()
   }
 
-  async function addTimerMinute() {
+  const addTimerMinute = async () => {
     nowMs.value = Date.now()
     timer.value = await addOneMinuteToTimer(nowMs.value)
     syncTicker()
   }
 
-  async function addStopwatchLap() {
+  const addStopwatchLap = async () => {
     nowMs.value = Date.now()
     timer.value = await recordStopwatchLap(nowMs.value)
   }
 
-  async function patchTimerMeta(
+  const patchTimerMeta = async (
     patch: Partial<Pick<TimerState, 'label' | 'soundEnabled' | 'keepInMinimal'>>,
-  ) {
+  ) => {
     timer.value = await updateTimerMeta(patch)
   }
 
   // ==================== 倒数日操作 ====================
-  async function addCountdown(input: {
+  const addCountdown = async (input: {
     title: string
     date: string
     repeatYearly?: boolean
     color?: string
-  }) {
+  }) => {
     const res = await addCountdownItem(input)
     if (res) countdowns.value = res.items
     return res?.item ?? null
   }
 
-  async function editCountdown(
+  const editCountdown = async (
     id: string,
     patch: Partial<Pick<CountdownItem, 'title' | 'date' | 'repeatYearly' | 'color'>>,
-  ): Promise<boolean> {
+  ): Promise<boolean> => {
     const items = await updateCountdownItem(id, patch)
     if (!items) return false
     countdowns.value = items
     return true
   }
 
-  async function setHeroCountdown(id: string) {
+  const setHeroCountdown = async (id: string) => {
     countdowns.value = await pinCountdownItem(id)
   }
 
-  async function removeCountdown(id: string) {
+  const removeCountdown = async (id: string) => {
     countdowns.value = await deleteCountdownItem(id)
   }
 
   // ==================== 贴片布局操作 ====================
-  async function setWidgetPinned(id: WidgetId, pinned: boolean) {
+  const setWidgetPinned = async (id: WidgetId, pinned: boolean) => {
     if (pinned && !dataLoaded) await ensureDataLoaded()
     layout.value = await updateWidgetPlacements({ [id]: { pinned } })
   }
 
-  async function setWidgetCollapsed(id: WidgetId, userCollapsed: boolean) {
+  const setWidgetCollapsed = async (id: WidgetId, userCollapsed: boolean) => {
     layout.value = await updateWidgetPlacements({ [id]: { userCollapsed } })
   }
 
-  async function setWidgetPlacements(patches: Partial<Record<WidgetId, Partial<WidgetPlacement>>>) {
+  const setWidgetPlacements = async (
+    patches: Partial<Record<WidgetId, Partial<WidgetPlacement>>>,
+  ) => {
     layout.value = await updateWidgetPlacements(patches)
   }
 

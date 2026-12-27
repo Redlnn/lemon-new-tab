@@ -538,5 +538,4 @@ html.colorful .se-switcher__dialog {
     }
   }
 }
-
 </style>

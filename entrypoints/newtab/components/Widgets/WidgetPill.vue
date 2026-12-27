@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
+
 import { useTranslation } from 'i18next-vue'
 import ChecklistRound from '~icons/ic/round-checklist'
 import EventRound from '~icons/ic/round-event'

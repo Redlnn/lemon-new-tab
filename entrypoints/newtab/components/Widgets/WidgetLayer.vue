@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import '@newtab/styles/widgets.scss'
-import type { DropdownInstance } from 'element-plus'
 import type { StyleValue } from 'vue'
 
+import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 import OpenInFullRound from '~icons/ic/round-open-in-full'
@@ -192,8 +192,7 @@ const activePopoverRect = computed(() => {
   const height = Math.min(dims.expandedH, Math.max(200, H - EDGE_PADDING * 2))
 
   // 水平优先对齐胶囊外边缘，并钳制在视口安全区内
-  const rawLeft =
-    pillRect.side === 'left' ? pillRect.left : pillRect.left + pillRect.width - width
+  const rawLeft = pillRect.side === 'left' ? pillRect.left : pillRect.left + pillRect.width - width
   const left = Math.round(clamp(rawLeft, EDGE_PADDING, W - EDGE_PADDING - width))
 
   // 纵向优先落在走廊安全区内，走廊高度不足时退回全视口安全区，避免裁切出屏
@@ -329,9 +328,9 @@ function handleDocumentPointerDown(event: PointerEvent) {
     if (popoverRef.value && path.includes(popoverRef.value)) return true
     return Boolean(
       layerRef.value &&
-        path.some(
-          (node) => node instanceof HTMLElement && node.dataset.widgetId === activePopoverId.value,
-        ),
+      path.some(
+        (node) => node instanceof HTMLElement && node.dataset.widgetId === activePopoverId.value,
+      ),
     )
   })
   if (dismissed) activePopoverId.value = null
@@ -491,11 +490,7 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
           <el-dropdown-item :icon="OpenInFullRound" @click="handleOpenFull(ctxTarget.id)">
             <span>{{ t('widgets.common.openFull') }}</span>
           </el-dropdown-item>
-          <el-dropdown-item
-            :icon="Pin12Regular"
-            divided
-            @click="unpinWidget(ctxTarget.id)"
-          >
+          <el-dropdown-item :icon="Pin12Regular" divided @click="unpinWidget(ctxTarget.id)">
             <span>{{ t('widgets.common.unpinFromPage') }}</span>
           </el-dropdown-item>
         </el-dropdown-menu>

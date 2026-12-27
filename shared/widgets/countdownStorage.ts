@@ -78,11 +78,7 @@ export function computeCountdownDisplay(
   let target = baseTarget
 
   if (item.repeatYearly && baseTarget.getTime() < todayDate.getTime()) {
-    target = resolveYearlyDate(
-      todayDate.getFullYear(),
-      baseTarget.getMonth(),
-      baseTarget.getDate(),
-    )
+    target = resolveYearlyDate(todayDate.getFullYear(), baseTarget.getMonth(), baseTarget.getDate())
     if (target.getTime() < todayDate.getTime()) {
       target = resolveYearlyDate(
         todayDate.getFullYear() + 1,

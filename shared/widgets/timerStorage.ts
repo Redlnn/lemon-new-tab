@@ -82,11 +82,10 @@ export function normalizeTimerState(raw: TimerState | null | undefined): TimerSt
     rawStatus === 'running' && typeof raw.endAt === 'number' && Number.isFinite(raw.endAt)
       ? raw.endAt
       : null
-  const status: TimerCountdownStatus = rawStatus === 'running' && endAt === null ? 'idle' : rawStatus
+  const status: TimerCountdownStatus =
+    rawStatus === 'running' && endAt === null ? 'idle' : rawStatus
   const remainingMs =
-    status === 'idle'
-      ? durationMs
-      : clampInt(raw.remainingMs, durationMs, 0, MAX_DURATION_MS)
+    status === 'idle' ? durationMs : clampInt(raw.remainingMs, durationMs, 0, MAX_DURATION_MS)
 
   const rawSwStatus: StopwatchStatus =
     raw.swStatus === 'running' || raw.swStatus === 'paused' ? raw.swStatus : 'idle'

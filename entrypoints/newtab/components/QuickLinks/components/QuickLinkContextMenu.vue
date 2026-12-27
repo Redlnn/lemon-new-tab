@@ -160,11 +160,7 @@ defineExpose({ open, close })
           <span>{{ t('quickLinks.bookmark.add') }}</span>
         </el-dropdown-item>
 
-        <el-dropdown-item
-          v-if="builtInWidgetId"
-          :icon="Pin12Regular"
-          @click="ctxToggleWidgetPin"
-        >
+        <el-dropdown-item v-if="builtInWidgetId" :icon="Pin12Regular" @click="ctxToggleWidgetPin">
           <span>
             {{ t(isWidgetPinned ? 'widgets.common.unpinFromPage' : 'widgets.common.pinToPage') }}
           </span>

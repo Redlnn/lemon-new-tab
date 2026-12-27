@@ -42,9 +42,7 @@ export const ILLUSTRATED_DYNAMIC_BG_TYPES = [
 ] as const
 export const AMBIENT_DYNAMIC_BG_TYPES = [BgType.Cosmos, BgType.Rain, BgType.Aura] as const
 
-export function getDynamicBgTypesByCategory(
-  category: DynamicBgCategory,
-): readonly DynamicBgType[] {
+export function getDynamicBgTypesByCategory(category: DynamicBgCategory): readonly DynamicBgType[] {
   if (category === DynamicBgCategory.Illustrated) return ILLUSTRATED_DYNAMIC_BG_TYPES
   if (category === DynamicBgCategory.Ambient) return AMBIENT_DYNAMIC_BG_TYPES
   return DYNAMIC_BG_TYPES

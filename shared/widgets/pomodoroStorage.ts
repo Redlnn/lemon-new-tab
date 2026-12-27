@@ -156,7 +156,8 @@ export function normalizePomodoroState(
     status: normalizedStatus,
     endAt,
     remainingMs: normalizedStatus === 'idle' ? phaseMs : remainingMs,
-    activeTodoId: typeof raw.activeTodoId === 'string' && raw.activeTodoId ? raw.activeTodoId : null,
+    activeTodoId:
+      typeof raw.activeTodoId === 'string' && raw.activeTodoId ? raw.activeTodoId : null,
     completedRounds: clampInt(raw.completedRounds, 0, 0, 9999),
     todayDate: todayKey,
     todayCompleted: sameDay ? clampInt(raw.todayCompleted, 0, 0, 999) : 0,

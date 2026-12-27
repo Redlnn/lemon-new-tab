@@ -87,7 +87,7 @@ function measureCenterWidth(viewportWidth: number, searchExpandWidth: number): n
   for (const selector of CENTER_SELECTORS) {
     const el = document.querySelector(selector)
     if (!el) continue
-    const width = el.getBoundingClientRect().width
+    const { width } = el.getBoundingClientRect()
     if (width > maxMeasured) maxMeasured = width
   }
   const effectiveWidth = Math.max(maxMeasured, Math.min(searchExpandWidth, viewportWidth - 32), 420)
@@ -132,7 +132,8 @@ function buildRectForPlacement(
 ): ResolvedWidgetRect {
   const side: 'left' | 'right' = placement.anchor.endsWith('left') ? 'left' : 'right'
   const dims = WIDGET_DIMENSIONS[id]
-  const autoCollapsed = forceCollapsed || corr.width < dims.expandedW || corr.height < dims.expandedH
+  const autoCollapsed =
+    forceCollapsed || corr.width < dims.expandedW || corr.height < dims.expandedH
   const collapsed = autoCollapsed || placement.userCollapsed
   const rect: ResolvedWidgetRect = {
     id,
@@ -259,10 +260,7 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
 
   const refreshCenterMeasure = () => {
     if (!hasPinnedWidgets.value) return
-    measuredCenterWidth.value = measureCenterWidth(
-      viewportWidth.value,
-      settings.search.expandWidth,
-    )
+    measuredCenterWidth.value = measureCenterWidth(viewportWidth.value, settings.search.expandWidth)
   }
 
   let resizeObserver: ResizeObserver | null = null
@@ -418,7 +416,13 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     return rects
   })
 
-  function computeDragTarget(id: WidgetId, rawLeft: number, rawTop: number, w: number, h: number) {
+  const computeDragTarget = (
+    id: WidgetId,
+    rawLeft: number,
+    rawTop: number,
+    w: number,
+    h: number,
+  ) => {
     const geom = geometry.value
     const cx = rawLeft + w / 2
     const cy = rawTop + h / 2

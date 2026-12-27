@@ -48,7 +48,9 @@ const secondaryItems = computed(() => store.orderedCountdowns.slice(1, 5))
       <div class="lemon-countdown-hero" :style="{ '--cd-accent': hero.color }">
         <div class="lemon-countdown-hero__top">
           <span class="lemon-countdown-hero__title" :title="hero.title">{{ hero.title }}</span>
-          <span class="lemon-countdown-hero__tag">{{ t(formatCountdownPrefixKey(hero.info.kind)) }}</span>
+          <span class="lemon-countdown-hero__tag">{{
+            t(formatCountdownPrefixKey(hero.info.kind))
+          }}</span>
         </div>
         <div class="lemon-countdown-hero__metric">
           <template v-if="hero.info.kind === 'today'">

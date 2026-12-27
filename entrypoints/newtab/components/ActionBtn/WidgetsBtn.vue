@@ -68,8 +68,7 @@ const trayItems = computed<readonly BuiltInAppId[]>(() => {
 })
 
 const visibleInActionBar = computed(() => {
-  const compactPinned =
-    store.ready && geometry.value.isCompactActionMode && store.hasPinnedWidgets
+  const compactPinned = store.ready && geometry.value.isCompactActionMode && store.hasPinnedWidgets
   if (!alwaysShow.value && !compactPinned) return false
   if (props.minimalMode) return minimalActiveIds.value.length > 0
   return trayItems.value.length > 0

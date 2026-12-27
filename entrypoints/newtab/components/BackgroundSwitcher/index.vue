@@ -91,11 +91,7 @@ const meadowCharacterOptions = [
   MeadowCharacter.Boy,
   MeadowCharacter.Girl,
 ] as const
-const rainPendantOptions = [
-  RainPendant.None,
-  RainPendant.TeruBozu,
-  RainPendant.WindChime,
-] as const
+const rainPendantOptions = [RainPendant.None, RainPendant.TeruBozu, RainPendant.WindChime] as const
 const maskPredefineColors = ['#f2f3f5', '#000']
 
 const opened = defineModel<boolean>({ required: true })
@@ -829,7 +825,11 @@ function open(url: string) {
           </div>
         </div>
         <template v-if="source === 'dynamic'">
-          <div class="bg-switcher-dynamic-filters" role="group" :aria-label="t('background.dynamic')">
+          <div
+            class="bg-switcher-dynamic-filters"
+            role="group"
+            :aria-label="t('background.dynamic')"
+          >
             <button
               v-for="option in dynamicFilterOptions"
               :key="option.key"

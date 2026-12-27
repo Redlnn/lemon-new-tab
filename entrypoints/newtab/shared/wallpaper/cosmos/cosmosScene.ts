@@ -154,7 +154,11 @@ function getNebulaImage(): { S: number; d: Uint8Array<ArrayBuffer> } {
 export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = false) {
   const gl = createSceneContext(canvas)
   const maxTextureSize = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number
-  const { program, uniforms } = createSceneProgram(gl, fullscreenUvVertexShader, cosmosFragmentShader)
+  const { program, uniforms } = createSceneProgram(
+    gl,
+    fullscreenUvVertexShader,
+    cosmosFragmentShader,
+  )
   const vao = gl.createVertexArray()
   const nebulaTex = createNoiseTexture(gl, getNebulaImage())
   if (!nebulaTex) throw new Error('Could not create cosmos nebula texture')
@@ -279,7 +283,8 @@ export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = f
     cssHeight = host.height
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     const next = canvasViewportSize(canvas, dpr, scale, trim, maxTextureSize)
-    const changed = canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
+    const changed =
+      canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
     scale = next.scale
     if (canvas.width !== next.width) canvas.width = next.width
     if (canvas.height !== next.height) canvas.height = next.height
@@ -447,13 +452,7 @@ export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = f
         boundsSmooth[3]!,
       )
       gl.uniform1f(uniforms.uAvoidStrength!, boundsStrength)
-      gl.uniform4f(
-        uniforms.uSkyVariety!,
-        mwNoiseShiftX,
-        mwNoiseShiftY,
-        starSeed,
-        entranceElapsed,
-      )
+      gl.uniform4f(uniforms.uSkyVariety!, mwNoiseShiftX, mwNoiseShiftY, starSeed, entranceElapsed)
       gl.uniform1i(uniforms.uMeteorCount!, meteors.length)
       if (meteors.length > 0) {
         gl.uniform4fv(uniforms.uMeteorsA!, meteorBufA)

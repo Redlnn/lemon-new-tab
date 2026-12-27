@@ -10,11 +10,7 @@ import EditRound from '~icons/ic/round-edit'
 import EventRound from '~icons/ic/round-event'
 import PushPinRound from '~icons/ic/round-push-pin'
 
-import {
-  COUNTDOWN_COLORS,
-  formatLocalIsoDate,
-  isValidLocalIsoDate,
-} from '@/shared/widgets'
+import { COUNTDOWN_COLORS, formatLocalIsoDate, isValidLocalIsoDate } from '@/shared/widgets'
 
 import BaseDialog from '../BaseDialog.vue'
 
@@ -215,7 +211,9 @@ async function handleDelete(id: string) {
                 {{ t(formatCountdownPrefixKey(item.info.kind)) }}
               </span>
               <span class="lemon-countdown-dialog-days">{{ item.info.days }}</span>
-              <span class="lemon-countdown-dialog-prefix">{{ t('widgets.countdown.dayUnit') }}</span>
+              <span class="lemon-countdown-dialog-prefix">{{
+                t('widgets.countdown.dayUnit')
+              }}</span>
             </template>
           </div>
 

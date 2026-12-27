@@ -83,11 +83,7 @@ function openApp(id: BuiltInAppId) {
     </template>
     <div class="builtin-apps-list">
       <div v-for="id in BUILT_IN_APP_IDS" :key="id" class="builtin-app-row">
-        <button
-          type="button"
-          class="builtin-app-row__identity"
-          @click="openApp(id)"
-        >
+        <button type="button" class="builtin-app-row__identity" @click="openApp(id)">
           <div class="builtin-app-row__icon-wrap">
             <img
               class="builtin-app-row__icon"

@@ -25,7 +25,6 @@ import {
   syncWallpaperSettingsChanged,
 } from '@/shared/webdavSync/settingsWhitelist'
 import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
-
 import {
   completePomodoroPhase,
   completeTimerCountdown,

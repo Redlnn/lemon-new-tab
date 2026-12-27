@@ -135,17 +135,23 @@ function updateMinutes(
         <div class="lemon-pomo-inline-stats">
           <div class="lemon-pomo-inline-stat">
             <span class="lemon-pomo-inline-stat__val">{{ store.pomodoro.todayCompleted }}</span>
-            <span class="lemon-pomo-inline-stat__lbl">{{ t('widgets.pomodoro.statTodayCount') }}</span>
+            <span class="lemon-pomo-inline-stat__lbl">{{
+              t('widgets.pomodoro.statTodayCount')
+            }}</span>
           </div>
           <span class="lemon-pomo-inline-divider"></span>
           <div class="lemon-pomo-inline-stat">
             <span class="lemon-pomo-inline-stat__val">{{ store.pomodoro.todayFocusMinutes }}</span>
-            <span class="lemon-pomo-inline-stat__lbl">{{ t('widgets.pomodoro.statTodayMinutes') }}</span>
+            <span class="lemon-pomo-inline-stat__lbl">{{
+              t('widgets.pomodoro.statTodayMinutes')
+            }}</span>
           </div>
           <span class="lemon-pomo-inline-divider"></span>
           <div class="lemon-pomo-inline-stat">
             <span class="lemon-pomo-inline-stat__val">{{ store.pomodoro.completedRounds }}</span>
-            <span class="lemon-pomo-inline-stat__lbl">{{ t('widgets.pomodoro.statTotalRounds') }}</span>
+            <span class="lemon-pomo-inline-stat__lbl">{{
+              t('widgets.pomodoro.statTotalRounds')
+            }}</span>
           </div>
         </div>
       </div>
@@ -165,7 +171,9 @@ function updateMinutes(
               class="lemon-compact-number"
               @update:model-value="updateMinutes('focusMinutes', $event)"
             />
-            <span class="lemon-settings-group-row__unit">{{ t('widgets.pomodoro.unitMinute') }}</span>
+            <span class="lemon-settings-group-row__unit">{{
+              t('widgets.pomodoro.unitMinute')
+            }}</span>
           </div>
         </div>
         <div class="lemon-settings-group-row">
@@ -182,7 +190,9 @@ function updateMinutes(
               class="lemon-compact-number"
               @update:model-value="updateMinutes('shortBreakMinutes', $event)"
             />
-            <span class="lemon-settings-group-row__unit">{{ t('widgets.pomodoro.unitMinute') }}</span>
+            <span class="lemon-settings-group-row__unit">{{
+              t('widgets.pomodoro.unitMinute')
+            }}</span>
           </div>
         </div>
         <div class="lemon-settings-group-row">
@@ -199,7 +209,9 @@ function updateMinutes(
               class="lemon-compact-number"
               @update:model-value="updateMinutes('longBreakMinutes', $event)"
             />
-            <span class="lemon-settings-group-row__unit">{{ t('widgets.pomodoro.unitMinute') }}</span>
+            <span class="lemon-settings-group-row__unit">{{
+              t('widgets.pomodoro.unitMinute')
+            }}</span>
           </div>
         </div>
         <div class="lemon-settings-group-row">
@@ -216,7 +228,9 @@ function updateMinutes(
               class="lemon-compact-number"
               @update:model-value="updateMinutes('longBreakInterval', $event)"
             />
-            <span class="lemon-settings-group-row__unit">{{ t('widgets.pomodoro.unitRound') }}</span>
+            <span class="lemon-settings-group-row__unit">{{
+              t('widgets.pomodoro.unitRound')
+            }}</span>
           </div>
         </div>
         <div class="lemon-settings-group-row">

@@ -36,9 +36,7 @@ export function canSettleRunningCountdown(
   now: number,
 ): boolean {
   return (
-    status === 'running' &&
-    endAt !== null &&
-    endAt <= now + COUNTDOWN_SETTLE_EARLY_TOLERANCE_MS
+    status === 'running' && endAt !== null && endAt <= now + COUNTDOWN_SETTLE_EARLY_TOLERANCE_MS
   )
 }
 

@@ -162,16 +162,17 @@ async function handleFocus(id: string) {
           </button>
 
           <div class="lemon-todo-content">
-            <div class="lemon-todo-dialog-title" :class="{ 'lemon-todo-title--done': item.completed }">
+            <div
+              class="lemon-todo-dialog-title"
+              :class="{ 'lemon-todo-title--done': item.completed }"
+            >
               {{ item.title }}
             </div>
             <div v-if="item.focusedCount > 0 || item.estimate" class="lemon-todo-meta">
               <el-icon :size="12"><timer-round /></el-icon>
               <span>
                 {{
-                  item.estimate
-                    ? `${item.focusedCount}/${item.estimate}`
-                    : `${item.focusedCount}`
+                  item.estimate ? `${item.focusedCount}/${item.estimate}` : `${item.focusedCount}`
                 }}
                 {{ t('widgets.pomodoro.unit') }}
               </span>

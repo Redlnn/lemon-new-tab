@@ -92,9 +92,7 @@ async function handleAdd() {
           </div>
           <div v-if="item.focusedCount > 0 || item.estimate" class="lemon-todo-meta">
             <span>
-              {{
-                item.estimate ? `${item.focusedCount}/${item.estimate}` : `${item.focusedCount}`
-              }}
+              {{ item.estimate ? `${item.focusedCount}/${item.estimate}` : `${item.focusedCount}` }}
               {{ t('widgets.pomodoro.unit') }}
             </span>
           </div>

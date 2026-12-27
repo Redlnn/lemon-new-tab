@@ -171,9 +171,7 @@ export function createAuraScene(canvas: HTMLCanvasElement, disableEntrance = fal
         prevNight = night
         prevMonetColor = monetColor
         prevMonetScheme = effectiveScheme
-        const seed = monetColor
-          ? deriveMonetHarmony(sessionHarmony, monetScheme)
-          : sessionHarmony
+        const seed = monetColor ? deriveMonetHarmony(sessionHarmony, monetScheme) : sessionHarmony
         const pal = buildAuraPalette(seed, night)
         targetBase = pal.base
         targetOrbs = pal.orbs
@@ -220,22 +218,26 @@ export function createAuraScene(canvas: HTMLCanvasElement, disableEntrance = fal
       const t = flowTime
 
       // 直接写入类型化数组，避免每帧创建临时对象触发 GC
-      orbPosBuf[0] = (-0.28 + 0.22 * Math.sin(t * 0.24 + s0) + 0.09 * Math.cos(t * 0.145 + s1)) * aspect
+      orbPosBuf[0] =
+        (-0.28 + 0.22 * Math.sin(t * 0.24 + s0) + 0.09 * Math.cos(t * 0.145 + s1)) * aspect
       orbPosBuf[1] = -0.2 + 0.22 * Math.cos(t * 0.205 + s0 * 1.3)
       orbPosBuf[2] = 0.48 + 0.12 * Math.sin(t * 0.31 + s0) + 0.05 * Math.cos(t * 0.19 + s2)
       orbPosBuf[3] = t * 0.18 + s0
 
-      orbPosBuf[4] = (0.3 + 0.2 * Math.cos(t * 0.215 + s1) + 0.08 * Math.sin(t * 0.132 + s2)) * aspect
+      orbPosBuf[4] =
+        (0.3 + 0.2 * Math.cos(t * 0.215 + s1) + 0.08 * Math.sin(t * 0.132 + s2)) * aspect
       orbPosBuf[5] = -0.1 + 0.24 * Math.sin(t * 0.185 + s1 * 0.9)
       orbPosBuf[6] = 0.51 + 0.13 * Math.cos(t * 0.26 + s1) + 0.04 * Math.sin(t * 0.17 + s3)
       orbPosBuf[7] = -t * 0.16 + s1
 
-      orbPosBuf[8] = (0.06 + 0.3 * Math.sin(t * 0.175 + s2) + 0.09 * Math.cos(t * 0.118 + s0)) * aspect
+      orbPosBuf[8] =
+        (0.06 + 0.3 * Math.sin(t * 0.175 + s2) + 0.09 * Math.cos(t * 0.118 + s0)) * aspect
       orbPosBuf[9] = 0.3 + 0.17 * Math.cos(t * 0.225 + s2 * 1.1)
       orbPosBuf[10] = 0.49 + 0.11 * Math.sin(t * 0.29 + s2) + 0.05 * Math.cos(t * 0.16 + s0)
       orbPosBuf[11] = t * 0.15 + s2
 
-      orbPosBuf[12] = (-0.18 + 0.26 * Math.cos(t * 0.195 + s3) + 0.08 * Math.sin(t * 0.125 + s1)) * aspect
+      orbPosBuf[12] =
+        (-0.18 + 0.26 * Math.cos(t * 0.195 + s3) + 0.08 * Math.sin(t * 0.125 + s1)) * aspect
       orbPosBuf[13] = 0.24 + 0.2 * Math.sin(t * 0.215 + s3 * 1.2)
       orbPosBuf[14] = 0.45 + 0.12 * Math.cos(t * 0.28 + s3) + 0.04 * Math.sin(t * 0.18 + s1)
       orbPosBuf[15] = -t * 0.19 + s3

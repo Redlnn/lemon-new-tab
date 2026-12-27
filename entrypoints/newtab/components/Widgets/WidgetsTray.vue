@@ -111,13 +111,11 @@ function openFullDialog(id: BuiltInAppId) {
 
 function handleDocumentPointerDown(event: PointerEvent) {
   if (props.closing) return
-  const dismissed = isOutsidePointerEvent(
-    event,
-    (path) =>
-      Boolean(
-        (trayRef.value && path.includes(trayRef.value)) ||
-          (props.btnEl && path.includes(props.btnEl)),
-      ),
+  const dismissed = isOutsidePointerEvent(event, (path) =>
+    Boolean(
+      (trayRef.value && path.includes(trayRef.value)) ||
+      (props.btnEl && path.includes(props.btnEl)),
+    ),
   )
   if (dismissed) emit('close')
 }
@@ -184,12 +182,7 @@ onBeforeUnmount(() => {
           :class="[surfaceClasses, closing ? 'lemon-widget-tray-exit' : 'lemon-widget-tray-enter']"
           :style="itemAnimStyle(idx, items.length)"
         >
-          <widget-pill
-            :widget-id="id"
-            :draggable="false"
-            in-tray
-            @expand="handlePillExpand(id)"
-          />
+          <widget-pill :widget-id="id" :draggable="false" in-tray @expand="handlePillExpand(id)" />
         </div>
       </template>
     </div>

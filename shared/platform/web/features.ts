@@ -17,8 +17,9 @@ export async function fetchPlatformTopSites(): Promise<TopSiteItem[]> {
   return []
 }
 
-export const searchBrowserBookmarks: (query: string) => Promise<BrowserBookmarkItem[]> =
-  async () => []
+export const searchBrowserBookmarks: (
+  query: string,
+) => Promise<BrowserBookmarkItem[]> = async () => []
 
 export const subscribeBookmarkChanges: (onChange: () => void) => () => void = () => () => {}
 
