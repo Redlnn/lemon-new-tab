@@ -528,6 +528,7 @@
     "noSuggestionProviders": "未選択",
     "placeholder": "検索バーの入力ヒント",
     "providers": {
+      "bookmarks": "ブックマーク",
       "browser-history": "ブラウザ履歴",
       "calculator": "電卓",
       "quick-links": "クイックリンク",

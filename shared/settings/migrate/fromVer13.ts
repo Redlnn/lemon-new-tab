@@ -1,4 +1,5 @@
 import { isPlainRecord } from '../../json.ts'
+import { normalizeSuggestionProviders } from '../../searchSuggestionProviders.ts'
 import { defaultSettings } from '../default.ts'
 import type { SettingsSchemaV13, SettingsSchemaV14 } from '../types'
 
@@ -19,6 +20,16 @@ export function migrateSyncFromVer13To14(
     next.quickLinks = nextQuickLinks as PartialSettings<SettingsSchemaV14>['quickLinks']
   }
 
+  if (isPlainRecord(old.search) && Array.isArray(old.search.suggestionProviders)) {
+    next.search = {
+      ...old.search,
+      suggestionProviders: normalizeSuggestionProviders([
+        ...old.search.suggestionProviders,
+        'bookmarks',
+      ]),
+    } as PartialSettings<SettingsSchemaV14>['search']
+  }
+
   return next
 }
 
@@ -30,6 +41,12 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
     quickLinks: {
       hoverAnim: defaultSettings.quickLinks.hoverAnim,
       ...(migrated.quickLinks as Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'>),
+    },
+    search: {
+      ...old.search,
+      suggestionProviders: Array.isArray(old.search?.suggestionProviders)
+        ? normalizeSuggestionProviders([...old.search.suggestionProviders, 'bookmarks'])
+        : [...defaultSettings.search.suggestionProviders],
     },
     perf: {
       ...old.perf,

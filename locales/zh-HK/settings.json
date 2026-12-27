@@ -528,6 +528,7 @@
     "noSuggestionProviders": "未選擇",
     "placeholder": "搜尋框提示文字",
     "providers": {
+      "bookmarks": "書籤",
       "browser-history": "瀏覽器歷史記錄",
       "calculator": "計算機",
       "quick-links": "快捷連結",

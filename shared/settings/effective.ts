@@ -14,6 +14,7 @@ import { useSettingsStore } from './settingsStore.ts'
 const ALWAYS_FALSE = readonly(shallowRef(false))
 
 export function isSuggestionProviderAvailable(id: SearchSuggestionProviderId): boolean {
+  if (id === 'bookmarks') return CAP_BOOKMARKS
   if (id === 'browser-history') return CAP_BROWSER_HISTORY
   if (id === 'top-sites') return CAP_TOP_SITES
   return true

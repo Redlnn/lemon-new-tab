@@ -2,8 +2,13 @@
 import { useEventListener } from '@vueuse/core'
 import type { Component } from 'vue'
 
-import { searchBrowserHistory } from '@platform/features'
+import {
+  searchBrowserBookmarks,
+  searchBrowserHistory,
+  subscribeBookmarkChanges,
+} from '@platform/features'
 import { useTranslation } from 'i18next-vue'
+import Bookmark from '~icons/carbon/bookmark'
 import Calculation from '~icons/carbon/calculation'
 import History from '~icons/carbon/history'
 import Link from '~icons/carbon/link'
@@ -14,7 +19,7 @@ import Open32Regular from '~icons/fluent/open-32-regular'
 
 import { resolveBuiltInAppId } from '@/shared/builtinApps'
 import { BgType } from '@/shared/enums'
-import { CAP_BROWSER_HISTORY, CAP_TOP_SITES } from '@/shared/platform/capabilities'
+import { CAP_BOOKMARKS, CAP_BROWSER_HISTORY, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import type { SearchSuggestionProviderId } from '@/shared/searchSuggestionProviders'
 import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
@@ -28,6 +33,7 @@ import { showMessage } from '@newtab/shared/feedback'
 import { searchSuggestAPIs, searchSuggestCache } from '@newtab/shared/search'
 import { calculateExpression, hasCalculationOperator } from '@newtab/shared/search/calculator'
 import {
+  bookmarkSuggestions,
   browserHistorySuggestions,
   collectSuggestions,
   searchHistorySuggestions,
@@ -73,6 +79,24 @@ let requestVersion = 0
 let controller: AbortController | null = null
 let layoutMeasureTimer: ReturnType<typeof setTimeout> | null = null
 let layoutMeasureRaf: number | null = null
+// 本页级书签建议精简微缓存：仅存排序剪枝后的少量候选项，首次查询后懒挂书签变更失效监听。
+const BOOKMARK_SEARCH_CACHE_LIMIT = 30
+const bookmarkSearchCache = new Map<string, SearchSuggestion[]>()
+let bookmarkCacheEpoch = 0
+let stopBookmarkChangeSubscription: (() => void) | null = null
+
+function shouldSearchBookmarks(query: string): boolean {
+  // 单个 ASCII 字符（如 h/t/p/s/a）极易扫出海量 https 书签，非 ASCII 单字（如中文）仍允许检索。
+  return query.length >= 2 || (query.codePointAt(0) ?? 0) > 0x7f
+}
+
+function ensureBookmarkChangeSubscription() {
+  if (stopBookmarkChangeSubscription || !CAP_BOOKMARKS) return
+  stopBookmarkChangeSubscription = subscribeBookmarkChanges(() => {
+    bookmarkCacheEpoch++
+    bookmarkSearchCache.clear()
+  })
+}
 
 type Presentation = { prefixKey?: string; actionLabelKey?: string; icon?: Component }
 const presentation: Partial<Record<SearchSuggestionProviderId, Presentation>> = {
@@ -91,6 +115,14 @@ const presentation: Partial<Record<SearchSuggestionProviderId, Presentation>> = 
         'top-sites': {
           actionLabelKey: 'newtab:search.mostVisited',
           icon: Open32Regular,
+        },
+      }
+    : {}),
+  ...(CAP_BOOKMARKS
+    ? {
+        bookmarks: {
+          actionLabelKey: 'newtab:search.bookmark',
+          icon: Bookmark,
         },
       }
     : {}),
@@ -236,7 +268,7 @@ async function refreshSuggestions(text = props.searchText) {
   const activeController = new AbortController()
   controller = activeController
   const { signal } = activeController
-  // 本地提供器立即执行；浏览器历史和远端请求共用本次输入的防抖期限。
+  // 快捷链接与常用网站立即执行；书签（未命中微缓存时）、浏览器历史和远端请求共用本次输入的防抖期限。
   const startedAt = Date.now()
   const debounce = async () => {
     await waitForSuggestionDelay(Math.max(0, 250 - (Date.now() - startedAt)), signal)
@@ -298,6 +330,24 @@ async function refreshSuggestions(text = props.searchText) {
         const sites = await getTopSites()
         if (signal.aborted) return []
         return websiteSuggestions('top-sites', sites, query)
+      },
+      bookmarks: async () => {
+        if (!shouldSearchBookmarks(query)) return []
+        const cacheKey = query.toLocaleLowerCase()
+        const cached = bookmarkSearchCache.get(cacheKey)
+        if (cached) return cached
+        await debounce()
+        if (signal.aborted) return []
+        ensureBookmarkChangeSubscription()
+        const epochAtStart = bookmarkCacheEpoch
+        const results = await searchBrowserBookmarks(query)
+        if (signal.aborted) return []
+        const pruned = bookmarkSuggestions(results, query)
+        if (epochAtStart === bookmarkCacheEpoch) {
+          if (bookmarkSearchCache.size >= BOOKMARK_SEARCH_CACHE_LIMIT) bookmarkSearchCache.clear()
+          bookmarkSearchCache.set(cacheKey, pruned)
+        }
+        return pruned
       },
       'browser-history': async () => {
         if (!historyGranted.value) return []
@@ -373,6 +423,9 @@ watch(currentActiveSuggest, (index) => {
   })
 })
 onUnmounted(() => {
+  stopBookmarkChangeSubscription?.()
+  stopBookmarkChangeSubscription = null
+  bookmarkSearchCache.clear()
   cancelSuggestionRequest()
   if (layoutMeasureRaf !== null) cancelAnimationFrame(layoutMeasureRaf)
   if (layoutMeasureTimer !== null) clearTimeout(layoutMeasureTimer)
@@ -450,7 +503,9 @@ defineExpose({
       :key="index"
       :id="`${listId}-option-${index}`"
       :text="item.text"
-      :description="item.provider === 'browser-history' ? item.url : undefined"
+      :description="
+        item.provider === 'browser-history' || item.provider === 'bookmarks' ? item.url : undefined
+      "
       :prefix="item.prefixKey ? t(item.prefixKey) : undefined"
       :icon="item.icon"
       :active="currentActiveSuggest === index"

@@ -528,6 +528,7 @@
     "noSuggestionProviders": "None",
     "placeholder": "Search placeholder",
     "providers": {
+      "bookmarks": "Bookmarks",
       "browser-history": "Browser history",
       "calculator": "Calculator",
       "quick-links": "Quick links",

@@ -12,6 +12,7 @@ import {
 
 import type {
   BookmarkCreateResult,
+  BrowserBookmarkItem,
   BrowserHistoryItem,
   ExtensionUpdateNoticeType,
   TopSiteItem,
@@ -44,6 +45,26 @@ export async function fetchPlatformTopSites(): Promise<TopSiteItem[]> {
     return await polyfillBrowser.topSites.get({ includeFavicon: true })
   }
   throw new Error('Unsupported browser')
+}
+
+export async function searchBrowserBookmarks(query: string): Promise<BrowserBookmarkItem[]> {
+  return await browser.bookmarks.search(query)
+}
+
+export function subscribeBookmarkChanges(onChange: () => void): () => void {
+  const handleChange = () => onChange()
+  browser.bookmarks.onCreated.addListener(handleChange)
+  browser.bookmarks.onRemoved.addListener(handleChange)
+  browser.bookmarks.onChanged.addListener(handleChange)
+  browser.bookmarks.onMoved.addListener(handleChange)
+  browser.bookmarks.onImportEnded?.addListener(handleChange)
+  return () => {
+    browser.bookmarks.onCreated.removeListener(handleChange)
+    browser.bookmarks.onRemoved.removeListener(handleChange)
+    browser.bookmarks.onChanged.removeListener(handleChange)
+    browser.bookmarks.onMoved.removeListener(handleChange)
+    browser.bookmarks.onImportEnded?.removeListener(handleChange)
+  }
 }
 
 export async function searchBrowserHistory(

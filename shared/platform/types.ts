@@ -57,6 +57,12 @@ export interface BrowserHistoryItem {
   lastVisitTime?: number
 }
 
+export interface BrowserBookmarkItem {
+  url?: string
+  title?: string
+  dateAdded?: number
+}
+
 export type BookmarkCreateResult =
   | { status: 'existing' }
   | { status: 'created'; folderTitle: string | null }

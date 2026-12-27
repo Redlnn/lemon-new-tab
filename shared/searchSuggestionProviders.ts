@@ -3,6 +3,7 @@ export const SEARCH_SUGGESTION_PROVIDER_IDS = [
   'url',
   'quick-links',
   'top-sites',
+  'bookmarks',
   'browser-history',
   'search-history',
   'remote',

@@ -528,6 +528,7 @@
     "noSuggestionProviders": "Hiçbiri",
     "placeholder": "Arama yer tutucusu",
     "providers": {
+      "bookmarks": "Yer imleri",
       "browser-history": "Tarayıcı geçmişi",
       "calculator": "Hesap makinesi",
       "quick-links": "Hızlı bağlantılar",

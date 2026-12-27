@@ -344,6 +344,7 @@
     "uploadIcon": "画像をアップロード"
   },
   "search": {
+    "bookmark": "ブックマーク",
     "browserHistory": "履歴",
     "calculationResult": "結果",
     "calculator": "計算",

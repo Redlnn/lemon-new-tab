@@ -528,6 +528,7 @@
     "noSuggestionProviders": "未选择",
     "placeholder": "搜索框占位文字",
     "providers": {
+      "bookmarks": "书签",
       "browser-history": "浏览器历史",
       "calculator": "计算器",
       "quick-links": "快捷链接",

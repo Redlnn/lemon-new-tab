@@ -344,6 +344,7 @@
     "uploadIcon": "上传图片"
   },
   "search": {
+    "bookmark": "书签",
     "browserHistory": "浏览",
     "calculationResult": "结果",
     "calculator": "计算",

@@ -344,6 +344,7 @@
     "uploadIcon": "Upload image"
   },
   "search": {
+    "bookmark": "Bookmark",
     "browserHistory": "Visited",
     "calculationResult": "Result",
     "calculator": "Calculate",
