@@ -2,19 +2,22 @@
 
 > Translated by AI from Chinese.
 
-## A fresh page, more possibilities 🍋
-
-Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you need with smarter search. More to enjoy in a familiar place—let's turn a fresh page together.
-
-## 4.4.0 (Unreleased)
+## 5.0.0 (Unreleased)
 
 ### New Features✨
 
 - Added the Web Edition, with full adaptation for touch, narrow-screen, foldable, and other mobile devices.
+- **Built-in Apps:** Added To-Do List, Pomodoro, Timer, and Countdown apps.
+- **Built-in Apps:** Added pinned desktop widgets and collapsible pills along page edges with drag sorting.
+- **Built-in Apps:** Added context menu controls for pinned desktop widgets and pills.
+- **Built-in Apps:** Added a quick-access apps entry in the action bar with a customizable app list.
+- **Search:** Added browser bookmark search suggestions in the search bar.
 - **Navigation:** Added customizable background colors and shapes for text icons.
 - **Navigation:** Added auto-colored text icons.
 - **Navigation:** Added a hover animation style setting for Quick Links icons.
 - **Navigation:** Added a management dialog for hidden Top Sites.
+- **Wallpaper:** Added Cosmos, Rain, and Aura animated wallpapers.
+- **Wallpaper:** Added category filtering and custom random pool selection in the wallpaper picker.
 - **Wallpaper:** Added parallax effects to animated wallpapers.
 - **Wallpaper:** Added tilt-driven wallpaper parallax on touch devices.
 - **Wallpaper:** Added drag-to-ripple water trails on Beach and Ocean wallpapers.
@@ -30,6 +33,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Performance:** Added background dimming on search focus.
 - **Settings:** Added in-settings keyword search.
 - **Settings:** Added a “Reset this page” button to each Settings page.
+- **Layout:** Added an option to hide the clock and date in minimal mode.
 - **Mobile:** Added adaptive status bar theme colors.
 - **Mobile:** Improved layout adjustment and avoidance when the touch keyboard opens.
 - Added update availability notices.
@@ -37,6 +41,11 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 ### Improvements⚡️
 
 - **Layout:** Adjusted the default main-area position.
+- **Layout:** Refined the clock and date visibility setting when elements fade out.
+- **Built-in Apps:** Redesigned the built-in apps manager.
+- **UI:** Improved contrast for the action bar and desktop widgets over dark wallpapers.
+- **UI:** Refined segmented control sizing and active-state contrast.
+- **UI:** Enhanced active sidebar highlighting in Global Color Mode.
 - **Clock:** Adjusted the clock-to-date spacing range.
 - **Wallpaper:** Adjusted the default animated wallpaper frame rate.
 - **Wallpaper:** Improved the Bing daily wallpaper loading indicator.
@@ -50,7 +59,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Dock:** Added a notice when enabling Dock automatically moves the action buttons.
 - Refined layouts and touch interactions across mobile and narrow screens.
 - Improved startup speed, interaction smoothness, and overall stability while reducing resource size.
-- Updated startup greetings, multilingual translations, Privacy Policy, Terms of Service, and contact email.
+- Updated startup greetings, FAQ, multilingual translations, Privacy Policy, Terms of Service, and contact email.
 
 ### Bug Fixes🐛
 
@@ -66,6 +75,7 @@ Lemon New Tab 4.x is here! Capture an idea, change the scenery, find what you ne
 - **Navigation:** Fixed unexpected Launchpad repagination when the touch keyboard opens.
 - **Navigation:** Fixed icon shadow clipping and adjacent-page bleed when Quick Links titles are hidden.
 - **Navigation:** Fixed fewer-than-expected Quick Links columns on narrow screens when titles are hidden.
+- **Navigation:** Fixed edge clipping on the built-in Bilibili icon when scaled on hover.
 - **Quote:** Fixed Quote overlapping a tall bottom Dock.
 - **Layout:** Fixed narrow-screen dialog widths and short-viewport clock spacing.
 - **Clock:** Fixed the clock not springing back after being tapped on touch devices.
