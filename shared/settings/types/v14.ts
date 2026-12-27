@@ -1,12 +1,33 @@
-import type { QuickLinksHoverAnim } from '../../enums.ts'
+import type { DynamicBgCategory, QuickLinksHoverAnim, RainPendant } from '../../enums.ts'
 
 import type { SettingsSchemaV13 } from './v13'
 
 export interface SettingsSchemaV14 extends Omit<
   SettingsSchemaV13,
-  'version' | 'quickLinks' | 'perf'
+  'version' | 'background' | 'quickLinks' | 'perf'
 > {
   version: 14
+  background: Omit<SettingsSchemaV13['background'], 'dynamic'> & {
+    dynamic: SettingsSchemaV13['background']['dynamic'] & {
+      randomScope: DynamicBgCategory
+    }
+    cosmos: {
+      showZodiac: boolean
+      galaxyBrightness: number
+      meteorRate: number
+    }
+    rain: {
+      fogLevel: number
+      intensity: number
+      lightCount: number
+      pendant: RainPendant
+      showDrops: boolean
+    }
+    aura: {
+      orbCount: number
+      speed: number
+    }
+  }
   quickLinks: Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'> & {
     hoverAnim: QuickLinksHoverAnim
   }

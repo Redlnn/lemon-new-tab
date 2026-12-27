@@ -13,14 +13,28 @@ import DownloadRound from '~icons/ic/round-download'
 import LaunchRound from '~icons/ic/round-launch'
 import MotionIcon from '~icons/ic/round-motion-photos-on'
 
-import { BgType, isDynamicBgType, MeadowCharacter, type DynamicBgType } from '@/shared/enums'
+import {
+  BgType,
+  isDynamicBgType,
+  MeadowCharacter,
+  RainPendant,
+  type DynamicBgCategory,
+  type DynamicBgType,
+} from '@/shared/enums'
 import { createRandomId } from '@/shared/id'
 import { jsonEquals, sha256Hex } from '@/shared/json'
 import { defaultSettings, useSettingsStore, type BingWallpaperResolution } from '@/shared/settings'
 import {
+  AURA_ORB_COUNT_RANGE,
+  AURA_SPEED_RANGE,
   BEACH_WATER_TRANSPARENCY_RANGE,
+  COSMOS_GALAXY_BRIGHTNESS_RANGE,
+  COSMOS_METEOR_RATE_RANGE,
   DYNAMIC_FPS_OPTIONS,
   OCEAN_GLINT_DENSITY_RANGE,
+  RAIN_FOG_LEVEL_RANGE,
+  RAIN_INTENSITY_RANGE,
+  RAIN_LIGHT_COUNT_RANGE,
 } from '@/shared/settings/constraints'
 import { idbGet } from '@/shared/storage/idb'
 import {
@@ -45,17 +59,42 @@ import useBackgroundSwitcher from './useBackgroundSwitcher'
 import WallpaperSortableItem from './WallpaperSortableItem.vue'
 
 const dynamicWallpaperItems = [
-  { type: BgType.Meadow, name: 'meadow' },
-  { type: BgType.Beach, name: 'beach' },
-  { type: BgType.Ocean, name: 'ocean' },
-  { type: BgType.Map, name: 'map' },
+  { type: BgType.Meadow, name: 'meadow', category: 'illustrated' },
+  { type: BgType.Beach, name: 'beach', category: 'illustrated' },
+  { type: BgType.Ocean, name: 'ocean', category: 'illustrated' },
+  { type: BgType.Map, name: 'map', category: 'illustrated' },
+  { type: BgType.Cosmos, name: 'cosmos', category: 'ambient' },
+  { type: BgType.Rain, name: 'rain', category: 'ambient' },
+  { type: BgType.Aura, name: 'aura', category: 'ambient' },
 ] as const
+const dynamicFilterOptions = [
+  { key: 'all', count: dynamicWallpaperItems.length },
+  {
+    key: 'illustrated',
+    count: dynamicWallpaperItems.filter((item) => item.category === 'illustrated').length,
+  },
+  {
+    key: 'ambient',
+    count: dynamicWallpaperItems.filter((item) => item.category === 'ambient').length,
+  },
+] as const
+const dynamicFilter = ref<DynamicBgCategory>('all')
+const filteredDynamicWallpaperItems = computed(() =>
+  dynamicFilter.value === 'all'
+    ? dynamicWallpaperItems
+    : dynamicWallpaperItems.filter((item) => item.category === dynamicFilter.value),
+)
 const dynamicFpsOptions = DYNAMIC_FPS_OPTIONS
 const meadowCharacterOptions = [
   MeadowCharacter.None,
   MeadowCharacter.Random,
   MeadowCharacter.Boy,
   MeadowCharacter.Girl,
+] as const
+const rainPendantOptions = [
+  RainPendant.None,
+  RainPendant.TeruBozu,
+  RainPendant.WindChime,
 ] as const
 const maskPredefineColors = ['#f2f3f5', '#000']
 
@@ -67,6 +106,7 @@ const settings = useSettingsStore()
 const dynamicSelection = useDynamicSelection()
 const effectiveDynamicType = dynamicSelection.current
 const dynamicActive = computed(() => isDynamicBgType(effectiveDynamicType.value))
+const dynamicSupportsNight = computed(() => effectiveDynamicType.value !== BgType.Cosmos)
 function persistBackgroundSwitch(context: string) {
   void settings.save().catch((error: unknown) => {
     console.error(`[background] Failed to save ${context}:`, error)
@@ -87,6 +127,9 @@ function selectDynamic(type: DynamicBgType) {
 function onDynamicRandomChange(enabled: boolean | string | number) {
   dynamicSelection.setRandom(Boolean(enabled))
 }
+function onDynamicRandomScopeChange(scope: DynamicBgCategory) {
+  dynamicSelection.setRandomScope(scope)
+}
 
 const draftKeys = [
   'solid',
@@ -95,6 +138,9 @@ const draftKeys = [
   'beach',
   'ocean',
   'map',
+  'cosmos',
+  'rain',
+  'aura',
   'blur',
   'vignette',
   'mask',
@@ -159,6 +205,7 @@ function resetDynamicSettings() {
   settings.background.dynamic = {
     ...structuredClone(defaultSettings.background.dynamic),
     random: settings.background.dynamic.random,
+    randomScope: settings.background.dynamic.randomScope,
   }
   if (type === BgType.Meadow)
     settings.background.meadow = structuredClone(defaultSettings.background.meadow)
@@ -166,7 +213,13 @@ function resetDynamicSettings() {
     settings.background.beach = structuredClone(defaultSettings.background.beach)
   else if (type === BgType.Ocean)
     settings.background.ocean = structuredClone(defaultSettings.background.ocean)
-  else settings.background.map = structuredClone(defaultSettings.background.map)
+  else if (type === BgType.Map)
+    settings.background.map = structuredClone(defaultSettings.background.map)
+  else if (type === BgType.Cosmos)
+    settings.background.cosmos = structuredClone(defaultSettings.background.cosmos)
+  else if (type === BgType.Rain)
+    settings.background.rain = structuredClone(defaultSettings.background.rain)
+  else settings.background.aura = structuredClone(defaultSettings.background.aura)
 }
 // 只有当前动态壁纸的通用设置或它自己的设置偏离默认值时，才需要“恢复默认”。
 const dynamicSettingsChanged = computed(() => {
@@ -176,6 +229,7 @@ const dynamicSettingsChanged = computed(() => {
     !jsonEquals(settings.background.dynamic, {
       ...defaultSettings.background.dynamic,
       random: settings.background.dynamic.random,
+      randomScope: settings.background.dynamic.randomScope,
     }) || !jsonEquals(settings.background[type], defaultSettings.background[type])
   )
 })
@@ -289,6 +343,7 @@ watch(
     }
     initialDraft = snapshotDraft()
     source.value = currentSource()
+    dynamicFilter.value = 'all'
     if (source.value === 'bing') {
       void bingWallpaperURLGetter.init().catch(console.error)
     }
@@ -786,9 +841,23 @@ function open(url: string) {
           </div>
         </div>
         <template v-if="source === 'dynamic'">
+          <div class="bg-switcher-dynamic-filters" role="group" :aria-label="t('background.dynamic')">
+            <button
+              v-for="option in dynamicFilterOptions"
+              :key="option.key"
+              type="button"
+              class="bg-switcher-dynamic-filter"
+              :class="{ 'is-active': dynamicFilter === option.key }"
+              :aria-pressed="dynamicFilter === option.key"
+              @click="dynamicFilter = option.key"
+            >
+              <span>{{ t(`background.dynamicFilter.${option.key}`) }}</span>
+              <span class="bg-switcher-dynamic-filter-count">{{ option.count }}</span>
+            </button>
+          </div>
           <div class="bg-switcher-dynamic">
             <button
-              v-for="item in dynamicWallpaperItems"
+              v-for="item in filteredDynamicWallpaperItems"
               :key="item.name"
               type="button"
               class="bg-switcher-dynamic-card"
@@ -816,6 +885,26 @@ function open(url: string) {
                 @update:model-value="onDynamicRandomChange"
               />
             </label>
+            <div v-if="settings.background.dynamic.random" class="bg-switcher-setting-row">
+              <span>{{ t('background.dynamicRandomScope') }}</span>
+              <div
+                class="bg-switcher-inline-seg"
+                role="group"
+                :aria-label="t('background.dynamicRandomScope')"
+              >
+                <button
+                  v-for="option in dynamicFilterOptions"
+                  :key="option.key"
+                  type="button"
+                  class="bg-switcher-inline-seg__btn"
+                  :class="{ 'is-active': settings.background.dynamic.randomScope === option.key }"
+                  :aria-pressed="settings.background.dynamic.randomScope === option.key"
+                  @click="onDynamicRandomScopeChange(option.key)"
+                >
+                  {{ t(`background.dynamicFilter.${option.key}`) }}
+                </button>
+              </div>
+            </div>
             <template v-if="dynamicActive">
               <label>
                 <span>{{ t('background.meadow.fps') }}</span>
@@ -838,22 +927,24 @@ function open(url: string) {
                   :aria-label="t('background.disableEntrance')"
                 />
               </label>
-              <label>
-                <span>{{ t('background.dynamicAutoNightTheme') }}</span>
-                <el-switch
-                  v-model="settings.background.dynamic.autoNightTheme"
-                  :aria-label="t('background.dynamicAutoNightTheme')"
-                />
-              </label>
-              <label>
-                <span>{{ t('background.dynamicNightMode') }}</span>
-                <el-switch
-                  v-model="settings.background.dynamic.nightByTime"
-                  :disabled="!settings.background.dynamic.autoNightTheme"
-                  :active-text="t('background.dynamicNightByTime')"
-                  :inactive-text="t('background.dynamicNightByDarkMode')"
-                />
-              </label>
+              <template v-if="dynamicSupportsNight">
+                <label>
+                  <span>{{ t('background.dynamicAutoNightTheme') }}</span>
+                  <el-switch
+                    v-model="settings.background.dynamic.autoNightTheme"
+                    :aria-label="t('background.dynamicAutoNightTheme')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.dynamicNightMode') }}</span>
+                  <el-switch
+                    v-model="settings.background.dynamic.nightByTime"
+                    :disabled="!settings.background.dynamic.autoNightTheme"
+                    :active-text="t('background.dynamicNightByTime')"
+                    :inactive-text="t('background.dynamicNightByDarkMode')"
+                  />
+                </label>
+              </template>
               <template
                 v-if="
                   effectiveDynamicType === BgType.Meadow || effectiveDynamicType === BgType.Ocean
@@ -1028,6 +1119,110 @@ function open(url: string) {
                     :min="control.min"
                     :max="control.max"
                     :aria-label="t(`background.beach.${control.key}`)"
+                  />
+                </label>
+              </template>
+              <template v-if="effectiveDynamicType === BgType.Cosmos">
+                <label>
+                  <span>{{ t('background.cosmos.showZodiac') }}</span>
+                  <el-switch
+                    v-model="settings.background.cosmos.showZodiac"
+                    :aria-label="t('background.cosmos.showZodiac')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.cosmos.galaxyBrightness') }}</span>
+                  <el-slider
+                    v-model="settings.background.cosmos.galaxyBrightness"
+                    :min="COSMOS_GALAXY_BRIGHTNESS_RANGE[0]"
+                    :max="COSMOS_GALAXY_BRIGHTNESS_RANGE[1]"
+                    :step="0.05"
+                    :aria-label="t('background.cosmos.galaxyBrightness')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.cosmos.meteorRate') }}</span>
+                  <el-slider
+                    v-model="settings.background.cosmos.meteorRate"
+                    :min="COSMOS_METEOR_RATE_RANGE[0]"
+                    :max="COSMOS_METEOR_RATE_RANGE[1]"
+                    :step="0.1"
+                    :aria-label="t('background.cosmos.meteorRate')"
+                  />
+                </label>
+              </template>
+              <template v-if="effectiveDynamicType === BgType.Rain">
+                <label>
+                  <span>{{ t('background.rain.pendant') }}</span>
+                  <el-select
+                    v-model="settings.background.rain.pendant"
+                    :aria-label="t('background.rain.pendant')"
+                  >
+                    <el-option
+                      v-for="option in rainPendantOptions"
+                      :key="option"
+                      :label="t(`background.rain.pendantOptions.${option}`)"
+                      :value="option"
+                    />
+                  </el-select>
+                </label>
+                <label>
+                  <span>{{ t('background.rain.showDrops') }}</span>
+                  <el-switch
+                    v-model="settings.background.rain.showDrops"
+                    :aria-label="t('background.rain.showDrops')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.rain.fogLevel') }}</span>
+                  <el-slider
+                    v-model="settings.background.rain.fogLevel"
+                    :min="RAIN_FOG_LEVEL_RANGE[0]"
+                    :max="RAIN_FOG_LEVEL_RANGE[1]"
+                    :step="0.05"
+                    :aria-label="t('background.rain.fogLevel')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.rain.intensity') }}</span>
+                  <el-slider
+                    v-model="settings.background.rain.intensity"
+                    :min="RAIN_INTENSITY_RANGE[0]"
+                    :max="RAIN_INTENSITY_RANGE[1]"
+                    :step="0.05"
+                    :aria-label="t('background.rain.intensity')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.rain.lightCount') }}</span>
+                  <el-slider
+                    v-model="settings.background.rain.lightCount"
+                    :min="RAIN_LIGHT_COUNT_RANGE[0]"
+                    :max="RAIN_LIGHT_COUNT_RANGE[1]"
+                    :step="1"
+                    :aria-label="t('background.rain.lightCount')"
+                  />
+                </label>
+              </template>
+              <template v-if="effectiveDynamicType === BgType.Aura">
+                <label>
+                  <span>{{ t('background.aura.orbCount') }}</span>
+                  <el-slider
+                    v-model="settings.background.aura.orbCount"
+                    :min="AURA_ORB_COUNT_RANGE[0]"
+                    :max="AURA_ORB_COUNT_RANGE[1]"
+                    :step="1"
+                    :aria-label="t('background.aura.orbCount')"
+                  />
+                </label>
+                <label>
+                  <span>{{ t('background.aura.speed') }}</span>
+                  <el-slider
+                    v-model="settings.background.aura.speed"
+                    :min="AURA_SPEED_RANGE[0]"
+                    :max="AURA_SPEED_RANGE[1]"
+                    :step="0.1"
+                    :aria-label="t('background.aura.speed')"
                   />
                 </label>
               </template>

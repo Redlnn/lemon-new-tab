@@ -4,6 +4,13 @@
   },
   "background": {
     "apply": "套用",
+    "aura": {
+      "error": "流光背景無法啟動，已切換至純色背景。",
+      "name": "流光",
+      "noParallaxTip": "流光牆紙不啟用視差效果",
+      "orbCount": "光暈數量",
+      "speed": "流動速度"
+    },
     "beach": {
       "birds": "海鳥數量",
       "error": "沙灘背景無法啟動，已切換至純色背景",
@@ -35,6 +42,13 @@
     },
     "change": "更改背景",
     "changesApplyImmediately": "變更會立即生效",
+    "cosmos": {
+      "error": "星穹背景無法啟動，已切換至純色背景。",
+      "galaxyBrightness": "銀河亮度",
+      "meteorRate": "流星頻率",
+      "name": "星穹",
+      "showZodiac": "黃道光"
+    },
     "custom": "自訂",
     "dailyRecommendation": "每日推薦",
     "disableEntrance": "停用入場動效",
@@ -42,11 +56,17 @@
     "dynamic": "動態牆紙",
     "dynamicAutoNightTheme": "自動夜間主題",
     "dynamicDisabledNote": "使用動態背景時部分功能將被停用",
+    "dynamicFilter": {
+      "all": "全部",
+      "ambient": "氛圍",
+      "illustrated": "插畫"
+    },
     "dynamicNightByDarkMode": "跟隨深色",
     "dynamicNightByTime": "隨時間",
     "dynamicNightMode": "夜間切換",
     "dynamicPerformanceHint": "使用動態牆紙時，建議在「設定 - 效能與效果」中停用所有模糊效果，以降低效能消耗。",
     "dynamicRandom": "隨機切換",
+    "dynamicRandomScope": "隨機範圍",
     "dynamicUnsupportedTip": "動態牆紙不支援此項",
     "fasterBgAnim": "啟動時更快地顯示背景",
     "library": {
@@ -154,6 +174,20 @@
       }
     },
     "preferenceTitle": "牆紙偏好",
+    "rain": {
+      "error": "聽雨背景無法啟動，已切換至純色背景。",
+      "fogLevel": "霧氣濃度",
+      "intensity": "雨勢大小",
+      "lightCount": "窗外燈光數量",
+      "name": "聽雨",
+      "pendant": "窗簷掛件",
+      "pendantOptions": {
+        "none": "不顯示",
+        "teru-bozu": "晴天娃娃",
+        "wind-chime": "風鈴"
+      },
+      "showDrops": "玻璃水珠"
+    },
     "resetCurrentDynamicHint": "僅還原目前的動態牆紙設定",
     "resetDefaults": "還原預設值",
     "resolution": "清晰度",

@@ -47,6 +47,9 @@ const MeadowBackground = defineTrackedAsyncComponent(() => import('./MeadowBackg
 const BeachBackground = defineTrackedAsyncComponent(() => import('./BeachBackground.vue'))
 const OceanBackground = defineTrackedAsyncComponent(() => import('./OceanBackground.vue'))
 const MapBackground = defineTrackedAsyncComponent(() => import('./MapBackground.vue'))
+const CosmosBackground = defineTrackedAsyncComponent(() => import('./CosmosBackground.vue'))
+const RainBackground = defineTrackedAsyncComponent(() => import('./RainBackground.vue'))
+const AuraBackground = defineTrackedAsyncComponent(() => import('./AuraBackground.vue'))
 
 const focusStore = useFocusState()
 const settings = useSettingsStore()
@@ -75,6 +78,9 @@ const wallpaperColors: Partial<Record<BgType, { day: string; night: string }>> =
   [BgType.Beach]: { day: '#008fb9', night: '#101d31' },
   [BgType.Map]: { day: '#efdcae', night: '#202a3b' },
   [BgType.Ocean]: { day: '#315fb2', night: '#0c1930' },
+  [BgType.Cosmos]: { day: '#060c1c', night: '#060c1c' },
+  [BgType.Rain]: { day: '#798e96', night: '#0f1926' },
+  [BgType.Aura]: { day: '#eef1f6', night: '#101420' },
 }
 
 const wallpaperCanvasBaseColor = computed(() => {
@@ -151,6 +157,7 @@ watch(
     isDark,
     () => settings.background.bgType,
     () => settings.background.dynamic.random,
+    () => settings.background.dynamic.randomScope,
     () => settings.background.dynamic.autoNightTheme,
     () => settings.background.dynamic.nightByTime,
     () => settings.background.mask.enabled,
@@ -162,6 +169,7 @@ watch(
     dark,
     bgType,
     dynamicRandom,
+    dynamicRandomScope,
     autoNightTheme,
     nightByTime,
     maskEnabled,
@@ -184,6 +192,7 @@ watch(
           'lemon-theme-hint',
           JSON.stringify({
             mode: 'dynamic-random',
+            randomScope: dynamicRandomScope,
             autoNightTheme,
             nightByTime,
             maskLight: maskEnabled ? maskLight : '',
@@ -276,12 +285,19 @@ const hasActiveBackgroundMask = computed(
 const isFocusDimActive = computed(() => focusStore.isFocused && settings.perf.focus.dim)
 
 // 视差效果（桌面端鼠标 / 移动端方向传感器）
+const isShaderParallaxDynamicBg = computed(
+  () => renderedType.value === BgType.Cosmos || renderedType.value === BgType.Rain,
+)
 const isLayeredDynamicBg = computed(
-  () => isDynamicBgType(renderedType.value) && renderedType.value !== BgType.Map,
+  () =>
+    isDynamicBgType(renderedType.value) &&
+    renderedType.value !== BgType.Map &&
+    renderedType.value !== BgType.Aura,
 )
 const backgroundParallaxEnabled = computed(
   () =>
     renderedType.value !== BgType.None &&
+    renderedType.value !== BgType.Aura &&
     settings.background.parallax &&
     (!isOnlyTouchDevice.value || isMotionParallaxSupported),
 )
@@ -289,7 +305,7 @@ const backgroundParallaxPaused = computed(
   () => focusStore.isFocused || documentVisibility.value === 'hidden',
 )
 const cssParallaxStrength = computed(() =>
-  isLayeredDynamicBg.value
+  isLayeredDynamicBg.value || renderedType.value === BgType.Aura
     ? 0
     : renderedType.value === BgType.Map
       ? MAP_PARALLAX_STRENGTH
@@ -301,7 +317,9 @@ const { offset: backgroundParallaxOffset, translate: backgroundTranslate } = use
   cssParallaxStrength,
 )
 const dynamicParallaxInset = computed(() =>
-  !backgroundParallaxEnabled.value || !isDynamicBgType(renderedType.value)
+  !backgroundParallaxEnabled.value ||
+  !isDynamicBgType(renderedType.value) ||
+  isShaderParallaxDynamicBg.value
     ? 0
     : isLayeredDynamicBg.value
       ? DYNAMIC_PARALLAX_INSET
@@ -520,6 +538,9 @@ const bgTypeProviders: Record<BgType, (bustCache: boolean) => Promise<Background
   [BgType.Beach]: async () => ({ url: '', sourceKey: 'beach', ownedObjectUrl: false }),
   [BgType.Ocean]: async () => ({ url: '', sourceKey: 'ocean', ownedObjectUrl: false }),
   [BgType.Map]: async () => ({ url: '', sourceKey: 'map', ownedObjectUrl: false }),
+  [BgType.Cosmos]: async () => ({ url: '', sourceKey: 'cosmos', ownedObjectUrl: false }),
+  [BgType.Rain]: async () => ({ url: '', sourceKey: 'rain', ownedObjectUrl: false }),
+  [BgType.Aura]: async () => ({ url: '', sourceKey: 'aura', ownedObjectUrl: false }),
 }
 
 function revokeDiscardedSource(source: BackgroundSource) {
@@ -783,27 +804,38 @@ const beachRef =
   useTemplateRef<InstanceType<typeof import('./BeachBackground.vue').default>>('beach')
 const oceanRef =
   useTemplateRef<InstanceType<typeof import('./OceanBackground.vue').default>>('ocean')
+const cosmosRef =
+  useTemplateRef<InstanceType<typeof import('./CosmosBackground.vue').default>>('cosmos')
+const rainRef = useTemplateRef<InstanceType<typeof import('./RainBackground.vue').default>>('rain')
 function moveMeadowCharacter(x: number, y: number) {
   meadowRef.value?.moveCharacter(x, y)
 }
 function rippleBeach(x: number, y: number) {
   beachRef.value?.ripple(x, y)
   oceanRef.value?.ripple(x, y)
+  cosmosRef.value?.burst(x, y)
+  rainRef.value?.tap(x, y)
 }
 function isWaterInteractive() {
-  return Boolean(beachRef.value || oceanRef.value)
+  return Boolean(beachRef.value || oceanRef.value || cosmosRef.value || rainRef.value)
 }
 function startWaterTrail(x: number, y: number) {
   beachRef.value?.startWaveTrail(x, y)
   oceanRef.value?.startWaveTrail(x, y)
+  cosmosRef.value?.startConstellation(x, y)
+  rainRef.value?.startWipe(x, y)
 }
 function moveWaterTrail(x: number, y: number) {
   beachRef.value?.moveWaveTrail(x, y)
   oceanRef.value?.moveWaveTrail(x, y)
+  cosmosRef.value?.moveConstellation(x, y)
+  rainRef.value?.moveWipe(x, y)
 }
 function endWaterTrail() {
   beachRef.value?.endWaveTrail()
   oceanRef.value?.endWaveTrail()
+  cosmosRef.value?.endConstellation()
+  rainRef.value?.endWipe()
 }
 defineExpose({
   refreshBackground,
@@ -913,6 +945,20 @@ onUnmounted(() => {
           v-else-if="renderedType === BgType.Map"
           :quick-links-ready="quickLinksReady"
           @error="handleDynamicError(BgType.Map)"
+        />
+        <CosmosBackground
+          v-else-if="renderedType === BgType.Cosmos"
+          ref="cosmos"
+          @error="handleDynamicError(BgType.Cosmos)"
+        />
+        <RainBackground
+          v-else-if="renderedType === BgType.Rain"
+          ref="rain"
+          @error="handleDynamicError(BgType.Rain)"
+        />
+        <AuraBackground
+          v-else-if="renderedType === BgType.Aura"
+          @error="handleDynamicError(BgType.Aura)"
         />
         <video
           v-else-if="isVideoWallpaper"

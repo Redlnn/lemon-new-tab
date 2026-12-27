@@ -308,6 +308,54 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   }
 }
 
+.bg-switcher-dynamic-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  margin-bottom: 12px;
+  background: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: var(--le-radius-inner);
+}
+
+.bg-switcher-dynamic-filter {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 8px;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.2;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--le-radius-inner) - 3px);
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+  }
+
+  &.is-active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background: var(--el-bg-color);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+  }
+}
+
+.bg-switcher-dynamic-filter-count {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+
 .bg-switcher-dynamic {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -395,6 +443,18 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
 .bg-switcher-dynamic-card--map .bg-switcher-dynamic-art {
   background-image: url('@newtab/assets/map/thumb.avif');
+}
+
+.bg-switcher-dynamic-card--cosmos .bg-switcher-dynamic-art {
+  background-image: url('@newtab/assets/cosmos/thumb.avif');
+}
+
+.bg-switcher-dynamic-card--rain .bg-switcher-dynamic-art {
+  background-image: url('@newtab/assets/rain/thumb.avif');
+}
+
+.bg-switcher-dynamic-card--aura .bg-switcher-dynamic-art {
+  background-image: url('@newtab/assets/aura/thumb.avif');
 }
 
 .bg-switcher-toolbar {
@@ -647,7 +707,8 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 10px 24px;
 
-  label {
+  label,
+  .bg-switcher-setting-row {
     display: flex;
     gap: 14px;
     align-items: center;
@@ -668,6 +729,44 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
   & > .el-button {
     justify-self: end;
+  }
+}
+
+.bg-switcher-inline-seg {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  background: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
+}
+
+.bg-switcher-inline-seg__btn {
+  padding: 5px 10px;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.2;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+  }
+
+  &.is-active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background: var(--el-bg-color);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
   }
 }
 
@@ -755,7 +854,8 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     }
   }
 
-  .bg-switcher-settings label {
+  .bg-switcher-settings label,
+  .bg-switcher-settings .bg-switcher-setting-row {
     flex-wrap: wrap;
     gap: 8px 12px;
   }

@@ -4,6 +4,13 @@
   },
   "background": {
     "apply": "Uygula",
+    "aura": {
+      "error": "Aura duvar kağıdı başlatılamadı; düz renge geçildi.",
+      "name": "Aura",
+      "noParallaxTip": "Aura duvar kağıdında paralaks efekti kullanılmaz.",
+      "orbCount": "Işık halkası sayısı",
+      "speed": "Akış hızı"
+    },
     "beach": {
       "birds": "Martı sayısı",
       "error": "Sahil arka planı başlatılamadı; düz renge geçildi",
@@ -35,6 +42,13 @@
     },
     "change": "Arka planı değiştir",
     "changesApplyImmediately": "Değişiklikler hemen uygulanır",
+    "cosmos": {
+      "error": "Kozmos duvar kağıdı başlatılamadı; düz renge geçildi.",
+      "galaxyBrightness": "Samanyolu parlaklığı",
+      "meteorRate": "Meteor sıklığı",
+      "name": "Kozmos",
+      "showZodiac": "Zodyak ışığı"
+    },
     "custom": "Özel",
     "dailyRecommendation": "Günlük öneri",
     "disableEntrance": "Giriş animasyonunu devre dışı bırak",
@@ -42,11 +56,17 @@
     "dynamic": "Canlı duvar kağıtları",
     "dynamicAutoNightTheme": "Otomatik gece",
     "dynamicDisabledNote": "Canlı duvar kağıdı kullanılırken bazı özellikler devre dışı bırakılır",
+    "dynamicFilter": {
+      "all": "Tümü",
+      "ambient": "Ambiyans",
+      "illustrated": "İllüstrasyon"
+    },
     "dynamicNightByDarkMode": "Koyu mod",
     "dynamicNightByTime": "Zaman",
     "dynamicNightMode": "Gece teması",
     "dynamicPerformanceHint": "Canlı duvar kağıdı kullanırken kaynak tüketimini azaltmak için Ayarlar > Performans ve Efektler bölümündeki bulanıklık efektlerini kapatın.",
     "dynamicRandom": "Rastgele değiştir",
+    "dynamicRandomScope": "Rastgele kapsam",
     "dynamicUnsupportedTip": "Canlı duvar kağıtlarında desteklenmez.",
     "fasterBgAnim": "Başlangıçta daha hızlı arka plan gösterimi",
     "library": {
@@ -154,6 +174,20 @@
       }
     },
     "preferenceTitle": "Duvar kağıdı tercihleri",
+    "rain": {
+      "error": "Yağmurlu Cam duvar kağıdı başlatılamadı; düz renge geçildi.",
+      "fogLevel": "Buğu yoğunluğu",
+      "intensity": "Yağmur şiddeti",
+      "lightCount": "Şehir ışıkları",
+      "name": "Yağmurlu Cam",
+      "pendant": "Saçak süsü",
+      "pendantOptions": {
+        "none": "Yok",
+        "teru-bozu": "Teru teru bōzu",
+        "wind-chime": "Rüzgar çanı"
+      },
+      "showDrops": "Camdaki su damlaları"
+    },
     "resetCurrentDynamicHint": "Yalnızca mevcut canlı duvar kağıdının ayarlarını geri yükle",
     "resetDefaults": "Varsayılanları geri yükle",
     "resolution": "Çözünürlük",

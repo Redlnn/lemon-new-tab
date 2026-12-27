@@ -38,6 +38,16 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
   return {
     ...(migrated as unknown as SettingsSchemaV14),
     version: 14,
+    background: {
+      ...old.background,
+      dynamic: {
+        randomScope: defaultSettings.background.dynamic.randomScope,
+        ...old.background.dynamic,
+      },
+      cosmos: structuredClone(defaultSettings.background.cosmos),
+      rain: structuredClone(defaultSettings.background.rain),
+      aura: structuredClone(defaultSettings.background.aura),
+    },
     quickLinks: {
       hoverAnim: defaultSettings.quickLinks.hoverAnim,
       ...(migrated.quickLinks as Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'>),

@@ -2,9 +2,11 @@ import {
   BgType,
   ClockWeight,
   DrawerDirection,
+  DynamicBgCategory,
   MeadowCharacter,
   MonetScheme,
   QuickLinksHoverAnim,
+  RainPendant,
   SortMode,
 } from '../enums.ts'
 import { isPlainRecord } from '../json.ts'
@@ -12,12 +14,19 @@ import { isBuiltInSearchEngineKey, normalizeBuiltInSearchEngineOrder } from '../
 import { normalizeSuggestionProviders } from '../searchSuggestionProviders.ts'
 
 import {
+  AURA_ORB_COUNT_RANGE,
+  AURA_SPEED_RANGE,
   BEACH_WATER_TRANSPARENCY_RANGE,
   BLUR_RANGE,
   CLOCK_DATE_GAP_RANGE,
+  COSMOS_GALAXY_BRIGHTNESS_RANGE,
+  COSMOS_METEOR_RATE_RANGE,
   DYNAMIC_FPS_OPTIONS,
   EFFECT_SURFACES,
   OCEAN_GLINT_DENSITY_RANGE,
+  RAIN_FOG_LEVEL_RANGE,
+  RAIN_INTENSITY_RANGE,
+  RAIN_LIGHT_COUNT_RANGE,
   TRANSPARENCY_RANGE,
 } from './constraints.ts'
 import { defaultSettings } from './default.ts'
@@ -54,9 +63,11 @@ const ENUMS: Record<string, readonly unknown[]> = {
   'theme.monetScheme': Object.values(MonetScheme),
   'background.bgType': Object.values(BgType),
   'background.meadow.character': Object.values(MeadowCharacter),
+  'background.rain.pendant': Object.values(RainPendant),
   'background.bing.resolution': ['1080p', 'uhd'],
   'background.bing.cachedResolution': [null, '1080p', 'uhd'],
   'background.rotation.order': ['random', 'ordered'],
+  'background.dynamic.randomScope': Object.values(DynamicBgCategory),
   'background.dynamic.fps': DYNAMIC_FPS_OPTIONS,
   'clock.weight.time': Object.values(ClockWeight),
   'clock.weight.date': Object.values(ClockWeight),
@@ -73,6 +84,11 @@ const FLOAT_RANGES: Record<string, readonly [number, number]> = {
   'background.ocean.cloudCover': [0, 1],
   'background.meadow.flow': [0, 3],
   'background.ocean.flow': [0, 3],
+  'background.cosmos.galaxyBrightness': COSMOS_GALAXY_BRIGHTNESS_RANGE,
+  'background.cosmos.meteorRate': COSMOS_METEOR_RATE_RANGE,
+  'background.rain.fogLevel': RAIN_FOG_LEVEL_RANGE,
+  'background.rain.intensity': RAIN_INTENSITY_RANGE,
+  'background.aura.speed': AURA_SPEED_RANGE,
 }
 const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'clock.dateSize': [10, 50],
@@ -112,6 +128,8 @@ const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'background.beach.waterDensity': [25, 200],
   'background.beach.waterTransparency': BEACH_WATER_TRANSPARENCY_RANGE,
   'background.beach.fishSchools': [0, 8],
+  'background.rain.lightCount': RAIN_LIGHT_COUNT_RANGE,
+  'background.aura.orbCount': AURA_ORB_COUNT_RANGE,
 }
 for (const surface of EFFECT_SURFACES) {
   INTEGER_RANGES[`perf.${surface}.transparency`] = TRANSPARENCY_RANGE

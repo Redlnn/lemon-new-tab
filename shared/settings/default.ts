@@ -2,9 +2,11 @@ import {
   BgType,
   ClockWeight,
   DrawerDirection,
+  DynamicBgCategory,
   MeadowCharacter,
   MonetScheme,
   QuickLinksHoverAnim,
+  RainPendant,
   SortMode,
 } from '../enums.ts'
 import { BUILT_IN_SEARCH_ENGINE_KEYS } from '../searchEngines.ts'
@@ -108,6 +110,7 @@ export const defaultSettings = {
     rotation: { enabled: false, order: 'random' },
     dynamic: {
       random: false,
+      randomScope: DynamicBgCategory.All,
       fps: 60,
       navigationCloudSize: 72,
       autoNightTheme: true,
@@ -151,6 +154,22 @@ export const defaultSettings = {
       showCat: true,
       catCount: 2,
       clickToMove: true,
+    },
+    cosmos: {
+      showZodiac: true,
+      galaxyBrightness: 1,
+      meteorRate: 1,
+    },
+    rain: {
+      fogLevel: 0.65,
+      intensity: 1,
+      lightCount: 28,
+      pendant: RainPendant.TeruBozu,
+      showDrops: true,
+    },
+    aura: {
+      orbCount: 3,
+      speed: 1.2,
     },
     bing: {
       id: '',

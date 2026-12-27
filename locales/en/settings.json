@@ -4,6 +4,13 @@
   },
   "background": {
     "apply": "Apply",
+    "aura": {
+      "error": "The aura wallpaper could not start. Switched to a solid background.",
+      "name": "Aura",
+      "noParallaxTip": "Aura wallpaper does not use parallax.",
+      "orbCount": "Glow orbs",
+      "speed": "Flow speed"
+    },
     "beach": {
       "birds": "Seagulls",
       "error": "Beach wallpaper could not start; switched to solid color",
@@ -35,6 +42,13 @@
     },
     "change": "Change background",
     "changesApplyImmediately": "Changes apply immediately",
+    "cosmos": {
+      "error": "The cosmos wallpaper could not start. Switched to a solid background.",
+      "galaxyBrightness": "Milky Way brightness",
+      "meteorRate": "Meteor frequency",
+      "name": "Cosmos",
+      "showZodiac": "Zodiacal light"
+    },
     "custom": "Custom",
     "dailyRecommendation": "Daily picks",
     "disableEntrance": "Disable entrance animation",
@@ -42,11 +56,17 @@
     "dynamic": "Live wallpapers",
     "dynamicAutoNightTheme": "Auto night theme",
     "dynamicDisabledNote": "Some features are disabled when using a live wallpaper",
+    "dynamicFilter": {
+      "all": "All",
+      "ambient": "Ambient",
+      "illustrated": "Illustrated"
+    },
     "dynamicNightByDarkMode": "Dark mode",
     "dynamicNightByTime": "Time",
     "dynamicNightMode": "Night theme",
     "dynamicPerformanceHint": "When using a live wallpaper, disable blur effects in Settings > Performance & Effects to reduce resource usage.",
     "dynamicRandom": "Random switch",
+    "dynamicRandomScope": "Random scope",
     "dynamicUnsupportedTip": "Not supported with live wallpapers.",
     "fasterBgAnim": "Faster background display on startup",
     "library": {
@@ -154,6 +174,20 @@
       }
     },
     "preferenceTitle": "Wallpaper preferences",
+    "rain": {
+      "error": "The rainy glass wallpaper could not start. Switched to a solid background.",
+      "fogLevel": "Mist density",
+      "intensity": "Rain intensity",
+      "lightCount": "City lights",
+      "name": "Rainy Glass",
+      "pendant": "Eave ornament",
+      "pendantOptions": {
+        "none": "None",
+        "teru-bozu": "Teru teru bōzu",
+        "wind-chime": "Wind chime"
+      },
+      "showDrops": "Glass raindrops"
+    },
     "resetCurrentDynamicHint": "Only restore settings for the current live wallpaper",
     "resetDefaults": "Restore defaults",
     "resolution": "Resolution",

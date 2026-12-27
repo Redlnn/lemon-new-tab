@@ -5,9 +5,33 @@
     beach: { day: '#008fb9', night: '#101d31' },
     map: { day: '#efdcae', night: '#202a3b' },
     ocean: { day: '#315fb2', night: '#0c1930' },
+    cosmos: { day: '#060c1c', night: '#060c1c' },
+    rain: { day: '#798e96', night: '#0f1926' },
+    aura: { day: '#eef1f6', night: '#101420' },
   }
   /** @type {(keyof typeof dynamicColors)[]} */
-  const dynamicKeys = ['meadow', 'beach', 'ocean', 'map']
+  const allDynamicKeys = ['meadow', 'beach', 'ocean', 'map', 'cosmos', 'rain', 'aura']
+  /** @type {(keyof typeof dynamicColors)[]} */
+  const illustratedDynamicKeys = ['meadow', 'beach', 'ocean', 'map']
+  /** @type {(keyof typeof dynamicColors)[]} */
+  const ambientDynamicKeys = ['cosmos', 'rain', 'aura']
+  let hint = null
+  try {
+    const rawHint = localStorage.getItem('lemon-theme-hint')
+    if (rawHint) hint = JSON.parse(rawHint)
+  } catch {
+    // 忽略存储读取失败。
+  }
+  const scopeKey =
+    hint && hint.mode === 'dynamic-random' && typeof hint.randomScope === 'string'
+      ? hint.randomScope
+      : 'all'
+  const dynamicKeys =
+    scopeKey === 'illustrated'
+      ? illustratedDynamicKeys
+      : scopeKey === 'ambient'
+        ? ambientDynamicKeys
+        : allDynamicKeys
   const initialScene = dynamicKeys[Math.floor(Math.random() * dynamicKeys.length)] || 'meadow'
   Reflect.set(window, '__LEMON_INITIAL_DYNAMIC_SCENE__', initialScene)
 
@@ -67,10 +91,8 @@
     // 忽略存储读取失败。
   }
   try {
-    const rawHint = localStorage.getItem('lemon-theme-hint')
-    if (rawHint) {
-      const hint = JSON.parse(rawHint)
-      if (hint && hint.mode === 'dynamic-random') {
+    if (hint) {
+      if (hint.mode === 'dynamic-random') {
         const hour = new Date().getHours()
         const isNightNow = hour >= 19 || hour < 7
         const dynamicNight = Boolean(

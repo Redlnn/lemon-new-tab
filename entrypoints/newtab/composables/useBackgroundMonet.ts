@@ -12,15 +12,18 @@ import {
 
 import { runAfterFirstPaint } from '@newtab/shared/schedule'
 import { disposeMonetWorker, extractMonetColors, generateMonetColors } from '@newtab/shared/theme'
+import { getAuraSessionSeed } from '@newtab/shared/wallpaper/aura/auraSession'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 
 // 动态壁纸使用各场景的代表种子色按当前 2025 配色方案生成莫奈色板，
 // 避免读取未保留缓冲的 WebGL 画布或在入场动画/多画布场景中取色跳变。
-const DYNAMIC_WALLPAPER_SEED_COLORS: Record<DynamicBgType, string> = {
+const DYNAMIC_WALLPAPER_SEED_COLORS: Partial<Record<DynamicBgType, string>> = {
   [BgType.Meadow]: '#a64d31',
   [BgType.Beach]: '#f4be48',
   [BgType.Ocean]: '#315fb2',
   [BgType.Map]: '#efdcae',
+  [BgType.Cosmos]: '#4e78c8',
+  [BgType.Rain]: '#6fa6b8',
 }
 
 interface DirectSeedSource {
@@ -57,9 +60,13 @@ export function useBackgroundMonet(options: {
   // 动态壁纸与纯色壁纸直接由种子色计算莫奈色板，不依赖图片解码。
   const directSeedSource = computed<DirectSeedSource | null>(() => {
     const type = dynamicSelection.current.value
+    if (type === BgType.Aura) {
+      const color = getAuraSessionSeed().seedHex
+      return { sourceKey: `aura:${color}`, lightColor: color, darkColor: color }
+    }
     if (isDynamicBgType(type)) {
       const color = DYNAMIC_WALLPAPER_SEED_COLORS[type]
-      return { sourceKey: type, lightColor: color, darkColor: color }
+      if (color) return { sourceKey: type, lightColor: color, darkColor: color }
     }
     if (type === BgType.None) {
       const lightColor = normalizeSolidHex(

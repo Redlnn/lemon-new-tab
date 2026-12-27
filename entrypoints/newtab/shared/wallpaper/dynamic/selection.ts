@@ -1,12 +1,20 @@
 import { computed, ref } from 'vue'
 
-import { BgType, DYNAMIC_BG_TYPES, isDynamicBgType, type DynamicBgType } from '@/shared/enums'
+import {
+  BgType,
+  DynamicBgCategory,
+  getDynamicBgTypesByCategory,
+  isDynamicBgType,
+  type DynamicBgType,
+} from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
-function pickRandomDynamicType(excluded?: ReadonlySet<DynamicBgType>): DynamicBgType | null {
-  const candidates = excluded?.size
-    ? DYNAMIC_BG_TYPES.filter((type) => !excluded.has(type))
-    : DYNAMIC_BG_TYPES
+function pickRandomDynamicType(
+  scope: DynamicBgCategory = DynamicBgCategory.All,
+  excluded?: ReadonlySet<DynamicBgType>,
+): DynamicBgType | null {
+  const pool = getDynamicBgTypesByCategory(scope)
+  const candidates = excluded?.size ? pool.filter((type) => !excluded.has(type)) : pool
   if (!candidates.length) return null
   return candidates[Math.floor(Math.random() * candidates.length)]!
 }
@@ -25,9 +33,24 @@ function readInitialDynamicScene(): DynamicBgType | null {
 const sessionScene = ref<DynamicBgType>(readInitialDynamicScene() ?? pickRandomDynamicType()!)
 const failed = new Set<DynamicBgType>()
 const fallbackNone = ref(false)
+let syncedInitialScope = false
 
 export function useDynamicSelection() {
   const settings = useSettingsStore()
+
+  // 首次读取设置时若本地无首帧 hint（如跨设备同步后首启）且初始随机场景不在所选范围内，纠正到范围内。
+  if (
+    !syncedInitialScope &&
+    settings.background.dynamic.random &&
+    isDynamicBgType(settings.background.bgType)
+  ) {
+    syncedInitialScope = true
+    const pool = getDynamicBgTypesByCategory(settings.background.dynamic.randomScope)
+    if (!pool.includes(sessionScene.value)) {
+      const next = pickRandomDynamicType(settings.background.dynamic.randomScope)
+      if (next) sessionScene.value = next
+    }
+  }
 
   // settings.background.bgType 始终作为是否启用动态壁纸的单一事实来源；
   // 页面内状态仅在启用随机动态壁纸时决定本标签页展示的场景。
@@ -49,7 +72,7 @@ export function useDynamicSelection() {
   }
 
   const selectRandom = () => {
-    const next = pickRandomDynamicType()
+    const next = pickRandomDynamicType(settings.background.dynamic.randomScope)
     if (next) select(next)
   }
 
@@ -58,15 +81,36 @@ export function useDynamicSelection() {
     failed.clear()
     fallbackNone.value = false
     if (isDynamicBgType(activeType)) {
-      if (enabled) sessionScene.value = activeType
-      else settings.background.bgType = activeType
+      if (enabled) {
+        const pool = getDynamicBgTypesByCategory(settings.background.dynamic.randomScope)
+        sessionScene.value = pool.includes(activeType)
+          ? activeType
+          : (pickRandomDynamicType(settings.background.dynamic.randomScope) ?? activeType)
+      } else {
+        settings.background.bgType = activeType
+      }
     }
     settings.background.dynamic.random = enabled
   }
 
+  const setRandomScope = (scope: DynamicBgCategory) => {
+    settings.background.dynamic.randomScope = scope
+    failed.clear()
+    fallbackNone.value = false
+    if (settings.background.dynamic.random && isDynamicBgType(settings.background.bgType)) {
+      const pool = getDynamicBgTypesByCategory(scope)
+      if (!pool.includes(sessionScene.value)) {
+        const next = pickRandomDynamicType(scope)
+        if (next) sessionScene.value = next
+      }
+    }
+  }
+
   const retry = (type: DynamicBgType) => {
     failed.add(type)
-    const next = pickRandomDynamicType(failed)
+    const next =
+      pickRandomDynamicType(settings.background.dynamic.randomScope, failed) ??
+      pickRandomDynamicType(DynamicBgCategory.All, failed)
     if (next) {
       sessionScene.value = next
       fallbackNone.value = false
@@ -77,5 +121,5 @@ export function useDynamicSelection() {
     return false
   }
 
-  return { current, select, selectRandom, setRandom, retry }
+  return { current, select, selectRandom, setRandom, setRandomScope, retry }
 }

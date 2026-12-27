@@ -135,6 +135,9 @@ export const main = async ({
         [BgType.Beach]: () => import('./components/BeachBackground.vue'),
         [BgType.Ocean]: () => import('./components/OceanBackground.vue'),
         [BgType.Map]: () => import('./components/MapBackground.vue'),
+        [BgType.Cosmos]: () => import('./components/CosmosBackground.vue'),
+        [BgType.Rain]: () => import('./components/RainBackground.vue'),
+        [BgType.Aura]: () => import('./components/AuraBackground.vue'),
       }
       void dynamicWallpaperLoaders[activeBgType]?.().catch((error) => {
         console.error('[newtab] Failed to preload dynamic wallpaper:', error)

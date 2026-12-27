@@ -4,6 +4,13 @@
   },
   "background": {
     "apply": "適用",
+    "aura": {
+      "error": "流光壁紙を起動できなかったため、単色背景に切り替えました。",
+      "name": "流光",
+      "noParallaxTip": "流光壁紙では視差効果を使用しません。",
+      "orbCount": "光暈の数",
+      "speed": "流れの速さ"
+    },
     "beach": {
       "birds": "カモメの数",
       "error": "ビーチ壁紙を起動できなかったため、単色背景に切り替えました",
@@ -35,6 +42,13 @@
     },
     "change": "背景を変更",
     "changesApplyImmediately": "変更はすぐに反映されます",
+    "cosmos": {
+      "error": "星穹壁紙を起動できなかったため、単色背景に切り替えました。",
+      "galaxyBrightness": "天の川の明るさ",
+      "meteorRate": "流星の頻度",
+      "name": "星穹",
+      "showZodiac": "黄道光"
+    },
     "custom": "カスタム",
     "dailyRecommendation": "今日のおすすめ",
     "disableEntrance": "入場アニメーションを無効にする",
@@ -42,11 +56,17 @@
     "dynamic": "ライブ壁紙",
     "dynamicAutoNightTheme": "自動夜間テーマ",
     "dynamicDisabledNote": "ライブ壁紙の使用中は一部の機能が無効になります",
+    "dynamicFilter": {
+      "all": "すべて",
+      "ambient": "アンビエント",
+      "illustrated": "イラスト"
+    },
     "dynamicNightByDarkMode": "ダークモードに連動",
     "dynamicNightByTime": "時間帯で切り替え",
     "dynamicNightMode": "夜間切り替え",
     "dynamicPerformanceHint": "ライブ壁紙を使用中は、「設定 ＞ パフォーマンスと効果」でぼかし効果をすべてオフにすると負荷を抑えられます。",
     "dynamicRandom": "ランダム切り替え",
+    "dynamicRandomScope": "ランダム対象",
     "dynamicUnsupportedTip": "ライブ壁紙では利用できません。",
     "fasterBgAnim": "起動時に背景を素早く表示",
     "library": {
@@ -154,6 +174,20 @@
       }
     },
     "preferenceTitle": "壁紙の設定",
+    "rain": {
+      "error": "聴雨壁紙を起動できなかったため、単色背景に切り替えました。",
+      "fogLevel": "曇りの濃さ",
+      "intensity": "雨の強さ",
+      "lightCount": "外の明かりの数",
+      "name": "聴雨",
+      "pendant": "軒先の飾り",
+      "pendantOptions": {
+        "none": "非表示",
+        "teru-bozu": "てるてる坊主",
+        "wind-chime": "風鈴"
+      },
+      "showDrops": "ガラスの水滴"
+    },
     "resetCurrentDynamicHint": "現在のライブ壁紙の設定のみリセットします",
     "resetDefaults": "初期設定に戻す",
     "resolution": "解像度",

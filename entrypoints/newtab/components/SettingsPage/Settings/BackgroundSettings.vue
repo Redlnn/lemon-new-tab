@@ -132,11 +132,16 @@ watch(
       <SettingsSwitch
         data-setting-id="background.parallax"
         v-model="settings.background.parallax"
-        :disabled="isOnlyTouchDevice && !isMotionParallaxSupported"
+        :disabled="
+          (isOnlyTouchDevice && !isMotionParallaxSupported) ||
+          (!settings.background.dynamic.random && settings.background.bgType === BgType.Aura)
+        "
         :disabled-tip="
           isOnlyTouchDevice && !isMotionParallaxSupported
             ? t('background.parallaxUnsupported')
-            : undefined
+            : !settings.background.dynamic.random && settings.background.bgType === BgType.Aura
+              ? t('background.aura.noParallaxTip')
+              : undefined
         "
         :label="t('background.parallax')"
         @change="(value) => void applyBackgroundParallaxSetting(Boolean(value), t)"

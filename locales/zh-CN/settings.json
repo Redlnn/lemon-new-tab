@@ -4,6 +4,13 @@
   },
   "background": {
     "apply": "应用",
+    "aura": {
+      "error": "流光背景无法启动，已切换至纯色背景。",
+      "name": "流光",
+      "noParallaxTip": "流光壁纸不启用视差效果",
+      "orbCount": "光晕数量",
+      "speed": "流动速度"
+    },
     "beach": {
       "birds": "海鸟数量",
       "error": "沙滩背景无法启动，已切换到纯色背景",
@@ -35,6 +42,13 @@
     },
     "change": "更改背景",
     "changesApplyImmediately": "更改会立即生效",
+    "cosmos": {
+      "error": "星穹背景无法启动，已切换至纯色背景。",
+      "galaxyBrightness": "银河亮度",
+      "meteorRate": "流星频率",
+      "name": "星穹",
+      "showZodiac": "黄道光"
+    },
     "custom": "自定义",
     "dailyRecommendation": "每日推荐",
     "disableEntrance": "禁用入场动画",
@@ -42,11 +56,17 @@
     "dynamic": "动态壁纸",
     "dynamicAutoNightTheme": "自动夜间主题",
     "dynamicDisabledNote": "使用动态背景时部分功能将被禁用",
+    "dynamicFilter": {
+      "all": "全部",
+      "ambient": "氛围",
+      "illustrated": "插画"
+    },
     "dynamicNightByDarkMode": "跟随深色",
     "dynamicNightByTime": "随时间",
     "dynamicNightMode": "夜间切换",
     "dynamicPerformanceHint": "使用动态壁纸时建议在“设置-性能与效果”中禁用所有模糊效果以减少性能消耗。",
     "dynamicRandom": "随机切换",
+    "dynamicRandomScope": "随机范围",
     "dynamicUnsupportedTip": "动态壁纸不支持此项",
     "fasterBgAnim": "启动时更快地显示背景",
     "library": {
@@ -154,6 +174,20 @@
       }
     },
     "preferenceTitle": "壁纸偏好",
+    "rain": {
+      "error": "听雨背景无法启动，已切换至纯色背景。",
+      "fogLevel": "雾气浓度",
+      "intensity": "雨势大小",
+      "lightCount": "窗外灯光数量",
+      "name": "听雨",
+      "pendant": "窗檐挂件",
+      "pendantOptions": {
+        "none": "不显示",
+        "teru-bozu": "晴天娃娃",
+        "wind-chime": "风铃"
+      },
+      "showDrops": "玻璃水珠"
+    },
     "resetCurrentDynamicHint": "仅恢复当前动态壁纸设置",
     "resetDefaults": "恢复默认",
     "resolution": "清晰度",
