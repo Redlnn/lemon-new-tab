@@ -1,10 +1,14 @@
+export type CountdownStatus = 'idle' | 'running' | 'paused'
+
+export const COUNTDOWN_SETTLE_EARLY_TOLERANCE_MS = 200
+
 export function clampInt(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
   return Math.min(max, Math.max(min, Math.round(value)))
 }
 
 export function formatLocalIsoDate(date: Date): string {
-  const y = date.getFullYear()
+  const y = String(date.getFullYear()).padStart(4, '0')
   const m = String(date.getMonth() + 1).padStart(2, '0')
   const d = String(date.getDate()).padStart(2, '0')
   return `${y}-${m}-${d}`
@@ -15,7 +19,7 @@ export function getLocalDateKey(now = Date.now()): string {
 }
 
 export function getCountdownRemainingMs(
-  status: string,
+  status: CountdownStatus,
   endAt: number | null,
   remainingMs: number,
   now = Date.now(),
@@ -24,6 +28,18 @@ export function getCountdownRemainingMs(
     return Math.max(0, endAt - now)
   }
   return Math.max(0, remainingMs)
+}
+
+export function canSettleRunningCountdown(
+  status: CountdownStatus,
+  endAt: number | null,
+  now: number,
+): boolean {
+  return (
+    status === 'running' &&
+    endAt !== null &&
+    endAt <= now + COUNTDOWN_SETTLE_EARLY_TOLERANCE_MS
+  )
 }
 
 export function projectItemSnapshot<T extends { id: string }>(

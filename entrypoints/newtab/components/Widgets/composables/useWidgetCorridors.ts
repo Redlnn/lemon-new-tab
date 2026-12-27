@@ -499,3 +499,13 @@ export function useInjectedWidgetCorridors(): WidgetCorridorsContext {
   if (!ctx) throw new Error('Widget corridors context is missing')
   return ctx
 }
+
+/** 判断文档级 pointerdown 是否落在给定元素或匹配节点之外（自动忽略已脱离 DOM 的节点） */
+export function isOutsidePointerEvent(
+  event: PointerEvent,
+  isInside: (path: EventTarget[]) => boolean,
+): boolean {
+  const target = event.target as Node | null
+  if (!target || !target.isConnected) return false
+  return !isInside(event.composedPath())
+}

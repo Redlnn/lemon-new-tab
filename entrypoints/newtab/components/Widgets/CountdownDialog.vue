@@ -10,7 +10,11 @@ import EditRound from '~icons/ic/round-edit'
 import EventRound from '~icons/ic/round-event'
 import PushPinRound from '~icons/ic/round-push-pin'
 
-import { COUNTDOWN_COLORS, getLocalDateKey } from '@/shared/widgets'
+import {
+  COUNTDOWN_COLORS,
+  formatLocalIsoDate,
+  isValidLocalIsoDate,
+} from '@/shared/widgets'
 
 import BaseDialog from '../BaseDialog.vue'
 
@@ -25,8 +29,12 @@ const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation()
 const store = useWidgetsStore()
 
-const defaultTargetDate = () => getLocalDateKey(Date.now() + 7 * 86_400_000)
+const defaultTargetDate = () => {
+  const now = new Date()
+  return formatLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7))
+}
 
+const dateInputRef = useTemplateRef<HTMLInputElement>('dateInputRef')
 const filterMode = ref<'all' | 'upcoming' | 'past'>('all')
 const editingId = ref<string | null>(null)
 const formTitle = ref('')
@@ -71,24 +79,30 @@ function startEdit(item: CountdownViewItem) {
 async function handleSubmit() {
   const title = formTitle.value.trim()
   if (!title || !formDate.value) return
+  if (!isValidLocalIsoDate(formDate.value)) {
+    dateInputRef.value?.reportValidity()
+    return
+  }
   if (editingId.value) {
-    await store.editCountdown(editingId.value, {
+    const updated = await store.editCountdown(editingId.value, {
       title,
       date: formDate.value,
       repeatYearly: formRepeatYearly.value,
       color: formColor.value,
     })
-    resetForm()
+    if (updated) resetForm()
     return
   }
-  await store.addCountdown({
+  const created = await store.addCountdown({
     title,
     date: formDate.value,
     repeatYearly: formRepeatYearly.value,
     color: formColor.value,
   })
-  formTitle.value = ''
-  formRepeatYearly.value = false
+  if (created) {
+    formTitle.value = ''
+    formRepeatYearly.value = false
+  }
 }
 
 async function handleDelete(id: string) {
@@ -133,8 +147,12 @@ async function handleDelete(id: string) {
         </div>
         <div class="lemon-countdown-composer__meta">
           <input
+            ref="dateInputRef"
             v-model="formDate"
             type="date"
+            min="1000-01-01"
+            max="9999-12-31"
+            required
             class="lemon-countdown-date-input"
             :aria-label="t('widgets.countdown.dateLabel')"
           />

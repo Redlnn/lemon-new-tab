@@ -38,6 +38,8 @@ export interface CountdownDisplayInfo {
 }
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/
+const MIN_COUNTDOWN_YEAR = 1000
+const MAX_COUNTDOWN_YEAR = 9999
 const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i
 const MAX_COUNTDOWN_ITEMS = 100
 const MAX_TITLE_LENGTH = 80
@@ -53,10 +55,14 @@ export function withCountdownLock<T>(operation: () => Promise<T>): Promise<T> {
 function parseLocalIsoDate(iso: string): Date | null {
   if (!ISO_DATE_RE.test(iso)) return null
   const [y, m, d] = iso.split('-').map(Number)
-  if (!y || !m || !d) return null
+  if (!y || !m || !d || y < MIN_COUNTDOWN_YEAR || y > MAX_COUNTDOWN_YEAR) return null
   const dt = new Date(y, m - 1, d)
   if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) return null
   return dt
+}
+
+export function isValidLocalIsoDate(iso: string): boolean {
+  return parseLocalIsoDate(iso) !== null
 }
 
 function resolveYearlyDate(year: number, monthIndex: number, day: number): Date {
@@ -86,7 +92,10 @@ export function computeCountdownDisplay(
     }
   }
 
-  const diffDays = Math.round((target.getTime() - todayDate.getTime()) / 86_400_000)
+  const diffDays =
+    (Date.UTC(target.getFullYear(), target.getMonth(), target.getDate()) -
+      Date.UTC(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate())) /
+    86_400_000
   const targetDateIso = formatLocalIsoDate(target)
 
   if (diffDays > 0) {

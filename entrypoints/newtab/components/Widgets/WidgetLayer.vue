@@ -19,6 +19,7 @@ import { FOCUS_STATE } from '@newtab/shared/keys'
 import {
   clamp,
   EDGE_PADDING,
+  isOutsidePointerEvent,
   useInjectedWidgetCorridors,
   useWidgetSurfaceClasses,
   WIDGET_DIMENSIONS,
@@ -213,12 +214,12 @@ const activePopoverRect = computed(() => {
   }
 })
 
-function handleExpandPill(rect: ResolvedWidgetRect) {
+function handleExpandPill(rect: ResolvedWidgetRect, forceOpen = false) {
   if (!rect.autoCollapsed) {
     void store.setWidgetCollapsed(rect.id, false)
     activePopoverId.value = null
   } else {
-    activePopoverId.value = activePopoverId.value === rect.id ? null : rect.id
+    activePopoverId.value = forceOpen || activePopoverId.value !== rect.id ? rect.id : null
   }
 }
 
@@ -324,20 +325,16 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
 
 function handleDocumentPointerDown(event: PointerEvent) {
   if (!activePopoverId.value) return
-  const target = event.target as Node | null
-  if (!target || !target.isConnected) return
-  const path = event.composedPath()
-  if (popoverRef.value && path.includes(popoverRef.value)) return
-  if (
-    layerRef.value &&
-    path.some(
-      (node) =>
-        node instanceof HTMLElement && node.dataset.widgetId === activePopoverId.value,
+  const dismissed = isOutsidePointerEvent(event, (path) => {
+    if (popoverRef.value && path.includes(popoverRef.value)) return true
+    return Boolean(
+      layerRef.value &&
+        path.some(
+          (node) => node instanceof HTMLElement && node.dataset.widgetId === activePopoverId.value,
+        ),
     )
-  ) {
-    return
-  }
-  activePopoverId.value = null
+  })
+  if (dismissed) activePopoverId.value = null
 }
 
 watch(
@@ -480,7 +477,7 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
           <el-dropdown-item
             v-if="ctxTarget.collapsed"
             :icon="UnfoldMoreRound"
-            @click="handleExpandPill(ctxTarget)"
+            @click="handleExpandPill(ctxTarget, true)"
           >
             <span>{{ t('widgets.common.expandCard') }}</span>
           </el-dropdown-item>

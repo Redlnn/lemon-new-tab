@@ -64,6 +64,7 @@ import {
   type WidgetPlacement,
 } from '@/shared/widgets'
 
+import { useSharedDocumentVisibility } from '@newtab/composables/useSharedDocumentVisibility'
 import { showMessage } from '@newtab/shared/feedback'
 
 export interface CountdownViewItem extends CountdownItem {
@@ -165,6 +166,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
   const nowMs = ref(Date.now())
   const todayKey = ref(getLocalDateKey())
 
+  const documentVisibility = useSharedDocumentVisibility()
   let layoutInitialized = false
   let layoutInitPromise: Promise<void> | null = null
   let dataLoaded = false
@@ -172,6 +174,8 @@ export const useWidgetsStore = defineStore('widgets', () => {
   let tickTimer: number | null = null
   let tickIntervalMs = 0
   let midnightTimer: number | null = null
+  let settlingPomodoro = false
+  let settlingTimer = false
   let lastSeenPomoCompletionId: number | null = null
   let lastSeenTimerCompletionId: number | null = null
 
@@ -369,8 +373,14 @@ export const useWidgetsStore = defineStore('widgets', () => {
   }
 
   function refreshTodayKey() {
-    const nextKey = getLocalDateKey()
-    if (nextKey !== todayKey.value) todayKey.value = nextKey
+    const now = Date.now()
+    const nextKey = getLocalDateKey(now)
+    if (nextKey !== todayKey.value) {
+      todayKey.value = nextKey
+      if (pomodoro.value.todayDate !== nextKey) {
+        pomodoro.value = normalizePomodoroState(pomodoro.value, now)
+      }
+    }
   }
 
   function scheduleMidnightRefresh() {
@@ -379,7 +389,7 @@ export const useWidgetsStore = defineStore('widgets', () => {
       window.clearTimeout(midnightTimer)
       midnightTimer = null
     }
-    if (!dataLoaded || countdowns.value.length === 0) return
+    if (!dataLoaded) return
     const now = new Date()
     const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime()
     const delay = Math.max(1000, nextMidnight - now.getTime() + 100)
@@ -394,10 +404,12 @@ export const useWidgetsStore = defineStore('widgets', () => {
     const now = Date.now()
     nowMs.value = now
     if (
+      !settlingPomodoro &&
       pomodoro.value.status === 'running' &&
       pomodoro.value.endAt !== null &&
       now >= pomodoro.value.endAt
     ) {
+      settlingPomodoro = true
       void completePomodoroPhase()
         .then(({ state }) => {
           pomodoro.value = state
@@ -407,12 +419,17 @@ export const useWidgetsStore = defineStore('widgets', () => {
         .catch((error) => {
           console.warn('[Pomodoro] Failed to settle completed phase:', error)
         })
+        .finally(() => {
+          settlingPomodoro = false
+        })
     }
     if (
+      !settlingTimer &&
       timer.value.status === 'running' &&
       timer.value.endAt !== null &&
       now >= timer.value.endAt
     ) {
+      settlingTimer = true
       void completeTimerCountdown()
         .then(({ state }) => {
           timer.value = state
@@ -421,6 +438,9 @@ export const useWidgetsStore = defineStore('widgets', () => {
         })
         .catch((error) => {
           console.warn('[Timer] Failed to settle completed countdown:', error)
+        })
+        .finally(() => {
+          settlingTimer = false
         })
     }
   }
@@ -501,16 +521,13 @@ export const useWidgetsStore = defineStore('widgets', () => {
       })
       countdownStorage.watch((next) => {
         countdowns.value = projectCountdownSnapshot(next).items
-        scheduleMidnightRefresh()
       })
 
-      if (typeof document !== 'undefined') {
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState !== 'visible') return
-          refreshTodayKey()
-          checkOverdueCompletions()
-        })
-      }
+      watch(documentVisibility, (state) => {
+        if (state !== 'visible') return
+        refreshTodayKey()
+        checkOverdueCompletions()
+      })
     })().finally(() => {
       dataLoadPromise = null
     })
@@ -689,19 +706,18 @@ export const useWidgetsStore = defineStore('widgets', () => {
     color?: string
   }) {
     const res = await addCountdownItem(input)
-    if (res) {
-      countdowns.value = res.items
-      scheduleMidnightRefresh()
-    }
+    if (res) countdowns.value = res.items
     return res?.item ?? null
   }
 
   async function editCountdown(
     id: string,
     patch: Partial<Pick<CountdownItem, 'title' | 'date' | 'repeatYearly' | 'color'>>,
-  ) {
+  ): Promise<boolean> {
     const items = await updateCountdownItem(id, patch)
-    if (items) countdowns.value = items
+    if (!items) return false
+    countdowns.value = items
+    return true
   }
 
   async function setHeroCountdown(id: string) {
@@ -710,7 +726,6 @@ export const useWidgetsStore = defineStore('widgets', () => {
 
   async function removeCountdown(id: string) {
     countdowns.value = await deleteCountdownItem(id)
-    scheduleMidnightRefresh()
   }
 
   // ==================== 贴片布局操作 ====================

@@ -2,11 +2,17 @@ import { defineStorageItem } from '@platform/storage'
 
 import { withNamedLock } from '../storage/syncWrite.ts'
 
-import { clampInt, getCountdownRemainingMs, getLocalDateKey } from './shared.ts'
+import {
+  canSettleRunningCountdown,
+  clampInt,
+  getCountdownRemainingMs,
+  getLocalDateKey,
+  type CountdownStatus,
+} from './shared.ts'
 import { incrementTodoFocusCount } from './todoStorage.ts'
 
 export type PomodoroPhase = 'focus' | 'shortBreak' | 'longBreak'
-export type PomodoroStatus = 'idle' | 'running' | 'paused'
+export type PomodoroStatus = CountdownStatus
 
 export interface PomodoroSettings {
   focusMinutes: number
@@ -300,10 +306,8 @@ export async function completePomodoroPhase(
   const countProgress = options.countProgress ?? true
   return withPomodoroLock(async () => {
     const state = normalizePomodoroState(await pomodoroStorage.getValue(), now)
-    if (!options.force) {
-      if (state.status !== 'running' || state.endAt === null || state.endAt > now + 200) {
-        return { state, completed: null }
-      }
+    if (!options.force && !canSettleRunningCountdown(state.status, state.endAt, now)) {
+      return { state, completed: null }
     }
 
     const finishedPhase = state.phase

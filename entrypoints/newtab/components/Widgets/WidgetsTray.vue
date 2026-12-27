@@ -9,6 +9,7 @@ import type { WidgetId } from '@/shared/widgets'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 
 import {
+  isOutsidePointerEvent,
   useInjectedWidgetCorridors,
   useWidgetSurfaceClasses,
   WIDGET_DIMENSIONS,
@@ -110,14 +111,15 @@ function openFullDialog(id: BuiltInAppId) {
 
 function handleDocumentPointerDown(event: PointerEvent) {
   if (props.closing) return
-  const target = event.target as Node | null
-  // 触摸点击胶囊就地切换卡片时，原胶囊节点已脱离 DOM，必须忽略脱离节点的事件
-  if (!target || !target.isConnected) return
-  const path = event.composedPath()
-  if ((trayRef.value && path.includes(trayRef.value)) || (props.btnEl && path.includes(props.btnEl))) {
-    return
-  }
-  emit('close')
+  const dismissed = isOutsidePointerEvent(
+    event,
+    (path) =>
+      Boolean(
+        (trayRef.value && path.includes(trayRef.value)) ||
+          (props.btnEl && path.includes(props.btnEl)),
+      ),
+  )
+  if (dismissed) emit('close')
 }
 
 function handleDocumentKeydown(event: KeyboardEvent) {

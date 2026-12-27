@@ -61,7 +61,7 @@ export default defineBackground(() => {
     tag: string
     normalize: (state: T) => T
     load: () => Promise<T>
-    complete: () => Promise<unknown>
+    complete: () => Promise<{ state: T }>
   }) => {
     const run = createSerialQueue()
     const sync = (state?: T | null) =>
@@ -88,7 +88,12 @@ export default defineBackground(() => {
         })
       },
       onAlarm: () => {
-        void run(options.complete).catch((error) => {
+        void run(async () => {
+          const { state } = await options.complete()
+          if (state.status === 'running' && state.endAt !== null && state.endAt > Date.now()) {
+            await browser.alarms.create(options.alarmName, { when: state.endAt })
+          }
+        }).catch((error) => {
           console.warn(`[${options.tag}] Failed to complete from alarm:`, error)
         })
       },

@@ -2,11 +2,16 @@ import { defineStorageItem } from '@platform/storage'
 
 import { withNamedLock } from '../storage/syncWrite.ts'
 
-import { clampInt, getCountdownRemainingMs } from './shared.ts'
+import {
+  canSettleRunningCountdown,
+  clampInt,
+  getCountdownRemainingMs,
+  type CountdownStatus,
+} from './shared.ts'
 
 export type TimerMode = 'countdown' | 'stopwatch'
-export type TimerCountdownStatus = 'idle' | 'running' | 'paused'
-export type StopwatchStatus = 'idle' | 'running' | 'paused'
+export type TimerCountdownStatus = CountdownStatus
+export type StopwatchStatus = CountdownStatus
 
 export interface TimerCompletionNotice {
   id: number
@@ -248,7 +253,7 @@ export async function completeTimerCountdown(
 ): Promise<{ state: TimerState; completed: TimerCompletionNotice | null }> {
   return withTimerLock(async () => {
     const current = normalizeTimerState(await timerStorage.getValue())
-    if (current.status !== 'running' || current.endAt === null || current.endAt > now + 200) {
+    if (!canSettleRunningCountdown(current.status, current.endAt, now)) {
       return { state: current, completed: null }
     }
     const notice: TimerCompletionNotice = {

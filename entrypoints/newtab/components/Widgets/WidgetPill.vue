@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { Component } from 'vue'
 import { useTranslation } from 'i18next-vue'
 import ChecklistRound from '~icons/ic/round-checklist'
 import EventRound from '~icons/ic/round-event'
@@ -11,6 +12,14 @@ import TimerRound from '~icons/ic/round-timer'
 import type { BuiltInAppId } from '@/shared/builtinAppIds'
 
 import { formatCountdownCompactDays, useWidgetsStore } from './composables/useWidgetsState'
+
+const WIDGET_PILL_ICONS: Record<BuiltInAppId, Component> = {
+  note: StickyNote2Round,
+  todo: ChecklistRound,
+  pomodoro: TimerRound,
+  timer: ScheduleRound,
+  countdown: EventRound,
+}
 
 const props = withDefaults(
   defineProps<{
@@ -31,55 +40,88 @@ const store = useWidgetsStore()
 
 const firstActiveTodo = computed(() => store.todos.find((item) => !item.completed) ?? null)
 
-const progressWidth = computed(() => {
-  if (props.widgetId === 'pomodoro') return `${store.progressPercent}%`
-  if (props.widgetId === 'timer' && store.timer.mode === 'countdown') {
-    return `${store.timerProgressPercent}%`
+const pillDisplay = computed(() => {
+  switch (props.widgetId) {
+    case 'note':
+      return {
+        title: t('builtinApps.note'),
+        sub: '',
+        isTime: false,
+        progressWidth: '',
+        toggle: null,
+        countdownDays: '',
+      }
+    case 'todo':
+      return {
+        title: t('widgets.todo.pillCount', { count: store.activeTodoCount }),
+        sub: props.inTray ? (firstActiveTodo.value?.title ?? '') : '',
+        isTime: false,
+        progressWidth: '',
+        toggle: null,
+        countdownDays: '',
+      }
+    case 'pomodoro':
+      return {
+        title: store.formattedRemaining,
+        sub: props.inTray ? t(store.pomodoroStatusKey) : '',
+        isTime: true,
+        progressWidth: `${store.progressPercent}%`,
+        toggle: {
+          running: store.isPomodoroRunning,
+          ariaLabel: t(store.pomodoroActionKey),
+          run: () => void store.togglePomodoro(),
+        },
+        countdownDays: '',
+      }
+    case 'timer':
+      return {
+        title: store.timerDisplayText,
+        sub: props.inTray
+          ? store.timer.mode === 'countdown' && store.timer.label
+            ? store.timer.label
+            : t(store.timerStatusKey)
+          : '',
+        isTime: true,
+        progressWidth: store.timer.mode === 'countdown' ? `${store.timerProgressPercent}%` : '',
+        toggle: {
+          running: store.isTimerActiveRunning,
+          ariaLabel: t(store.timerActionKey),
+          run: () => void store.toggleActiveTimer(),
+        },
+        countdownDays: '',
+      }
+    case 'countdown':
+      return {
+        title: store.heroCountdown ? store.heroCountdown.title : t('builtinApps.countdown'),
+        sub: props.inTray && store.heroCountdown ? store.heroCountdown.info.targetDateIso : '',
+        isTime: false,
+        progressWidth: '',
+        toggle: null,
+        countdownDays: store.heroCountdown
+          ? formatCountdownCompactDays(store.heroCountdown.info, t)
+          : '',
+      }
   }
-  return ''
 })
-
-const hasToggleBtn = computed(
-  () => props.widgetId === 'pomodoro' || props.widgetId === 'timer',
-)
-
-const isRunning = computed(() =>
-  props.widgetId === 'pomodoro' ? store.isPomodoroRunning : store.isTimerActiveRunning,
-)
-
-const toggleAriaLabel = computed(() =>
-  props.widgetId === 'pomodoro' ? t(store.pomodoroActionKey) : t(store.timerActionKey),
-)
-
-const countdownDaysCompact = computed(() =>
-  store.heroCountdown ? formatCountdownCompactDays(store.heroCountdown.info, t) : '',
-)
 
 function handlePointerDown(event: PointerEvent) {
   if (!props.draggable) return
   emit('dragStart', event)
 }
 
-function handleBodyClick() {
-  if (props.draggable) return
+function handleBodyClick(event: MouseEvent) {
+  // 鼠标拖拽模式由 pointerup 判定点击展开；键盘 Enter/Space 触发的 click (detail === 0) 直接展开
+  if (props.draggable && event.detail !== 0) return
   emit('expand')
-}
-
-function handleToggleRun() {
-  if (props.widgetId === 'pomodoro') {
-    void store.togglePomodoro()
-  } else if (props.widgetId === 'timer') {
-    void store.toggleActiveTimer()
-  }
 }
 </script>
 
 <template>
   <div class="lemon-widget-pill noselect" :class="{ 'lemon-widget-pill--tray': inTray }">
     <div
-      v-if="progressWidth"
+      v-if="pillDisplay.progressWidth"
       class="lemon-widget-pill-progress"
-      :style="{ width: progressWidth }"
+      :style="{ width: pillDisplay.progressWidth }"
     ></div>
 
     <button
@@ -90,73 +132,39 @@ function handleToggleRun() {
       @click="handleBodyClick"
     >
       <el-icon class="lemon-widget-pill-icon">
-        <sticky-note2-round v-if="widgetId === 'note'" />
-        <checklist-round v-else-if="widgetId === 'todo'" />
-        <timer-round v-else-if="widgetId === 'pomodoro'" />
-        <schedule-round v-else-if="widgetId === 'timer'" />
-        <event-round v-else />
+        <component :is="WIDGET_PILL_ICONS[widgetId]" />
       </el-icon>
       <span class="lemon-widget-pill-text">
-        <template v-if="widgetId === 'note'">
-          <span class="lemon-widget-pill-title">{{ t('builtinApps.note') }}</span>
-        </template>
-        <template v-else-if="widgetId === 'todo'">
-          <span class="lemon-widget-pill-title">
-            {{ t('widgets.todo.pillCount', { count: store.activeTodoCount }) }}
-          </span>
-          <span v-if="inTray && firstActiveTodo" class="lemon-widget-pill-sub">
-            {{ firstActiveTodo.title }}
-          </span>
-        </template>
-        <template v-else-if="widgetId === 'pomodoro'">
-          <span class="lemon-widget-pill-title lemon-widget-pill-title--time">
-            {{ store.formattedRemaining }}
-          </span>
-          <span v-if="inTray" class="lemon-widget-pill-sub">
-            {{ t(store.pomodoroStatusKey) }}
-          </span>
-        </template>
-        <template v-else-if="widgetId === 'timer'">
-          <span class="lemon-widget-pill-title lemon-widget-pill-title--time">
-            {{ store.timerDisplayText }}
-          </span>
-          <span v-if="inTray" class="lemon-widget-pill-sub">
-            {{
-              store.timer.mode === 'countdown' && store.timer.label
-                ? store.timer.label
-                : t(store.timerStatusKey)
-            }}
-          </span>
-        </template>
-        <template v-else>
-          <span class="lemon-widget-pill-title">
-            {{ store.heroCountdown ? store.heroCountdown.title : t('builtinApps.countdown') }}
-          </span>
-          <span v-if="inTray && store.heroCountdown" class="lemon-widget-pill-sub">
-            {{ store.heroCountdown.info.targetDateIso }}
-          </span>
-        </template>
+        <span
+          class="lemon-widget-pill-title"
+          :class="{ 'lemon-widget-pill-title--time': pillDisplay.isTime }"
+        >
+          {{ pillDisplay.title }}
+        </span>
+        <span v-if="pillDisplay.sub" class="lemon-widget-pill-sub">
+          {{ pillDisplay.sub }}
+        </span>
       </span>
     </button>
 
     <span
-      v-if="widgetId === 'countdown' && countdownDaysCompact"
+      v-if="pillDisplay.countdownDays"
       class="lemon-widget-pill-days"
       :style="{ '--cd-accent': store.heroCountdown?.color }"
     >
-      {{ countdownDaysCompact }}
+      {{ pillDisplay.countdownDays }}
     </span>
 
     <button
-      v-else-if="hasToggleBtn"
+      v-else-if="pillDisplay.toggle"
       type="button"
       class="lemon-widget-pill-action"
-      :aria-label="toggleAriaLabel"
+      :aria-label="pillDisplay.toggle.ariaLabel"
       @pointerdown.stop
-      @click.stop="handleToggleRun"
+      @click.stop="pillDisplay.toggle.run()"
     >
       <el-icon :size="15">
-        <pause-round v-if="isRunning" />
+        <pause-round v-if="pillDisplay.toggle.running" />
         <play-arrow-round v-else />
       </el-icon>
     </button>
