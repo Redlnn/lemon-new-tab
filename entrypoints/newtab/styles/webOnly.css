@@ -61,7 +61,7 @@
   gap: 8px;
   max-width: 420px;
   padding: 14px 16px;
-  margin: 18px auto 0;
+  margin: 10px auto 0;
   text-align: center;
   background-color: color-mix(in oklch, var(--el-fill-color-light), transparent 15%);
   border: 1px solid var(--el-border-color-lighter);
