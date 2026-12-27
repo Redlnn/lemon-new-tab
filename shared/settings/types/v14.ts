@@ -1,10 +1,11 @@
+import type { BuiltInAppId } from '../../builtinAppIds.ts'
 import type { DynamicBgCategory, QuickLinksHoverAnim, RainPendant } from '../../enums.ts'
 
 import type { SettingsSchemaV13 } from './v13'
 
 export interface SettingsSchemaV14 extends Omit<
   SettingsSchemaV13,
-  'version' | 'background' | 'quickLinks' | 'perf'
+  'version' | 'background' | 'quickLinks' | 'perf' | 'layout'
 > {
   version: 14
   background: Omit<SettingsSchemaV13['background'], 'dynamic'> & {
@@ -35,5 +36,9 @@ export interface SettingsSchemaV14 extends Omit<
     focus: SettingsSchemaV13['perf']['focus'] & {
       dim: boolean
     }
+  }
+  layout: SettingsSchemaV13['layout'] & {
+    showWidgetsBtn: boolean
+    hiddenTrayApps: BuiltInAppId[]
   }
 }

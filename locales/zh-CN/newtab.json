@@ -28,6 +28,7 @@
     }
   },
   "builtinApps": {
+    "actionBtnEntry": "操作区胶囊入口",
     "add": "添加",
     "countdown": "倒数日",
     "desc": {
@@ -44,7 +45,8 @@
     "shortcutSwitch": "快捷入口",
     "timer": "计时",
     "title": "内置应用管理",
-    "todo": "待办清单"
+    "todo": "待办清单",
+    "traySwitch": "胶囊列表"
   },
   "changelog": {
     "hideMajor": "版本升级时不弹出",

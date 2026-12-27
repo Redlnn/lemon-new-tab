@@ -28,6 +28,7 @@
     }
   },
   "builtinApps": {
+    "actionBtnEntry": "İşlem çubuğu kapsülü",
     "add": "Ekle",
     "countdown": "Geri Sayım",
     "desc": {
@@ -44,7 +45,8 @@
     "shortcutSwitch": "Kısayol",
     "timer": "Zamanlayıcı",
     "title": "Yerleşik uygulamalar",
-    "todo": "Yapılacaklar"
+    "todo": "Yapılacaklar",
+    "traySwitch": "Kapsül listesi"
   },
   "changelog": {
     "hideMajor": "Sürüm yükseltmelerinde değişiklik günlüğünü açma",

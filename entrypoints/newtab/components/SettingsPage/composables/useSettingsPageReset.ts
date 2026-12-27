@@ -423,6 +423,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'greetingEnabled',
         'disableSettingsScrollRestore',
       ]),
+      propRule(() => settings.layout, 'showWidgetsBtn', defaultSettings.layout.showWidgetsBtn),
       propRule(() => settings, 'faviconCacheEnabled', defaultSettings.faviconCacheEnabled, {
         when: () => CAP_REMOTE_FAVICONS,
       }),

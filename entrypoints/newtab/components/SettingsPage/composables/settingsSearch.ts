@@ -1321,6 +1321,12 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'other.disableSettingsScrollRestore',
   },
   {
+    id: 'other.showWidgetsBtn',
+    page: 'other',
+    section: 'general',
+    title: 'newtab:builtinApps.actionBtnEntry',
+  },
+  {
     id: 'other.backup',
     page: 'other',
     section: 'data',

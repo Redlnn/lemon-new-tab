@@ -65,5 +65,10 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
         ...old.perf.focus,
       },
     },
+    layout: {
+      showWidgetsBtn: defaultSettings.layout.showWidgetsBtn,
+      hiddenTrayApps: [...defaultSettings.layout.hiddenTrayApps],
+      ...old.layout,
+    },
   }
 }

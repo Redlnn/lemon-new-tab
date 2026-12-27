@@ -341,6 +341,8 @@ export const defaultSettings = {
     actionBtnBorderRadius: 50,
     globalBorderRadius: 20,
     minimalModeOnDoubleClick: false,
+    showWidgetsBtn: true,
+    hiddenTrayApps: [],
   },
 
   bookmark: {

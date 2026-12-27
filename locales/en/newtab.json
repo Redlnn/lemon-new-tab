@@ -28,6 +28,7 @@
     }
   },
   "builtinApps": {
+    "actionBtnEntry": "Action bar pills",
     "add": "Add",
     "countdown": "Countdown",
     "desc": {
@@ -44,7 +45,8 @@
     "shortcutSwitch": "Shortcut",
     "timer": "Timer",
     "title": "Built-in apps",
-    "todo": "To-Do"
+    "todo": "To-Do",
+    "traySwitch": "Capsule list"
   },
   "changelog": {
     "hideMajor": "Don't open the changelog on version upgrades",

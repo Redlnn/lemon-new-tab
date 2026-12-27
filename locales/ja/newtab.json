@@ -28,6 +28,7 @@
     }
   },
   "builtinApps": {
+    "actionBtnEntry": "操作バーにカプセル表示",
     "add": "追加",
     "countdown": "カウントダウン",
     "desc": {
@@ -44,7 +45,8 @@
     "shortcutSwitch": "ショートカット",
     "timer": "タイマー",
     "title": "内蔵アプリ",
-    "todo": "ToDoリスト"
+    "todo": "ToDoリスト",
+    "traySwitch": "カプセル一覧"
   },
   "changelog": {
     "hideMajor": "アップデート時に更新履歴を自動で開かない",

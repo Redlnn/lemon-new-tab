@@ -10,6 +10,7 @@ import {
   type BuiltInAppId,
 } from '@/shared/builtinApps'
 import { useQuickLinksStore } from '@/shared/quickLinks'
+import { useSettingsStore } from '@/shared/settings'
 import type { WidgetId } from '@/shared/widgets'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -19,6 +20,7 @@ import { useWidgetsStore } from './Widgets/composables/useWidgetsState'
 
 const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation('newtab')
+const settings = useSettingsStore()
 const quickLinksStore = useQuickLinksStore()
 const widgetsStore = useWidgetsStore()
 const dialogs = useAppDialogs()
@@ -29,6 +31,17 @@ onMounted(() => {
 
 function hasInQuickLinks(id: BuiltInAppId): boolean {
   return quickLinksStore.items.some((item) => resolveBuiltInAppId(item) === id)
+}
+
+function isInTray(id: BuiltInAppId): boolean {
+  return !settings.layout.hiddenTrayApps.includes(id)
+}
+
+function setInTray(id: BuiltInAppId, enabled: boolean) {
+  const set = new Set(settings.layout.hiddenTrayApps)
+  if (enabled) set.delete(id)
+  else set.add(id)
+  settings.layout.hiddenTrayApps = BUILT_IN_APP_IDS.filter((item) => set.has(item))
 }
 
 function isPinnedWidget(id: WidgetId): boolean {
@@ -56,6 +69,18 @@ function openApp(id: BuiltInAppId) {
     width="520px"
     container-class="builtin-apps-dialog"
   >
+    <template #title-extra>
+      <div class="builtin-apps-title-switch">
+        <span class="builtin-apps-title-switch__label">
+          {{ t('builtinApps.actionBtnEntry') }}
+        </span>
+        <el-switch
+          v-model="settings.layout.showWidgetsBtn"
+          :aria-label="t('builtinApps.actionBtnEntry')"
+          size="small"
+        />
+      </div>
+    </template>
     <div class="builtin-apps-list">
       <div v-for="id in BUILT_IN_APP_IDS" :key="id" class="builtin-app-row">
         <button
@@ -89,6 +114,15 @@ function openApp(id: BuiltInAppId) {
               @update:model-value="setQuickLinkEnabled(id, Boolean($event))"
             />
           </div>
+          <div class="builtin-app-row__switch-item">
+            <span class="builtin-app-row__switch-label">{{ t('builtinApps.traySwitch') }}</span>
+            <el-switch
+              :model-value="isInTray(id)"
+              :aria-label="`${t(builtInApps[id].titleKey)} - ${t('builtinApps.traySwitch')}`"
+              size="small"
+              @update:model-value="setInTray(id, Boolean($event))"
+            />
+          </div>
           <div v-if="isWidgetBuiltInAppId(id)" class="builtin-app-row__switch-item">
             <span class="builtin-app-row__switch-label">{{ t('widgets.common.pinToPage') }}</span>
             <el-switch
@@ -105,6 +139,19 @@ function openApp(id: BuiltInAppId) {
 </template>
 
 <style>
+.builtin-apps-title-switch {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--el-text-color-regular);
+}
+
+.builtin-apps-title-switch__label {
+  white-space: nowrap;
+}
+
 .builtin-apps-list {
   display: flex;
   flex-direction: column;
@@ -205,12 +252,13 @@ function openApp(id: BuiltInAppId) {
   display: flex;
   flex-shrink: 0;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   align-items: flex-end;
 
   @media (width <= 500px) {
-    flex-direction: row;
-    justify-content: space-between;
+    flex-flow: row wrap;
+    gap: 8px 14px;
+    justify-content: flex-start;
     padding-top: 10px;
     border-top: 1px solid var(--el-border-color-lighter);
   }

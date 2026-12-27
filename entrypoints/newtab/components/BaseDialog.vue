@@ -114,8 +114,13 @@ function onScroll(e: { scrollLeft: number; scrollTop: number }) {
         :wrap-class="scrollClass"
         @scroll="onScroll"
       >
-        <div ref="headerRef" class="base-dialog-list-title noselect">
-          {{ title }}
+        <div
+          ref="headerRef"
+          class="base-dialog-list-title noselect"
+          :class="{ 'base-dialog-list-title--with-extra': Boolean($slots['title-extra']) }"
+        >
+          <span>{{ title }}</span>
+          <slot name="title-extra"></slot>
         </div>
         <slot></slot>
         <div class="base-dialog-bottom-spacing"></div>

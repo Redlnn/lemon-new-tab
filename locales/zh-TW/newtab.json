@@ -28,6 +28,7 @@
     }
   },
   "builtinApps": {
+    "actionBtnEntry": "操作區膠囊入口",
     "add": "新增",
     "countdown": "倒數日",
     "desc": {
@@ -44,7 +45,8 @@
     "shortcutSwitch": "捷徑入口",
     "timer": "計時",
     "title": "內建應用程式管理",
-    "todo": "待辦清單"
+    "todo": "待辦清單",
+    "traySwitch": "膠囊列表"
   },
   "changelog": {
     "hideMajor": "版本升級時不彈出",

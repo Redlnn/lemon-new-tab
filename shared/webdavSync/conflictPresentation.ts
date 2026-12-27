@@ -97,6 +97,8 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'layout.mainPosition.value': 'layout.mainPosition.label',
   'layout.actionBtnPosition': 'layout.actionBtn.label',
   'layout.actionBtnBorderRadius': 'layout.actionBtn.borderRadius',
+  'layout.showWidgetsBtn': 'newtab:builtinApps.actionBtnEntry',
+  'layout.hiddenTrayApps': 'newtab:builtinApps.traySwitch',
   'bookmark.direction': 'ext:bookmark.direction.title',
   'bookmark.defaultSortMode': 'ext:bookmark.defaultSort',
   'bookmark.rightClickToOpen': 'common.rightClickToOpen',

@@ -526,6 +526,16 @@ function changeLanguage(lang: string) {
         </div>
         <el-switch v-model="settings.disableSettingsScrollRestore" />
       </div>
+      <div
+        data-setting-id="other.showWidgetsBtn"
+        class="settings__item settings__item--horizontal"
+      >
+        <div class="settings__label">
+          {{ t('newtab:builtinApps.actionBtnEntry') }}
+          <SyncAvailabilityIcon catalog-key="settings" />
+        </div>
+        <el-switch v-model="settings.layout.showWidgetsBtn" />
+      </div>
     </SettingsSection>
 
     <SettingsSection section="data" grid>

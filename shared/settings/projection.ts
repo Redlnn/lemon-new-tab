@@ -1,3 +1,4 @@
+import { isBuiltInAppId } from '../builtinAppIds.ts'
 import {
   BgType,
   ClockWeight,
@@ -156,6 +157,9 @@ const HEX_COLOR_RE = /^#[0-9a-f]{6}$/i
 
 function normalizeLeaf(value: unknown, fallback: unknown, path: string): unknown {
   if (path === 'search.suggestionProviders') return normalizeSuggestionProviders(value as string[])
+  if (path === 'layout.hiddenTrayApps') {
+    return Array.from(new Set((value as string[]).filter(isBuiltInAppId)))
+  }
   const floatRange = FLOAT_RANGES[path]
   if (floatRange) return Math.min(floatRange[1], Math.max(floatRange[0], value as number))
   const integerRange = INTEGER_RANGES[path]
