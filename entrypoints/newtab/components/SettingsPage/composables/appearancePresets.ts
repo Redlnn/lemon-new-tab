@@ -256,7 +256,15 @@ function mergeDeep<T extends object>(target: T, source?: DeepPartial<T>): T {
   if (!source) return target
   const out = target as Record<string, unknown>
   for (const [key, value] of Object.entries(source)) {
-    if (value === undefined) continue
+    if (
+      value === undefined ||
+      key === '__proto__' ||
+      key === 'constructor' ||
+      key === 'prototype' ||
+      !Object.hasOwn(out, key)
+    ) {
+      continue
+    }
     const existing = out[key]
     if (
       value !== null &&
