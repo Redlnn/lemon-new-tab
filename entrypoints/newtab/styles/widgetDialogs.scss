@@ -1,0 +1,422 @@
+/* ==================== 小部件完整弹窗（BaseDialog）专属样式 ==================== */
+.lemon-widget-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 6px 0 36px;
+}
+
+.lemon-widget-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lemon-widget-dialog-bar-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lemon-settings-group-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-settings-group-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 46px;
+  padding: 8px 16px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.lemon-settings-group-row__label {
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.lemon-settings-group-row__control {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lemon-settings-group-row__unit {
+  min-width: 28px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.lemon-compact-number {
+  width: 96px;
+}
+
+/* 番茄钟 / 计时器完整弹窗主舞台 */
+.lemon-pomo-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 16px 16px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-pomo-inline-stats {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+}
+
+.lemon-pomo-inline-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  min-width: 72px;
+}
+
+.lemon-pomo-inline-stat__val {
+  font-size: 17px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-pomo-inline-stat__lbl {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.lemon-pomo-inline-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--el-border-color-lighter);
+}
+
+/* 待办完整弹窗一体化输入框与列表 */
+.lemon-todo-composer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 14px;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:focus-within {
+    background-color: var(--el-bg-color);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-composer__input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  font-size: 13px;
+  color: var(--el-text-color-primary);
+  outline: none;
+  background: transparent;
+  border: none;
+
+  &::placeholder {
+    color: var(--el-text-color-placeholder);
+  }
+}
+
+.lemon-todo-composer__estimate {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 4px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 10%);
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &--active {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+}
+
+.lemon-todo-composer__submit {
+  flex-shrink: 0;
+}
+
+.lemon-todo-estimate-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lemon-todo-estimate-picker__title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-todo-estimate-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.lemon-todo-estimate-picker__chip {
+  height: 28px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background-color: var(--el-fill-color-light);
+  border: 1px solid transparent;
+  border-radius: 8px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    border-color: var(--el-color-primary);
+  }
+
+  &--active {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-todo-dialog-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 11px 14px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+  transition: background-color var(--el-transition-duration-fast) ease;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+  }
+}
+
+.lemon-todo-empty-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  padding: 36px 20px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-todo-empty-card__icon {
+  color: var(--el-color-primary);
+  opacity: 0.45;
+}
+
+.lemon-todo-empty-card__title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-todo-empty-card__hint {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-todo-summary-footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-inline-dot {
+  opacity: 0.5;
+}
+
+/* 计时器完整弹窗专属 */
+.lemon-timer-lap-value {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-timer-label-input {
+  width: 180px;
+}
+
+/* 倒数日完整弹窗专属 */
+.lemon-countdown-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  background-color: var(--el-fill-color-light);
+  border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-countdown-composer__row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.lemon-countdown-composer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lemon-countdown-date-input {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--el-text-color-primary);
+  outline: none;
+  background-color: var(--el-bg-color);
+  border: 1px solid var(--el-border-color);
+  border-radius: 999px;
+
+  &:focus {
+    border-color: var(--el-color-primary);
+  }
+}
+
+.lemon-countdown-repeat-toggle {
+  display: inline-flex;
+  align-items: center;
+}
+
+.lemon-countdown-colors {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.lemon-countdown-color-dot {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  cursor: pointer;
+  background-color: var(--cd-dot-color);
+  border: 2px solid transparent;
+  border-radius: 50%;
+  transition: transform var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    transform: scale(1.12);
+  }
+
+  &--active {
+    box-shadow:
+      0 0 0 2px var(--el-bg-color),
+      0 0 0 4px var(--cd-dot-color);
+  }
+}
+
+.lemon-countdown-dialog-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+  }
+}
+
+.lemon-countdown-dialog-title {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+}
+
+.lemon-countdown-repeat-badge {
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+  background-color: var(--el-fill-color);
+  border-radius: 999px;
+}
+
+.lemon-countdown-dialog-metric {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 3px;
+  align-items: baseline;
+  font-variant-numeric: tabular-nums;
+}
+
+.lemon-countdown-dialog-prefix {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-countdown-dialog-days {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cd-accent, var(--el-color-primary));
+}
+
+.lemon-todo-composer__estimate:focus-visible,
+.lemon-todo-estimate-picker__chip:focus-visible,
+.lemon-countdown-color-dot:focus-visible {
+  outline: 2px solid var(--el-color-primary);
+  outline-offset: 2px;
+}

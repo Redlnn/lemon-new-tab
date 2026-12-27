@@ -2,7 +2,12 @@ import { useWindowSize } from '@vueuse/core'
 import type { InjectionKey } from 'vue'
 
 import { useSettingsStore } from '@/shared/settings'
-import { WIDGET_IDS, type WidgetAnchor, type WidgetId, type WidgetLayoutState } from '@/shared/widgets'
+import {
+  WIDGET_IDS,
+  type WidgetAnchor,
+  type WidgetId,
+  type WidgetLayoutState,
+} from '@/shared/widgets'
 
 export interface WidgetDimensions {
   expandedW: number
@@ -14,6 +19,8 @@ export interface WidgetDimensions {
 export const WIDGET_DIMENSIONS: Record<WidgetId, WidgetDimensions> = {
   todo: { expandedW: 280, expandedH: 312, pillW: 128, pillH: 40 },
   pomodoro: { expandedW: 256, expandedH: 284, pillW: 146, pillH: 40 },
+  timer: { expandedW: 266, expandedH: 296, pillW: 152, pillH: 40 },
+  countdown: { expandedW: 274, expandedH: 290, pillW: 166, pillH: 40 },
 }
 
 export interface CorridorBounds {
@@ -54,6 +61,8 @@ const ACTION_BAR_SAFE_HEIGHT = 58
 const DOCK_SAFE_HEIGHT = 96
 const STACK_GAP = 12
 const MAGNET_SNAP_PX = 20
+const MIN_PILL_WIDTH = Math.max(...WIDGET_IDS.map((id) => WIDGET_DIMENSIONS[id].pillW))
+const PILL_HEIGHT = 40
 
 const CENTER_SELECTORS = [
   '.search-box__form',
@@ -79,24 +88,19 @@ function measureCenterWidth(viewportWidth: number, searchExpandWidth: number): n
 
 export function useWidgetSurfaceClasses() {
   const settings = useSettingsStore()
-  const surfaceClasses = computed(() => {
+  const flags = computed(() => {
     const perf = settings.perf.quickLinks
     const tran = perf.transparent && perf.transparency > 0
-    const blur = perf.blur && tran
-    return {
-      'lemon-widget-surface--tran': tran,
-      'lemon-widget-surface--blur': blur,
-    }
+    return { tran, blur: perf.blur && tran }
   })
-  const popoverSurfaceClasses = computed(() => {
-    const perf = settings.perf.quickLinks
-    const tran = perf.transparent && perf.transparency > 0
-    const blur = perf.blur && tran
-    return {
-      'lemon-widget-surface--popover-tran': tran,
-      'lemon-widget-surface--blur': blur,
-    }
-  })
+  const surfaceClasses = computed(() => ({
+    'lemon-widget-surface--tran': flags.value.tran,
+    'lemon-widget-surface--blur': flags.value.blur,
+  }))
+  const popoverSurfaceClasses = computed(() => ({
+    'lemon-widget-surface--popover-tran': flags.value.tran,
+    'lemon-widget-surface--blur': flags.value.blur,
+  }))
   return { surfaceClasses, popoverSurfaceClasses }
 }
 
@@ -105,7 +109,11 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
   const { width: viewportWidth, height: viewportHeight } = useWindowSize()
   const measuredCenterWidth = ref(520)
 
+  const pinnedIds = computed(() => WIDGET_IDS.filter((id) => layout.value[id].pinned))
+  const hasPinnedWidgets = computed(() => pinnedIds.value.length > 0)
+
   const refreshCenterMeasure = () => {
+    if (!hasPinnedWidgets.value) return
     measuredCenterWidth.value = measureCenterWidth(
       viewportWidth.value,
       settings.search.expandWidth,
@@ -114,28 +122,38 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
 
   let resizeObserver: ResizeObserver | null = null
 
-  const observeCenterTargets = () => {
-    if (!resizeObserver || typeof document === 'undefined') return
-    resizeObserver.disconnect()
+  const disconnectObserver = () => {
+    resizeObserver?.disconnect()
+    resizeObserver = null
+  }
+
+  const syncCenterObservation = () => {
+    if (!hasPinnedWidgets.value || typeof document === 'undefined') {
+      disconnectObserver()
+      return
+    }
+    refreshCenterMeasure()
+    if (typeof ResizeObserver === 'undefined') return
+    if (!resizeObserver) {
+      resizeObserver = new ResizeObserver(refreshCenterMeasure)
+    } else {
+      resizeObserver.disconnect()
+    }
     for (const selector of [...CENTER_SELECTORS, '.app__content']) {
       const el = document.querySelector(selector)
       if (el) resizeObserver.observe(el)
     }
   }
 
-  onMounted(() => {
-    refreshCenterMeasure()
-    if (typeof ResizeObserver !== 'undefined') {
-      resizeObserver = new ResizeObserver(() => {
-        refreshCenterMeasure()
-      })
-      observeCenterTargets()
-    }
-  })
+  onMounted(syncCenterObservation)
+  onBeforeUnmount(disconnectObserver)
 
-  onBeforeUnmount(() => {
-    resizeObserver?.disconnect()
-    resizeObserver = null
+  watch(hasPinnedWidgets, (active) => {
+    if (!active) {
+      disconnectObserver()
+      return
+    }
+    void nextTick(syncCenterObservation)
   })
 
   watch(
@@ -150,10 +168,8 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
       () => settings.dock.replaceQuickLinks,
     ],
     () => {
-      void nextTick(() => {
-        observeCenterTargets()
-        refreshCenterMeasure()
-      })
+      if (!hasPinnedWidgets.value) return
+      void nextTick(syncCenterObservation)
     },
   )
 
@@ -186,9 +202,6 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     const rightEdge = W - EDGE_PADDING
     const rightWidth = Math.max(0, rightEdge - rightLeft)
 
-    const minPillWidth = Math.max(WIDGET_DIMENSIONS.todo.pillW, WIDGET_DIMENSIONS.pomodoro.pillW)
-    const isCompactActionMode = W < 768 || leftWidth < minPillWidth || rightWidth < minPillWidth
-
     const buildVerticalBounds = (side: 'left' | 'right') => {
       let top = EDGE_PADDING
       let bottom = H - EDGE_PADDING
@@ -204,25 +217,39 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
       return { top, bottom, height: Math.max(0, bottom - top) }
     }
 
+    const leftCorridor: CorridorBounds = {
+      left: leftEdge,
+      right: leftRight,
+      width: leftWidth,
+      ...buildVerticalBounds('left'),
+    }
+    const rightCorridor: CorridorBounds = {
+      left: rightLeft,
+      right: rightEdge,
+      width: rightWidth,
+      ...buildVerticalBounds('right'),
+    }
+
+    let leftCount = 0
+    let rightCount = 0
+    for (const id of pinnedIds.value) {
+      if (layout.value[id].anchor.endsWith('left')) leftCount += 1
+      else rightCount += 1
+    }
+    const pillsNeed = (count: number) =>
+      count > 0 ? count * PILL_HEIGHT + (count - 1) * STACK_GAP : 0
+    const verticalOverflow =
+      pillsNeed(leftCount) > leftCorridor.height || pillsNeed(rightCount) > rightCorridor.height
+
+    const isCompactActionMode =
+      W < 768 || leftWidth < MIN_PILL_WIDTH || rightWidth < MIN_PILL_WIDTH || verticalOverflow
+
     return {
       viewportWidth: W,
       viewportHeight: H,
       effectiveActionPos: actionPos,
       isCompactActionMode,
-      corridors: {
-        left: {
-          left: leftEdge,
-          right: leftRight,
-          width: leftWidth,
-          ...buildVerticalBounds('left'),
-        },
-        right: {
-          left: rightLeft,
-          right: rightEdge,
-          width: rightWidth,
-          ...buildVerticalBounds('right'),
-        },
-      },
+      corridors: { left: leftCorridor, right: rightCorridor },
     }
   })
 
@@ -230,6 +257,7 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     id: WidgetId,
     geom: WidgetLayoutGeometry,
     override?: { anchor: WidgetAnchor; offsetX: number; offsetY: number },
+    forceCollapsed = false,
   ): ResolvedWidgetRect {
     const placement = layout.value[id]
     const anchor = override?.anchor ?? placement.anchor
@@ -239,7 +267,7 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     const corr = geom.corridors[side]
     const dims = WIDGET_DIMENSIONS[id]
     const canFitExpanded = corr.width >= dims.expandedW && corr.height >= dims.expandedH
-    const autoCollapsed = !canFitExpanded
+    const autoCollapsed = forceCollapsed || !canFitExpanded
     const collapsed = autoCollapsed || placement.userCollapsed
     const width = collapsed ? dims.pillW : dims.expandedW
     const height = collapsed ? dims.pillH : dims.expandedH
@@ -264,60 +292,59 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
   }
 
   const desktopRects = computed<Partial<Record<WidgetId, ResolvedWidgetRect>>>(() => {
+    if (!hasPinnedWidgets.value) return {}
     const geom = geometry.value
     if (geom.isCompactActionMode) return {}
 
-    const pinned = WIDGET_IDS.filter((id) => layout.value[id].pinned)
+    const pinned = pinnedIds.value
     const rects: Partial<Record<WidgetId, ResolvedWidgetRect>> = {}
     for (const id of pinned) {
       rects[id] = computeSingleRect(id, geom)
     }
 
-    // 两个小部件落在同一侧走廊时自动纵向错开，绝不互压
-    if (rects.todo && rects.pomodoro && rects.todo.side === rects.pomodoro.side) {
-      const a = rects.todo
-      const b = rects.pomodoro
-      const corr = geom.corridors[a.side]
-      const horizOverlap = a.left < b.left + b.width + 4 && b.left < a.left + a.width + 4
-      const vertOverlap = a.top < b.top + b.height + STACK_GAP && b.top < a.top + a.height + STACK_GAP
+    // 通用 N 项同侧防重叠排布：按需从靠后的展开卡片依次折叠，并采用双向局部推开避免拉动未冲突的底部锚点卡片
+    for (const side of ['left', 'right'] as const) {
+      const group = pinned
+        .map((id) => rects[id])
+        .filter((rect): rect is ResolvedWidgetRect => Boolean(rect && rect.side === side))
+        .sort((a, b) => a.top - b.top)
+      if (group.length <= 1) continue
 
-      if (horizOverlap && vertOverlap) {
-        const [first, second] = a.top <= b.top ? [a, b] : [b, a]
-        const collapseRect = (target: ResolvedWidgetRect) => {
-          const pill = WIDGET_DIMENSIONS[target.id]
-          target.collapsed = true
-          target.autoCollapsed = true
-          target.width = pill.pillW
-          target.height = pill.pillH
-          target.left = Math.min(
-            Math.max(target.left, corr.left),
-            Math.max(corr.left, corr.right - target.width),
-          )
+      const corr = geom.corridors[side]
+      const totalHeight = () =>
+        group.reduce((sum, item) => sum + item.height, 0) + STACK_GAP * (group.length - 1)
+
+      for (let i = group.length - 1; i >= 0 && totalHeight() > corr.height; i--) {
+        const target = group[i]!
+        if (!target.collapsed) {
+          const collapsedRect = computeSingleRect(target.id, geom, undefined, true)
+          group[i] = collapsedRect
+          rects[target.id] = collapsedRect
         }
+      }
 
-        const nextTop = first.top + first.height + STACK_GAP
-        if (nextTop + second.height <= corr.bottom) {
-          second.top = Math.round(nextTop)
-        } else if (second.top - first.height - STACK_GAP >= corr.top) {
-          first.top = Math.round(second.top - first.height - STACK_GAP)
-        } else if (first.height + STACK_GAP + second.height <= corr.height) {
-          first.top = Math.round(corr.top)
-          second.top = Math.round(corr.top + first.height + STACK_GAP)
-        } else {
-          collapseRect(second)
-          if (first.height + STACK_GAP + second.height <= corr.height) {
-            if (first.top + first.height + STACK_GAP + second.height <= corr.bottom) {
-              second.top = Math.round(first.top + first.height + STACK_GAP)
-            } else {
-              first.top = Math.round(corr.top)
-              second.top = Math.round(corr.top + first.height + STACK_GAP)
-            }
-          } else {
-            collapseRect(first)
-            first.top = Math.round(corr.top)
-            second.top = Math.round(
-              Math.min(corr.top + first.height + STACK_GAP, Math.max(corr.top, corr.bottom - second.height)),
-            )
+      group.sort((a, b) => a.top - b.top)
+
+      // 正向推开：仅向下推开真正发生重叠的后续项
+      for (let i = 1; i < group.length; i++) {
+        const prev = group[i - 1]!
+        const curr = group[i]!
+        const minTop = prev.top + prev.height + STACK_GAP
+        if (curr.top < minTop) {
+          curr.top = Math.round(minTop)
+        }
+      }
+
+      // 若末项超出走廊底边，则从底边反向向上回弹
+      const last = group[group.length - 1]!
+      if (last.top + last.height > corr.bottom) {
+        last.top = Math.round(Math.max(corr.top, corr.bottom - last.height))
+        for (let i = group.length - 2; i >= 0; i--) {
+          const curr = group[i]!
+          const next = group[i + 1]!
+          const maxTop = next.top - STACK_GAP - curr.height
+          if (curr.top > maxTop) {
+            curr.top = Math.round(Math.max(corr.top, maxTop))
           }
         }
       }

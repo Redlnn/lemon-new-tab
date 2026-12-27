@@ -16,8 +16,7 @@ import {
   type ResolvedWidgetRect,
 } from './composables/useWidgetCorridors'
 import { useWidgetsStore } from './composables/useWidgetsState'
-import PomodoroWidgetCard from './PomodoroWidgetCard.vue'
-import TodoWidgetCard from './TodoWidgetCard.vue'
+import { WIDGET_CARD_COMPONENTS } from './widgetCards'
 import WidgetPill from './WidgetPill.vue'
 
 const props = defineProps<{
@@ -262,12 +261,19 @@ function handleDocumentPointerDown(event: PointerEvent) {
   activePopoverId.value = null
 }
 
-onMounted(() => {
-  document.addEventListener('pointerdown', handleDocumentPointerDown)
-})
+watch(
+  activePopoverId,
+  (id, _, onCleanup) => {
+    if (!id) return
+    document.addEventListener('pointerdown', handleDocumentPointerDown)
+    onCleanup(() => {
+      document.removeEventListener('pointerdown', handleDocumentPointerDown)
+    })
+  },
+  { immediate: true },
+)
 
 onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', handleDocumentPointerDown)
   stopDragListeners?.()
   for (const timer of enterTimerIds.values()) window.clearTimeout(timer)
   enterTimerIds.clear()
@@ -285,10 +291,6 @@ function cardStyle(rect: ResolvedWidgetRect, index: number): StyleValue {
     '--enter-y': '0px',
     '--stagger': `${index * 85}ms`,
   }
-}
-
-function shouldKeepInMinimal(id: WidgetId): boolean {
-  return id === 'pomodoro' && store.isPomodoroRunning && store.pomodoro.settings.keepInMinimal
 }
 </script>
 
@@ -325,7 +327,7 @@ function shouldKeepInMinimal(id: WidgetId): boolean {
         {
           'lemon-widget-card--pill': rect.collapsed,
           'lemon-widget-card--dragging': dragSession?.id === rect.id,
-          'lemon-widget-card--keep-minimal': shouldKeepInMinimal(rect.id),
+          'lemon-widget-card--keep-minimal': store.isWidgetKeptInMinimal(rect.id),
           'lemon-widget-md-enter': enteringIds.has(rect.id),
         },
       ]"
@@ -342,19 +344,13 @@ function shouldKeepInMinimal(id: WidgetId): boolean {
         @drag-start="startDrag($event, rect, true)"
         @expand="handleExpandPill(rect)"
       />
-      <todo-widget-card
-        v-else-if="rect.id === 'todo'"
-        mode="desktop"
-        @drag-start="startDrag($event, rect, false)"
-        @collapse="store.setWidgetCollapsed('todo', true)"
-        @open-full="handleOpenFull('todo')"
-      />
-      <pomodoro-widget-card
+      <component
+        :is="WIDGET_CARD_COMPONENTS[rect.id]"
         v-else
         mode="desktop"
         @drag-start="startDrag($event, rect, false)"
-        @collapse="store.setWidgetCollapsed('pomodoro', true)"
-        @open-full="handleOpenFull('pomodoro')"
+        @collapse="store.setWidgetCollapsed(rect.id, true)"
+        @open-full="handleOpenFull(rect.id)"
       />
     </div>
 
@@ -378,17 +374,11 @@ function shouldKeepInMinimal(id: WidgetId): boolean {
         @dblclick.stop
         @contextmenu.stop
       >
-        <todo-widget-card
-          v-if="activePopoverRect.id === 'todo'"
+        <component
+          :is="WIDGET_CARD_COMPONENTS[activePopoverRect.id]"
           mode="popover"
           @close="activePopoverId = null"
-          @open-full="handleOpenFull('todo')"
-        />
-        <pomodoro-widget-card
-          v-else
-          mode="popover"
-          @close="activePopoverId = null"
-          @open-full="handleOpenFull('pomodoro')"
+          @open-full="handleOpenFull(activePopoverRect.id)"
         />
       </div>
     </teleport>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@newtab/styles/widgets.scss'
+import '@newtab/styles/widgetDialogs.scss'
 import { useTranslation } from 'i18next-vue'
-import Pin12Regular from '~icons/fluent/pin-12-regular'
 import AddRound from '~icons/ic/round-add'
 import CheckRound from '~icons/ic/round-check'
 import ChecklistRound from '~icons/ic/round-checklist'
@@ -14,6 +14,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import BaseDialog from '../BaseDialog.vue'
 
 import { sortTodoItems, useWidgetsStore } from './composables/useWidgetsState'
+import WidgetPinButton from './WidgetPinButton.vue'
 
 const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation()
@@ -28,7 +29,7 @@ const keyword = ref('')
 const estimatePresets = [1, 2, 3, 4, 6, 8]
 
 onMounted(() => {
-  void store.init()
+  void store.init(true)
 })
 
 const filterOptions = computed(() => [
@@ -51,8 +52,6 @@ const filteredTodos = computed(() => {
     }),
   )
 })
-
-const isPinnedToPage = computed(() => store.layout.todo.pinned)
 
 async function handleAdd() {
   const title = newTitle.value.trim()
@@ -77,18 +76,7 @@ async function handleFocus(id: string) {
       <div class="lemon-widget-dialog-bar">
         <el-segmented v-model="filterMode" :options="filterOptions" size="small" />
         <div class="lemon-widget-dialog-bar-actions">
-          <el-button
-            :type="isPinnedToPage ? 'primary' : 'default'"
-            :plain="!isPinnedToPage"
-            size="small"
-            round
-            @click="store.setWidgetPinned('todo', !isPinnedToPage)"
-          >
-            <el-icon><pin12-regular /></el-icon>
-            <span>
-              {{ isPinnedToPage ? t('widgets.common.pinnedOnPage') : t('widgets.common.pinToPage') }}
-            </span>
-          </el-button>
+          <widget-pin-button widget-id="todo" />
           <el-button
             v-if="store.completedTodoCount > 0"
             size="small"

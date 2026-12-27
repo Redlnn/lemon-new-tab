@@ -225,6 +225,13 @@ html.launchpad-no-blur .lemon-widgets-tray {
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-secondary);
+
+  &--truncate {
+    max-width: 84px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .lemon-widget-actions {
@@ -261,21 +268,6 @@ html.launchpad-no-blur .lemon-widgets-tray {
   }
 }
 
-.lemon-widget-icon-btn:focus-visible,
-.lemon-widget-text-btn:focus-visible,
-.lemon-todo-check:focus-visible,
-.lemon-todo-focus-btn:focus-visible,
-.lemon-pomo-tab:focus-visible,
-.lemon-pomo-primary-btn:focus-visible,
-.lemon-pomo-secondary-btn:focus-visible,
-.lemon-widget-pill-main:focus-visible,
-.lemon-widget-pill-action:focus-visible,
-.lemon-todo-composer__estimate:focus-visible,
-.lemon-todo-estimate-picker__chip:focus-visible {
-  outline: 2px solid var(--el-color-primary);
-  outline-offset: 2px;
-}
-
 .lemon-widget-text-btn {
   padding: 2px 7px;
   font-size: 12px;
@@ -307,8 +299,9 @@ html.launchpad-no-blur .lemon-widgets-tray {
 .lemon-pomo-secondary-btn:focus-visible,
 .lemon-widget-pill-main:focus-visible,
 .lemon-widget-pill-action:focus-visible,
-.lemon-todo-composer__estimate:focus-visible,
-.lemon-todo-estimate-picker__chip:focus-visible {
+.lemon-timer-preset-chip:focus-visible,
+.lemon-timer-extra-btn:focus-visible,
+.lemon-countdown-item:focus-visible {
   outline: 2px solid var(--el-color-primary);
   outline-offset: 2px;
 }
@@ -544,6 +537,10 @@ html.launchpad-no-blur .lemon-widgets-tray {
   line-height: 1.1;
   color: var(--el-text-color-primary);
   letter-spacing: -0.02em;
+
+  &--timer {
+    font-size: 21px;
+  }
 
   &--large {
     font-size: 38px;
@@ -798,6 +795,14 @@ html.launchpad-no-blur .lemon-widgets-tray {
   width: auto;
   min-width: 33px;
 
+  &:hover,
+  &:focus-visible,
+  &--active {
+    .el-icon {
+      transform: rotate(90deg);
+    }
+  }
+
   &--live {
     padding-inline: 7px;
     border-radius: 999px;
@@ -805,7 +810,10 @@ html.launchpad-no-blur .lemon-widgets-tray {
 
   &--active {
     color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+
+    .el-icon {
+      filter: drop-shadow(0 0 3px rgb(255 255 255 / 60%));
+    }
   }
 }
 
@@ -830,282 +838,267 @@ html.launchpad-no-blur .lemon-widgets-tray {
   color: var(--el-color-primary);
 }
 
-/* ==================== 重设计完整弹窗（BaseDialog）样式 ==================== */
-.lemon-widget-dialog-body {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 6px 0 36px;
-}
-
-.lemon-widget-dialog-bar {
+/* ==================== 计时器 & 秒表专属样式 ==================== */
+.lemon-timer-presets {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  align-items: center;
-  justify-content: space-between;
-}
+  gap: 4px;
+  justify-content: center;
+  margin-top: 2px;
 
-.lemon-widget-dialog-bar-actions {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.lemon-settings-group-card {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background-color: var(--el-fill-color-light);
-  border-radius: var(--le-radius-surface, 16px);
-}
-
-.lemon-settings-group-row {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 46px;
-  padding: 8px 16px;
-  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
-
-  &:last-child {
-    border-bottom: none;
+  &--dialog {
+    gap: 6px;
   }
 }
 
-.lemon-settings-group-row__label {
-  font-size: 13px;
-  color: var(--el-text-color-primary);
-  white-space: nowrap;
-}
-
-.lemon-settings-group-row__control {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.lemon-settings-group-row__unit {
-  min-width: 28px;
+.lemon-timer-preset-chip {
+  padding: 2px 8px;
   font-size: 12px;
-  color: var(--el-text-color-secondary);
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+
+  &--dialog {
+    padding: 4px 12px;
+  }
 }
 
-.lemon-compact-number {
-  width: 96px;
-}
-
-/* 番茄钟完整弹窗主舞台 */
-.lemon-pomo-hero-card {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  align-items: center;
-  padding: 20px 16px 16px;
-  background-color: var(--el-fill-color-light);
-  border-radius: var(--le-radius-surface, 16px);
-}
-
-.lemon-pomo-inline-stats {
-  display: flex;
-  gap: 16px;
+.lemon-timer-extra-btn {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  padding-top: 14px;
-  margin-top: 4px;
-  border-top: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+  height: 30px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    color: var(--el-color-primary);
+    background-color: var(--el-color-primary-light-9);
+  }
+
+  &--large {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
 }
 
-.lemon-pomo-inline-stat {
+.lemon-timer-laps-mini {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  align-items: center;
-  min-width: 72px;
+  width: 100%;
+  padding: 0 6px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
 }
 
-.lemon-pomo-inline-stat__val {
-  font-size: 17px;
+.lemon-timer-lap-row {
+  display: flex;
+  justify-content: space-between;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-timer-lap-hint {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+  text-align: center;
+}
+
+/* ==================== 倒数日专属样式 ==================== */
+.lemon-widget-pill-days {
+  position: relative;
+  flex-shrink: 0;
+  font-size: 13px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--el-text-color-primary);
-}
-
-.lemon-pomo-inline-stat__lbl {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
+  color: var(--cd-accent, var(--el-color-primary));
   white-space: nowrap;
 }
 
-.lemon-pomo-inline-divider {
-  width: 1px;
-  height: 24px;
-  background-color: var(--el-border-color-lighter);
+.lemon-countdown-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 10px 12px;
 }
 
-/* 待办完整弹窗一体化输入框与列表 */
-.lemon-todo-composer {
+.lemon-countdown-hero {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  background-color: color-mix(in srgb, var(--cd-accent, var(--el-color-primary)) 14%, transparent);
+  border-radius: var(--le-radius-medium, 12px);
+}
+
+.lemon-countdown-hero__top {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 6px 6px 6px 14px;
-  background-color: var(--el-fill-color-light);
-  border: 1px solid transparent;
-  border-radius: 999px;
-  transition:
-    border-color var(--el-transition-duration-fast) ease,
-    background-color var(--el-transition-duration-fast) ease;
-
-  &:focus-within {
-    background-color: var(--el-bg-color);
-    border-color: var(--el-color-primary);
-  }
+  justify-content: space-between;
 }
 
-.lemon-todo-composer__input {
-  flex: 1;
-  min-width: 0;
-  height: 32px;
+.lemon-countdown-hero__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 13px;
+  font-weight: 600;
   color: var(--el-text-color-primary);
-  outline: none;
+  white-space: nowrap;
+}
+
+.lemon-countdown-hero__tag {
+  flex-shrink: 0;
+  padding: 1px 7px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--cd-accent, var(--el-color-primary));
+  background-color: color-mix(in srgb, var(--cd-accent, var(--el-color-primary)) 18%, transparent);
+  border-radius: 999px;
+}
+
+.lemon-countdown-hero__metric {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+}
+
+.lemon-countdown-hero__days {
+  font-size: 34px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  color: var(--cd-accent, var(--el-color-primary));
+}
+
+.lemon-countdown-hero__today {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--cd-accent, var(--el-color-primary));
+}
+
+.lemon-countdown-hero__unit {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-countdown-hero__date {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-countdown-hero__bar {
+  width: 100%;
+  height: 5px;
+  overflow: hidden;
+  background-color: color-mix(in oklch, var(--el-text-color-primary), transparent 88%);
+  border-radius: 999px;
+}
+
+.lemon-countdown-hero__bar-fill {
+  height: 100%;
+  background-color: var(--cd-accent, var(--el-color-primary));
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.lemon-countdown-list {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.lemon-countdown-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--el-text-color-primary);
+  text-align: left;
+  cursor: pointer;
   background: transparent;
   border: none;
-
-  &::placeholder {
-    color: var(--el-text-color-placeholder);
-  }
-}
-
-.lemon-todo-composer__estimate {
-  display: inline-flex;
-  flex-shrink: 0;
-  gap: 4px;
-  align-items: center;
-  height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--el-text-color-secondary);
-  white-space: nowrap;
-  cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 10%);
-  border: none;
-  border-radius: 999px;
-  transition:
-    background-color var(--el-transition-duration-fast) ease,
-    color var(--el-transition-duration-fast) ease;
-
-  &:hover,
-  &--active {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
-  }
-}
-
-.lemon-todo-composer__submit {
-  flex-shrink: 0;
-}
-
-.lemon-todo-estimate-picker {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.lemon-todo-estimate-picker__title {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--el-text-color-secondary);
-}
-
-.lemon-todo-estimate-picker__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-
-.lemon-todo-estimate-picker__chip {
-  height: 28px;
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-  color: var(--el-text-color-primary);
-  cursor: pointer;
-  background-color: var(--el-fill-color-light);
-  border: 1px solid transparent;
-  border-radius: 8px;
-  transition:
-    background-color var(--el-transition-duration-fast) ease,
-    border-color var(--el-transition-duration-fast) ease,
-    color var(--el-transition-duration-fast) ease;
-
-  &:hover {
-    border-color: var(--el-color-primary);
-  }
-
-  &--active {
-    font-weight: 600;
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
-    border-color: var(--el-color-primary);
-  }
-}
-
-.lemon-todo-dialog-row {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 11px 14px;
-  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+  border-radius: var(--le-radius-small, 10px);
   transition: background-color var(--el-transition-duration-fast) ease;
 
-  &:last-child {
-    border-bottom: none;
-  }
-
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 30%);
   }
 }
 
-.lemon-todo-empty-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: center;
-  padding: 36px 20px;
-  background-color: var(--el-fill-color-light);
-  border-radius: var(--le-radius-surface, 16px);
+.lemon-countdown-item__dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  background-color: var(--cd-accent, var(--el-color-primary));
+  border-radius: 50%;
+
+  &--large {
+    width: 10px;
+    height: 10px;
+  }
 }
 
-.lemon-todo-empty-card__icon {
-  color: var(--el-color-primary);
-  opacity: 0.45;
+.lemon-countdown-item__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.lemon-todo-empty-card__title {
-  font-size: 14px;
+.lemon-countdown-item__days {
+  flex-shrink: 0;
   font-weight: 600;
-  color: var(--el-text-color-primary);
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-accent, var(--el-color-primary));
 }
 
-.lemon-todo-empty-card__hint {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
-.lemon-todo-summary-footer {
+.lemon-countdown-empty {
   display: flex;
-  gap: 8px;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
+  padding: 16px;
 }
 
-.lemon-inline-dot {
-  opacity: 0.5;
+.lemon-countdown-empty__text {
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }

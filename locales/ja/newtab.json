@@ -29,9 +29,12 @@
   },
   "builtinApps": {
     "add": "追加",
+    "countdown": "カウントダウン",
     "desc": {
+      "countdown": "大切な予定までの日数や記念日を管理、毎年繰り返し対応",
       "note": "Markdown 編集・プレビュー・画像書き出しに対応",
       "pomodoro": "タブ間で同期する集中タイマー、ページ端に固定可能",
+      "timer": "クイックタイマーとラップ対応ストップウォッチ、ページ固定可",
       "todo": "ポモドーロ連携とページ固定に対応した軽量タスク管理"
     },
     "hidden": "アプリのショートカットを非表示にしました",
@@ -39,6 +42,7 @@
     "pomodoro": "ポモドーロ",
     "remove": "削除",
     "shortcutSwitch": "ショートカット",
+    "timer": "タイマー",
     "title": "内蔵アプリ",
     "todo": "ToDoリスト"
   },
@@ -399,6 +403,24 @@
       "pinnedOnPage": "固定中",
       "unpinFromPage": "固定を解除"
     },
+    "countdown": {
+      "addFirst": "カウントダウンを追加",
+      "colorLabel": "アクセントカラー",
+      "dateLabel": "対象日",
+      "dayUnit": "日",
+      "elapsed": "経過",
+      "empty": "カウントダウンがありません",
+      "emptyHint": "大切な予定や記念日を追加（毎年繰り返し設定可）",
+      "filterPast": "記念日",
+      "filterUpcoming": "予定",
+      "pinCover": "カバーに固定",
+      "remaining": "あと",
+      "repeatYearly": "毎年繰り返す",
+      "titlePlaceholder": "予定・記念日の名前を入力…",
+      "today": "今日です",
+      "todayShort": "今日",
+      "yearlyBadge": "毎年"
+    },
     "pomodoro": {
       "breakDone": "休憩が終わりました。次の集中を始めましょう。",
       "clearTask": "タスクの紐付けを解除",
@@ -433,6 +455,25 @@
       "unit": "ポモドーロ",
       "unitMinute": "分",
       "unitRound": "回"
+    },
+    "timer": {
+      "addOneMin": "1分延長",
+      "customMinutes": "カスタム時間",
+      "done": "タイマーが終了しました",
+      "doneWithLabel": "「{{label}}」のタイマーが終了しました",
+      "labelPlaceholder": "例：お茶、会議…",
+      "labelTitle": "タイマーラベル",
+      "lapCount": "ラップ {{count}}",
+      "lapEmpty": "ストップウォッチを開始してラップを記録できます",
+      "lapHint": "計測中に旗アイコンでラップ記録",
+      "lapIndex": "ラップ #{{index}}",
+      "lapRecords": "ラップ記録",
+      "modeCountdown": "タイマー",
+      "modeStopwatch": "ストップウォッチ",
+      "recordLap": "ラップ記録",
+      "statusCounting": "計測中",
+      "statusStopwatchReady": "準備完了",
+      "statusStopwatchRunning": "計測中"
     },
     "todo": {
       "clearCompleted": "完了済みを削除",

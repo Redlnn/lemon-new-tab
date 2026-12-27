@@ -28,10 +28,15 @@ import type { LocalSyncStateV1 } from '@/shared/webdavSync/types'
 
 import {
   completePomodoroPhase,
+  completeTimerCountdown,
   getPomodoroState,
+  getTimerState,
   normalizePomodoroState,
+  normalizeTimerState,
   POMODORO_ALARM_NAME,
+  TIMER_ALARM_NAME,
   type PomodoroState,
+  type TimerState,
 } from '@/shared/widgets'
 
 import { initializeBookmarkCache } from './bookmarkCache'
@@ -51,23 +56,59 @@ export default defineBackground(() => {
 
   initializeBookmarkCache()
 
-  const runPomodoroAlarmTask = createSerialQueue()
-  const syncPomodoroAlarm = (state?: PomodoroState | null) =>
-    runPomodoroAlarmTask(async () => {
-      const current = state ? normalizePomodoroState(state) : await getPomodoroState()
-      if (current.status === 'running' && current.endAt !== null) {
-        if (current.endAt <= Date.now()) {
-          await browser.alarms.clear(POMODORO_ALARM_NAME)
-          await completePomodoroPhase()
+  const createCountdownAlarmSync = <T extends { status: string; endAt: number | null }>(options: {
+    alarmName: string
+    tag: string
+    normalize: (state: T) => T
+    load: () => Promise<T>
+    complete: () => Promise<unknown>
+  }) => {
+    const run = createSerialQueue()
+    const sync = (state?: T | null) =>
+      run(async () => {
+        const current = state ? options.normalize(state) : await options.load()
+        if (current.status === 'running' && current.endAt !== null) {
+          if (current.endAt <= Date.now()) {
+            await browser.alarms.clear(options.alarmName)
+            await options.complete()
+            return
+          }
+          await browser.alarms.create(options.alarmName, { when: current.endAt })
           return
         }
-        await browser.alarms.create(POMODORO_ALARM_NAME, { when: current.endAt })
-        return
-      }
-      await browser.alarms.clear(POMODORO_ALARM_NAME)
+        await browser.alarms.clear(options.alarmName)
+      })
+    void sync().catch((error) => {
+      console.warn(`[${options.tag}] Failed to initialize background alarm:`, error)
     })
-  void syncPomodoroAlarm().catch((error) => {
-    console.warn('[Pomodoro] Failed to initialize background alarm:', error)
+    return {
+      sync: (state?: T | null) => {
+        void sync(state).catch((error) => {
+          console.warn(`[${options.tag}] Failed to sync background alarm:`, error)
+        })
+      },
+      onAlarm: () => {
+        void run(options.complete).catch((error) => {
+          console.warn(`[${options.tag}] Failed to complete from alarm:`, error)
+        })
+      },
+    }
+  }
+
+  const pomodoroAlarm = createCountdownAlarmSync({
+    alarmName: POMODORO_ALARM_NAME,
+    tag: 'Pomodoro',
+    normalize: normalizePomodoroState,
+    load: getPomodoroState,
+    complete: completePomodoroPhase,
+  })
+
+  const timerAlarm = createCountdownAlarmSync({
+    alarmName: TIMER_ALARM_NAME,
+    tag: 'Timer',
+    normalize: normalizeTimerState,
+    load: getTimerState,
+    complete: completeTimerCountdown,
   })
 
   type RuntimeFlags = { configured: boolean; applyingRemote: boolean }
@@ -153,11 +194,10 @@ export default defineBackground(() => {
   browser.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return
     if (changes.pomodoro) {
-      void syncPomodoroAlarm(changes.pomodoro.newValue as PomodoroState | undefined).catch(
-        (error) => {
-          console.warn('[Pomodoro] Failed to sync background alarm:', error)
-        },
-      )
+      pomodoroAlarm.sync(changes.pomodoro.newValue as PomodoroState | undefined)
+    }
+    if (changes.timer) {
+      timerAlarm.sync(changes.timer.newValue as TimerState | undefined)
     }
     if (changes.webdavSyncConfig) {
       configured = Boolean(changes.webdavSyncConfig.newValue)
@@ -363,11 +403,8 @@ export default defineBackground(() => {
 
   browser.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === SYNC_RETRY_ALARM) void coordinator.trigger('natural')
-    if (alarm.name === POMODORO_ALARM_NAME) {
-      void runPomodoroAlarmTask(() => completePomodoroPhase()).catch((error) => {
-        console.warn('[Pomodoro] Failed to complete phase from alarm:', error)
-      })
-    }
+    else if (alarm.name === POMODORO_ALARM_NAME) pomodoroAlarm.onAlarm()
+    else if (alarm.name === TIMER_ALARM_NAME) timerAlarm.onAlarm()
   })
 
   void coordinator.trigger('startup')

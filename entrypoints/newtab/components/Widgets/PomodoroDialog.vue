@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import '@newtab/styles/widgets.scss'
+import '@newtab/styles/widgetDialogs.scss'
 import { useTranslation } from 'i18next-vue'
-import Pin12Regular from '~icons/fluent/pin-12-regular'
 import CloseRound from '~icons/ic/round-close'
 import PauseRound from '~icons/ic/round-pause'
 import PlayArrowRound from '~icons/ic/round-play-arrow'
@@ -13,13 +13,14 @@ import type { PomodoroPhase } from '@/shared/widgets'
 import BaseDialog from '../BaseDialog.vue'
 
 import { useWidgetsStore } from './composables/useWidgetsState'
+import WidgetPinButton from './WidgetPinButton.vue'
 
 const opened = defineModel<boolean>({ required: true })
 const { t } = useTranslation()
 const store = useWidgetsStore()
 
 onMounted(() => {
-  void store.init()
+  void store.init(true)
 })
 
 const phaseOptions = computed(() => [
@@ -35,7 +36,6 @@ const activePhase = computed<PomodoroPhase>({
   },
 })
 
-const isPinnedToPage = computed(() => store.layout.pomodoro.pinned)
 const activeTodos = computed(() => store.todos.filter((item) => !item.completed))
 
 function updateMinutes(
@@ -52,18 +52,7 @@ function updateMinutes(
     <div class="lemon-widget-dialog-body">
       <div class="lemon-widget-dialog-bar">
         <el-segmented v-model="activePhase" :options="phaseOptions" size="small" />
-        <el-button
-          :type="isPinnedToPage ? 'primary' : 'default'"
-          :plain="!isPinnedToPage"
-          size="small"
-          round
-          @click="store.setWidgetPinned('pomodoro', !isPinnedToPage)"
-        >
-          <el-icon><pin12-regular /></el-icon>
-          <span>
-            {{ isPinnedToPage ? t('widgets.common.pinnedOnPage') : t('widgets.common.pinToPage') }}
-          </span>
-        </el-button>
+        <widget-pin-button widget-id="pomodoro" />
       </div>
 
       <div class="lemon-pomo-hero-card">

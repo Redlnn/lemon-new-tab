@@ -1,21 +1,13 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
-import ArrowBackRound from '~icons/ic/round-arrow-back'
 import CheckRound from '~icons/ic/round-check'
 import ChecklistRound from '~icons/ic/round-checklist'
-import CloseRound from '~icons/ic/round-close'
-import OpenInFullRound from '~icons/ic/round-open-in-full'
-import RemoveRound from '~icons/ic/round-remove'
 import TimerRound from '~icons/ic/round-timer'
 
 import { sortTodoItems, useWidgetsStore } from './composables/useWidgetsState'
+import WidgetCardShell, { type WidgetCardMode } from './WidgetCardShell.vue'
 
-const props = withDefaults(
-  defineProps<{
-    mode?: 'desktop' | 'popover' | 'tray'
-  }>(),
-  { mode: 'desktop' },
-)
+withDefaults(defineProps<{ mode?: WidgetCardMode }>(), { mode: 'desktop' })
 
 const emit = defineEmits<{
   dragStart: [event: PointerEvent]
@@ -33,7 +25,7 @@ const newTitle = ref('')
 
 const visibleTodos = computed(() =>
   sortTodoItems(
-    store.todos.filter((item) => (filterMode.value === 'active' ? !item.completed : true)),
+    filterMode.value === 'active' ? store.todos.filter((item) => !item.completed) : store.todos,
   ),
 )
 
@@ -43,76 +35,31 @@ async function handleAdd() {
   newTitle.value = ''
   await store.addTodo(title)
 }
-
-function handleHeaderPointerDown(event: PointerEvent) {
-  if (props.mode !== 'desktop') return
-  const target = event.target as HTMLElement | null
-  if (target?.closest('button, input')) return
-  emit('dragStart', event)
-}
 </script>
 
 <template>
-  <div class="lemon-widget-inner noselect">
-    <div
-      class="lemon-widget-header"
-      :class="{ 'lemon-widget-header--draggable': mode === 'desktop' }"
-      @pointerdown="handleHeaderPointerDown"
-    >
-      <div class="lemon-widget-title-group">
-        <button
-          v-if="mode === 'tray'"
-          type="button"
-          class="lemon-widget-icon-btn"
-          :title="t('widgets.common.backToList')"
-          :aria-label="t('widgets.common.backToList')"
-          @click="emit('back')"
-        >
-          <el-icon><arrow-back-round /></el-icon>
-        </button>
-        <el-icon class="lemon-widget-title-icon"><checklist-round /></el-icon>
-        <span>{{ t('builtinApps.todo') }}</span>
-        <span class="lemon-widget-badge">{{ store.activeTodoCount }}</span>
-      </div>
-      <div class="lemon-widget-actions">
-        <button
-          type="button"
-          class="lemon-widget-text-btn"
-          @click="filterMode = filterMode === 'active' ? 'all' : 'active'"
-        >
-          {{ filterMode === 'active' ? t('widgets.todo.filterActive') : t('widgets.todo.filterAll') }}
-        </button>
-        <button
-          type="button"
-          class="lemon-widget-icon-btn"
-          :title="t('widgets.common.openFull')"
-          :aria-label="t('widgets.common.openFull')"
-          @click="emit('openFull')"
-        >
-          <el-icon><open-in-full-round /></el-icon>
-        </button>
-        <button
-          v-if="mode === 'desktop'"
-          type="button"
-          class="lemon-widget-icon-btn"
-          :title="t('widgets.common.collapse')"
-          :aria-label="t('widgets.common.collapse')"
-          @click="emit('collapse')"
-        >
-          <el-icon><remove-round /></el-icon>
-        </button>
-        <button
-          v-else
-          type="button"
-          class="lemon-widget-icon-btn"
-          :title="t('widgets.common.close')"
-          :aria-label="t('widgets.common.close')"
-          @click="emit('close')"
-        >
-          <el-icon><close-round /></el-icon>
-        </button>
-      </div>
-    </div>
+  <widget-card-shell
+    :mode="mode"
+    :title="t('builtinApps.todo')"
+    @drag-start="emit('dragStart', $event)"
+    @collapse="emit('collapse')"
+    @close="emit('close')"
+    @back="emit('back')"
+    @open-full="emit('openFull')"
+  >
+    <template #icon><checklist-round /></template>
+    <template #meta>
+      <span class="lemon-widget-badge">{{ store.activeTodoCount }}</span>
+    </template>
+    <template #header-actions>
+      <button
+        type="button"
+        class="lemon-widget-text-btn"
+        @click="filterMode = filterMode === 'active' ? 'all' : 'active'"
+      >
+        {{ filterMode === 'active' ? t('widgets.todo.filterActive') : t('widgets.todo.filterAll') }}
+      </button>
+    </template>
 
     <form class="lemon-todo-add-form" @submit.prevent="handleAdd">
       <input
@@ -146,9 +93,7 @@ function handleHeaderPointerDown(event: PointerEvent) {
           <div v-if="item.focusedCount > 0 || item.estimate" class="lemon-todo-meta">
             <span>
               {{
-                item.estimate
-                  ? `${item.focusedCount}/${item.estimate}`
-                  : `${item.focusedCount}`
+                item.estimate ? `${item.focusedCount}/${item.estimate}` : `${item.focusedCount}`
               }}
               {{ t('widgets.pomodoro.unit') }}
             </span>
@@ -175,5 +120,5 @@ function handleHeaderPointerDown(event: PointerEvent) {
         </div>
       </div>
     </div>
-  </div>
+  </widget-card-shell>
 </template>

@@ -29,9 +29,12 @@
   },
   "builtinApps": {
     "add": "添加",
+    "countdown": "倒数日",
     "desc": {
+      "countdown": "重要日程倒数与纪念日累计，支持每年重复",
       "note": "支持 Markdown 编辑、阅读预览与图片导出",
       "pomodoro": "跨标签页精准专注计时，可贴在页面边缘",
+      "timer": "快捷倒计时与高精度秒表计次，可贴在页面",
       "todo": "轻量任务清单，支持联动番茄钟并贴在页面"
     },
     "hidden": "已隐藏应用入口",
@@ -39,6 +42,7 @@
     "pomodoro": "番茄钟",
     "remove": "移除",
     "shortcutSwitch": "快捷入口",
+    "timer": "计时",
     "title": "内置应用管理",
     "todo": "待办清单"
   },
@@ -399,6 +403,24 @@
       "pinnedOnPage": "已贴在页面",
       "unpinFromPage": "取消贴在页面"
     },
+    "countdown": {
+      "addFirst": "添加倒数日",
+      "colorLabel": "强调色",
+      "dateLabel": "目标日期",
+      "dayUnit": "天",
+      "elapsed": "已经",
+      "empty": "暂无倒数日",
+      "emptyHint": "添加重要日程或纪念日，支持每年自动重复",
+      "filterPast": "纪念日",
+      "filterUpcoming": "倒数日",
+      "pinCover": "设为封面置顶",
+      "remaining": "还有",
+      "repeatYearly": "每年重复",
+      "titlePlaceholder": "输入日程或纪念日名称…",
+      "today": "就是今天",
+      "todayShort": "今天",
+      "yearlyBadge": "每年"
+    },
     "pomodoro": {
       "breakDone": "休息结束，准备开始下一轮专注吧",
       "clearTask": "取消关联任务",
@@ -433,6 +455,25 @@
       "unit": "番茄",
       "unitMinute": "分钟",
       "unitRound": "轮"
+    },
+    "timer": {
+      "addOneMin": "延长 1 分钟",
+      "customMinutes": "自定义时长",
+      "done": "倒计时已结束",
+      "doneWithLabel": "「{{label}}」倒计时已结束",
+      "labelPlaceholder": "如：泡茶提醒、会议…",
+      "labelTitle": "倒计时标签",
+      "lapCount": "计次 {{count}}",
+      "lapEmpty": "启动秒表后点击计次图标即可记录分段成绩",
+      "lapHint": "运行中可点击旗帜图标计次",
+      "lapIndex": "计次 #{{index}}",
+      "lapRecords": "计次记录",
+      "modeCountdown": "倒计时",
+      "modeStopwatch": "秒表",
+      "recordLap": "计次",
+      "statusCounting": "倒计时中",
+      "statusStopwatchReady": "秒表就绪",
+      "statusStopwatchRunning": "正计时中"
     },
     "todo": {
       "clearCompleted": "清空已完成",

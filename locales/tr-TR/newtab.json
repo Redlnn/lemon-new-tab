@@ -29,9 +29,12 @@
   },
   "builtinApps": {
     "add": "Ekle",
+    "countdown": "Geri Sayım",
     "desc": {
+      "countdown": "Önemli günleri ve yıldönümlerini yıllık tekrar ile takip edin",
       "note": "Önizleme ve görsel dışa aktarma destekli Markdown notları",
       "pomodoro": "Sekmeler arası odak zamanlayıcı, sayfaya sabitlenebilir",
+      "timer": "Hızlı geri sayım ve turlu kronometre, sayfaya sabitlenebilir",
       "todo": "Pomodoro bağlantılı ve sayfaya sabitlenebilir görev listesi"
     },
     "hidden": "Uygulama kısayolu gizlendi.",
@@ -39,6 +42,7 @@
     "pomodoro": "Pomodoro",
     "remove": "Kaldır",
     "shortcutSwitch": "Kısayol",
+    "timer": "Zamanlayıcı",
     "title": "Yerleşik uygulamalar",
     "todo": "Yapılacaklar"
   },
@@ -399,6 +403,24 @@
       "pinnedOnPage": "Sayfada sabit",
       "unpinFromPage": "Sabitlemeyi kaldır"
     },
+    "countdown": {
+      "addFirst": "Geri sayım ekle",
+      "colorLabel": "Vurgu rengi",
+      "dateLabel": "Hedef tarih",
+      "dayUnit": "g",
+      "elapsed": "Geçen",
+      "empty": "Henüz geri sayım yok",
+      "emptyHint": "Önemli gün veya yıldönümü ekleyin, yıllık tekrar destekli",
+      "filterPast": "Yıldönümü",
+      "filterUpcoming": "Yaklaşan",
+      "pinCover": "Kapak olarak sabitle",
+      "remaining": "Kalan",
+      "repeatYearly": "Her yıl tekrarla",
+      "titlePlaceholder": "Etkinlik veya yıldönümü adı…",
+      "today": "Bugün",
+      "todayShort": "Bugün",
+      "yearlyBadge": "Yıllık"
+    },
     "pomodoro": {
       "breakDone": "Mola bitti. Yeni odaklanma oturumuna hazır mısınız?",
       "clearTask": "Görev bağlantısını kaldır",
@@ -433,6 +455,25 @@
       "unit": "pomodoro",
       "unitMinute": "dk",
       "unitRound": "tur"
+    },
+    "timer": {
+      "addOneMin": "1 dk ekle",
+      "customMinutes": "Özel süre",
+      "done": "Zamanlayıcı bitti",
+      "doneWithLabel": "\"{{label}}\" zamanlayıcısı bitti",
+      "labelPlaceholder": "Örn: Çay, toplantı…",
+      "labelTitle": "Zamanlayıcı etiketi",
+      "lapCount": "{{count}} tur",
+      "lapEmpty": "Kronometreyi başlatıp tur kaydetmek için bayrağa dokunun",
+      "lapHint": "Çalışırken bayrakla tur kaydedin",
+      "lapIndex": "Tur #{{index}}",
+      "lapRecords": "Tur kayıtları",
+      "modeCountdown": "Zamanlayıcı",
+      "modeStopwatch": "Kronometre",
+      "recordLap": "Tur kaydet",
+      "statusCounting": "Sayıyor",
+      "statusStopwatchReady": "Hazır",
+      "statusStopwatchRunning": "Çalışıyor"
     },
     "todo": {
       "clearCompleted": "Tamamlananları temizle",

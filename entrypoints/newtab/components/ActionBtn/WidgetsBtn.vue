@@ -17,8 +17,7 @@ import {
   WIDGET_DIMENSIONS,
 } from '../Widgets/composables/useWidgetCorridors'
 import { useWidgetsStore } from '../Widgets/composables/useWidgetsState'
-import PomodoroWidgetCard from '../Widgets/PomodoroWidgetCard.vue'
-import TodoWidgetCard from '../Widgets/TodoWidgetCard.vue'
+import { WIDGET_CARD_COMPONENTS } from '../Widgets/widgetCards'
 import WidgetPill from '../Widgets/WidgetPill.vue'
 
 const props = defineProps<{
@@ -43,26 +42,22 @@ let closeTimer: number | null = null
 
 const animEnabled = computed(() => settings.perf.dialog.animation)
 
+const minimalActiveIds = computed<WidgetId[]>(() =>
+  store.pinnedIds.filter((id) => store.isWidgetKeptInMinimal(id)),
+)
+
 const visibleInActionBar = computed(() => {
   if (!geometry.value.isCompactActionMode || !store.hasPinnedWidgets) return false
-  if (props.minimalMode) {
-    return (
-      store.layout.pomodoro.pinned &&
-      store.isPomodoroRunning &&
-      store.pomodoro.settings.keepInMinimal
-    )
-  }
+  if (props.minimalMode) return minimalActiveIds.value.length > 0
   return true
 })
 
-const showLiveTime = computed(() => store.layout.pomodoro.pinned && store.isPomodoroRunning)
+const liveBadgeText = computed(() => store.getUrgentLiveBadgeText(props.minimalMode))
+const showLiveTime = computed(() => Boolean(liveBadgeText.value))
 
-const trayItems = computed<WidgetId[]>(() => {
-  if (props.minimalMode) {
-    return store.layout.pomodoro.pinned && store.isPomodoroRunning ? ['pomodoro'] : []
-  }
-  return store.pinnedIds
-})
+const trayItems = computed<WidgetId[]>(() =>
+  props.minimalMode ? minimalActiveIds.value : store.pinnedIds,
+)
 
 const { surfaceClasses, popoverSurfaceClasses: trayCardSurfaceClasses } = useWidgetSurfaceClasses()
 
@@ -189,14 +184,17 @@ function handleDocumentKeydown(event: KeyboardEvent) {
   }
 }
 
-onMounted(() => {
+watch(trayOpen, (open, _, onCleanup) => {
+  if (!open) return
   document.addEventListener('pointerdown', handleDocumentPointerDown)
   document.addEventListener('keydown', handleDocumentKeydown)
+  onCleanup(() => {
+    document.removeEventListener('pointerdown', handleDocumentPointerDown)
+    document.removeEventListener('keydown', handleDocumentKeydown)
+  })
 })
 
 onBeforeUnmount(() => {
-  document.removeEventListener('pointerdown', handleDocumentPointerDown)
-  document.removeEventListener('keydown', handleDocumentKeydown)
   clearCloseTimer()
 })
 </script>
@@ -223,7 +221,7 @@ onBeforeUnmount(() => {
       <span class="widgets-action-btn__content">
         <el-icon><widgets-round /></el-icon>
         <span v-if="showLiveTime" class="widgets-action-btn__time">
-          {{ store.formattedRemaining }}
+          {{ liveBadgeText }}
         </span>
       </span>
     </el-badge>
@@ -254,19 +252,12 @@ onBeforeUnmount(() => {
         ]"
         :style="[itemAnimStyle(0, 1), { width: '100%', height: '100%' }]"
       >
-        <todo-widget-card
-          v-if="expandedWidgetId === 'todo'"
+        <component
+          :is="WIDGET_CARD_COMPONENTS[expandedWidgetId]"
           mode="tray"
           @back="backToList"
           @close="closeTrayGracefully()"
-          @open-full="openFullDialog('todo')"
-        />
-        <pomodoro-widget-card
-          v-else
-          mode="tray"
-          @back="backToList"
-          @close="closeTrayGracefully()"
-          @open-full="openFullDialog('pomodoro')"
+          @open-full="openFullDialog(expandedWidgetId)"
         />
       </div>
 

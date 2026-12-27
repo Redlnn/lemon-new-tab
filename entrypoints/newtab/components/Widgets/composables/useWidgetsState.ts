@@ -2,34 +2,62 @@ import i18next from 'i18next'
 import { defineStore } from 'pinia'
 
 import {
+  addCountdownItem,
+  addOneMinuteToTimer,
   addTodoItem,
   clearCompletedTodos,
   completePomodoroPhase,
+  completeTimerCountdown,
+  computeCountdownDisplay,
+  countdownStorage,
   DEFAULT_WIDGET_LAYOUT,
+  deleteCountdownItem,
   deleteTodoItem,
+  getCountdownSnapshot,
+  getLocalDateKey,
   getPhaseDurationMs,
   getPomodoroState,
   getRemainingMs,
+  getStopwatchElapsedMs,
+  getTimerRemainingMs,
+  getTimerState,
   getTodoSnapshot,
   getWidgetLayout,
   normalizePomodoroState,
+  normalizeTimerState,
   normalizeWidgetLayout,
   pausePomodoro,
+  pinCountdownItem,
   pomodoroStorage,
+  projectCountdownSnapshot,
   projectTodoSnapshot,
+  recordStopwatchLap,
   resetPomodoro,
+  resetStopwatch,
+  resetTimerCountdown,
   setPomodoroActiveTodo,
+  setTimerMode,
+  setTimerPreset,
   startOrResumePomodoro,
   switchPomodoroPhase,
+  timerStorage,
   todoStorage,
+  toggleStopwatch,
+  toggleTimerCountdown,
+  updateCountdownItem,
   updatePomodoroSettings,
+  updateTimerMeta,
   updateTodoItem,
   updateWidgetPlacement,
   WIDGET_IDS,
   widgetLayoutStorage,
+  type CountdownDisplayInfo,
+  type CountdownItem,
   type PomodoroPhase,
   type PomodoroSettings,
   type PomodoroState,
+  type TimerMode,
+  type TimerState,
   type TodoItem,
   type WidgetId,
   type WidgetLayoutState,
@@ -38,27 +66,33 @@ import {
 
 import { showMessage } from '@newtab/shared/feedback'
 
+export interface CountdownViewItem extends CountdownItem {
+  info: CountdownDisplayInfo
+}
+
 function playChime() {
   if (typeof window === 'undefined') return
-  const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  const AudioCtx =
+    window.AudioContext ||
+    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!AudioCtx) return
   try {
     const ctx = new AudioCtx()
     const now = ctx.currentTime
-    const notes = [587.33, 880] // D5 -> A5 轻柔双音提示
-    notes.forEach((freq, idx) => {
+    for (const [idx, freq] of [587.33, 880].entries()) {
       const osc = ctx.createOscillator()
       const gain = ctx.createGain()
+      const t0 = now + idx * 0.14
       osc.type = 'sine'
-      osc.frequency.setValueAtTime(freq, now + idx * 0.14)
-      gain.gain.setValueAtTime(0.0001, now + idx * 0.14)
-      gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.14 + 0.03)
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.55)
+      osc.frequency.setValueAtTime(freq, t0)
+      gain.gain.setValueAtTime(0.0001, t0)
+      gain.gain.exponentialRampToValueAtTime(0.08, t0 + 0.03)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55)
       osc.connect(gain)
       gain.connect(ctx.destination)
-      osc.start(now + idx * 0.14)
-      osc.stop(now + idx * 0.14 + 0.6)
-    })
+      osc.start(t0)
+      osc.stop(t0 + 0.6)
+    }
     window.setTimeout(() => {
       void ctx.close().catch(() => {})
     }, 1000)
@@ -67,11 +101,30 @@ function playChime() {
   }
 }
 
+function pad2(n: number): string {
+  return String(n).padStart(2, '0')
+}
+
 export function formatCountdown(ms: number): string {
   const totalSeconds = Math.max(0, Math.ceil(ms / 1000))
-  const minutes = Math.floor(totalSeconds / 60)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
   const seconds = totalSeconds % 60
-  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+  return hours > 0
+    ? `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`
+    : `${pad2(minutes)}:${pad2(seconds)}`
+}
+
+export function formatStopwatch(ms: number): string {
+  const totalTenths = Math.floor(Math.max(0, ms) / 100)
+  const tenths = totalTenths % 10
+  const totalSeconds = Math.floor(totalTenths / 10)
+  const hours = Math.floor(totalSeconds / 3600)
+  const minutes = Math.floor((totalSeconds % 3600) / 60)
+  const seconds = totalSeconds % 60
+  return hours > 0
+    ? `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}.${tenths}`
+    : `${pad2(minutes)}:${pad2(seconds)}.${tenths}`
 }
 
 export function sortTodoItems(items: readonly TodoItem[]): TodoItem[] {
@@ -84,44 +137,68 @@ export function sortTodoItems(items: readonly TodoItem[]): TodoItem[] {
     )
 }
 
+export function formatCountdownPrefixKey(kind: CountdownDisplayInfo['kind']): string {
+  if (kind === 'today') return 'widgets.countdown.today'
+  return kind === 'upcoming' ? 'widgets.countdown.remaining' : 'widgets.countdown.elapsed'
+}
+
+export function formatCountdownCompactDays(
+  info: CountdownDisplayInfo,
+  t: (key: string) => string,
+): string {
+  if (info.kind === 'today') return t('widgets.countdown.todayShort')
+  return `${info.kind === 'past' ? '+' : ''}${info.days}${t('widgets.countdown.dayUnit')}`
+}
+
+function parseTodayDateKey(key: string): Date {
+  const [y, m, d] = key.split('-').map(Number)
+  return new Date(y!, m! - 1, d!)
+}
+
 export const useWidgetsStore = defineStore('widgets', () => {
   const ready = ref(false)
   const todos = ref<TodoItem[]>([])
   const pomodoro = ref<PomodoroState>(normalizePomodoroState(null))
+  const timer = ref<TimerState>(normalizeTimerState(null))
+  const countdowns = ref<CountdownItem[]>([])
   const layout = ref<WidgetLayoutState>(structuredClone(DEFAULT_WIDGET_LAYOUT))
   const nowMs = ref(Date.now())
+  const todayKey = ref(getLocalDateKey())
 
-  let initialized = false
-  let initPromise: Promise<void> | null = null
+  let layoutInitialized = false
+  let layoutInitPromise: Promise<void> | null = null
+  let dataLoaded = false
+  let dataLoadPromise: Promise<void> | null = null
   let tickTimer: number | null = null
-  let lastSeenCompletionId: number | null = null
+  let tickIntervalMs = 0
+  let midnightTimer: number | null = null
+  let lastSeenPomoCompletionId: number | null = null
+  let lastSeenTimerCompletionId: number | null = null
 
-  const pinnedIds = computed<WidgetId[]>(() =>
-    WIDGET_IDS.filter((id) => layout.value[id].pinned),
-  )
+  const pinnedIds = computed<WidgetId[]>(() => WIDGET_IDS.filter((id) => layout.value[id].pinned))
   const hasPinnedWidgets = computed(() => pinnedIds.value.length > 0)
 
+  // ==================== 待办派生状态 ====================
   const activeTodoCount = computed(() => todos.value.filter((item) => !item.completed).length)
   const completedTodoCount = computed(() => todos.value.length - activeTodoCount.value)
   const totalTodoPomodoros = computed(() =>
     todos.value.reduce((sum, item) => sum + item.focusedCount, 0),
   )
-
   const activeTodo = computed(
     () => todos.value.find((item) => item.id === pomodoro.value.activeTodoId) ?? null,
   )
 
+  // ==================== 番茄钟派生状态 ====================
   const remainingMs = computed(() => getRemainingMs(pomodoro.value, nowMs.value))
   const formattedRemaining = computed(() => formatCountdown(remainingMs.value))
   const phaseDurationMs = computed(() =>
     getPhaseDurationMs(pomodoro.value.settings, pomodoro.value.phase),
   )
-  const progressRatio = computed(() => {
+  const progressPercent = computed(() => {
     const total = phaseDurationMs.value
     if (total <= 0) return 0
-    return Math.min(1, Math.max(0, 1 - remainingMs.value / total))
+    return Math.round(Math.min(1, Math.max(0, 1 - remainingMs.value / total)) * 100)
   })
-  const progressPercent = computed(() => Math.round(progressRatio.value * 100))
   const isPomodoroRunning = computed(() => pomodoro.value.status === 'running')
 
   const pomodoroStatusKey = computed(() => {
@@ -130,92 +207,280 @@ export const useWidgetsStore = defineStore('widgets', () => {
         ? 'widgets.pomodoro.statusFocusing'
         : 'widgets.pomodoro.statusResting'
     }
-    if (pomodoro.value.status === 'paused') return 'widgets.pomodoro.statusPaused'
-    return 'widgets.pomodoro.statusReady'
+    return pomodoro.value.status === 'paused'
+      ? 'widgets.pomodoro.statusPaused'
+      : 'widgets.pomodoro.statusReady'
   })
 
   const pomodoroActionKey = computed(() => {
     if (pomodoro.value.status === 'running') return 'widgets.pomodoro.pause'
-    if (pomodoro.value.status === 'paused') return 'widgets.pomodoro.resume'
-    return 'widgets.pomodoro.start'
+    return pomodoro.value.status === 'paused' ? 'widgets.pomodoro.resume' : 'widgets.pomodoro.start'
   })
 
-  function notifyCompletionIfNew(state: PomodoroState) {
-    const notice = state.lastCompletion
-    if (!notice || notice.id === lastSeenCompletionId) return
-    lastSeenCompletionId = notice.id
-    // 仅通知最近 15 秒内的新结算，避免打开新标签页时误播历史提示
-    if (Date.now() - notice.finishedAt > 15_000) return
-    if (document.visibilityState === 'visible') {
-      if (state.settings.soundEnabled) playChime()
-      const task = notice.activeTodoId
-        ? todos.value.find((item) => item.id === notice.activeTodoId)
-        : null
-      const msg =
-        notice.finishedPhase === 'focus'
-          ? task
-            ? i18next.t('newtab:widgets.pomodoro.focusDoneWithTask', { title: task.title })
-            : i18next.t('newtab:widgets.pomodoro.focusDone')
-          : i18next.t('newtab:widgets.pomodoro.breakDone')
-      void showMessage.success({ message: msg, grouping: true })
+  // ==================== 计时器 & 秒表派生状态 ====================
+  const timerRemainingMs = computed(() => getTimerRemainingMs(timer.value, nowMs.value))
+  const stopwatchElapsedMs = computed(() => getStopwatchElapsedMs(timer.value, nowMs.value))
+  const isTimerCountdownRunning = computed(() => timer.value.status === 'running')
+  const isStopwatchRunning = computed(() => timer.value.swStatus === 'running')
+  const isTimerActiveRunning = computed(() =>
+    timer.value.mode === 'countdown' ? isTimerCountdownRunning.value : isStopwatchRunning.value,
+  )
+
+  const timerDisplayText = computed(() =>
+    timer.value.mode === 'countdown'
+      ? formatCountdown(timerRemainingMs.value)
+      : formatStopwatch(stopwatchElapsedMs.value),
+  )
+
+  const timerProgressPercent = computed(() => {
+    if (timer.value.mode === 'countdown') {
+      const total = timer.value.durationMs
+      if (total <= 0) return 0
+      return Math.round(Math.min(1, Math.max(0, 1 - timerRemainingMs.value / total)) * 100)
     }
+    return Math.round(((stopwatchElapsedMs.value % 60_000) / 60_000) * 100)
+  })
+
+  const timerStatusKey = computed(() => {
+    if (timer.value.mode === 'countdown') {
+      if (timer.value.status === 'running') return 'widgets.timer.statusCounting'
+      return timer.value.status === 'paused'
+        ? 'widgets.pomodoro.statusPaused'
+        : 'widgets.pomodoro.statusReady'
+    }
+    if (timer.value.swStatus === 'running') return 'widgets.timer.statusStopwatchRunning'
+    return stopwatchElapsedMs.value > 0
+      ? 'widgets.pomodoro.statusPaused'
+      : 'widgets.timer.statusStopwatchReady'
+  })
+
+  const timerActionKey = computed(() => {
+    if (timer.value.mode === 'countdown') {
+      if (timer.value.status === 'running') return 'widgets.pomodoro.pause'
+      return timer.value.status === 'paused' ? 'widgets.pomodoro.resume' : 'widgets.pomodoro.start'
+    }
+    if (timer.value.swStatus === 'running') return 'widgets.pomodoro.pause'
+    return stopwatchElapsedMs.value > 0 ? 'widgets.pomodoro.resume' : 'widgets.pomodoro.start'
+  })
+
+  function isWidgetKeptInMinimal(id: WidgetId): boolean {
+    if (id === 'pomodoro') {
+      return isPomodoroRunning.value && pomodoro.value.settings.keepInMinimal
+    }
+    if (id === 'timer') {
+      return (isTimerCountdownRunning.value || isStopwatchRunning.value) && timer.value.keepInMinimal
+    }
+    return false
   }
 
-  function checkOverdueCompletion() {
-    nowMs.value = Date.now()
-    if (
-      pomodoro.value.status !== 'running' ||
-      pomodoro.value.endAt === null ||
-      nowMs.value < pomodoro.value.endAt
-    ) {
-      return
+  // 窄屏操作按钮聚合：优先展示剩余时间最短（最紧急）的运行中倒计时，其次秒表；极简模式下遵循 keepInMinimal
+  function getUrgentLiveBadgeText(minimalMode: boolean): string {
+    const canShowPomo =
+      layout.value.pomodoro.pinned &&
+      isPomodoroRunning.value &&
+      (!minimalMode || pomodoro.value.settings.keepInMinimal)
+    const canShowTimerCountdown =
+      layout.value.timer.pinned &&
+      isTimerCountdownRunning.value &&
+      (!minimalMode || timer.value.keepInMinimal)
+
+    if (canShowPomo && canShowTimerCountdown) {
+      return remainingMs.value <= timerRemainingMs.value
+        ? formattedRemaining.value
+        : formatCountdown(timerRemainingMs.value)
     }
-    void completePomodoroPhase()
-      .then(({ state }) => {
-        pomodoro.value = state
-        syncTicker()
-        notifyCompletionIfNew(state)
+    if (canShowPomo) return formattedRemaining.value
+    if (canShowTimerCountdown) return formatCountdown(timerRemainingMs.value)
+    if (
+      layout.value.timer.pinned &&
+      isStopwatchRunning.value &&
+      (!minimalMode || timer.value.keepInMinimal)
+    ) {
+      return formatStopwatch(stopwatchElapsedMs.value)
+    }
+    return ''
+  }
+
+  // ==================== 倒数日派生状态（按天粒度更新，避免随秒表 10Hz 重算） ====================
+  const orderedCountdowns = computed<CountdownViewItem[]>(() => {
+    if (countdowns.value.length === 0) return []
+    const todayDate = parseTodayDateKey(todayKey.value)
+    return countdowns.value
+      .map((item) => ({ ...item, info: computeCountdownDisplay(item, todayDate) }))
+      .sort((a, b) => {
+        if (Boolean(b.pinned) !== Boolean(a.pinned)) {
+          return Number(Boolean(b.pinned)) - Number(Boolean(a.pinned))
+        }
+        const aUp = a.info.kind !== 'past'
+        const bUp = b.info.kind !== 'past'
+        if (aUp !== bUp) return aUp ? -1 : 1
+        return a.info.days - b.info.days
       })
-      .catch((error) => {
-        console.warn('[Pomodoro] Failed to settle completed phase:', error)
-      })
+  })
+
+  const heroCountdown = computed<CountdownViewItem | null>(() => orderedCountdowns.value[0] ?? null)
+
+  // ==================== 完成通知与定时驱动 ====================
+  function notifyIfFreshVisible(
+    notice: { id: number; finishedAt: number } | null,
+    lastSeenId: number | null,
+    soundEnabled: boolean,
+    buildMessage: () => string,
+  ): number | null {
+    if (!notice || notice.id === lastSeenId) return lastSeenId
+    if (Date.now() - notice.finishedAt <= 15_000 && document.visibilityState === 'visible') {
+      if (soundEnabled) playChime()
+      void showMessage.success({ message: buildMessage(), grouping: true })
+    }
+    return notice.id
+  }
+
+  function notifyPomodoroCompletionIfNew(state: PomodoroState) {
+    const notice = state.lastCompletion
+    lastSeenPomoCompletionId = notifyIfFreshVisible(
+      notice,
+      lastSeenPomoCompletionId,
+      state.settings.soundEnabled,
+      () => {
+        const task = notice!.activeTodoId
+          ? todos.value.find((item) => item.id === notice!.activeTodoId)
+          : null
+        if (notice!.finishedPhase === 'focus') {
+          return task
+            ? i18next.t('newtab:widgets.pomodoro.focusDoneWithTask', { title: task.title })
+            : i18next.t('newtab:widgets.pomodoro.focusDone')
+        }
+        return i18next.t('newtab:widgets.pomodoro.breakDone')
+      },
+    )
+  }
+
+  function notifyTimerCompletionIfNew(state: TimerState) {
+    const notice = state.lastCompletion
+    lastSeenTimerCompletionId = notifyIfFreshVisible(
+      notice,
+      lastSeenTimerCompletionId,
+      state.soundEnabled,
+      () =>
+        notice!.label
+          ? i18next.t('newtab:widgets.timer.doneWithLabel', { label: notice!.label })
+          : i18next.t('newtab:widgets.timer.done'),
+    )
+  }
+
+  function refreshTodayKey() {
+    const nextKey = getLocalDateKey()
+    if (nextKey !== todayKey.value) todayKey.value = nextKey
+  }
+
+  function scheduleMidnightRefresh() {
+    if (typeof window === 'undefined') return
+    if (midnightTimer !== null) {
+      window.clearTimeout(midnightTimer)
+      midnightTimer = null
+    }
+    if (!dataLoaded || countdowns.value.length === 0) return
+    const now = new Date()
+    const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime()
+    const delay = Math.max(1000, nextMidnight - now.getTime() + 100)
+    midnightTimer = window.setTimeout(() => {
+      midnightTimer = null
+      refreshTodayKey()
+      scheduleMidnightRefresh()
+    }, delay)
+  }
+
+  function checkOverdueCompletions() {
+    const now = Date.now()
+    nowMs.value = now
+    if (
+      pomodoro.value.status === 'running' &&
+      pomodoro.value.endAt !== null &&
+      now >= pomodoro.value.endAt
+    ) {
+      void completePomodoroPhase()
+        .then(({ state }) => {
+          pomodoro.value = state
+          syncTicker()
+          notifyPomodoroCompletionIfNew(state)
+        })
+        .catch((error) => {
+          console.warn('[Pomodoro] Failed to settle completed phase:', error)
+        })
+    }
+    if (
+      timer.value.status === 'running' &&
+      timer.value.endAt !== null &&
+      now >= timer.value.endAt
+    ) {
+      void completeTimerCountdown()
+        .then(({ state }) => {
+          timer.value = state
+          syncTicker()
+          notifyTimerCompletionIfNew(state)
+        })
+        .catch((error) => {
+          console.warn('[Timer] Failed to settle completed countdown:', error)
+        })
+    }
   }
 
   function syncTicker() {
-    if (pomodoro.value.status === 'running' && pomodoro.value.endAt !== null) {
-      if (tickTimer === null && typeof window !== 'undefined') {
-        tickTimer = window.setInterval(checkOverdueCompletion, 500)
-      }
-    } else if (tickTimer !== null && typeof window !== 'undefined') {
+    if (typeof window === 'undefined') return
+    const needFast = timer.value.swStatus === 'running'
+    const needNormal =
+      (pomodoro.value.status === 'running' && pomodoro.value.endAt !== null) ||
+      (timer.value.status === 'running' && timer.value.endAt !== null)
+    const desiredInterval = needFast ? 100 : needNormal ? 500 : 0
+
+    if (desiredInterval === tickIntervalMs) return
+    if (tickTimer !== null) {
       window.clearInterval(tickTimer)
       tickTimer = null
     }
+    tickIntervalMs = desiredInterval
+    if (desiredInterval > 0) {
+      tickTimer = window.setInterval(checkOverdueCompletions, desiredInterval)
+    }
   }
 
-  async function init(): Promise<void> {
-    if (initialized) return
-    if (initPromise) return initPromise
-    initPromise = (async () => {
-      const [todoSnap, pomoState, layoutState] = await Promise.all([
+  async function ensureDataLoaded(): Promise<void> {
+    if (dataLoaded) return
+    if (dataLoadPromise) return dataLoadPromise
+    dataLoadPromise = (async () => {
+      const [todoSnap, pomoState, timerState, countdownSnap] = await Promise.all([
         getTodoSnapshot(),
         getPomodoroState(),
-        getWidgetLayout(),
+        getTimerState(),
+        getCountdownSnapshot(),
       ])
       todos.value = todoSnap.items
-      layout.value = layoutState
-      lastSeenCompletionId = pomoState.lastCompletion?.id ?? null
+      countdowns.value = countdownSnap.items
+      lastSeenPomoCompletionId = pomoState.lastCompletion?.id ?? null
+      lastSeenTimerCompletionId = timerState.lastCompletion?.id ?? null
 
-      // 如果打开页面时已经过了 endAt，立即原子结算一次
-      if (pomoState.status === 'running' && pomoState.endAt !== null && pomoState.endAt <= Date.now()) {
+      const now = Date.now()
+      if (pomoState.status === 'running' && pomoState.endAt !== null && pomoState.endAt <= now) {
         const { state } = await completePomodoroPhase()
         pomodoro.value = state
-        lastSeenCompletionId = state.lastCompletion?.id ?? lastSeenCompletionId
+        lastSeenPomoCompletionId = state.lastCompletion?.id ?? lastSeenPomoCompletionId
       } else {
         pomodoro.value = pomoState
       }
 
+      if (timerState.status === 'running' && timerState.endAt !== null && timerState.endAt <= now) {
+        const { state } = await completeTimerCountdown()
+        timer.value = state
+        lastSeenTimerCompletionId = state.lastCompletion?.id ?? lastSeenTimerCompletionId
+      } else {
+        timer.value = timerState
+      }
+
       nowMs.value = Date.now()
+      refreshTodayKey()
+      dataLoaded = true
       syncTicker()
+      scheduleMidnightRefresh()
 
       todoStorage.watch((next) => {
         todos.value = projectTodoSnapshot(next).items
@@ -225,62 +490,93 @@ export const useWidgetsStore = defineStore('widgets', () => {
         pomodoro.value = normalized
         nowMs.value = Date.now()
         syncTicker()
-        notifyCompletionIfNew(normalized)
+        notifyPomodoroCompletionIfNew(normalized)
       })
-      widgetLayoutStorage.watch((next) => {
-        layout.value = normalizeWidgetLayout(next)
+      timerStorage.watch((next) => {
+        const normalized = normalizeTimerState(next)
+        timer.value = normalized
+        nowMs.value = Date.now()
+        syncTicker()
+        notifyTimerCompletionIfNew(normalized)
+      })
+      countdownStorage.watch((next) => {
+        countdowns.value = projectCountdownSnapshot(next).items
+        scheduleMidnightRefresh()
       })
 
       if (typeof document !== 'undefined') {
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') checkOverdueCompletion()
+          if (document.visibilityState !== 'visible') return
+          refreshTodayKey()
+          checkOverdueCompletions()
         })
       }
-
-      initialized = true
-      ready.value = true
     })().finally(() => {
-      initPromise = null
+      dataLoadPromise = null
     })
-    return initPromise
+    return dataLoadPromise
+  }
+
+  async function init(loadAllData = false): Promise<void> {
+    if (!layoutInitialized) {
+      if (!layoutInitPromise) {
+        layoutInitPromise = (async () => {
+          layout.value = await getWidgetLayout()
+          widgetLayoutStorage.watch((next) => {
+            layout.value = normalizeWidgetLayout(next)
+            if (hasPinnedWidgets.value && !dataLoaded) {
+              void ensureDataLoaded()
+            }
+          })
+          layoutInitialized = true
+        })().finally(() => {
+          layoutInitPromise = null
+        })
+      }
+      await layoutInitPromise
+    }
+
+    if (loadAllData || hasPinnedWidgets.value) {
+      await ensureDataLoaded()
+    }
+    ready.value = true
   }
 
   // ==================== 待办操作 ====================
   async function addTodo(title: string, estimate?: number) {
-    const created = await addTodoItem(title, estimate)
-    if (created) todos.value = (await getTodoSnapshot()).items
-    return created
+    const res = await addTodoItem(title, estimate)
+    if (res) todos.value = res.items
+    return res?.item ?? null
   }
 
   async function toggleTodo(id: string) {
     const target = todos.value.find((item) => item.id === id)
     if (!target) return
-    await updateTodoItem(id, { completed: !target.completed })
-    todos.value = (await getTodoSnapshot()).items
+    const items = await updateTodoItem(id, { completed: !target.completed })
+    if (items) todos.value = items
   }
 
   async function toggleTodoPin(id: string) {
     const target = todos.value.find((item) => item.id === id)
     if (!target) return
-    await updateTodoItem(id, { pinned: !target.pinned })
-    todos.value = (await getTodoSnapshot()).items
+    const items = await updateTodoItem(id, { pinned: !target.pinned })
+    if (items) todos.value = items
   }
 
   async function removeTodo(id: string) {
-    await deleteTodoItem(id)
-    todos.value = (await getTodoSnapshot()).items
+    todos.value = await deleteTodoItem(id)
     if (pomodoro.value.activeTodoId === id) {
       pomodoro.value = await setPomodoroActiveTodo(null, false)
     }
   }
 
   async function clearCompleted() {
-    const removed = await clearCompletedTodos()
+    const { removed, items } = await clearCompletedTodos()
     if (removed > 0) {
-      todos.value = (await getTodoSnapshot()).items
+      todos.value = items
       if (
         pomodoro.value.activeTodoId &&
-        !todos.value.some((item) => item.id === pomodoro.value.activeTodoId)
+        !items.some((item) => item.id === pomodoro.value.activeTodoId)
       ) {
         pomodoro.value = await setPomodoroActiveTodo(null, false)
       }
@@ -339,8 +635,87 @@ export const useWidgetsStore = defineStore('widgets', () => {
     nowMs.value = Date.now()
   }
 
+  // ==================== 计时器 & 秒表操作 ====================
+  async function switchTimerMode(mode: TimerMode) {
+    timer.value = await setTimerMode(mode)
+    nowMs.value = Date.now()
+    syncTicker()
+  }
+
+  async function applyTimerPreset(durationMs: number) {
+    timer.value = await setTimerPreset(durationMs)
+    nowMs.value = Date.now()
+    syncTicker()
+  }
+
+  async function toggleActiveTimer() {
+    nowMs.value = Date.now()
+    timer.value =
+      timer.value.mode === 'countdown'
+        ? await toggleTimerCountdown(nowMs.value)
+        : await toggleStopwatch(nowMs.value)
+    syncTicker()
+  }
+
+  async function resetActiveTimer() {
+    timer.value =
+      timer.value.mode === 'countdown' ? await resetTimerCountdown() : await resetStopwatch()
+    nowMs.value = Date.now()
+    syncTicker()
+  }
+
+  async function addTimerMinute() {
+    nowMs.value = Date.now()
+    timer.value = await addOneMinuteToTimer(nowMs.value)
+    syncTicker()
+  }
+
+  async function addStopwatchLap() {
+    nowMs.value = Date.now()
+    timer.value = await recordStopwatchLap(nowMs.value)
+  }
+
+  async function patchTimerMeta(
+    patch: Partial<Pick<TimerState, 'label' | 'soundEnabled' | 'keepInMinimal'>>,
+  ) {
+    timer.value = await updateTimerMeta(patch)
+  }
+
+  // ==================== 倒数日操作 ====================
+  async function addCountdown(input: {
+    title: string
+    date: string
+    repeatYearly?: boolean
+    color?: string
+  }) {
+    const res = await addCountdownItem(input)
+    if (res) {
+      countdowns.value = res.items
+      scheduleMidnightRefresh()
+    }
+    return res?.item ?? null
+  }
+
+  async function editCountdown(
+    id: string,
+    patch: Partial<Pick<CountdownItem, 'title' | 'date' | 'repeatYearly' | 'color'>>,
+  ) {
+    const items = await updateCountdownItem(id, patch)
+    if (items) countdowns.value = items
+  }
+
+  async function setHeroCountdown(id: string) {
+    countdowns.value = await pinCountdownItem(id)
+  }
+
+  async function removeCountdown(id: string) {
+    countdowns.value = await deleteCountdownItem(id)
+    scheduleMidnightRefresh()
+  }
+
   // ==================== 贴片布局操作 ====================
   async function setWidgetPinned(id: WidgetId, pinned: boolean) {
+    if (pinned && !dataLoaded) await ensureDataLoaded()
     layout.value = await updateWidgetPlacement(id, { pinned })
   }
 
@@ -356,6 +731,8 @@ export const useWidgetsStore = defineStore('widgets', () => {
     ready,
     todos,
     pomodoro,
+    timer,
+    countdowns,
     layout,
     pinnedIds,
     hasPinnedWidgets,
@@ -366,11 +743,23 @@ export const useWidgetsStore = defineStore('widgets', () => {
     remainingMs,
     formattedRemaining,
     phaseDurationMs,
-    progressRatio,
     progressPercent,
     isPomodoroRunning,
     pomodoroStatusKey,
     pomodoroActionKey,
+    timerRemainingMs,
+    stopwatchElapsedMs,
+    isTimerCountdownRunning,
+    isStopwatchRunning,
+    isTimerActiveRunning,
+    timerDisplayText,
+    timerProgressPercent,
+    timerStatusKey,
+    timerActionKey,
+    isWidgetKeptInMinimal,
+    getUrgentLiveBadgeText,
+    orderedCountdowns,
+    heroCountdown,
     init,
     addTodo,
     toggleTodo,
@@ -384,6 +773,17 @@ export const useWidgetsStore = defineStore('widgets', () => {
     focusOnTodo,
     clearFocusTodo,
     patchPomodoroSettings,
+    switchTimerMode,
+    applyTimerPreset,
+    toggleActiveTimer,
+    resetActiveTimer,
+    addTimerMinute,
+    addStopwatchLap,
+    patchTimerMeta,
+    addCountdown,
+    editCountdown,
+    setHeroCountdown,
+    removeCountdown,
     setWidgetPinned,
     setWidgetCollapsed,
     setWidgetPlacement,

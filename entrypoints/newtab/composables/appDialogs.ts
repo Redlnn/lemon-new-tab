@@ -25,6 +25,8 @@ type DialogRequests = {
   note: undefined
   todo: undefined
   pomodoro: undefined
+  timer: undefined
+  countdown: undefined
   builtinApps: undefined
   quickLink: QuickLinkDialogRequest
 }

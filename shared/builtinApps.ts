@@ -1,5 +1,7 @@
+import countdownIconUrl from '@newtab/assets/countdown.svg?url&no-inline'
 import noteIconUrl from '@newtab/assets/note.svg?url&no-inline'
 import pomodoroIconUrl from '@newtab/assets/pomodoro.svg?url&no-inline'
+import timerIconUrl from '@newtab/assets/timer.svg?url&no-inline'
 import todoIconUrl from '@newtab/assets/todo.svg?url&no-inline'
 
 import {
@@ -22,6 +24,8 @@ export {
 registerBundledAssetUrl(noteIconUrl)
 registerBundledAssetUrl(todoIconUrl)
 registerBundledAssetUrl(pomodoroIconUrl)
+registerBundledAssetUrl(timerIconUrl)
+registerBundledAssetUrl(countdownIconUrl)
 
 export const BUILT_IN_APP_URL_PREFIX = 'lemon-new-tab://app/'
 
@@ -40,6 +44,16 @@ export const builtInApps = {
     id: 'pomodoro',
     titleKey: 'builtinApps.pomodoro',
     iconUrl: pomodoroIconUrl,
+  },
+  timer: {
+    id: 'timer',
+    titleKey: 'builtinApps.timer',
+    iconUrl: timerIconUrl,
+  },
+  countdown: {
+    id: 'countdown',
+    titleKey: 'builtinApps.countdown',
+    iconUrl: countdownIconUrl,
   },
 } as const
 

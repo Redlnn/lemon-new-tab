@@ -2,6 +2,7 @@ import { defineStorageItem } from '@platform/storage'
 
 import { withNamedLock } from '../storage/syncWrite.ts'
 
+import { clampInt, getCountdownRemainingMs, getLocalDateKey } from './shared.ts'
 import { incrementTodoFocusCount } from './todoStorage.ts'
 
 export type PomodoroPhase = 'focus' | 'shortBreak' | 'longBreak'
@@ -48,14 +49,6 @@ export const DEFAULT_POMODORO_SETTINGS: PomodoroSettings = {
   keepInMinimal: true,
 }
 
-export function getLocalDateKey(now = Date.now()): string {
-  const date = new Date(now)
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, '0')
-  const d = String(date.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
-}
-
 export function getPhaseDurationMs(settings: PomodoroSettings, phase: PomodoroPhase): number {
   const minutes =
     phase === 'focus'
@@ -88,11 +81,6 @@ export const pomodoroStorage = defineStorageItem<PomodoroState>('local:pomodoro'
 
 export function withPomodoroLock<T>(operation: () => Promise<T>): Promise<T> {
   return withNamedLock('lemon-pomodoro', operation)
-}
-
-function clampInt(value: unknown, fallback: number, min: number, max: number): number {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
-  return Math.min(max, Math.max(min, Math.round(value)))
 }
 
 export function normalizePomodoroState(
@@ -177,10 +165,7 @@ export function normalizePomodoroState(
 }
 
 export function getRemainingMs(state: PomodoroState, now = Date.now()): number {
-  if (state.status === 'running' && state.endAt !== null) {
-    return Math.max(0, state.endAt - now)
-  }
-  return Math.max(0, state.remainingMs)
+  return getCountdownRemainingMs(state.status, state.endAt, state.remainingMs, now)
 }
 
 export async function getPomodoroState(now = Date.now()): Promise<PomodoroState> {

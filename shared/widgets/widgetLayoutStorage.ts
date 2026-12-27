@@ -1,8 +1,11 @@
 import { defineStorageItem } from '@platform/storage'
 
+import { WIDGET_BUILT_IN_APP_IDS, type WidgetBuiltInAppId } from '../builtinAppIds.ts'
 import { withNamedLock } from '../storage/syncWrite.ts'
 
-export type WidgetId = 'todo' | 'pomodoro'
+import { clampInt } from './shared.ts'
+
+export type WidgetId = WidgetBuiltInAppId
 export type WidgetAnchor = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 
 export interface WidgetPlacement {
@@ -15,23 +18,21 @@ export interface WidgetPlacement {
 
 export type WidgetLayoutState = Record<WidgetId, WidgetPlacement>
 
-export const WIDGET_IDS: readonly WidgetId[] = ['todo', 'pomodoro']
+export const WIDGET_IDS: readonly WidgetId[] = WIDGET_BUILT_IN_APP_IDS
+
+const createPlacement = (anchor: WidgetAnchor): WidgetPlacement => ({
+  pinned: false,
+  anchor,
+  offsetX: 0,
+  offsetY: 0,
+  userCollapsed: false,
+})
 
 export const DEFAULT_WIDGET_LAYOUT: WidgetLayoutState = {
-  todo: {
-    pinned: false,
-    anchor: 'top-left',
-    offsetX: 0,
-    offsetY: 0,
-    userCollapsed: false,
-  },
-  pomodoro: {
-    pinned: false,
-    anchor: 'top-right',
-    offsetX: 0,
-    offsetY: 0,
-    userCollapsed: false,
-  },
+  todo: createPlacement('top-left'),
+  pomodoro: createPlacement('top-right'),
+  timer: createPlacement('bottom-left'),
+  countdown: createPlacement('bottom-right'),
 }
 
 const VALID_ANCHORS = new Set<WidgetAnchor>([
@@ -45,30 +46,29 @@ export const widgetLayoutStorage = defineStorageItem<WidgetLayoutState>('local:w
   fallback: structuredClone(DEFAULT_WIDGET_LAYOUT),
 })
 
-function normalizePlacement(raw: Partial<WidgetPlacement> | undefined, fallback: WidgetPlacement): WidgetPlacement {
+function normalizePlacement(
+  raw: Partial<WidgetPlacement> | undefined,
+  fallback: WidgetPlacement,
+): WidgetPlacement {
   const anchor = raw?.anchor && VALID_ANCHORS.has(raw.anchor) ? raw.anchor : fallback.anchor
-  const offsetX =
-    typeof raw?.offsetX === 'number' && Number.isFinite(raw.offsetX)
-      ? Math.max(0, Math.round(raw.offsetX))
-      : fallback.offsetX
-  const offsetY =
-    typeof raw?.offsetY === 'number' && Number.isFinite(raw.offsetY)
-      ? Math.max(0, Math.round(raw.offsetY))
-      : fallback.offsetY
   return {
     pinned: typeof raw?.pinned === 'boolean' ? raw.pinned : fallback.pinned,
     anchor,
-    offsetX,
-    offsetY,
+    offsetX: clampInt(raw?.offsetX, fallback.offsetX, 0, Number.MAX_SAFE_INTEGER),
+    offsetY: clampInt(raw?.offsetY, fallback.offsetY, 0, Number.MAX_SAFE_INTEGER),
     userCollapsed:
       typeof raw?.userCollapsed === 'boolean' ? raw.userCollapsed : fallback.userCollapsed,
   }
 }
 
-export function normalizeWidgetLayout(raw: Partial<WidgetLayoutState> | null | undefined): WidgetLayoutState {
+export function normalizeWidgetLayout(
+  raw: Partial<WidgetLayoutState> | null | undefined,
+): WidgetLayoutState {
   return {
     todo: normalizePlacement(raw?.todo, DEFAULT_WIDGET_LAYOUT.todo),
     pomodoro: normalizePlacement(raw?.pomodoro, DEFAULT_WIDGET_LAYOUT.pomodoro),
+    timer: normalizePlacement(raw?.timer, DEFAULT_WIDGET_LAYOUT.timer),
+    countdown: normalizePlacement(raw?.countdown, DEFAULT_WIDGET_LAYOUT.countdown),
   }
 }
 

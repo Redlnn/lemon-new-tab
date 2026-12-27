@@ -29,9 +29,12 @@
   },
   "builtinApps": {
     "add": "Add",
+    "countdown": "Countdown",
     "desc": {
+      "countdown": "Track upcoming events and anniversaries with yearly repeat",
       "note": "Markdown notes with preview and image export",
       "pomodoro": "Cross-tab focus timer, pinnable as a page widget",
+      "timer": "Quick countdown timer & stopwatch with laps, pinnable to page",
       "todo": "Lightweight task list with Pomodoro focus & page widget"
     },
     "hidden": "App shortcut hidden.",
@@ -39,6 +42,7 @@
     "pomodoro": "Pomodoro",
     "remove": "Remove",
     "shortcutSwitch": "Shortcut",
+    "timer": "Timer",
     "title": "Built-in apps",
     "todo": "To-Do"
   },
@@ -399,6 +403,24 @@
       "pinnedOnPage": "Pinned on page",
       "unpinFromPage": "Unpin from page"
     },
+    "countdown": {
+      "addFirst": "Add countdown",
+      "colorLabel": "Accent color",
+      "dateLabel": "Target date",
+      "dayUnit": "d",
+      "elapsed": "Since",
+      "empty": "No countdowns yet",
+      "emptyHint": "Add upcoming milestones or anniversaries with optional yearly repeat",
+      "filterPast": "Past",
+      "filterUpcoming": "Upcoming",
+      "pinCover": "Pin as cover",
+      "remaining": "Left",
+      "repeatYearly": "Repeat yearly",
+      "titlePlaceholder": "Event or anniversary name…",
+      "today": "Today",
+      "todayShort": "Today",
+      "yearlyBadge": "Yearly"
+    },
     "pomodoro": {
       "breakDone": "Break is over. Ready for the next focus session?",
       "clearTask": "Unlink task",
@@ -433,6 +455,25 @@
       "unit": "pomodoro",
       "unitMinute": "min",
       "unitRound": "rounds"
+    },
+    "timer": {
+      "addOneMin": "Add 1 minute",
+      "customMinutes": "Custom duration",
+      "done": "Timer finished",
+      "doneWithLabel": "\"{{label}}\" timer finished",
+      "labelPlaceholder": "e.g. Tea, meeting…",
+      "labelTitle": "Timer label",
+      "lapCount": "{{count}} laps",
+      "lapEmpty": "Start the stopwatch and tap Lap to record splits",
+      "lapHint": "Tap flag to record a lap",
+      "lapIndex": "Lap #{{index}}",
+      "lapRecords": "Lap records",
+      "modeCountdown": "Timer",
+      "modeStopwatch": "Stopwatch",
+      "recordLap": "Record lap",
+      "statusCounting": "Running",
+      "statusStopwatchReady": "Ready",
+      "statusStopwatchRunning": "Counting"
     },
     "todo": {
       "clearCompleted": "Clear completed",

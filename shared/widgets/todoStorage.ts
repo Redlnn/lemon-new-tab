@@ -3,6 +3,8 @@ import { defineStorageItem } from '@platform/storage'
 import { createRandomId } from '../id.ts'
 import { withNamedLock } from '../storage/syncWrite.ts'
 
+import { clampInt, projectItemSnapshot } from './shared.ts'
+
 export interface TodoItem {
   id: string
   title: string
@@ -33,10 +35,7 @@ function normalizeTodoItem(item: TodoItem): TodoItem | null {
   const title = typeof item.title === 'string' ? item.title.trim().slice(0, MAX_TITLE_LENGTH) : ''
   if (!title) return null
   const now = new Date().toISOString()
-  const focusedCount =
-    typeof item.focusedCount === 'number' && Number.isFinite(item.focusedCount)
-      ? Math.max(0, Math.round(item.focusedCount))
-      : 0
+  const focusedCount = clampInt(item.focusedCount, 0, 0, Number.MAX_SAFE_INTEGER)
   const estimate =
     typeof item.estimate === 'number' && Number.isFinite(item.estimate) && item.estimate > 0
       ? Math.min(20, Math.round(item.estimate))
@@ -54,25 +53,17 @@ function normalizeTodoItem(item: TodoItem): TodoItem | null {
 }
 
 export function projectTodoSnapshot(snapshot: TodoSnapshot | null | undefined): TodoSnapshot {
-  const rawItems = Array.isArray(snapshot?.items) ? snapshot.items : []
-  const items: TodoItem[] = []
-  const seen = new Set<string>()
-  for (const raw of rawItems) {
-    if (!raw || typeof raw !== 'object') continue
-    const normalized = normalizeTodoItem(raw as TodoItem)
-    if (!normalized || seen.has(normalized.id)) continue
-    seen.add(normalized.id)
-    items.push(normalized)
-    if (items.length >= MAX_TODO_ITEMS) break
-  }
-  return { items }
+  return projectItemSnapshot(snapshot, normalizeTodoItem, MAX_TODO_ITEMS)
 }
 
 export async function getTodoSnapshot(): Promise<TodoSnapshot> {
   return projectTodoSnapshot(await todoStorage.getValue())
 }
 
-export async function addTodoItem(title: string, estimate?: number): Promise<TodoItem | null> {
+export async function addTodoItem(
+  title: string,
+  estimate?: number,
+): Promise<{ item: TodoItem; items: TodoItem[] } | null> {
   const trimmed = title.trim().slice(0, MAX_TITLE_LENGTH)
   if (!trimmed) return null
   return withTodosLock(async () => {
@@ -92,28 +83,27 @@ export async function addTodoItem(title: string, estimate?: number): Promise<Tod
       snapshot.items = snapshot.items.slice(0, MAX_TODO_ITEMS)
     }
     await todoStorage.setValue(snapshot)
-    return next
+    return { item: next, items: snapshot.items }
   })
 }
 
 export async function updateTodoItem(
   id: string,
   patch: Partial<Pick<TodoItem, 'title' | 'completed' | 'pinned' | 'estimate'>>,
-): Promise<TodoItem | null> {
+): Promise<TodoItem[] | null> {
   return withTodosLock(async () => {
     const snapshot = projectTodoSnapshot(await todoStorage.getValue())
     const idx = snapshot.items.findIndex((item) => item.id === id)
     if (idx < 0) return null
-    const current = snapshot.items[idx]!
     const next = normalizeTodoItem({
-      ...current,
+      ...snapshot.items[idx]!,
       ...patch,
       updatedAt: new Date().toISOString(),
     })
     if (!next) return null
     snapshot.items.splice(idx, 1, next)
     await todoStorage.setValue(snapshot)
-    return next
+    return snapshot.items
   })
 }
 
@@ -134,21 +124,22 @@ export async function incrementTodoFocusCount(id: string): Promise<TodoItem | nu
   })
 }
 
-export async function deleteTodoItem(id: string): Promise<void> {
-  await withTodosLock(async () => {
+export async function deleteTodoItem(id: string): Promise<TodoItem[]> {
+  return withTodosLock(async () => {
     const snapshot = projectTodoSnapshot(await todoStorage.getValue())
     snapshot.items = snapshot.items.filter((item) => item.id !== id)
     await todoStorage.setValue(snapshot)
+    return snapshot.items
   })
 }
 
-export async function clearCompletedTodos(): Promise<number> {
+export async function clearCompletedTodos(): Promise<{ removed: number; items: TodoItem[] }> {
   return withTodosLock(async () => {
     const snapshot = projectTodoSnapshot(await todoStorage.getValue())
     const before = snapshot.items.length
     snapshot.items = snapshot.items.filter((item) => !item.completed)
     const removed = before - snapshot.items.length
     if (removed > 0) await todoStorage.setValue(snapshot)
-    return removed
+    return { removed, items: snapshot.items }
   })
 }
