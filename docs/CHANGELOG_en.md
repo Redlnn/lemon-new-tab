@@ -2,7 +2,13 @@
 
 > Translated by AI from Chinese.
 
-## 5.0.0 (Unreleased)
+## 5.0.0 (Dec 27, 2026)
+
+### New Year, New Tab 🎇
+
+Happy 2027! Whether you're still in that post-Christmas limbo wondering what day of the week it is, or already making New Year's resolutions you _definitely_ plan to keep—Lemon New Tab **5.0** has you covered 🍋
+
+This release brings the new Web Edition for mobile and touch devices, built-in To-Do, Pomodoro, Timer, and Countdown widgets (so those 2027 goals actually stand a chance), plus three new animated wallpapers: Cosmos, Rain, and Aura. Here's to a fresh start—and a cleaner new tab—in 2027!
 
 ### New Features✨
 
