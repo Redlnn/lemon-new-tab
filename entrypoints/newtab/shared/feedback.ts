@@ -1,3 +1,5 @@
+import { nextTick } from 'vue'
+
 import type {
   ElMessageBoxOptions,
   MessageBoxData,
@@ -76,19 +78,35 @@ export const showMessage = Object.assign(openMessage, {
     (await loadMessage()).error(options),
 })
 
+let notificationQueue: Promise<unknown> = Promise.resolve()
+
+/**
+ * ElNotification 创建时同步读取已存在通知的 offsetHeight 计算纵向偏移；
+ * 但组件初始 visible=false（display: none），需等 nextTick 刷新可见后才有真实高度。
+ * 串行化并等待一轮 nextTick，避免并发弹出（如首次启动双通知）时因高度为 0 互相重叠。
+ */
+function enqueueNotification<T>(task: () => Promise<T>): Promise<T> {
+  const run = notificationQueue.then(task)
+  notificationQueue = run.then(
+    () => nextTick(),
+    () => {},
+  )
+  return run
+}
+
 async function openNotification(options?: NotificationParams): Promise<NotificationHandle> {
-  return (await loadNotification())(options)
+  return enqueueNotification(async () => (await loadNotification())(options))
 }
 
 export const showNotification = Object.assign(openNotification, {
-  primary: async (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
-    (await loadNotification()).primary(options),
-  success: async (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
-    (await loadNotification()).success(options),
-  warning: async (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
-    (await loadNotification()).warning(options),
-  info: async (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
-    (await loadNotification()).info(options),
-  error: async (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
-    (await loadNotification()).error(options),
+  primary: (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
+    enqueueNotification(async () => (await loadNotification()).primary(options)),
+  success: (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
+    enqueueNotification(async () => (await loadNotification()).success(options)),
+  warning: (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
+    enqueueNotification(async () => (await loadNotification()).warning(options)),
+  info: (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
+    enqueueNotification(async () => (await loadNotification()).info(options)),
+  error: (options?: NotificationParamsTyped): Promise<NotificationHandle> =>
+    enqueueNotification(async () => (await loadNotification()).error(options)),
 })
