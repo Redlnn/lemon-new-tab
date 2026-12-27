@@ -48,7 +48,7 @@ import {
   updatePomodoroSettings,
   updateTimerMeta,
   updateTodoItem,
-  updateWidgetPlacement,
+  updateWidgetPlacements,
   WIDGET_IDS,
   widgetLayoutStorage,
   type CountdownDisplayInfo,
@@ -716,15 +716,15 @@ export const useWidgetsStore = defineStore('widgets', () => {
   // ==================== 贴片布局操作 ====================
   async function setWidgetPinned(id: WidgetId, pinned: boolean) {
     if (pinned && !dataLoaded) await ensureDataLoaded()
-    layout.value = await updateWidgetPlacement(id, { pinned })
+    layout.value = await updateWidgetPlacements({ [id]: { pinned } })
   }
 
   async function setWidgetCollapsed(id: WidgetId, userCollapsed: boolean) {
-    layout.value = await updateWidgetPlacement(id, { userCollapsed })
+    layout.value = await updateWidgetPlacements({ [id]: { userCollapsed } })
   }
 
-  async function setWidgetPlacement(id: WidgetId, patch: Partial<WidgetPlacement>) {
-    layout.value = await updateWidgetPlacement(id, patch)
+  async function setWidgetPlacements(patches: Partial<Record<WidgetId, Partial<WidgetPlacement>>>) {
+    layout.value = await updateWidgetPlacements(patches)
   }
 
   return {
@@ -786,6 +786,6 @@ export const useWidgetsStore = defineStore('widgets', () => {
     removeCountdown,
     setWidgetPinned,
     setWidgetCollapsed,
-    setWidgetPlacement,
+    setWidgetPlacements,
   }
 })

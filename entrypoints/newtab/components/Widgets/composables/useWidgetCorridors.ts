@@ -7,6 +7,7 @@ import {
   type WidgetAnchor,
   type WidgetId,
   type WidgetLayoutState,
+  type WidgetPlacement,
 } from '@/shared/widgets'
 
 export interface WidgetDimensions {
@@ -16,11 +17,13 @@ export interface WidgetDimensions {
   pillH: number
 }
 
+const WIDGET_CARD_WIDTH = 272
+
 export const WIDGET_DIMENSIONS: Record<WidgetId, WidgetDimensions> = {
-  todo: { expandedW: 280, expandedH: 312, pillW: 128, pillH: 40 },
-  pomodoro: { expandedW: 256, expandedH: 284, pillW: 146, pillH: 40 },
-  timer: { expandedW: 266, expandedH: 296, pillW: 152, pillH: 40 },
-  countdown: { expandedW: 274, expandedH: 290, pillW: 166, pillH: 40 },
+  todo: { expandedW: WIDGET_CARD_WIDTH, expandedH: 312, pillW: 128, pillH: 40 },
+  pomodoro: { expandedW: WIDGET_CARD_WIDTH, expandedH: 284, pillW: 146, pillH: 40 },
+  timer: { expandedW: WIDGET_CARD_WIDTH, expandedH: 296, pillW: 152, pillH: 40 },
+  countdown: { expandedW: WIDGET_CARD_WIDTH, expandedH: 290, pillW: 166, pillH: 40 },
 }
 
 export interface CorridorBounds {
@@ -60,7 +63,8 @@ const CENTER_GAP = 16
 const ACTION_BAR_SAFE_HEIGHT = 58
 const DOCK_SAFE_HEIGHT = 96
 const STACK_GAP = 12
-const MAGNET_SNAP_PX = 20
+const MAGNET_SNAP_X_PX = 36
+const MAGNET_SNAP_Y_PX = 20
 const MIN_PILL_WIDTH = Math.max(...WIDGET_IDS.map((id) => WIDGET_DIMENSIONS[id].pillW))
 const PILL_HEIGHT = 40
 
@@ -71,6 +75,10 @@ const CENTER_SELECTORS = [
   '.clock',
 ] as const
 
+export function clamp(val: number, min: number, max: number): number {
+  return Math.min(Math.max(val, min), Math.max(min, max))
+}
+
 function measureCenterWidth(viewportWidth: number, searchExpandWidth: number): number {
   const fallback = Math.max(460, Math.min(searchExpandWidth + 40, 620))
   if (typeof document === 'undefined') return Math.min(fallback, viewportWidth - EDGE_PADDING * 2)
@@ -79,11 +87,148 @@ function measureCenterWidth(viewportWidth: number, searchExpandWidth: number): n
   for (const selector of CENTER_SELECTORS) {
     const el = document.querySelector(selector)
     if (!el) continue
-    const rect = el.getBoundingClientRect()
-    if (rect.width > maxMeasured) maxMeasured = rect.width
+    const width = el.getBoundingClientRect().width
+    if (width > maxMeasured) maxMeasured = width
   }
   const effectiveWidth = Math.max(maxMeasured, Math.min(searchExpandWidth, viewportWidth - 32), 420)
   return Math.min(Math.round(effectiveWidth + CENTER_GAP * 2), viewportWidth - EDGE_PADDING * 2)
+}
+
+function getSideSortTuple(
+  placement: WidgetPlacement,
+  id: WidgetId,
+  hasAnyExplicitOrder: boolean,
+): [number, number, number] {
+  const defaultIdx = WIDGET_IDS.indexOf(id)
+  const isBottom = placement.anchor.startsWith('bottom') ? 1 : 0
+  const offsetKey = isBottom ? -placement.offsetY : placement.offsetY
+  if (!hasAnyExplicitOrder) return [isBottom, offsetKey, defaultIdx]
+  // 严格弱序标量元组：已拖拽项按 order 排布，未拖拽的新贴片 top 放最前、bottom 放最后
+  return [placement.order ?? (isBottom ? 1000 : -1), offsetKey, defaultIdx]
+}
+
+function resolveRectCoords(
+  rect: ResolvedWidgetRect,
+  corr: CorridorBounds,
+  offsetX: number,
+  offsetY: number,
+) {
+  // 卡片与胶囊按同一走廊内缩上限钳制水平偏移，避免缩放时左右错位
+  const clampedOffsetX = Math.min(offsetX, Math.max(0, corr.width - WIDGET_CARD_WIDTH))
+  const rawLeft =
+    rect.side === 'left' ? corr.left + clampedOffsetX : corr.right - clampedOffsetX - rect.width
+  const rawTop = rect.anchor.startsWith('top')
+    ? corr.top + offsetY
+    : corr.bottom - offsetY - rect.height
+  rect.left = Math.round(clamp(rawLeft, corr.left, corr.right - rect.width))
+  rect.top = Math.round(clamp(rawTop, corr.top, corr.bottom - rect.height))
+}
+
+function buildRectForPlacement(
+  id: WidgetId,
+  placement: WidgetPlacement,
+  corr: CorridorBounds,
+  forceCollapsed = false,
+): ResolvedWidgetRect {
+  const side: 'left' | 'right' = placement.anchor.endsWith('left') ? 'left' : 'right'
+  const dims = WIDGET_DIMENSIONS[id]
+  const autoCollapsed = forceCollapsed || corr.width < dims.expandedW || corr.height < dims.expandedH
+  const collapsed = autoCollapsed || placement.userCollapsed
+  const rect: ResolvedWidgetRect = {
+    id,
+    left: 0,
+    top: 0,
+    width: collapsed ? dims.pillW : dims.expandedW,
+    height: collapsed ? dims.pillH : dims.expandedH,
+    side,
+    anchor: placement.anchor,
+    collapsed,
+    autoCollapsed,
+  }
+  resolveRectCoords(rect, corr, placement.offsetX, placement.offsetY)
+  return rect
+}
+
+function pushDownGroup(group: ResolvedWidgetRect[], corr: CorridorBounds, clampToBottom: boolean) {
+  for (let i = 1; i < group.length; i++) {
+    const prev = group[i - 1]!
+    const curr = group[i]!
+    const minTop = prev.top + prev.height + STACK_GAP
+    if (curr.top < minTop) {
+      curr.top = Math.round(
+        clampToBottom ? Math.min(minTop, Math.max(corr.top, corr.bottom - curr.height)) : minTop,
+      )
+    }
+  }
+}
+
+function resolveSideRects(
+  side: 'left' | 'right',
+  sideIds: WidgetId[],
+  placements: Record<WidgetId, WidgetPlacement>,
+  geom: WidgetLayoutGeometry,
+): ResolvedWidgetRect[] {
+  if (sideIds.length === 0) return []
+  const corr = geom.corridors[side]
+  if (sideIds.length === 1) {
+    const id = sideIds[0]!
+    return [buildRectForPlacement(id, placements[id], corr)]
+  }
+
+  const hasAnyExplicitOrder = sideIds.some((id) => placements[id].order !== undefined)
+  sideIds.sort((a, b) => {
+    const ka = getSideSortTuple(placements[a], a, hasAnyExplicitOrder)
+    const kb = getSideSortTuple(placements[b], b, hasAnyExplicitOrder)
+    return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]
+  })
+
+  const group = sideIds.map((id) => buildRectForPlacement(id, placements[id], corr))
+  let totalHeight = STACK_GAP * (group.length - 1)
+  for (const item of group) totalHeight += item.height
+
+  // 保持既定视觉顺序，从靠后的展开卡片开始依次折叠为胶囊，原地更新避免重复分配
+  let hasAutoCollapsed = group.some((item) => item.autoCollapsed)
+  for (let i = group.length - 1; i >= 0 && totalHeight > corr.height; i--) {
+    const item = group[i]!
+    if (!item.collapsed) {
+      const pill = WIDGET_DIMENSIONS[item.id]
+      totalHeight -= item.height - pill.pillH
+      item.collapsed = true
+      item.autoCollapsed = true
+      item.width = pill.pillW
+      item.height = pill.pillH
+      hasAutoCollapsed = true
+    }
+  }
+
+  // 该侧发生自动折叠时收敛展开态遗留的 offsetY，避免胶囊之间留出大段空白
+  if (hasAutoCollapsed) {
+    for (const item of group) {
+      resolveRectCoords(item, corr, placements[item.id].offsetX, 0)
+    }
+  }
+
+  // Pass 1：正向推开重叠项
+  pushDownGroup(group, corr, false)
+
+  // Pass 2：若末项超出底边，则反向向上回弹；若回弹顶到顶边再兜底正向推开一次
+  const last = group[group.length - 1]!
+  if (last.top + last.height > corr.bottom) {
+    last.top = Math.round(Math.max(corr.top, corr.bottom - last.height))
+    let hitTop = false
+    for (let i = group.length - 2; i >= 0; i--) {
+      const curr = group[i]!
+      const next = group[i + 1]!
+      const maxTop = next.top - STACK_GAP - curr.height
+      if (curr.top > maxTop) {
+        if (maxTop < corr.top) hitTop = true
+        curr.top = Math.round(Math.max(corr.top, maxTop))
+      }
+    }
+    if (hitTop) pushDownGroup(group, corr, true)
+  }
+
+  return group
 }
 
 export function useWidgetSurfaceClasses() {
@@ -148,28 +293,33 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
   onMounted(syncCenterObservation)
   onBeforeUnmount(disconnectObserver)
 
-  watch(hasPinnedWidgets, (active) => {
-    if (!active) {
-      disconnectObserver()
-      return
-    }
-    void nextTick(syncCenterObservation)
-  })
-
+  // 仅在目标节点挂载/卸载变化时重建 ResizeObserver；宽度/排版参数变化只重测，纯改窗口高度直接短路零回流
   watch(
     [
-      viewportWidth,
-      viewportHeight,
-      () => settings.search.expandWidth,
+      hasPinnedWidgets,
       () => settings.quickLinks.enabled,
-      () => settings.quickLinks.layout.columns,
-      () => settings.quickLinks.iconSize,
       () => settings.dock.enabled,
       () => settings.dock.replaceQuickLinks,
     ],
     () => {
-      if (!hasPinnedWidgets.value) return
+      if (!hasPinnedWidgets.value) {
+        disconnectObserver()
+        return
+      }
       void nextTick(syncCenterObservation)
+    },
+  )
+
+  watch(
+    [
+      viewportWidth,
+      () => settings.search.expandWidth,
+      () => settings.quickLinks.layout.columns,
+      () => settings.quickLinks.iconSize,
+    ],
+    () => {
+      if (!hasPinnedWidgets.value) return
+      void nextTick(refreshCenterMeasure)
     },
   )
 
@@ -204,14 +354,10 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
 
     const buildVerticalBounds = (side: 'left' | 'right') => {
       let top = EDGE_PADDING
-      let bottom = H - EDGE_PADDING
-      if (bottomDockEnabled.value) {
-        bottom = Math.min(bottom, H - DOCK_SAFE_HEIGHT)
-      }
+      let bottom = bottomDockEnabled.value ? H - DOCK_SAFE_HEIGHT : H - EDGE_PADDING
       if (actionPos === `top-${side}`) {
         top = Math.max(top, EDGE_PADDING + ACTION_BAR_SAFE_HEIGHT)
-      }
-      if (actionPos === `bottom-${side}`) {
+      } else if (actionPos === `bottom-${side}`) {
         bottom = Math.min(bottom, H - (EDGE_PADDING + ACTION_BAR_SAFE_HEIGHT))
       }
       return { top, bottom, height: Math.max(0, bottom - top) }
@@ -241,115 +387,34 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     const verticalOverflow =
       pillsNeed(leftCount) > leftCorridor.height || pillsNeed(rightCount) > rightCorridor.height
 
-    const isCompactActionMode =
-      W < 768 || leftWidth < MIN_PILL_WIDTH || rightWidth < MIN_PILL_WIDTH || verticalOverflow
-
     return {
       viewportWidth: W,
       viewportHeight: H,
       effectiveActionPos: actionPos,
-      isCompactActionMode,
+      isCompactActionMode:
+        W < 768 || leftWidth < MIN_PILL_WIDTH || rightWidth < MIN_PILL_WIDTH || verticalOverflow,
       corridors: { left: leftCorridor, right: rightCorridor },
     }
   })
 
-  function computeSingleRect(
-    id: WidgetId,
-    geom: WidgetLayoutGeometry,
-    override?: { anchor: WidgetAnchor; offsetX: number; offsetY: number },
-    forceCollapsed = false,
-  ): ResolvedWidgetRect {
-    const placement = layout.value[id]
-    const anchor = override?.anchor ?? placement.anchor
-    const offsetX = override?.offsetX ?? placement.offsetX
-    const offsetY = override?.offsetY ?? placement.offsetY
-    const side: 'left' | 'right' = anchor.endsWith('left') ? 'left' : 'right'
-    const corr = geom.corridors[side]
-    const dims = WIDGET_DIMENSIONS[id]
-    const canFitExpanded = corr.width >= dims.expandedW && corr.height >= dims.expandedH
-    const autoCollapsed = forceCollapsed || !canFitExpanded
-    const collapsed = autoCollapsed || placement.userCollapsed
-    const width = collapsed ? dims.pillW : dims.expandedW
-    const height = collapsed ? dims.pillH : dims.expandedH
-
-    let left = side === 'left' ? corr.left + offsetX : corr.right - offsetX - width
-    let top = anchor.startsWith('top') ? corr.top + offsetY : corr.bottom - offsetY - height
-
-    left = Math.min(Math.max(left, corr.left), Math.max(corr.left, corr.right - width))
-    top = Math.min(Math.max(top, corr.top), Math.max(corr.top, corr.bottom - height))
-
-    return {
-      id,
-      left: Math.round(left),
-      top: Math.round(top),
-      width,
-      height,
-      side,
-      anchor,
-      collapsed,
-      autoCollapsed,
-    }
-  }
-
   const desktopRects = computed<Partial<Record<WidgetId, ResolvedWidgetRect>>>(() => {
-    if (!hasPinnedWidgets.value) return {}
     const geom = geometry.value
-    if (geom.isCompactActionMode) return {}
+    if (!hasPinnedWidgets.value || geom.isCompactActionMode) return {}
 
-    const pinned = pinnedIds.value
+    const leftIds: WidgetId[] = []
+    const rightIds: WidgetId[] = []
+    for (const id of pinnedIds.value) {
+      if (layout.value[id].anchor.endsWith('left')) leftIds.push(id)
+      else rightIds.push(id)
+    }
+
     const rects: Partial<Record<WidgetId, ResolvedWidgetRect>> = {}
-    for (const id of pinned) {
-      rects[id] = computeSingleRect(id, geom)
+    for (const item of resolveSideRects('left', leftIds, layout.value, geom)) {
+      rects[item.id] = item
     }
-
-    // 通用 N 项同侧防重叠排布：按需从靠后的展开卡片依次折叠，并采用双向局部推开避免拉动未冲突的底部锚点卡片
-    for (const side of ['left', 'right'] as const) {
-      const group = pinned
-        .map((id) => rects[id])
-        .filter((rect): rect is ResolvedWidgetRect => Boolean(rect && rect.side === side))
-        .sort((a, b) => a.top - b.top)
-      if (group.length <= 1) continue
-
-      const corr = geom.corridors[side]
-      const totalHeight = () =>
-        group.reduce((sum, item) => sum + item.height, 0) + STACK_GAP * (group.length - 1)
-
-      for (let i = group.length - 1; i >= 0 && totalHeight() > corr.height; i--) {
-        const target = group[i]!
-        if (!target.collapsed) {
-          const collapsedRect = computeSingleRect(target.id, geom, undefined, true)
-          group[i] = collapsedRect
-          rects[target.id] = collapsedRect
-        }
-      }
-
-      group.sort((a, b) => a.top - b.top)
-
-      // 正向推开：仅向下推开真正发生重叠的后续项
-      for (let i = 1; i < group.length; i++) {
-        const prev = group[i - 1]!
-        const curr = group[i]!
-        const minTop = prev.top + prev.height + STACK_GAP
-        if (curr.top < minTop) {
-          curr.top = Math.round(minTop)
-        }
-      }
-
-      // 若末项超出走廊底边，则从底边反向向上回弹
-      const last = group[group.length - 1]!
-      if (last.top + last.height > corr.bottom) {
-        last.top = Math.round(Math.max(corr.top, corr.bottom - last.height))
-        for (let i = group.length - 2; i >= 0; i--) {
-          const curr = group[i]!
-          const next = group[i + 1]!
-          const maxTop = next.top - STACK_GAP - curr.height
-          if (curr.top > maxTop) {
-            curr.top = Math.round(Math.max(corr.top, maxTop))
-          }
-        }
-      }
+    for (const item of resolveSideRects('right', rightIds, layout.value, geom)) {
+      rects[item.id] = item
     }
-
     return rects
   })
 
@@ -362,27 +427,57 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
     const anchor: WidgetAnchor = `${isTop ? 'top' : 'bottom'}-${side}`
     const corr = geom.corridors[side]
 
-    const clampedLeft = Math.min(Math.max(rawLeft, corr.left), Math.max(corr.left, corr.right - w))
-    const clampedTop = Math.min(Math.max(rawTop, corr.top), Math.max(corr.top, corr.bottom - h))
+    const clampedLeft = clamp(rawLeft, corr.left, corr.right - w)
+    const clampedTop = clamp(rawTop, corr.top, corr.bottom - h)
 
     let offsetX = side === 'left' ? clampedLeft - corr.left : corr.right - (clampedLeft + w)
     let offsetY = isTop ? clampedTop - corr.top : corr.bottom - (clampedTop + h)
 
-    if (offsetX <= MAGNET_SNAP_PX) offsetX = 0
-    if (offsetY <= MAGNET_SNAP_PX) offsetY = 0
+    if (offsetX <= MAGNET_SNAP_X_PX) offsetX = 0
+    if (offsetY <= MAGNET_SNAP_Y_PX) offsetY = 0
 
     const normalizedOffsetX = Math.max(0, Math.round(offsetX))
     const normalizedOffsetY = Math.max(0, Math.round(offsetY))
-    const rect = computeSingleRect(id, geom, {
-      anchor,
-      offsetX: normalizedOffsetX,
-      offsetY: normalizedOffsetY,
-    })
+
+    // 仅求解目标侧同胞排布（跳过未变更的另一侧），确保拖拽预览零冗余且与落位完全一致
+    const siblings = pinnedIds.value
+      .map((pid) => desktopRects.value[pid])
+      .filter((r): r is ResolvedWidgetRect => Boolean(r && r.id !== id && r.side === side))
+      .sort((a, b) => a.top - b.top)
+
+    let insertIdx = 0
+    for (const sib of siblings) {
+      if (cy >= sib.top + sib.height / 2) insertIdx += 1
+    }
+
+    const newSideIds = [
+      ...siblings.slice(0, insertIdx).map((s) => s.id),
+      id,
+      ...siblings.slice(insertIdx).map((s) => s.id),
+    ]
+
+    const updates: Partial<Record<WidgetId, Partial<WidgetPlacement>>> = {}
+    const simulatedPlacements = { ...layout.value }
+    for (let idx = 0; idx < newSideIds.length; idx++) {
+      const wid = newSideIds[idx]!
+      const patch: Partial<WidgetPlacement> =
+        wid === id
+          ? { anchor, offsetX: normalizedOffsetX, offsetY: normalizedOffsetY, order: idx }
+          : { order: idx }
+      updates[wid] = patch
+      simulatedPlacements[wid] = { ...layout.value[wid], ...patch }
+    }
+
+    const resolvedSide = resolveSideRects(side, newSideIds, simulatedPlacements, geom)
+    const rect =
+      resolvedSide.find((item) => item.id === id) ??
+      buildRectForPlacement(id, simulatedPlacements[id], corr)
 
     return {
       anchor,
       offsetX: normalizedOffsetX,
       offsetY: normalizedOffsetY,
+      updates,
       rect,
     }
   }

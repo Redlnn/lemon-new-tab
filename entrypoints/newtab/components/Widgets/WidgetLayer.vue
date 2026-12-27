@@ -9,6 +9,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 
 import {
+  clamp,
   EDGE_PADDING,
   useInjectedWidgetCorridors,
   useWidgetSurfaceClasses,
@@ -37,44 +38,73 @@ const { surfaceClasses, popoverSurfaceClasses } = useWidgetSurfaceClasses()
 
 const animEnabled = computed(() => settings.perf.dialog.animation)
 
+const ENTER_DURATION_MS = 420
+const ENTER_STAGGER_MS = 65
+const ENTER_FALLBACK_BUFFER_MS = 160
+
 const renderedCards = computed(() =>
-  Object.values(desktopRects.value).filter((item): item is ResolvedWidgetRect => Boolean(item)),
+  Object.values(desktopRects.value)
+    .filter((item): item is ResolvedWidgetRect => Boolean(item))
+    .sort((a, b) => (a.side === b.side ? a.top - b.top : a.side === 'left' ? -1 : 1)),
 )
 
-const enteringIds = ref<Set<WidgetId>>(new Set())
+const enteringDelays = ref<Map<WidgetId, number>>(new Map())
 const enterTimerIds = new Map<WidgetId, number>()
+
+function finishEnterAnimation(id: WidgetId) {
+  const timer = enterTimerIds.get(id)
+  if (timer !== undefined) {
+    window.clearTimeout(timer)
+    enterTimerIds.delete(id)
+  }
+  if (!enteringDelays.value.has(id)) return
+  const updated = new Map(enteringDelays.value)
+  updated.delete(id)
+  enteringDelays.value = updated
+}
 
 function triggerEnterAnimation(ids: readonly WidgetId[]) {
   if (!animEnabled.value || ids.length === 0) return
-  const next = new Set(enteringIds.value)
-  for (const id of ids) {
-    next.add(id)
-    const oldTimer = enterTimerIds.get(id)
+  const idSet = new Set(ids)
+  const rects = renderedCards.value.filter((rect) => idSet.has(rect.id))
+  if (rects.length === 0) return
+
+  // 左右两侧同步启动，每侧按实际纵坐标 top 从上到下依次错峰进场
+  const sideRank: Record<'left' | 'right', number> = { left: 0, right: 0 }
+  const next = new Map(enteringDelays.value)
+  for (const rect of rects) {
+    const delay = sideRank[rect.side] * ENTER_STAGGER_MS
+    sideRank[rect.side] += 1
+    next.set(rect.id, delay)
+    const oldTimer = enterTimerIds.get(rect.id)
     if (oldTimer !== undefined) window.clearTimeout(oldTimer)
-    const timer = window.setTimeout(() => {
-      const updated = new Set(enteringIds.value)
-      updated.delete(id)
-      enteringIds.value = updated
-      enterTimerIds.delete(id)
-    }, 650)
-    enterTimerIds.set(id, timer)
+    const fallbackMs = ENTER_DURATION_MS + delay + ENTER_FALLBACK_BUFFER_MS
+    enterTimerIds.set(
+      rect.id,
+      window.setTimeout(() => finishEnterAnimation(rect.id), fallbackMs),
+    )
   }
-  enteringIds.value = next
+  enteringDelays.value = next
+}
+
+function handleCardAnimationEnd(id: WidgetId, event: AnimationEvent) {
+  if (event.target !== event.currentTarget || event.animationName !== 'lemonWidgetSlideInEdge') {
+    return
+  }
+  finishEnterAnimation(id)
 }
 
 watch(
-  () => [geometry.value.isCompactActionMode, store.pinnedIds.join(',')] as const,
-  ([compact, pinnedKey], prev) => {
+  [() => geometry.value.isCompactActionMode, () => store.pinnedIds] as const,
+  ([compact, currentIds], prev) => {
     if (compact) {
       activePopoverId.value = null
       return
     }
-    const prevCompact = prev?.[0]
-    const prevIds = new Set((prev?.[1] ?? '').split(',').filter(Boolean))
-    const currentIds = pinnedKey ? (pinnedKey.split(',') as WidgetId[]) : []
-    if (prev === undefined || prevCompact) {
+    if (prev === undefined || prev[0]) {
       triggerEnterAnimation(currentIds)
     } else {
+      const prevIds = new Set(prev[1])
       const newlyPinned = currentIds.filter((id) => !prevIds.has(id))
       if (newlyPinned.length > 0) triggerEnterAnimation(newlyPinned)
     }
@@ -112,21 +142,31 @@ const activePopoverRect = computed(() => {
   const pillRect = desktopRects.value[id]
   if (!pillRect || !pillRect.collapsed) return null
   const dims = WIDGET_DIMENSIONS[id]
+  const W = geometry.value.viewportWidth
+  const H = geometry.value.viewportHeight
   const corr = geometry.value.corridors[pillRect.side]
-  const left =
-    pillRect.side === 'left'
-      ? EDGE_PADDING
-      : Math.max(EDGE_PADDING, geometry.value.viewportWidth - EDGE_PADDING - dims.expandedW)
-  const preferBelow = pillRect.top + pillRect.height + 10 + dims.expandedH <= corr.bottom
-  const top = preferBelow
-    ? pillRect.top + pillRect.height + 10
-    : Math.max(corr.top, pillRect.top - dims.expandedH - 10)
+  const width = Math.min(dims.expandedW, Math.max(220, W - EDGE_PADDING * 2))
+  const height = Math.min(dims.expandedH, Math.max(200, H - EDGE_PADDING * 2))
+
+  // 水平优先对齐胶囊外边缘，并钳制在视口安全区内
+  const rawLeft =
+    pillRect.side === 'left' ? pillRect.left : pillRect.left + pillRect.width - width
+  const left = Math.round(clamp(rawLeft, EDGE_PADDING, W - EDGE_PADDING - width))
+
+  // 纵向优先落在走廊安全区内，走廊高度不足时退回全视口安全区，避免裁切出屏
+  const minTop = corr.height >= height ? corr.top : EDGE_PADDING
+  const maxTop = corr.height >= height ? corr.bottom - height : H - EDGE_PADDING - height
+  const belowTop = pillRect.top + pillRect.height + 10
+  const aboveTop = pillRect.top - height - 10
+  const idealTop = belowTop <= maxTop ? belowTop : aboveTop >= minTop ? aboveTop : belowTop
+  const top = Math.round(clamp(idealTop, minTop, maxTop))
+
   return {
     id,
     left,
     top,
-    width: dims.expandedW,
-    height: dims.expandedH,
+    width,
+    height,
     side: pillRect.side,
   }
 })
@@ -174,16 +214,13 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
   const h = rect.height
 
   let moved = false
-  let latestTarget = computeDragTarget(rect.id, startLeft, startTop, w, h)
+  let latestTarget: ReturnType<typeof computeDragTarget> | null = null
 
   const beginDragging = () => {
     moved = true
     activePopoverId.value = null
-    if (enteringIds.value.has(rect.id)) {
-      const updated = new Set(enteringIds.value)
-      updated.delete(rect.id)
-      enteringIds.value = updated
-    }
+    finishEnterAnimation(rect.id)
+    latestTarget = computeDragTarget(rect.id, startLeft, startTop, w, h)
     dragSession.value = {
       id: rect.id,
       left: startLeft,
@@ -204,8 +241,8 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
     }
     const W = geometry.value.viewportWidth
     const H = geometry.value.viewportHeight
-    const rawLeft = Math.min(Math.max(startLeft + dx, EDGE_PADDING), W - EDGE_PADDING - w)
-    const rawTop = Math.min(Math.max(startTop + dy, EDGE_PADDING), H - EDGE_PADDING - h)
+    const rawLeft = clamp(startLeft + dx, EDGE_PADDING, W - EDGE_PADDING - w)
+    const rawTop = clamp(startTop + dy, EDGE_PADDING, H - EDGE_PADDING - h)
     latestTarget = computeDragTarget(rect.id, rawLeft, rawTop, w, h)
     dragSession.value = {
       id: rect.id,
@@ -221,13 +258,9 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
     if (endEvent.pointerId !== pointerId) return
     stopDragListeners?.()
     stopDragListeners = null
-    if (moved) {
+    if (moved && latestTarget) {
       dragSession.value = null
-      void store.setWidgetPlacement(rect.id, {
-        anchor: latestTarget.anchor,
-        offsetX: latestTarget.offsetX,
-        offsetY: latestTarget.offsetY,
-      })
+      void store.setWidgetPlacements(latestTarget.updates)
     } else if (expandOnClick && endEvent.type === 'pointerup') {
       // 延迟一帧展开，避免紧随 pointerup 的合成 click 落在新渲染出的卡片关闭/折叠按钮上
       window.requestAnimationFrame(() => {
@@ -254,7 +287,10 @@ function handleDocumentPointerDown(event: PointerEvent) {
   if (popoverRef.value && path.includes(popoverRef.value)) return
   if (
     layerRef.value &&
-    path.some((node) => node instanceof HTMLElement && node.classList.contains('lemon-widget-card'))
+    path.some(
+      (node) =>
+        node instanceof HTMLElement && node.dataset.widgetId === activePopoverId.value,
+    )
   ) {
     return
   }
@@ -279,9 +315,10 @@ onBeforeUnmount(() => {
   enterTimerIds.clear()
 })
 
-function cardStyle(rect: ResolvedWidgetRect, index: number): StyleValue {
+function cardStyle(rect: ResolvedWidgetRect): StyleValue {
   const dragging = dragSession.value?.id === rect.id ? dragSession.value : null
   const enterX = rect.side === 'left' ? '-52px' : '52px'
+  const stagger = enteringDelays.value.get(rect.id) ?? 0
   return {
     left: `${dragging ? dragging.left : rect.left}px`,
     top: `${dragging ? dragging.top : rect.top}px`,
@@ -289,7 +326,7 @@ function cardStyle(rect: ResolvedWidgetRect, index: number): StyleValue {
     height: `${rect.height}px`,
     '--enter-x': enterX,
     '--enter-y': '0px',
-    '--stagger': `${index * 85}ms`,
+    '--stagger': `${stagger}ms`,
   }
 }
 </script>
@@ -319,8 +356,9 @@ function cardStyle(rect: ResolvedWidgetRect, index: number): StyleValue {
     ></div>
 
     <div
-      v-for="(rect, idx) in renderedCards"
+      v-for="rect in renderedCards"
       :key="rect.id"
+      :data-widget-id="rect.id"
       class="lemon-widget-card lemon-widget-surface"
       :class="[
         surfaceClasses,
@@ -328,10 +366,11 @@ function cardStyle(rect: ResolvedWidgetRect, index: number): StyleValue {
           'lemon-widget-card--pill': rect.collapsed,
           'lemon-widget-card--dragging': dragSession?.id === rect.id,
           'lemon-widget-card--keep-minimal': store.isWidgetKeptInMinimal(rect.id),
-          'lemon-widget-md-enter': enteringIds.has(rect.id),
+          'lemon-widget-md-enter': enteringDelays.has(rect.id),
         },
       ]"
-      :style="cardStyle(rect, idx)"
+      :style="cardStyle(rect)"
+      @animationend="handleCardAnimationEnd(rect.id, $event)"
       @pointerdown.stop
       @touchstart.stop
       @dblclick.stop
