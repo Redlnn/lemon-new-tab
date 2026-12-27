@@ -135,6 +135,200 @@ export function minifyThemeInitCode(source: string): string {
   return result.code
 }
 
+const WALLPAPER_TS_FILE_RE = /(?:^|\/)entrypoints\/newtab\/shared\/wallpaper\/.*\.ts$/
+const GLSL_TEMPLATE_MARKER_RE =
+  /^\s*#version\s+300\s+es\b|^\s*#ifdef\s+\w+|\bprecision\s+(?:highp|mediump|lowp)\s+float\s*;|\buniform\s+(?:(?:highp|mediump|lowp)\s+)?(?:sampler2D|float|int|bool|vec[234]|ivec[234]|mat[234])\b|\b(?:void|float|vec[234]|mat[234])\s+[A-Za-z_]\w*\s*\([^)]*\)\s*\{/m
+
+function minifyGlslChunk(
+  raw: string,
+  options: { isFirstQuasi: boolean; hasPrevExpr: boolean; hasNextExpr: boolean },
+): string {
+  const withoutBlockComments = raw.replace(/\/\*[\s\S]*?\*\//g, '')
+  const lines = withoutBlockComments.split(/\r?\n/)
+  const out: string[] = []
+  let codeBuf: string[] = []
+
+  const flushCode = () => {
+    if (codeBuf.length === 0) return
+    const compact = codeBuf
+      .join(' ')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\s*([,;(){}[\]?:=<>])\s*/g, '$1')
+      .replace(/\s*([*/])\s*/g, '$1')
+      .replace(/(?<![+-])\s+([+-])\s+(?![+-])/g, '$1')
+      .trim()
+    if (compact) out.push(compact)
+    codeBuf = []
+  }
+
+  for (const rawLine of lines) {
+    const line = rawLine.replace(/\/\/.*$/, '').trim()
+    if (!line) continue
+    if (line.startsWith('#')) {
+      flushCode()
+      const isFileStartVersion =
+        options.isFirstQuasi && out.length === 0 && line.startsWith('#version')
+      const prevEndsWithNewline = out.length > 0 && out[out.length - 1]!.endsWith('\n')
+      const leading = isFileStartVersion || prevEndsWithNewline ? '' : '\n'
+      out.push(`${leading}${line}\n`)
+    } else {
+      codeBuf.push(line)
+    }
+  }
+  flushCode()
+
+  let result = out.join('')
+  if (!result) return ''
+  if (options.hasPrevExpr && /^\s/.test(raw) && /^[A-Za-z0-9_+-]/.test(result)) {
+    result = ` ${result}`
+  }
+  if (options.hasNextExpr && /\s$/.test(raw) && /[A-Za-z0-9_+-]$/.test(result)) {
+    result = `${result} `
+  }
+  return result
+}
+
+function skipQuotedString(code: string, start: number, quote: string): number {
+  let i = start + 1
+  while (i < code.length) {
+    if (code[i] === '\\') {
+      i += 2
+      continue
+    }
+    if (code[i] === quote) return i + 1
+    i++
+  }
+  return i
+}
+
+function skipTemplateExpression(code: string, start: number): number {
+  let i = start
+  let depth = 1
+  while (i < code.length && depth > 0) {
+    const ch = code[i]
+    const next = code[i + 1]
+    if (ch === '/' && next === '/') {
+      const nl = code.indexOf('\n', i + 2)
+      i = nl === -1 ? code.length : nl + 1
+    } else if (ch === '/' && next === '*') {
+      const end = code.indexOf('*/', i + 2)
+      i = end === -1 ? code.length : end + 2
+    } else if (ch === "'" || ch === '"') {
+      i = skipQuotedString(code, i, ch)
+    } else if (ch === '`') {
+      i = parseTemplateLiteral(code, i).end
+    } else if (ch === '{') {
+      depth++
+      i++
+    } else if (ch === '}') {
+      depth--
+      i++
+    } else {
+      i++
+    }
+  }
+  return i
+}
+
+function parseTemplateLiteral(
+  code: string,
+  start: number,
+): { end: number; quasis: string[]; exprs: string[] } {
+  const quasis: string[] = []
+  const exprs: string[] = []
+  let i = start + 1
+  let chunkStart = i
+  while (i < code.length) {
+    const ch = code[i]
+    if (ch === '\\') {
+      i += 2
+      continue
+    }
+    if (ch === '`') {
+      quasis.push(code.slice(chunkStart, i))
+      return { end: i + 1, quasis, exprs }
+    }
+    if (ch === '$' && code[i + 1] === '{') {
+      quasis.push(code.slice(chunkStart, i))
+      const exprStart = i
+      i = skipTemplateExpression(code, i + 2)
+      exprs.push(code.slice(exprStart, i))
+      chunkStart = i
+      continue
+    }
+    i++
+  }
+  quasis.push(code.slice(chunkStart))
+  return { end: i, quasis, exprs }
+}
+
+function minifyGlslTemplatesInCode(code: string): string | null {
+  let out = ''
+  let lastPos = 0
+  let changed = false
+  let i = 0
+
+  while (i < code.length) {
+    const ch = code[i]
+    const next = code[i + 1]
+    if (ch === '/' && next === '/') {
+      const nl = code.indexOf('\n', i + 2)
+      i = nl === -1 ? code.length : nl + 1
+    } else if (ch === '/' && next === '*') {
+      const end = code.indexOf('*/', i + 2)
+      i = end === -1 ? code.length : end + 2
+    } else if (ch === "'" || ch === '"') {
+      i = skipQuotedString(code, i, ch)
+    } else if (ch === '`') {
+      const { end, quasis, exprs } = parseTemplateLiteral(code, i)
+      const combinedStatic = quasis.join('\n')
+      if (GLSL_TEMPLATE_MARKER_RE.test(combinedStatic)) {
+        let rebuilt = '`'
+        for (let q = 0; q < quasis.length; q++) {
+          rebuilt += minifyGlslChunk(quasis[q]!, {
+            isFirstQuasi: q === 0,
+            hasPrevExpr: q > 0,
+            hasNextExpr: q < exprs.length,
+          })
+          if (q < exprs.length) rebuilt += exprs[q]!
+        }
+        rebuilt += '`'
+        const original = code.slice(i, end)
+        if (rebuilt !== original) {
+          out += code.slice(lastPos, i) + rebuilt
+          lastPos = end
+          changed = true
+        }
+      }
+      i = end
+    } else {
+      i++
+    }
+  }
+
+  if (!changed) return null
+  return out + code.slice(lastPos)
+}
+
+/**
+ * 构建期压缩动态壁纸模块内所有 GLSL 着色器模板字符串中的注释与多余空白，
+ * 保留开发期源码可读性与行号，降低所有动态壁纸分包的打包体积。
+ */
+function minifyWallpaperGlslPlugin(): Plugin {
+  return {
+    name: 'lemon-minify-wallpaper-glsl',
+    enforce: 'pre',
+    apply: 'build',
+    transform(code, id) {
+      const normalized = id.replace(/\\/g, '/')
+      if (!WALLPAPER_TS_FILE_RE.test(normalized)) return null
+      if (!code.includes('`')) return null
+      const transformed = minifyGlslTemplatesInCode(code)
+      return transformed ? { code: transformed, map: null } : null
+    },
+  }
+}
+
 export function createSharedVitePlugins({
   dts,
   platform,
@@ -143,6 +337,7 @@ export function createSharedVitePlugins({
   platform: 'extension' | 'web'
 }): PluginOption[] {
   return [
+    minifyWallpaperGlslPlugin(),
     inlinePlatformCapabilitiesInVuePlugin(platform),
     Vue({
       include: [/\.vue$/, /\.md$/],
