@@ -297,6 +297,22 @@ body > .el-dropdown {
     border-radius: var(--le-radius-menu-item);
   }
 
+  .context-menu-popper__note {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+    padding: 3px 10px 2px;
+    font-size: 11px;
+    line-height: 1.3;
+    color: var(--el-text-color-secondary);
+    pointer-events: none;
+    user-select: none;
+
+    .el-icon {
+      font-size: 12px;
+    }
+  }
+
   &--quick-links {
     --le-context-menu-radius: var(--le-quick-link-menu-border-radius, 20px);
     --le-context-menu-bg: var(--le-bg-color-overlay-quick-links-hover);

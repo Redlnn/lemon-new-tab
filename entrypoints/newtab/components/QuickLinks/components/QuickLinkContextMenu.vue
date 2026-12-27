@@ -6,6 +6,7 @@ import ChevronRight20Filled from '~icons/fluent/chevron-right-20-filled'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 import FolderArrowRight16Regular from '~icons/fluent/folder-arrow-right-16-regular'
+import Info16Regular from '~icons/fluent/info-16-regular'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
 import Star12Regular from '~icons/fluent/star-12-regular'
 import BlockRound from '~icons/ic/round-block'
@@ -229,6 +230,10 @@ defineExpose({ open, close })
           <el-dropdown-item :icon="BlockRound" @click="ctxBlockSite">
             <span>{{ t('quickLinks.hide') }}</span>
           </el-dropdown-item>
+          <li class="context-menu-popper__note" role="presentation">
+            <el-icon aria-hidden="true"><info16-regular /></el-icon>
+            <span>{{ t('quickLinks.groups.topSites') }}</span>
+          </li>
         </template>
       </el-dropdown-menu>
     </template>
