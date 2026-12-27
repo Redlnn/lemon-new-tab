@@ -103,25 +103,6 @@ function handleEmailClick() {
           </p>
         </div>
       </div>
-      <div class="faq-item">
-        <div class="faq-item__title">{{ t('items.browserFreeze.title') }}</div>
-        <div class="markdown-body">
-          <p>{{ t('items.browserFreeze.content.intro') }}</p>
-          <ol>
-            <li>{{ t('items.browserFreeze.content.step1') }}</li>
-            <li>
-              <p>
-                <i18next :translation="t('items.browserFreeze.content.step2.text')">
-                  <template #code1><code>Choose ANGLE graphics backend</code></template>
-                  <template #code2><code>OpenGL</code></template>
-                </i18next>
-              </p>
-              <blockquote>{{ t('items.browserFreeze.content.step2.note') }}</blockquote>
-            </li>
-            <li>{{ t('items.browserFreeze.content.step3') }}</li>
-          </ol>
-        </div>
-      </div>
       <div v-if="CAP_WEBDAV_SYNC" class="faq-item">
         <div class="faq-item__title">{{ t('ext:faq.webdavProxy.title') }}</div>
         <div class="markdown-body">

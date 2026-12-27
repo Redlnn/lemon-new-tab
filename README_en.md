@@ -178,15 +178,7 @@ pnpm preview:web  # Preview the production build locally
 
 ## Known Issues
 
-1. Some Chromium-based browsers on Windows may freeze at startup.
-   Disabling **GPU hardware acceleration** or switching
-   **Choose ANGLE graphics backend** to `OpenGL` in
-   [Experiments](chrome://flags/#use-angle) can help.
-
-   > - Likely caused by GPU driver or system issues.
-   > - Chromium discourages rendering via OpenGL API, but other settings may also help (might reduce stutter but risk frame drops).
-
-2. Edge on some Windows devices may show a black screen when using a video wallpaper. Disabling hardware acceleration does not resolve it, but setting the wallpaper container's `filter` to `none` restores the video. In the investigated case, the browser installation was found to be damaged; reinstalling the browser can help.
+- Edge on some Windows devices may show a black screen when using a video wallpaper. Disabling hardware acceleration does not resolve it, but setting the wallpaper container's `filter` to `none` restores the video. In the investigated case, the browser installation was found to be damaged; reinstalling the browser can help.
 
 ## Credits
 

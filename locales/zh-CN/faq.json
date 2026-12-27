@@ -6,18 +6,6 @@
     "title": "获取帮助 · 提供反馈与建议"
   },
   "items": {
-    "browserFreeze": {
-      "content": {
-        "intro": "部分Intel核显的Windows设备上，Chromium内核浏览器会在启动时卡死，可以尝试以下方法解决此问题：",
-        "step1": "更新显卡驱动程序：确保你的显卡驱动程序是最新的。",
-        "step2": {
-          "note": "Google 不推荐使用 OpenGL API 渲染，改成其他也可能会不卡",
-          "text": "在 Experiments (chrome://flags) 页面将 {code1} 更改为 {code2}"
-        },
-        "step3": "（不推荐）禁用浏览器的硬件加速（又名「GPU加速」或「图形加速」）。"
-      },
-      "title": "浏览器在启动时卡死"
-    },
     "performance": {
       "content": {
         "item1": "在性能设置界面中禁用不必要效果（使用视频壁纸时请勿开启模糊效果）",

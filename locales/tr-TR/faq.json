@@ -6,18 +6,6 @@
     "title": "Yardım Alın · Geri Bildirim ve Önerilerde Bulunun"
   },
   "items": {
-    "browserFreeze": {
-      "content": {
-        "intro": "Intel tümleşik grafiklere sahip bazı Windows cihazlarında, Chromium tabanlı tarayıcılar başlangıçta donabilir. Aşağıdaki çözümleri deneyin:",
-        "step1": "Grafik sürücüsünü güncelleyin: Grafik sürücünüzün güncel olduğundan emin olun.",
-        "step2": {
-          "note": "Google, OpenGL API oluşturmayı kullanmayı önermez, diğer seçeneklere geçmek de işe yarayabilir",
-          "text": "Denemeler (chrome://flags) sayfasında, {code1} öğesini {code2} olarak değiştirin"
-        },
-        "step3": "(Önerilmez) Tarayıcı donanım hızlandırmasını (diğer adıyla \"GPU hızlandırması\" veya \"grafik hızlandırması\") devre dışı bırakın."
-      },
-      "title": "Başlangıçta tarayıcı donuyor"
-    },
     "performance": {
       "content": {
         "item1": "Performans ayarlarında gereksiz efektleri devre dışı bırakın (video duvar kağıtları kullanırken bulanıklık efektlerini etkinleştirmeyin)",

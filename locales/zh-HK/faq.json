@@ -6,18 +6,6 @@
     "title": "取得協助 · 意見反饋與建議"
   },
   "items": {
-    "browserFreeze": {
-      "content": {
-        "intro": "在部分配備 Intel 內置顯示卡的 Windows 裝置上，Chromium 核心瀏覽器有機會在啟動時無回應，可以試試以下方法解決：",
-        "step1": "更新顯示卡驅動程式：確保顯示卡驅動程式為最新版本。",
-        "step2": {
-          "note": "Google 不建議使用 OpenGL API 繪製，改選其他選項亦可能改善流暢度",
-          "text": "在 Experiments (chrome://flags) 頁面中，將 {code1} 改為 {code2}"
-        },
-        "step3": "（不建議）停用瀏覽器的硬件加速功能（又稱「GPU 加速」或「圖形加速」）。"
-      },
-      "title": "瀏覽器啟動時無回應或當機"
-    },
     "performance": {
       "content": {
         "item1": "在效能設定中停用不必要的效果（使用影片牆紙時請勿開啟模糊效果）",

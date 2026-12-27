@@ -28,6 +28,14 @@
         "intro": "Due to browser sandbox limits, bookmarks, top sites, browsing history, quotes, automatic remote favicons, and WebDAV sync are unavailable in the web edition."
       },
       "title": "How does the web edition differ from the browser extension?"
+    },
+    "webLoading": {
+      "content": {
+        "after": "Once a feature has been opened once, it opens almost instantly next time. After a new version is released, the updated files are downloaded once the first time you open each feature again, and things go right back to being snappy.",
+        "reason": "To keep the homepage fast to open, the web edition doesn't download everything up front. Instead, it loads features on demand the first time you open them, then saves them in your browser's local cache.",
+        "tip": "If features keep reloading every time, check whether you're using private/incognito browsing or have your browser set to clear cache on exit."
+      },
+      "title": "Why do features often take a moment to load on first use or after an update?"
     }
   },
   "menu": {

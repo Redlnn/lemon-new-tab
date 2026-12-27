@@ -6,18 +6,6 @@
     "title": "Get Help · Provide Feedback and Suggestions"
   },
   "items": {
-    "browserFreeze": {
-      "content": {
-        "intro": "On some Windows devices with Intel integrated graphics, Chromium-based browsers may freeze on startup. Try the following solutions:",
-        "step1": "Update graphics driver: Make sure your graphics driver is up to date.",
-        "step2": {
-          "note": "Google does not recommend using OpenGL API rendering, changing to other options may also work",
-          "text": "On the Experiments (chrome://flags) page, change {code1} to {code2}"
-        },
-        "step3": "(Not recommended) Disable browser hardware acceleration (aka \"GPU acceleration\" or \"graphics acceleration\")."
-      },
-      "title": "Browser freezes on startup"
-    },
     "performance": {
       "content": {
         "item1": "Disable unnecessary effects in the performance settings (do not enable blur effects when using video wallpapers)",
