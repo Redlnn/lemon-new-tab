@@ -66,11 +66,12 @@ const isLeft = computed(() => geometry.value.effectiveActionPos.endsWith('left')
 
 const trayStyle = computed<StyleValue>(() => {
   const maxWidth = Math.max(220, geometry.value.viewportWidth - 32)
+  const maxHeight = Math.max(180, geometry.value.viewportHeight - 92)
   const width = expandedWidgetId.value
     ? Math.min(WIDGET_DIMENSIONS[expandedWidgetId.value].expandedW, maxWidth)
     : Math.min(252, maxWidth)
   const height = expandedWidgetId.value
-    ? `${WIDGET_DIMENSIONS[expandedWidgetId.value].expandedH}px`
+    ? `${Math.min(WIDGET_DIMENSIONS[expandedWidgetId.value].expandedH, maxHeight)}px`
     : 'auto'
 
   return {
@@ -80,6 +81,7 @@ const trayStyle = computed<StyleValue>(() => {
     right: isLeft.value ? 'auto' : 'calc(20px + env(safe-area-inset-right, 0px))',
     width: `${width}px`,
     height,
+    maxHeight: `${maxHeight}px`,
   }
 })
 
@@ -121,7 +123,7 @@ function closeTrayGracefully(immediate = false) {
   if (trayClosing.value) return
   trayClosing.value = true
   const count = expandedWidgetId.value ? 1 : trayItems.value.length
-  const totalMs = 200 + Math.max(0, count - 1) * 45
+  const totalMs = 220 + Math.max(0, count - 1) * 45
   clearCloseTimer()
   closeTimer = window.setTimeout(() => {
     trayClosing.value = false

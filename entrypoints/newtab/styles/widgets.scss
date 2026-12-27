@@ -771,6 +771,8 @@ html.launchpad-no-blur .lemon-widgets-tray {
   z-index: 25;
   display: flex;
   gap: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
 
   &--down {
     flex-direction: column;
@@ -782,6 +784,7 @@ html.launchpad-no-blur .lemon-widgets-tray {
 }
 
 .lemon-widgets-tray-pill {
+  flex-shrink: 0;
   border-radius: 999px;
 }
 
