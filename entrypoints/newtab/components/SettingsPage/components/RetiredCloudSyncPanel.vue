@@ -54,7 +54,7 @@ onMounted(() => void refresh())
 </script>
 
 <template>
-  <el-collapse class="sync-compact-collapse settings-section--wide">
+  <el-collapse class="plain-collapse sync-compact-collapse settings-section--wide">
     <el-collapse-item name="legacy">
       <template #title>
         <span class="sync-compact-title">

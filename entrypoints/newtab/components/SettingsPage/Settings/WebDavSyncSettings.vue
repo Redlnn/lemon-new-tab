@@ -351,7 +351,7 @@ onMounted(() => void refresh())
 
       <el-collapse
         data-setting-id="webdav.connection"
-        class="sync-compact-collapse settings-section--wide"
+        class="plain-collapse sync-compact-collapse settings-section--wide"
       >
         <el-collapse-item name="connection">
           <template #title>
@@ -475,18 +475,9 @@ onMounted(() => void refresh())
 }
 
 .sync-compact-collapse {
-  --el-collapse-header-height: initial;
-  --el-collapse-header-bg-color: transparent;
-  --el-collapse-content-bg-color: transparent;
   padding: 18px;
   background: var(--settings-group-active-background);
-  border: none;
   border-radius: var(--le-radius-inner);
-
-  .el-collapse-item__header,
-  .el-collapse-item__wrap {
-    border: none;
-  }
 
   .el-collapse-item__content {
     padding: 0;

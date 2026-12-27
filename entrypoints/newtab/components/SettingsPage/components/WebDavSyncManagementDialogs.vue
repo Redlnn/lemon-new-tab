@@ -699,7 +699,7 @@ watch(
       <el-radio-group
         v-if="corruption && !corruption.localMatchesPrevious"
         v-model="repairChoice"
-        class="repair-options"
+        class="repair-options wrap-controls"
       >
         <el-radio value="previous">{{ t('repair.previous') }}</el-radio>
         <el-radio value="local">{{ t('repair.local') }}</el-radio>
@@ -768,7 +768,7 @@ watch(
     destroy-on-close
     append-to-body
   >
-    <div v-loading="loading" class="disconnect-actions">
+    <div v-loading="loading" class="disconnect-actions wrap-controls">
       <section class="disconnect-actions-section">
         <div>
           <strong>{{ t('disconnect.keepTitle') }}</strong>
@@ -778,7 +778,7 @@ watch(
           {{ t('disconnect.keepAction') }}
         </el-button>
       </section>
-      <el-collapse class="disconnect-actions-collapse">
+      <el-collapse class="plain-collapse disconnect-actions-collapse">
         <el-collapse-item name="delete" :title="t('disconnect.deleteTitle')">
           <el-alert
             type="error"
@@ -877,17 +877,6 @@ watch(
 }
 
 .disconnect-actions-collapse {
-  --el-collapse-header-height: initial;
-  --el-collapse-border-color: transparent;
-  --el-collapse-header-bg-color: transparent;
-  --el-collapse-content-bg-color: transparent;
-  border: none;
-
-  .el-collapse-item__header,
-  .el-collapse-item__wrap {
-    border: none;
-  }
-
   .el-collapse-item__content {
     padding: 0;
     margin-top: 1em;
@@ -985,16 +974,6 @@ watch(
 
 .repair-options {
   display: grid;
-
-  .el-radio {
-    align-items: flex-start;
-    height: auto;
-
-    .el-radio__label {
-      line-height: 1.4;
-      white-space: normal;
-    }
-  }
 }
 
 .dialog-actions {
@@ -1007,16 +986,6 @@ watch(
 .disconnect-actions {
   display: grid;
   gap: 10px;
-
-  .el-checkbox {
-    align-items: flex-start;
-    height: auto;
-
-    .el-checkbox__label {
-      line-height: 1.4;
-      white-space: normal;
-    }
-  }
 
   .disconnect-actions-section {
     display: flex;

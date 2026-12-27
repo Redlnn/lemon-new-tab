@@ -64,7 +64,9 @@ const getActiveQuickLinkGroupId = inject(GET_ACTIVE_QUICK_LINK_GROUP_ID)
 const perf = usePerfClasses(() => settings.perf.bookmark)
 
 const bookmarkPerfClass = perf('bookmark')
-const bookmarkMenuPopperClass = perf('bookmark__menu-popper')
+const bookmarkMenuPopperClass = perf('context-menu-popper', {
+  extra: 'context-menu-popper--bookmark',
+})
 
 const store = useBookmarkStore()
 store._setSortMode(settings.bookmark.defaultSortMode)
@@ -1530,36 +1532,6 @@ html.colorful .bookmark {
 .bookmark-selection-bar-leave-to {
   opacity: 0;
   transform: translateY(12px);
-}
-
-.bookmark__menu-popper.el-dropdown__popper.el-popper {
-  --le-radius-popper: var(--le-radius-surface);
-  --le-menu-padding: 4px;
-  --el-popper-border-radius: var(--le-radius-popper);
-
-  border-radius: var(--le-radius-popper);
-
-  &.bookmark__menu-popper--opacity.bookmark__menu-popper--blur {
-    background-color: var(--le-bg-color-overlay-bookmark-menu);
-  }
-
-  &.bookmark__menu-popper--blur {
-    @include acrylic.acrylic(var(--le-bookmark-menu-backdrop-blur, 10px));
-  }
-
-  .el-dropdown-menu {
-    max-height: calc(100dvh - 32px);
-    padding: var(--le-menu-padding);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background-color: initial;
-  }
-
-  .el-dropdown-menu__item {
-    padding: 3px 30px 2px 10px;
-    font-size: var(--el-font-size-extra-small);
-    border-radius: var(--le-radius-menu-item);
-  }
 }
 
 // 拖动相关样式

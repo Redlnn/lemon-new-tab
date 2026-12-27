@@ -1,5 +1,5 @@
 type Surface = { transparent: boolean; transparency?: number; blur: boolean }
-type ClassOptions = { withoutPrefix?: boolean; blurIndependent?: boolean }
+type ClassOptions = { withoutPrefix?: boolean; blurIndependent?: boolean; extra?: string }
 
 export function getPerfClasses(surface: Surface, prefix: string, options?: ClassOptions) {
   const transparent = surface.transparent && (surface.transparency ?? 1) > 0
@@ -8,6 +8,7 @@ export function getPerfClasses(surface: Surface, prefix: string, options?: Class
   if (surface.blur && (transparent || options?.blurIndependent)) {
     classes += `${classes ? ' ' : ''}${prefix}--blur`
   }
+  if (options?.extra) classes += `${classes ? ' ' : ''}${options.extra}`
   return classes
 }
 

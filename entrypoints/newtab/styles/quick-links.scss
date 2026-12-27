@@ -576,39 +576,6 @@ html.light .quick-links {
   --quick-links-add-light-icon-hover-color: var(--el-text-color-regular);
 }
 
-.quick-links__menu-popper.el-dropdown__popper.el-popper {
-  --le-radius-popper: var(--le-quick-link-menu-border-radius, 20px);
-  --le-menu-padding: 4px;
-  --el-popper-border-radius: var(--le-radius-popper);
-  --le-radius-menu-item: max(0px, calc(var(--le-radius-popper) - var(--le-menu-padding)));
-
-  border-radius: var(--le-radius-popper);
-
-  &.quick-links__menu-popper--opacity.quick-links__menu-popper--blur {
-    // 只有模糊时才有透明度效果，否则会影响可读性
-    background-color: var(--le-bg-color-overlay-quick-links-hover);
-  }
-
-  &.quick-links__menu-popper--blur {
-    @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px));
-  }
-
-  .el-dropdown-menu {
-    max-height: calc(100dvh - 32px);
-    padding: var(--le-menu-padding);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    background-color: initial;
-  }
-
-  .el-dropdown-menu__item {
-    min-width: 150px;
-    padding: 3px 30px 2px 10px;
-    font-size: var(--el-font-size-extra-small);
-    border-radius: var(--le-radius-menu-item);
-  }
-}
-
 .quick-links__category {
   display: flex;
   align-items: center;

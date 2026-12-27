@@ -37,10 +37,12 @@ import {
   setNotePinned,
   type NoteRecord,
 } from '@/shared/notes'
+import { useSettingsStore } from '@/shared/settings'
 import { assertBrowserNoteSnapshotSize } from '@/shared/webdavSync/browserData'
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isOnlyTouchDevice, isTouchEvent } from '@newtab/shared/touch'
@@ -66,6 +68,9 @@ type NoteMode = 'idle' | 'list' | 'view' | 'edit'
 
 const { t, i18next } = useTranslation('newtab')
 const { t: tElement } = useLocale()
+const settings = useSettingsStore()
+const perf = usePerfClasses(() => settings.perf.dialog)
+const noteMenuPopperClass = perf('context-menu-popper', { extra: 'note-context-menu' })
 const { width } = useVisualWindowSize()
 const opened = defineModel<boolean>({ required: true })
 const { isComposing } = useImeAwareDialog()
@@ -778,14 +783,14 @@ onScopeDispose(() => {
     :show-close="false"
     :close-on-press-escape="!isComposing && !isTitleEditing"
     :before-close="beforeClose"
-    header-class="note-header noselect"
+    header-class="dialog-header note-header noselect"
     body-class="note-dialog-body"
     @close="closeMenu"
   >
     <template #header="{ close, titleId }">
       <button
         v-if="isCompactDetail"
-        class="note-back-btn"
+        class="dialog-back-btn note-back-btn"
         :aria-label="t('note.backToList')"
         @click="backToList"
       >
@@ -848,7 +853,7 @@ onScopeDispose(() => {
         <el-dropdown
           trigger="click"
           :show-arrow="false"
-          popper-class="note-context-menu"
+          :popper-class="noteMenuPopperClass"
           @command="handleCompactMoreCommand"
         >
           <el-button
@@ -1047,7 +1052,7 @@ onScopeDispose(() => {
               <el-dropdown
                 trigger="click"
                 :show-arrow="false"
-                popper-class="note-context-menu"
+                :popper-class="noteMenuPopperClass"
                 @command="handleCopyCommand"
               >
                 <el-button
@@ -1075,7 +1080,7 @@ onScopeDispose(() => {
               <el-dropdown
                 trigger="click"
                 :show-arrow="false"
-                popper-class="note-context-menu"
+                :popper-class="noteMenuPopperClass"
                 @command="handleExportCommand"
               >
                 <el-button
@@ -1161,7 +1166,7 @@ onScopeDispose(() => {
       trigger="contextmenu"
       placement="bottom-start"
       :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
-      popper-class="note-context-menu"
+      :popper-class="noteMenuPopperClass"
       @command="handleMenuCommand"
       @visible-change="
         (visible: boolean) => {
@@ -1761,24 +1766,14 @@ html.dark .note-aside-item.is-active .note-aside-title {
 }
 
 .note-context-menu {
+  --le-context-menu-min-width: 100px;
+
   .is-active {
     color: var(--el-color-primary);
   }
 
   .is-danger {
     color: var(--el-color-danger);
-  }
-
-  .el-dropdown-menu {
-    padding: 4px;
-    background-color: transparent;
-  }
-
-  .el-dropdown-menu__item {
-    min-width: 100px;
-    padding: 3px 30px 2px 10px;
-    font-size: var(--el-font-size-extra-small);
-    border-radius: var(--le-radius-inner);
   }
 }
 </style>

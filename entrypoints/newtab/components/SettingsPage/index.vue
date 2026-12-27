@@ -226,7 +226,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
     :draggable="!isOnlyTouchDevice"
     :show-close="false"
     :close-on-press-escape="!isComposing && !spotlightOpen"
-    header-class="settings-header noselect"
+    header-class="dialog-header settings-header noselect"
     body-class="settings-dialog-body"
     @open="restoreScrollPositions"
     @close="handleClose"
@@ -234,7 +234,7 @@ watch(windowWidth, (newWidth, oldWidth) => {
     <template #header="{ close, titleId }">
       <button
         v-if="!isMobileMenu"
-        class="settings-back-btn"
+        class="dialog-back-btn settings-back-btn"
         :aria-label="t('a11y.back')"
         :disabled="!isMobile && !router.canGoBack.value"
         @click="handleBack"

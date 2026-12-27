@@ -44,7 +44,7 @@ const customEngineItems = computed(() =>
 )
 
 const perf = usePerfClasses(() => settings.perf.dialog)
-const enginePopperClass = perf('se-switcher-item__menu-popper')
+const enginePopperClass = perf('context-menu-popper')
 
 const addCustomSearchEngineRef = ref<InstanceType<typeof AddCustomSearchEngine>>()
 const visibleBuiltInEngines = computed(() =>
@@ -322,8 +322,6 @@ async function handleDragEnd(event: DragEndEvent) {
 </template>
 
 <style lang="scss">
-@use '@newtab/styles/mixins/acrylic.scss' as acrylic;
-
 .se-switcher__dialog {
   --se-item-background: var(--el-bg-color);
   --se-item-hover-background: var(--el-fill-color-dark);
@@ -541,31 +539,4 @@ html.colorful .se-switcher__dialog {
   }
 }
 
-.se-switcher-item__menu-popper.el-dropdown__popper.el-popper {
-  --le-radius-popper: var(--le-radius-surface);
-  --le-menu-padding: 4px;
-  --el-popper-border-radius: var(--le-radius-popper);
-
-  border-radius: var(--le-radius-popper);
-
-  &.se-switcher-item__menu-popper--opacity.se-switcher-item__menu-popper--blur {
-    // 只有模糊时才有透明度效果，否则会影响可读性
-    background-color: var(--le-bg-color-overlay-dialog-menu);
-  }
-
-  &.se-switcher-item__menu-popper--blur {
-    @include acrylic.acrylic;
-  }
-
-  .el-dropdown-menu {
-    padding: var(--le-menu-padding);
-    background-color: initial;
-  }
-
-  .el-dropdown-menu__item {
-    padding: 3px 30px 2px 10px;
-    font-size: var(--el-font-size-extra-small);
-    border-radius: var(--le-radius-menu-item);
-  }
-}
 </style>

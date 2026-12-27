@@ -222,7 +222,7 @@ watch(
   <el-dialog
     v-model="model"
     :title="t('setup.title')"
-    class="base-dialog webdav-setup-dialog"
+    class="base-dialog webdav-setup-dialog wrap-controls"
     :close-on-click-modal="false"
     destroy-on-close
     append-to-body
@@ -265,7 +265,7 @@ watch(
                 </el-form-item>
               </div>
               <p class="setup-proxy-hint">{{ t('setup.connection.proxyNote') }}</p>
-              <el-collapse class="setup-advanced">
+              <el-collapse class="plain-collapse setup-advanced">
                 <el-collapse-item name="advanced" :title="t('setup.advanced')">
                   <el-form-item :label="t('setup.connection.directory')">
                     <el-input v-model="form.directory" />
@@ -565,18 +565,6 @@ watch(
     }
   }
 
-  .el-checkbox,
-  .el-radio {
-    align-items: flex-start;
-    height: auto;
-
-    .el-checkbox__label,
-    .el-radio__label {
-      line-height: 1.4;
-      white-space: normal;
-    }
-  }
-
   @media (width <= 480px) {
     .setup-steps .el-step__title {
       font-size: 11px;
@@ -605,18 +593,10 @@ watch(
   }
 
   .setup-advanced {
-    --el-collapse-header-bg-color: transparent;
-    --el-collapse-content-bg-color: transparent;
     --el-collapse-header-height: 22px;
     --el-collapse-header-font-size: var(--el-font-size-base);
     --el-collapse-header-text-color: var(--el-text-color-regular);
     margin-bottom: 18px;
-    border: none;
-
-    .el-collapse-item__header,
-    .el-collapse-item__wrap {
-      border: none;
-    }
 
     .el-collapse-item__header {
       margin-bottom: 8px;

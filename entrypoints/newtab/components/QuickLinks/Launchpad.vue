@@ -397,7 +397,7 @@ watch(
 // ---- 右键菜单 ----
 const perf = usePerfClasses(() => settings.perf.quickLinks)
 
-const popperClass = perf('quick-links__menu-popper')
+const popperClass = perf('context-menu-popper', { extra: 'context-menu-popper--quick-links' })
 const folderPopperClass = perf('dock-tooltip')
 
 const folderMenu = useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('folderMenu')
@@ -1233,11 +1233,12 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
   }
 }
 
-.launchpad-settings {
+.launchpad-settings,
+.launchpad-group-add,
+.launchpad-done {
   position: absolute;
   top: calc(25px + env(safe-area-inset-top, 0px));
   right: calc(35px + env(safe-area-inset-right, 0px));
-  color: rgb(255 255 255 / 30%);
 
   @media (width <= 520px) {
     position: static;
@@ -1249,20 +1250,13 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
   }
 }
 
+.launchpad-settings,
 .launchpad-group-add {
-  position: absolute;
-  top: calc(25px + env(safe-area-inset-top, 0px));
-  right: calc(82px + env(safe-area-inset-right, 0px));
   color: rgb(255 255 255 / 30%);
+}
 
-  @media (width <= 520px) {
-    position: static;
-    flex-shrink: 0;
-  }
-
-  @media (height <= 500px) and (width > 520px) {
-    top: calc(16px + env(safe-area-inset-top, 0px));
-  }
+.launchpad-group-add {
+  right: calc(82px + env(safe-area-inset-right, 0px));
 }
 
 .launchpad-search-results {
@@ -1474,21 +1468,6 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
     font-weight: 500;
     color: #fff;
     text-shadow: 0 1px 4px rgb(0 0 0 / 40%);
-  }
-}
-
-.launchpad-done {
-  position: absolute;
-  top: calc(25px + env(safe-area-inset-top, 0px));
-  right: calc(35px + env(safe-area-inset-right, 0px));
-
-  @media (width <= 520px) {
-    position: static;
-    flex-shrink: 0;
-  }
-
-  @media (height <= 500px) and (width > 520px) {
-    top: calc(16px + env(safe-area-inset-top, 0px));
   }
 }
 

@@ -538,7 +538,7 @@ function goToGroupPage(pageInGroup: number) {
 
 // ---- 共享右键菜单 ----
 const perf = usePerfClasses(() => settings.perf.quickLinks)
-const popperClass = perf('quick-links__menu-popper')
+const popperClass = perf('context-menu-popper', { extra: 'context-menu-popper--quick-links' })
 const folderPopperClass = perf('dock-tooltip')
 const navBtnPerfClass = perf('quick-links__nav-btn')
 const iconPerfClass = perf('quick-links__icon', { withoutPrefix: true })

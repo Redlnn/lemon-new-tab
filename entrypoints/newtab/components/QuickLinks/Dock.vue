@@ -54,7 +54,7 @@ function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltIn
 
 const perf = usePerfClasses(() => settings.perf.quickLinks)
 
-const popperClass = perf('quick-links__menu-popper')
+const popperClass = perf('context-menu-popper', { extra: 'context-menu-popper--quick-links' })
 
 const dockClass = perf('dock', { withoutPrefix: true })
 const tooltipClass = perf('dock-tooltip')

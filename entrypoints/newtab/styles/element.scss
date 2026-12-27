@@ -1,4 +1,5 @@
 @use 'element-plus/theme-chalk/src/dark/css-vars.scss' as *;
+@use './mixins/acrylic.scss' as acrylic;
 
 body {
   --el-font-weight-primary: 400;
@@ -52,7 +53,10 @@ body {
     font-size: var(--el-font-size-medium);
     font-weight: bold;
   }
+}
 
+.el-message-box,
+.wrap-controls {
   .el-radio,
   .el-checkbox {
     align-items: flex-start;
@@ -63,6 +67,20 @@ body {
       line-height: 1.4;
       white-space: normal;
     }
+  }
+}
+
+.plain-collapse.el-collapse {
+  --el-collapse-header-height: initial;
+  --el-collapse-border-color: transparent;
+  --el-collapse-header-bg-color: transparent;
+  --el-collapse-content-bg-color: transparent;
+
+  border: none;
+
+  .el-collapse-item__header,
+  .el-collapse-item__wrap {
+    border: none;
   }
 }
 
@@ -245,6 +263,51 @@ html.dialog-acrylic .el-backtop {
 
 body > .el-dropdown {
   display: flex;
+}
+
+.context-menu-popper.el-dropdown__popper.el-popper {
+  --le-radius-popper: var(--le-context-menu-radius, var(--le-radius-surface));
+  --le-menu-padding: 4px;
+  --el-popper-border-radius: var(--le-radius-popper);
+  --le-radius-menu-item: max(0px, calc(var(--le-radius-popper) - var(--le-menu-padding)));
+
+  border-radius: var(--le-radius-popper);
+
+  &.context-menu-popper--opacity.context-menu-popper--blur {
+    // 只有模糊时才有透明度效果，否则会影响可读性
+    background-color: var(--le-context-menu-bg, var(--le-bg-color-overlay-dialog-menu));
+  }
+
+  &.context-menu-popper--blur {
+    @include acrylic.acrylic(var(--le-context-menu-blur, var(--le-dialog-backdrop-blur, 10px)));
+  }
+
+  .el-dropdown-menu {
+    max-height: calc(100dvh - 32px);
+    padding: var(--le-menu-padding);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: initial;
+  }
+
+  .el-dropdown-menu__item {
+    min-width: var(--le-context-menu-min-width, auto);
+    padding: 3px 30px 2px 10px;
+    font-size: var(--el-font-size-extra-small);
+    border-radius: var(--le-radius-menu-item);
+  }
+
+  &--quick-links {
+    --le-context-menu-radius: var(--le-quick-link-menu-border-radius, 20px);
+    --le-context-menu-bg: var(--le-bg-color-overlay-quick-links-hover);
+    --le-context-menu-blur: var(--le-quick-links-backdrop-blur, 10px);
+    --le-context-menu-min-width: 150px;
+  }
+
+  &--bookmark {
+    --le-context-menu-bg: var(--le-bg-color-overlay-bookmark-menu);
+    --le-context-menu-blur: var(--le-bookmark-menu-backdrop-blur, 10px);
+  }
 }
 
 .el-segmented {
