@@ -1,11 +1,19 @@
 <script setup lang="ts">
 import '@newtab/styles/widgets.scss'
+import type { DropdownInstance } from 'element-plus'
 import type { StyleValue } from 'vue'
+
+import { useTranslation } from 'i18next-vue'
+import Pin12Regular from '~icons/fluent/pin-12-regular'
+import OpenInFullRound from '~icons/ic/round-open-in-full'
+import RemoveRound from '~icons/ic/round-remove'
+import UnfoldMoreRound from '~icons/ic/round-unfold-more'
 
 import { useSettingsStore } from '@/shared/settings'
 import type { WidgetId } from '@/shared/widgets'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
+import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 
 import {
@@ -25,6 +33,7 @@ const props = defineProps<{
   idleActive: boolean
 }>()
 
+const { t } = useTranslation()
 const settings = useSettingsStore()
 const dialogs = useAppDialogs()
 const focusStore = inject(FOCUS_STATE)
@@ -33,8 +42,37 @@ const { geometry, desktopRects, computeDragTarget } = useInjectedWidgetCorridors
 
 const layerRef = useTemplateRef<HTMLElement>('layerRef')
 const popoverRef = useTemplateRef<HTMLElement>('popoverRef')
+const ctxDropdownRef = useTemplateRef<DropdownInstance>('ctxDropdownRef')
 
 const { surfaceClasses, popoverSurfaceClasses } = useWidgetSurfaceClasses()
+const menuPerf = usePerfClasses(() => settings.perf.quickLinks)
+const ctxPopperClass = menuPerf('context-menu-popper', {
+  extra: 'context-menu-popper--quick-links',
+})
+
+const ctxTarget = ref<ResolvedWidgetRect | null>(null)
+const ctxPoint = ref({ x: 0, y: 0 })
+const ctxTriggerRef = {
+  getBoundingClientRect: () =>
+    DOMRect.fromRect({ x: ctxPoint.value.x, y: ctxPoint.value.y, width: 0, height: 0 }),
+}
+
+function handleCardContextMenu(event: MouseEvent, rect: ResolvedWidgetRect) {
+  event.stopPropagation()
+  if (!rect.collapsed) {
+    const target = event.target as HTMLElement | null
+    if (!target?.closest('.lemon-widget-header')) return
+  }
+  event.preventDefault()
+  ctxTarget.value = rect
+  ctxPoint.value = { x: event.clientX, y: event.clientY }
+  ctxDropdownRef.value?.handleOpen()
+}
+
+function unpinWidget(id: WidgetId) {
+  if (activePopoverId.value === id) activePopoverId.value = null
+  void store.setWidgetPinned(id, false)
+}
 
 const animEnabled = computed(() => settings.perf.dialog.animation)
 
@@ -99,6 +137,7 @@ watch(
   ([compact, currentIds], prev) => {
     if (compact) {
       activePopoverId.value = null
+      ctxDropdownRef.value?.handleClose()
       return
     }
     if (prev === undefined || prev[0]) {
@@ -118,7 +157,10 @@ const activePopoverId = ref<WidgetId | null>(null)
 watch(
   () => focusStore?.isFocused,
   (focused) => {
-    if (focused) activePopoverId.value = null
+    if (focused) {
+      activePopoverId.value = null
+      ctxDropdownRef.value?.handleClose()
+    }
   },
 )
 
@@ -219,6 +261,7 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
   const beginDragging = () => {
     moved = true
     activePopoverId.value = null
+    ctxDropdownRef.value?.handleClose()
     finishEnterAnimation(rect.id)
     latestTarget = computeDragTarget(rect.id, startLeft, startTop, w, h)
     dragSession.value = {
@@ -374,7 +417,7 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
       @pointerdown.stop
       @touchstart.stop
       @dblclick.stop
-      @contextmenu.stop
+      @contextmenu="handleCardContextMenu($event, rect)"
     >
       <widget-pill
         v-if="rect.collapsed"
@@ -421,5 +464,45 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
         />
       </div>
     </teleport>
+
+    <el-dropdown
+      ref="ctxDropdownRef"
+      :virtual-ref="ctxTriggerRef"
+      :show-arrow="false"
+      virtual-triggering
+      trigger="contextmenu"
+      placement="bottom-start"
+      :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
+      :popper-class="ctxPopperClass"
+    >
+      <template #dropdown>
+        <el-dropdown-menu v-if="ctxTarget" class="noselect">
+          <el-dropdown-item
+            v-if="ctxTarget.collapsed"
+            :icon="UnfoldMoreRound"
+            @click="handleExpandPill(ctxTarget)"
+          >
+            <span>{{ t('widgets.common.expandCard') }}</span>
+          </el-dropdown-item>
+          <el-dropdown-item
+            v-else
+            :icon="RemoveRound"
+            @click="store.setWidgetCollapsed(ctxTarget.id, true)"
+          >
+            <span>{{ t('widgets.common.collapse') }}</span>
+          </el-dropdown-item>
+          <el-dropdown-item :icon="OpenInFullRound" @click="handleOpenFull(ctxTarget.id)">
+            <span>{{ t('widgets.common.openFull') }}</span>
+          </el-dropdown-item>
+          <el-dropdown-item
+            :icon="Pin12Regular"
+            divided
+            @click="unpinWidget(ctxTarget.id)"
+          >
+            <span>{{ t('widgets.common.unpinFromPage') }}</span>
+          </el-dropdown-item>
+        </el-dropdown-menu>
+      </template>
+    </el-dropdown>
   </div>
 </template>
