@@ -696,7 +696,6 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           <el-input
             v-model="searchQuery"
             :prefix-icon="SearchRound"
-            :empty-values="[null, undefined]"
             @compositionstart="handleCompositionStart"
             @compositionend="handleCompositionEnd"
             @input="handleInput"
