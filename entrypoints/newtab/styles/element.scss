@@ -247,9 +247,26 @@ body > .el-dropdown {
   display: flex;
 }
 
-.quick-links-segmented.el-segmented {
-  --el-segmented-item-selected-bg-color: var(--el-color-primary);
+.el-segmented {
   --el-segmented-item-selected-color: var(--le-on-primary, var(--el-color-white));
+
+  font-size: var(--el-font-size-small);
+
+  &.el-segmented--small {
+    min-height: 28px;
+    font-size: var(--el-font-size-extra-small);
+
+    .el-segmented__item {
+      padding: 0 10px;
+    }
+  }
+
+  &.el-segmented--large {
+    font-size: var(--el-font-size-base);
+  }
+}
+
+.quick-links-segmented.el-segmented {
   --el-segmented-bg-color: var(--el-fill-color-darker);
 }
 
