@@ -52,16 +52,30 @@ html.launchpad-no-blur .lemon-widgets-tray {
 
   &--tran,
   html.colorful &--tran {
-    --le-widget-bg: var(--le-bg-color-overlay-quick-links);
+    --le-widget-bg: var(--le-bg-color-overlay-quick-links-hover);
+    --el-text-color-regular: color-mix(in oklch, var(--el-text-color-primary), transparent 14%);
+    --el-text-color-secondary: color-mix(in oklch, var(--el-text-color-primary), transparent 32%);
+
+    border-color: color-mix(in oklch, var(--le-overlay-base), transparent 45%);
+    box-shadow:
+      0 4px 18px rgb(0 0 0 / 12%),
+      inset 0 1px 0 color-mix(in oklch, var(--el-color-white), transparent 72%);
   }
 
   &--popover-tran,
   html.colorful &--popover-tran {
     --le-widget-bg: var(--le-bg-color-overlay-quick-links-strong);
+    --el-text-color-regular: color-mix(in oklch, var(--el-text-color-primary), transparent 12%);
+    --el-text-color-secondary: color-mix(in oklch, var(--el-text-color-primary), transparent 28%);
+
+    border-color: color-mix(in oklch, var(--le-overlay-base), transparent 40%);
+    box-shadow:
+      0 6px 22px rgb(0 0 0 / 15%),
+      inset 0 1px 0 color-mix(in oklch, var(--el-color-white), transparent 68%);
   }
 
   &--blur {
-    @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px), 1.4, 1.05);
+    @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px), 1.4, 1.12);
   }
 }
 
@@ -518,7 +532,7 @@ html.launchpad-no-blur .lemon-widgets-tray {
 
 .lemon-pomo-progress {
   .el-progress-circle__track {
-    stroke: color-mix(in oklch, var(--el-text-color-primary), transparent 88%);
+    stroke: color-mix(in oklch, var(--el-text-color-primary), transparent 80%);
   }
 }
 
@@ -771,8 +785,11 @@ html.launchpad-no-blur .lemon-widgets-tray {
   z-index: 25;
   display: flex;
   gap: 8px;
-  overflow-y: auto;
-  scrollbar-width: none;
+
+  &--scrollable {
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
 
   &--down {
     flex-direction: column;
@@ -791,54 +808,6 @@ html.launchpad-no-blur .lemon-widgets-tray {
 .lemon-widgets-tray-card {
   overflow: hidden;
   border-radius: var(--le-radius-surface, 16px);
-}
-
-/* ==================== 窄屏操作按钮栏内的「小部件按钮」（红点对齐设置按钮） ==================== */
-.widgets-action-btn {
-  width: auto;
-  min-width: 33px;
-
-  &:hover,
-  &:focus-visible,
-  &--active {
-    .el-icon {
-      transform: rotate(90deg);
-    }
-  }
-
-  &--live {
-    padding-inline: 7px;
-    border-radius: 999px;
-  }
-
-  &--active {
-    color: var(--el-color-primary);
-
-    .el-icon {
-      filter: drop-shadow(0 0 3px rgb(255 255 255 / 60%));
-    }
-  }
-}
-
-.widgets-action-btn__badge {
-  display: inline-flex;
-  align-items: center;
-  vertical-align: top;
-}
-
-.widgets-action-btn__content {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  line-height: 1em;
-}
-
-.widgets-action-btn__time {
-  font-size: 13px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--el-color-primary);
 }
 
 /* ==================== 计时器 & 秒表专属样式 ==================== */

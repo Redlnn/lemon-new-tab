@@ -41,21 +41,26 @@
   }
 
   &--tran {
-    color: rgb(from var(--el-text-color-secondary) r g b / 30%);
-    background-color: var(--le-bg-color-overlay-action-btns);
-
-    @media (hover: none) {
-      color: rgb(from var(--el-text-color-secondary) r g b / 75%);
-    }
+    color: color-mix(in oklch, var(--el-text-color-primary), transparent 40%);
+    background-color: color-mix(
+      in oklch,
+      var(--le-bg-color-overlay-action-btns),
+      var(--le-overlay-base) 30%
+    );
 
     &:hover,
-    &:focus-within {
+    &:focus-within,
+    &:has(.widgets-action-btn--active) {
       color: var(--el-text-color-regular);
-      background-color: var(--le-bg-color-overlay-action-btns-hover);
+      background-color: color-mix(
+        in oklch,
+        var(--le-bg-color-overlay-action-btns-hover),
+        var(--le-overlay-base) 45%
+      );
     }
 
     &.action-btn-container--blur {
-      @include acrylic.acrylic(var(--le-action-btns-backdrop-blur, 5px), 1.4, 1);
+      @include acrylic.acrylic(var(--le-action-btns-backdrop-blur, 5px), 1.4, 1.12);
     }
   }
 
@@ -182,4 +187,51 @@ html.colorful .action-btn-container {
 html.colorful .setting-btn__popper {
   --setting-popper-background: var(--el-color-primary-light-9);
   --setting-popper-item-hover-background: var(--el-color-primary-light-8);
+}
+
+.widgets-action-btn {
+  width: auto;
+  min-width: 33px;
+
+  &:hover,
+  &:focus-visible,
+  &--active {
+    .el-icon {
+      transform: rotate(90deg);
+    }
+  }
+
+  &--live {
+    padding-inline: 7px;
+    border-radius: 999px;
+  }
+
+  &--active {
+    color: var(--el-color-primary);
+
+    .el-icon {
+      filter: drop-shadow(0 0 3px rgb(255 255 255 / 60%));
+    }
+  }
+}
+
+.widgets-action-btn__badge {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: top;
+}
+
+.widgets-action-btn__content {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  line-height: 1em;
+}
+
+.widgets-action-btn__time {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--el-color-primary);
 }
