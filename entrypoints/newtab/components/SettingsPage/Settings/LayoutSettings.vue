@@ -126,6 +126,15 @@ function selectActionBtn(pos: ActionBtnPosition) {
         v-model="settings.layout.minimalModeOnDoubleClick"
         :label="t('layout.minimalModeOnDoubleClick')"
       />
+      <SettingsSwitch
+        data-setting-id="layout.hideClockInMinimal"
+        v-model="settings.layout.hideClockInMinimal"
+        :disabled="!settings.layout.minimalModeOnDoubleClick"
+        :disabled-tip="
+          t('common.enableOptionFirstTip', { option: t('layout.minimalModeOnDoubleClick') })
+        "
+        :label="t('layout.hideClockInMinimal')"
+      />
 
       <!-- 不活动时淡出（UI 仅在此处，storage path 仍为 theme.idleHide） -->
       <SettingsSwitch
@@ -135,16 +144,15 @@ function selectActionBtn(pos: ActionBtnPosition) {
         :label="t('theme.idleHide')"
       />
       <SettingsSwitch
-        data-setting-id="layout.keepClockVisibleOnIdle"
-        class="settings-control-wide"
-        v-model="settings.theme.keepClockVisibleOnIdle"
+        data-setting-id="layout.hideClockOnIdle"
+        v-model="settings.theme.hideClockOnIdle"
         :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
         :disabled-tip="
           !isOnlyTouchDevice
             ? t('common.enableOptionFirstTip', { option: t('theme.idleHide') })
             : undefined
         "
-        :label="t('theme.keepClockVisibleOnIdle')"
+        :label="t('theme.hideClockOnIdle')"
       />
       <el-alert
         v-if="isOnlyTouchDevice"

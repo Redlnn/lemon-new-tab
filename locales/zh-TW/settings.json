@@ -352,6 +352,7 @@
       "pxValue": "距頂部距離（px）",
       "quickLinksScrollNote": "快速連結使用捲動時不能使用置中定位。"
     },
+    "hideClockInMinimal": "極簡模式隱藏時鐘和日期",
     "minimalModeOnDoubleClick": "雙擊空白背景切換極簡模式",
     "quickLinksIconBorderRadius": "快速連結圖示背景圓角",
     "title": "佈局"
@@ -616,8 +617,8 @@
       "desc": "將主題色套用至更多介面元素",
       "label": "全域色彩"
     },
+    "hideClockOnIdle": "淡出元素時隱藏時鐘和日期",
     "idleHide": "不活動時淡出頁面元素",
-    "keepClockVisibleOnIdle": "不活動時保持時鐘和日期可見",
     "mode": {
       "alwaysOff": "始終關閉",
       "alwaysOn": "始終開啟",

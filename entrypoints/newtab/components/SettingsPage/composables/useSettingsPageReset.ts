@@ -147,14 +147,12 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
       ...propRules(() => settings.layout, defaultSettings.layout, [
         'mainPosition',
         'minimalModeOnDoubleClick',
+        'hideClockInMinimal',
         'actionBtnBorderRadius',
         'globalBorderRadius',
       ]),
       propRule(() => settings.layout, 'actionBtnPosition', defaultActionBtnPosition),
-      ...propRules(() => settings.theme, defaultSettings.theme, [
-        'idleHide',
-        'keepClockVisibleOnIdle',
-      ]),
+      ...propRules(() => settings.theme, defaultSettings.theme, ['idleHide', 'hideClockOnIdle']),
       propRule(() => settings.search, 'borderRadius', defaultSettings.search.borderRadius),
       propRule(
         () => settings.quickLinks,

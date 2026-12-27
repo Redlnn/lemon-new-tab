@@ -44,7 +44,7 @@ export interface AppearancePresetSnapshot {
     monetScheme: MonetScheme
     colorfulMode: boolean
     idleHide: boolean
-    keepClockVisibleOnIdle: boolean
+    hideClockOnIdle: boolean
   }
   background: {
     vignette: boolean
@@ -58,6 +58,7 @@ export interface AppearancePresetSnapshot {
     actionBtnBorderRadius: number
     globalBorderRadius: number
     minimalModeOnDoubleClick: boolean
+    hideClockInMinimal: boolean
   }
   clock: {
     enabled: boolean
@@ -158,7 +159,7 @@ export function captureAppearanceSnapshot(
       monetScheme: source.theme.monetScheme,
       colorfulMode: source.theme.colorfulMode,
       idleHide: source.theme.idleHide,
-      keepClockVisibleOnIdle: source.theme.keepClockVisibleOnIdle,
+      hideClockOnIdle: source.theme.hideClockOnIdle,
     },
     background: {
       vignette: source.background.vignette,
@@ -169,6 +170,7 @@ export function captureAppearanceSnapshot(
       actionBtnBorderRadius: source.layout.actionBtnBorderRadius,
       globalBorderRadius: source.layout.globalBorderRadius,
       minimalModeOnDoubleClick: source.layout.minimalModeOnDoubleClick,
+      hideClockInMinimal: source.layout.hideClockInMinimal,
     },
     clock: {
       enabled: source.clock.enabled,
@@ -379,7 +381,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePreset[] = [
         monetScheme: MonetScheme.Neutral,
         colorfulMode: false,
         idleHide: true,
-        keepClockVisibleOnIdle: true,
+        hideClockOnIdle: false,
       },
       background: { vignette: true },
       layout: {
@@ -610,7 +612,7 @@ export function applyAppearanceSnapshot(
   settings.theme.monetScheme = snapshot.theme.monetScheme
   settings.theme.colorfulMode = snapshot.theme.colorfulMode
   settings.theme.idleHide = snapshot.theme.idleHide
-  settings.theme.keepClockVisibleOnIdle = snapshot.theme.keepClockVisibleOnIdle
+  settings.theme.hideClockOnIdle = snapshot.theme.hideClockOnIdle
 
   settings.background.vignette = snapshot.background.vignette
 
@@ -638,6 +640,7 @@ export function applyAppearanceSnapshot(
     settings.layout.actionBtnBorderRadius = snapshot.layout.actionBtnBorderRadius
     settings.layout.globalBorderRadius = snapshot.layout.globalBorderRadius
     settings.layout.minimalModeOnDoubleClick = snapshot.layout.minimalModeOnDoubleClick
+    settings.layout.hideClockInMinimal = snapshot.layout.hideClockInMinimal
   }
   // 避免触发 App.vue 中底部 Dock 与底部操作按钮互斥的同步 watcher 导致位置被改写或弹出误报提示
   if (targetBottomDock) {

@@ -24,7 +24,7 @@ export function migrateFromVer10To11(
     ...rest,
     theme: {
       ...rest.theme,
-      keepClockVisibleOnIdle: defaultSettings.theme.keepClockVisibleOnIdle,
+      keepClockVisibleOnIdle: false,
     },
     background: {
       ...rest.background,

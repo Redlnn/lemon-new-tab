@@ -21,7 +21,7 @@ export const defaultSettings = {
     monetColor: false,
     monetScheme: MonetScheme.TonalSpot,
     idleHide: false,
-    keepClockVisibleOnIdle: false,
+    hideClockOnIdle: true,
   },
 
   clock: {
@@ -341,6 +341,7 @@ export const defaultSettings = {
     actionBtnBorderRadius: 50,
     globalBorderRadius: 20,
     minimalModeOnDoubleClick: false,
+    hideClockInMinimal: false,
     showWidgetsBtn: true,
     hiddenTrayApps: [],
   },

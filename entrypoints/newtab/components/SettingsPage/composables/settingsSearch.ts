@@ -237,16 +237,24 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'layout.minimalModeOnDoubleClick',
   },
   {
+    id: 'layout.hideClockInMinimal',
+    page: 'layout',
+    section: 'behavior',
+    title: 'layout.hideClockInMinimal',
+    fallbackIds: ['layout.minimalModeOnDoubleClick'],
+  },
+  {
     id: 'layout.idleHide',
     page: 'layout',
     section: 'behavior',
     title: 'theme.idleHide',
   },
   {
-    id: 'layout.keepClockVisibleOnIdle',
+    id: 'layout.hideClockOnIdle',
     page: 'layout',
     section: 'behavior',
-    title: 'theme.keepClockVisibleOnIdle',
+    title: 'theme.hideClockOnIdle',
+    fallbackIds: ['layout.idleHide'],
   },
   {
     id: 'layout.searchBorderRadius',

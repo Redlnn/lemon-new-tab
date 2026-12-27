@@ -352,6 +352,7 @@
       "pxValue": "上からの距離（px）",
       "quickLinksScrollNote": "クイックリンクがスクロールモードのときは中央配置を使用できません。"
     },
+    "hideClockInMinimal": "ミニマルモードで時計と日付を非表示",
     "minimalModeOnDoubleClick": "背景の余白をダブルクリックでミニマルモードを切り替え",
     "quickLinksIconBorderRadius": "クイックリンクのアイコン背景角丸",
     "title": "レイアウト"
@@ -616,8 +617,8 @@
       "desc": "テーマカラーをより多くの UI 要素に適用します",
       "label": "全体カラーモード"
     },
+    "hideClockOnIdle": "要素のフェードアウト時に時計と日付を非表示",
     "idleHide": "非操作時にページ要素をフェードアウト",
-    "keepClockVisibleOnIdle": "非操作時も時計と日付を表示したままにする",
     "mode": {
       "alwaysOff": "常にオフ",
       "alwaysOn": "常にオン",

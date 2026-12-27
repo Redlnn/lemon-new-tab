@@ -5,9 +5,12 @@ import type { SettingsSchemaV13 } from './v13'
 
 export interface SettingsSchemaV14 extends Omit<
   SettingsSchemaV13,
-  'version' | 'background' | 'quickLinks' | 'perf' | 'layout'
+  'version' | 'theme' | 'background' | 'quickLinks' | 'perf' | 'layout'
 > {
   version: 14
+  theme: Omit<SettingsSchemaV13['theme'], 'keepClockVisibleOnIdle'> & {
+    hideClockOnIdle: boolean
+  }
   background: Omit<SettingsSchemaV13['background'], 'dynamic'> & {
     dynamic: SettingsSchemaV13['background']['dynamic'] & {
       randomScope: DynamicBgCategory
@@ -38,6 +41,7 @@ export interface SettingsSchemaV14 extends Omit<
     }
   }
   layout: SettingsSchemaV13['layout'] & {
+    hideClockInMinimal: boolean
     showWidgetsBtn: boolean
     hiddenTrayApps: BuiltInAppId[]
   }

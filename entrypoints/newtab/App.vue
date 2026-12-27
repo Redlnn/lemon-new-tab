@@ -70,9 +70,8 @@ const { idle } = useIdle(5_000, {
 
 const idleHideEnabled = computed(() => settings.theme.idleHide && !isOnlyTouchDevice.value)
 const idleActive = computed(() => idleHideEnabled.value && idle.value && !minimalMode.value)
-const keepClockVisibleOnIdle = computed(
-  () => idleActive.value && settings.theme.keepClockVisibleOnIdle,
-)
+const keepClockVisibleOnIdle = computed(() => idleActive.value && !settings.theme.hideClockOnIdle)
+const hideClockInMinimal = computed(() => minimalMode.value && settings.layout.hideClockInMinimal)
 const idleMainStyle = computed<StyleValue>(() =>
   idleActive.value && !keepClockVisibleOnIdle.value ? { opacity: 0.2 } : undefined,
 )
@@ -559,6 +558,7 @@ const mainClass = computed(() => ({
   'app--mobile-search-focus': isMobileSearchFocus.value,
   'app--search-focused': focusStore.isFocused,
   'app--minimal': minimalMode.value,
+  'app--minimal-hide-clock': hideClockInMinimal.value,
 }))
 
 const mainStyle = computed<StyleValue>(() => {
@@ -609,7 +609,11 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       @contextmenu.prevent="handleBackgroundContextMenu"
       @dblclick="toggleMinimalMode"
     >
-      <clock v-if="settings.clock.enabled" @contextmenu.stop />
+      <clock
+        v-if="settings.clock.enabled"
+        :inert="hideClockInMinimal || undefined"
+        @contextmenu.stop
+      />
       <div class="app__content" :style="contentStyle" :inert="minimalMode || undefined">
         <search-box v-if="settings.search.enabled" @contextmenu.stop />
         <quick-links

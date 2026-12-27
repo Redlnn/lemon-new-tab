@@ -352,6 +352,7 @@
       "pxValue": "Üstten uzaklık (px)",
       "quickLinksScrollNote": "Hızlı Bağlantı kaydırması etkinleştirildiğinde orta konumlandırma kullanılamaz."
     },
+    "hideClockInMinimal": "Minimalist modda saat ve tarihi gizle",
     "minimalModeOnDoubleClick": "Boş arka plana çift tıklayarak minimalist modu aç/kapat",
     "quickLinksIconBorderRadius": "Hızlı Bağlantı simge arka planı köşe yarıçapı",
     "title": "Düzen"
@@ -616,8 +617,8 @@
       "desc": "Tema rengini daha fazla öğeye uygula",
       "label": "Küresel Renk Modu"
     },
+    "hideClockOnIdle": "Öğeler soldurulurken saat ve tarihi gizle",
     "idleHide": "Boştayken sayfa öğelerini soldur",
-    "keepClockVisibleOnIdle": "Boştayken saat ve tarihi görünür tut",
     "mode": {
       "alwaysOff": "Her zaman Kapalı",
       "alwaysOn": "Her zaman Açık",

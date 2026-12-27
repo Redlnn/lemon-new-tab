@@ -133,7 +133,8 @@ html.dialog-acrylic .el-message-box {
     transition: opacity var(--el-transition-duration) ease-in-out;
   }
 
-  &--minimal &__content {
+  &--minimal &__content,
+  &--minimal-hide-clock .clock {
     pointer-events: none;
     opacity: 0;
   }

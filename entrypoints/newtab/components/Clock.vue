@@ -79,7 +79,7 @@ const formattedDate = computed(() => {
 
 const clockClass = computed(() => [settings.clock.newStyle ? 'clock__new' : undefined])
 const clockRootStyle = computed(() => ({
-  opacity: (100 - settings.clock.style.transparency) / 100,
+  '--clock-opacity': (100 - settings.clock.style.transparency) / 100,
 }))
 const clockStyle = computed(() => {
   return {

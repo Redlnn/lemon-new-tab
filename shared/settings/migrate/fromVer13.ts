@@ -14,6 +14,15 @@ export function migrateSyncFromVer13To14(
     version: 14,
   } as PartialSettings<SettingsSchemaV14>
 
+  if (isPlainRecord(old.theme)) {
+    const nextTheme = { ...old.theme } as Record<string, unknown>
+    if (typeof old.theme.keepClockVisibleOnIdle === 'boolean') {
+      nextTheme.hideClockOnIdle = !old.theme.keepClockVisibleOnIdle
+    }
+    delete nextTheme.keepClockVisibleOnIdle
+    next.theme = nextTheme as PartialSettings<SettingsSchemaV14>['theme']
+  }
+
   if (isPlainRecord(old.quickLinks)) {
     const nextQuickLinks = { ...old.quickLinks }
     delete nextQuickLinks.fallbackToTitleInitial
@@ -35,9 +44,17 @@ export function migrateSyncFromVer13To14(
 
 export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 {
   const migrated = migrateSyncFromVer13To14(old)
+  const { keepClockVisibleOnIdle, ...restTheme } = old.theme
   return {
     ...(migrated as unknown as SettingsSchemaV14),
     version: 14,
+    theme: {
+      ...restTheme,
+      hideClockOnIdle:
+        typeof keepClockVisibleOnIdle === 'boolean'
+          ? !keepClockVisibleOnIdle
+          : defaultSettings.theme.hideClockOnIdle,
+    },
     background: {
       ...old.background,
       dynamic: {
@@ -66,6 +83,7 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
       },
     },
     layout: {
+      hideClockInMinimal: defaultSettings.layout.hideClockInMinimal,
       showWidgetsBtn: defaultSettings.layout.showWidgetsBtn,
       hiddenTrayApps: [...defaultSettings.layout.hiddenTrayApps],
       ...old.layout,

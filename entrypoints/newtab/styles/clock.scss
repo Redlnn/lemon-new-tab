@@ -37,9 +37,11 @@
 
   color: var(--clock-color);
   text-align: center;
+  opacity: var(--clock-opacity, 1);
   transition:
     font-size 0.25s cubic-bezier(0.5, 0, 0.5, 2),
     transform 0.25s cubic-bezier(0.5, 0, 0.5, 2),
+    opacity var(--el-transition-duration) ease-in-out,
     text-shadow var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
   animation: delayedFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
