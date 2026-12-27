@@ -40,23 +40,19 @@ function renderWebServiceWorker(
   allowedAssetRels: string[],
 ): string {
   const template = readFileSync(WEB_SW_TEMPLATE, 'utf8')
-  const buildToken = "'__LEMON_SW_BUILD_ID__'"
-  const precacheToken = "['__LEMON_SW_PRECACHE_RELS__']"
-  const localePrecacheToken = "{'__LEMON_SW_LOCALE_PRECACHE_MAP__':[]}"
-  const allowedAssetsToken = "['__LEMON_SW_ALLOWED_ASSET_RELS__']"
-  if (
-    !template.includes(buildToken) ||
-    !template.includes(precacheToken) ||
-    !template.includes(localePrecacheToken) ||
-    !template.includes(allowedAssetsToken)
-  ) {
+  const replacements: [RegExp, unknown][] = [
+    [/['"]__LEMON_SW_BUILD_ID__['"]/, buildId],
+    [/\[\s*['"]__LEMON_SW_PRECACHE_RELS__['"]\s*\]/, precacheRels],
+    [/\{\s*['"]?__LEMON_SW_LOCALE_PRECACHE_MAP__['"]?\s*:\s*\[\s*\]\s*\}/, localePrecacheMap],
+    [/\[\s*['"]__LEMON_SW_ALLOWED_ASSET_RELS__['"]\s*\]/, allowedAssetRels],
+  ]
+  if (replacements.some(([pattern]) => !pattern.test(template))) {
     throw new Error('web/sw.js is missing build placeholder tokens')
   }
-  return template
-    .replace(buildToken, JSON.stringify(buildId))
-    .replace(precacheToken, JSON.stringify(precacheRels))
-    .replace(localePrecacheToken, JSON.stringify(localePrecacheMap))
-    .replace(allowedAssetsToken, JSON.stringify(allowedAssetRels))
+  return replacements.reduce(
+    (output, [pattern, value]) => output.replace(pattern, () => JSON.stringify(value)),
+    template,
+  )
 }
 
 function collectAllowedAssetRels(outDir: string): string[] {
