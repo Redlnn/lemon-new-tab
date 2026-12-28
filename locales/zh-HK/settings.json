@@ -482,6 +482,7 @@
     },
     "transparency": "背景透明度",
     "wallpaper": "牆紙",
+    "wallpaperBlur": "牆紙模糊程度",
     "yiyan": {
       "blur": "一言背景模糊",
       "ripple": "一言水波紋動效",

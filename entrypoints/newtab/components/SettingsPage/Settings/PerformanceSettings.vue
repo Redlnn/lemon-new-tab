@@ -430,7 +430,7 @@ const animationGroups = computed(() => [
                 class="perf-slider-row"
                 :class="{ 'is-disabled': backgroundBlurDisabled }"
               >
-                <span>{{ t('background.blur') }}</span>
+                <span>{{ t('perf.wallpaperBlur') }}</span>
                 <el-slider
                   v-model="settings.background.blur"
                   :disabled="backgroundBlurDisabled"

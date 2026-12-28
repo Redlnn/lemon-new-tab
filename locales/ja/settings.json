@@ -482,6 +482,7 @@
     },
     "transparency": "背景の透明度",
     "wallpaper": "壁紙",
+    "wallpaperBlur": "壁紙のぼかし強度",
     "yiyan": {
       "blur": "ひとことのぼかし",
       "ripple": "ひとことの波紋アニメーション",

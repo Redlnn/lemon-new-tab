@@ -1146,7 +1146,8 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     id: 'perf.backgroundBlur',
     page: 'performance',
     section: 'perf.effectsTitle',
-    title: 'background.blur',
+    title: 'perf.wallpaperBlur',
+    descKeys: ['background.blur'],
   },
   {
     id: 'perf.anim.background.pauseWhenBlur',

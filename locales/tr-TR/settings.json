@@ -482,6 +482,7 @@
     },
     "transparency": "Arka plan saydamlığı",
     "wallpaper": "Duvar kağıdı",
+    "wallpaperBlur": "Duvar kağıdı bulanıklık yoğunluğu",
     "yiyan": {
       "blur": "Alıntı bulanıklığı",
       "ripple": "Alıntı dalgalanma animasyonu",

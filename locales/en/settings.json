@@ -482,6 +482,7 @@
     },
     "transparency": "Background transparency",
     "wallpaper": "Wallpaper",
+    "wallpaperBlur": "Wallpaper blur intensity",
     "yiyan": {
       "blur": "Quote blur",
       "ripple": "Quote ripple animation",
