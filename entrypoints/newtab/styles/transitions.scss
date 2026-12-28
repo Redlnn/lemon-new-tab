@@ -10,14 +10,14 @@
 .dialog-enter-active .el-dialog {
   transition:
     opacity 0.15s ease-out,
-    transform 0.15s ease-out;
+    transform 0.15s ease-out !important;
 }
 
 .dialog-leave-active,
 .dialog-leave-active .el-dialog {
   transition:
     opacity 0.15s ease-in,
-    transform 0.15s ease-in;
+    transform 0.15s ease-in !important;
 }
 
 .dialog-enter-from,
