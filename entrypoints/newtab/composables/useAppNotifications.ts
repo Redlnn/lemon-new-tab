@@ -117,11 +117,7 @@ export function useAppNotifications(showChangelog: () => void | Promise<void>) {
       settings.readChangeLog = false
       void showMessage.primary(t('newtab:changelog.newVersionMsg', { version }))
 
-      const canAutoShow = shouldShowChangelog(
-        settings.pluginVersion,
-        version,
-        settings.hideMajorChangelog,
-      )
+      const canAutoShow = shouldShowChangelog(settings.pluginVersion, version)
 
       if (canAutoShow) {
         void showChangelog()

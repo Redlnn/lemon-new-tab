@@ -46,11 +46,14 @@ const SYNC_GROUPS = new Set([
   'perf',
   'layout',
   'bookmark',
-  'hideMajorChangelog',
   'disableSettingsScrollRestore',
   'faviconCacheEnabled',
 ])
 const LOCAL_PATHS = new Set([
+  'clock.newStyle',
+  'clock.meridiem.followSize',
+  'background.fastAnimation',
+  'background.pauseWhenHidden',
   'background.bing.id',
   'background.bing.url',
   'background.bing.updateDate',

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 
 import { BgType } from '@/shared/enums'
-import { isChinese } from '@/shared/i18n'
 import { jsonEquals } from '@/shared/json'
 import { IS_WEB } from '@/shared/platform/capabilities'
 import { createDraftWriter, withSyncWriteLock } from '@/shared/storage/syncWrite'
@@ -52,7 +51,6 @@ export const useSettingsStore = defineStore('option', () => {
         const stored = await settingsStorage.raw.getValue()
         const current = normalizeCurrentSettings(stored)
         const firstRun = !hasSettings
-        if (firstRun && !isChinese.value) current.yiyan.enabled = false
         if (firstRun && IS_WEB) {
           current.background.bgType = BgType.Meadow
           current.background.dynamic.random = true

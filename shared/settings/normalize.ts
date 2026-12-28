@@ -7,6 +7,11 @@ export function normalizeCurrentSettings(settings: CURRENT_CONFIG_SCHEMA): CURRE
     defaults: true,
     strict: false,
   }) as unknown as CURRENT_CONFIG_SCHEMA
+  if (current.clock.newStyle) {
+    current.clock.newStyle = false
+    current.clock.showSeconds = true
+    current.clock.meridiem.show = true
+  }
   if (!current.dock.showCustomLinks && !current.dock.topSites) current.dock.launchpad.enabled = true
   if (
     !current.quickLinks.grouping &&

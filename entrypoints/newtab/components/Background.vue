@@ -40,9 +40,7 @@ import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import { useDynamicWallpaperNightTheme } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaperTheme'
 
 const ONLINE_WALLPAPER_FETCH_TIMEOUT_MS = 20_000
-
-let animationDuration = 1250
-let hasShortenedFade = false
+const BG_FADE_DURATION_MS = 300
 const MeadowBackground = defineTrackedAsyncComponent(() => import('./MeadowBackground.vue'))
 const BeachBackground = defineTrackedAsyncComponent(() => import('./BeachBackground.vue'))
 const OceanBackground = defineTrackedAsyncComponent(() => import('./OceanBackground.vue'))
@@ -58,11 +56,6 @@ const effectiveBgType = dynamicSelection.current
 defineProps<{ quickLinksReady: boolean }>()
 const { t } = useTranslation()
 const dynamicWallpaperNight = useDynamicWallpaperNightTheme()
-
-// 如果设置了快速初始动画，则直接使用短时间
-if (settings.background.fastAnimation) {
-  animationDuration = 300
-}
 
 const wallpaperUrlStore = useWallpaperUrlStore()
 const { bingUrl } = storeToRefs(wallpaperUrlStore)
@@ -214,15 +207,6 @@ function revokeLastBlobUrl() {
     URL.revokeObjectURL(lastBlobUrl.value)
     lastBlobUrl.value = ''
   }
-}
-
-const bgOpacityDuration = ref(settings.background.fastAnimation ? '0.3s' : '1.25s')
-
-function shortenBgFadeDuration() {
-  if (hasShortenedFade) return
-  hasShortenedFade = true
-  animationDuration = 300
-  bgOpacityDuration.value = '0.3s'
 }
 
 // 视频壁纸相关逻辑
@@ -653,7 +637,7 @@ async function updateBackgroundURL(type: BgType, bustCache = false): Promise<voi
     // 动态壁纸由场景自身入场，其他壁纸先让旧画面渐隐。
     if (hasDisplayedBackground && animate) {
       isSwitching.value = true
-      await promiseTimeout(animationDuration)
+      await promiseTimeout(BG_FADE_DURATION_MS)
       if (requestVersion !== backgroundRequestVersion) {
         revokeDiscardedSource(source)
         return
@@ -682,11 +666,10 @@ async function updateBackgroundURL(type: BgType, bustCache = false): Promise<voi
     }
     isSwitching.value = false
     if (animate) {
-      await promiseTimeout(animationDuration)
+      await promiseTimeout(BG_FADE_DURATION_MS)
       if (requestVersion !== backgroundRequestVersion) return
     }
     initialEntrancePending.value = false
-    shortenBgFadeDuration()
   } finally {
     backgroundLoads--
     if (!backgroundLoads) {
@@ -883,7 +866,7 @@ onUnmounted(() => {
         !isDynamicBgType(renderedType) && settings.background.blur > 0
           ? `blur(${settings.background.blur}px)`
           : 'none',
-      '--bg-opacity-duration': bgOpacityDuration,
+      '--bg-opacity-duration': '0.3s',
     }"
   >
     <div v-if="hasActiveBackgroundMask" class="background-mask"></div>

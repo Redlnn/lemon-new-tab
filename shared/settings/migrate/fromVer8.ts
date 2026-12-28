@@ -34,7 +34,7 @@ export function migrateFromVer8To9(oldSettings: SettingsSchemaV8): SettingsSchem
       enabled: oldSettings.clock.enabled,
 
       colorfulNum: defaultSettings.clock.colorfulNum,
-      newStyle: defaultSettings.clock.newStyle,
+      newStyle: true,
       hour12: defaultSettings.clock.hour12,
 
       meridiem: {

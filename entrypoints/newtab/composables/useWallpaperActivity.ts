@@ -24,7 +24,6 @@ export function useWallpaperActivity(options?: { ignoreBlurPause?: MaybeRefOrGet
   })
 
   return computed(() => {
-    if (!settings.background.pauseWhenHidden) return true
     if (visibility.value !== 'visible') return false
     if (!settings.background.pauseOnBlur || toValue(options?.ignoreBlurPause)) return true
     return windowFocused.value

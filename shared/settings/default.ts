@@ -29,7 +29,8 @@ export const defaultSettings = {
 
     colorfulNum: true,
     gradient: false,
-    newStyle: true,
+    // 已退役的 v14 兼容标记；旧配置为 true 时在 normalize 中一次性迁移为显秒/时段开启并归零。
+    newStyle: false,
     hour12: false,
 
     meridiem: {
@@ -39,7 +40,7 @@ export const defaultSettings = {
 
     showDate: true,
     showLunar: true,
-    showSeconds: false,
+    showSeconds: true,
 
     size: 50,
     dateSize: 14,
@@ -89,12 +90,12 @@ export const defaultSettings = {
   },
   background: {
     bgType: BgType.Bing,
-    showDownloadBtn: true,
+    showDownloadBtn: false,
 
     vignette: false,
     parallax: false,
 
-    blur: 3,
+    blur: 0,
 
     mask: {
       enabled: false,
@@ -104,7 +105,7 @@ export const defaultSettings = {
 
     pauseOnBlur: true,
     pauseWhenHidden: true,
-    fastAnimation: false,
+    fastAnimation: true,
 
     solid: { light: '#f2f3f5', dark: '#0a0a0a' },
     rotation: { enabled: false, order: 'random' },
@@ -193,7 +194,7 @@ export const defaultSettings = {
 
     showCustomLinks: true,
     topSites: true,
-    pinnedIcon: true,
+    pinnedIcon: false,
     openInNewTab: false,
     hideAddButton: false,
     paging: true,
@@ -267,7 +268,7 @@ export const defaultSettings = {
   },
 
   yiyan: {
-    enabled: true,
+    enabled: false,
     alwaysShow: true,
 
     provider: 'jinrishici',
@@ -342,7 +343,7 @@ export const defaultSettings = {
     globalBorderRadius: 20,
     minimalModeOnDoubleClick: false,
     hideClockInMinimal: false,
-    showWidgetsBtn: true,
+    showWidgetsBtn: false,
     hiddenTrayApps: [],
   },
 
@@ -354,8 +355,9 @@ export const defaultSettings = {
     drawerWidth: 400,
   },
 
+  // 已退役的 v14 兼容字段；当前固定仅主版本升级时弹窗，不再读取此项。
   hideMajorChangelog: true,
-  greetingEnabled: true,
+  greetingEnabled: false,
   disableSettingsScrollRestore: false,
   readChangeLog: false,
   faviconCacheEnabled: false,

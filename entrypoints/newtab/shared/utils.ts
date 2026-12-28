@@ -1,25 +1,16 @@
-function parseMajorMinor(value: string): [number, number] | null {
-  const [majorStr, minorStr] = value.split('.')
-  if (majorStr == null || minorStr == null) return null
+function parseMajor(value: string): number | null {
+  const [majorStr] = value.split('.')
+  if (!majorStr) return null
   const major = Number(majorStr)
-  const minor = Number(minorStr)
-  if (Number.isNaN(major) || Number.isNaN(minor)) return null
-  return [major, minor]
+  return Number.isNaN(major) ? null : major
 }
 
-export function shouldShowChangelog(
-  previousVersion: string,
-  nextVersion: string,
-  hideOnUpgrade: boolean,
-): boolean {
-  const nextMajorMinor = parseMajorMinor(nextVersion)
-  if (!nextMajorMinor) return false
-  const previousMajorMinor = parseMajorMinor(previousVersion)
-  if (!previousMajorMinor) return !hideOnUpgrade
-  // 主版本升级始终展示，开关只影响同一主版本内的次版本升级。
-  if (previousMajorMinor[0] < nextMajorMinor[0]) return true
-  if (previousMajorMinor[0] > nextMajorMinor[0]) return false
-  return !hideOnUpgrade && previousMajorMinor[1] < nextMajorMinor[1]
+export function shouldShowChangelog(previousVersion: string, nextVersion: string): boolean {
+  const previousMajor = parseMajor(previousVersion)
+  const nextMajor = parseMajor(nextVersion)
+  if (previousMajor === null || nextMajor === null) return false
+  // 仅主版本升级时自动弹出更新日志，次版本与修订版本不弹出。
+  return previousMajor < nextMajor
 }
 
 export function formatBytes(bytes: number, decimals = 2): string {
