@@ -2,9 +2,9 @@
 import { DragDropProvider, type DragEndEvent } from '@dnd-kit/vue'
 import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
-import Plus from '~icons/fa7-solid/plus'
 import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
+import AddRound from '~icons/ic/round-add'
 import BlockRound from '~icons/ic/round-block'
 import RestoreRound from '~icons/ic/round-restore'
 
@@ -44,7 +44,7 @@ const customEngineItems = computed(() =>
 )
 
 const perf = usePerfClasses(() => settings.perf.dialog)
-const enginePopperClass = perf('context-menu-popper')
+const enginePopperClass = perf('context-menu-popper se-switcher-menu-popper')
 
 const addCustomSearchEngineRef = ref<InstanceType<typeof AddCustomSearchEngine>>()
 const visibleBuiltInEngines = computed(() =>
@@ -126,12 +126,17 @@ type SearchEngineMenuTarget =
   | { group: 'custom'; id: string }
 
 const menuDropdownRef = useTemplateRef<DropdownInstance>('menuDropdownRef')
+const menuVisible = ref(false)
 const {
   triggerRef: menuTriggerRef,
   target: menuTarget,
   open: openEngineMenu,
   close: closeOpenedMenu,
 } = useVirtualContextMenu<SearchEngineMenuTarget>(menuDropdownRef)
+
+function isMenuOpenFor(group: 'built-in' | 'custom', id: string) {
+  return menuVisible.value && menuTarget.value?.group === group && menuTarget.value?.id === id
+}
 
 function hideBuiltInEngine(key: string) {
   if (!isBuiltInSearchEngineKey(key)) return
@@ -204,87 +209,119 @@ async function handleDragEnd(event: DragEndEvent) {
   <base-dialog
     v-model="opened"
     :title="t('menu.searchEnginePreference')"
+    width="560px"
     container-class="se-switcher__dialog"
     @scroll="closeOpenedMenu"
   >
-    <div style="width: 100%; margin-top: 20px; overflow: hidden">
+    <div class="se-switcher-body noselect">
       <DragDropProvider :sensors="dndSensors" @dragStart="closeOpenedMenu" @dragEnd="handleDragEnd">
         <!-- 内置搜索引擎 -->
-        <div class="se-switcher-container noselect">
-          <SearchEngineItem
-            v-for="(key, index) in visibleBuiltInEngines"
-            :id="key"
-            :key="key"
-            :index="index"
-            group="built-in"
-            :name="t(searchEngines[key].nameKey)"
-            :url="searchEngines[key].url"
-            :icon-url="searchEngines[key].iconUrl"
-            :is-active="settings.search.engine === key"
-            @select="settings.search.engine = $event"
-            @open-menu="openEngineMenu({ group: 'built-in', id: key }, $event)"
-          />
-        </div>
-
-        <div v-if="canRestoreBuiltInEngines" class="se-switcher-restore noselect">
-          <el-popconfirm
-            width="230"
-            placement="top"
-            :confirm-button-text="t('common.confirm')"
-            :cancel-button-text="t('common.no')"
-            :icon="RestoreRound"
-            icon-color="var(--el-color-warning)"
-            :title="t('settings:search.restoreHiddenEnginesTitle')"
-            @confirm="restoreBuiltInSearchEngines"
-          >
-            <template #reference>
-              <button type="button" class="se-switcher-restore__btn">
-                <RestoreRound class="se-switcher-restore__icon" aria-hidden="true" />
-                <span>{{ t('settings:background.resetDefaults') }}</span>
-              </button>
-            </template>
-          </el-popconfirm>
-        </div>
-
-        <div class="se-switcher-divider noselect">
-          {{ t('customSearchEngine.title') }}
-        </div>
-        <div class="se-switcher-container noselect">
-          <SearchEngineItem
-            v-for="({ engine, icon }, index) in customEngineItems"
-            :id="engine.id"
-            :key="engine.id"
-            :index="index"
-            group="custom"
-            :name="engine.name"
-            :url="engine.url"
-            :is-active="settings.search.engine === engine.id"
-            :icon-url="icon.src"
-            :auto-text-icon="icon.autoTextIcon"
-            @select="selectCustomEngine"
-            @open-menu="openEngineMenu({ group: 'custom', id: engine.id }, $event)"
-          />
-          <div
-            role="button"
-            tabindex="0"
-            class="se-switcher-item se-switcher-item--add"
-            :aria-label="t('customSearchEngine.add')"
-            @click="addCustomSearchEngineRef?.openAddDialog"
-            @keydown.enter="addCustomSearchEngineRef?.openAddDialog"
-            @keydown.space.prevent="addCustomSearchEngineRef?.openAddDialog"
-          >
-            <el-icon size="16" class="se-switcher-item__icon">
-              <plus />
-            </el-icon>
-            <div class="se-switcher-item__content">
-              <div class="se-switcher-item__label">
-                {{ t('customSearchEngine.add') }}
-              </div>
+        <section class="se-switcher-section">
+          <div class="se-switcher-section__header">
+            <div class="se-switcher-section__title-group">
+              <span class="se-switcher-section__title">
+                {{ t('customSearchEngine.builtInTitle') }}
+              </span>
+              <span class="se-switcher-section__count">{{ visibleBuiltInEngines.length }}</span>
             </div>
+            <el-popconfirm
+              v-if="canRestoreBuiltInEngines"
+              width="230"
+              placement="top"
+              :confirm-button-text="t('common.confirm')"
+              :cancel-button-text="t('common.no')"
+              :icon="RestoreRound"
+              icon-color="var(--el-color-warning)"
+              :title="t('settings:search.restoreHiddenEnginesTitle')"
+              @confirm="restoreBuiltInSearchEngines"
+            >
+              <template #reference>
+                <button type="button" class="se-switcher-restore__btn">
+                  <RestoreRound class="se-switcher-restore__icon" aria-hidden="true" />
+                  <span>{{ t('settings:background.resetDefaults') }}</span>
+                </button>
+              </template>
+            </el-popconfirm>
           </div>
-        </div>
+
+          <div class="se-switcher-grid">
+            <SearchEngineItem
+              v-for="(key, index) in visibleBuiltInEngines"
+              :id="key"
+              :key="key"
+              :index="index"
+              group="built-in"
+              :name="t(searchEngines[key].nameKey)"
+              :url="searchEngines[key].url"
+              :icon-url="searchEngines[key].iconUrl"
+              :is-active="settings.search.engine === key"
+              :is-menu-open="isMenuOpenFor('built-in', key)"
+              @select="settings.search.engine = $event"
+              @open-menu="openEngineMenu({ group: 'built-in', id: key }, $event)"
+            />
+          </div>
+        </section>
+
+        <!-- 自定义搜索引擎 -->
+        <section class="se-switcher-section">
+          <div class="se-switcher-section__header">
+            <div class="se-switcher-section__title-group">
+              <span class="se-switcher-section__title">
+                {{ t('customSearchEngine.title') }}
+              </span>
+              <span v-if="customEngineItems.length > 0" class="se-switcher-section__count">
+                {{ customEngineItems.length }}
+              </span>
+            </div>
+            <button
+              v-if="customEngineItems.length > 0"
+              type="button"
+              class="se-switcher-section__action"
+              @click="addCustomSearchEngineRef?.openAddDialog"
+            >
+              <AddRound class="se-switcher-section__action-icon" aria-hidden="true" />
+              <span>{{ t('builtinApps.add') }}</span>
+            </button>
+          </div>
+
+          <div v-if="customEngineItems.length > 0" class="se-switcher-grid">
+            <SearchEngineItem
+              v-for="({ engine, icon }, index) in customEngineItems"
+              :id="engine.id"
+              :key="engine.id"
+              :index="index"
+              group="custom"
+              :name="engine.name"
+              :url="engine.url"
+              :is-active="settings.search.engine === engine.id"
+              :is-menu-open="isMenuOpenFor('custom', engine.id)"
+              :icon-url="icon.src"
+              :auto-text-icon="icon.autoTextIcon"
+              @select="selectCustomEngine"
+              @open-menu="openEngineMenu({ group: 'custom', id: engine.id }, $event)"
+            />
+          </div>
+
+          <button
+            v-else
+            type="button"
+            class="se-switcher-empty"
+            @click="addCustomSearchEngineRef?.openAddDialog"
+          >
+            <span class="se-switcher-empty__icon" aria-hidden="true">
+              <AddRound class="se-switcher-empty__icon-svg" />
+            </span>
+            <span class="se-switcher-empty__text">
+              <span class="se-switcher-empty__title">{{ t('customSearchEngine.add') }}</span>
+              <span class="se-switcher-empty__hint">
+                {{ t('customSearchEngine.addDialog.urlHelp') }}
+              </span>
+            </span>
+          </button>
+        </section>
       </DragDropProvider>
     </div>
+
     <el-dropdown
       ref="menuDropdownRef"
       :virtual-ref="menuTriggerRef"
@@ -292,8 +329,9 @@ async function handleDragEnd(event: DragEndEvent) {
       virtual-triggering
       trigger="contextmenu"
       placement="bottom-start"
-      :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
+      :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 4] } }] }"
       :popper-class="enginePopperClass"
+      @visible-change="menuVisible = $event"
     >
       <template #dropdown>
         <el-dropdown-menu v-if="menuTarget" class="noselect">
@@ -323,76 +361,94 @@ async function handleDragEnd(event: DragEndEvent) {
 
 <style lang="scss">
 .se-switcher__dialog {
-  --se-item-background: var(--el-bg-color);
-  --se-item-hover-background: var(--el-fill-color-dark);
-  --se-item-active-background: var(--el-color-primary);
-  --se-item-active-color: var(--le-on-primary, var(--el-color-white));
+  --se-item-background: var(--le-dialog-card-background);
+  --se-item-border: color-mix(in oklch, var(--el-border-color) 55%, transparent);
+  --se-item-hover-background: color-mix(
+    in oklch,
+    var(--el-color-primary) 5%,
+    var(--le-dialog-card-background)
+  );
+  --se-item-hover-border: color-mix(
+    in oklch,
+    var(--el-color-primary) 40%,
+    var(--el-border-color)
+  );
+  --se-item-active-background: color-mix(
+    in oklch,
+    var(--el-color-primary) 12%,
+    var(--le-dialog-card-background)
+  );
   --se-icon-background: var(--el-fill-color-blank);
-  --se-icon-active-background: var(--se-icon-background);
-  --se-active-url-color: color-mix(in oklch, var(--se-item-active-color), transparent 22%);
+  --se-icon-border: color-mix(in oklch, var(--el-border-color) 48%, transparent);
 }
 
 html.dark .se-switcher__dialog {
-  --se-item-active-background: var(--el-color-primary-light-3);
-  --se-icon-background: var(--le-text-color-primary-opacity-65);
-  --se-icon-active-background: var(--el-text-color-primary);
-  --se-active-url-color: var(--el-text-color-secondary);
+  --se-icon-background: color-mix(in oklch, var(--el-fill-color-light) 92%, white 8%);
+  --se-icon-border: color-mix(in oklch, var(--el-border-color) 65%, transparent);
 }
 
-html.dark.monet .se-switcher__dialog {
-  --se-item-active-background: var(--el-color-primary);
-  --se-active-url-color: color-mix(in oklch, var(--se-item-active-color), transparent 22%);
-}
-
-html.colorful .se-switcher__dialog {
-  --se-item-background: var(--el-color-primary-light-8);
-  --se-item-hover-background: var(--el-color-primary-light-7);
-}
-
-.se-switcher-divider {
+.se-switcher-body {
   display: flex;
-  align-items: center;
-  margin: 24px 0;
-  font-size: var(--el-font-size-extra-small);
-  color: var(--el-text-color-placeholder);
-
-  &::before,
-  &::after {
-    flex: 1;
-    min-width: 0; /* 允许缩小到 0，避免被文本撑开 */
-    height: 0.5px; /* 粗细 */
-    content: '';
-    background: currentColor;
-  }
-
-  &::before {
-    margin-right: 0.75em;
-  }
-
-  &::after {
-    margin-left: 0.75em;
-  }
-}
-
-.se-switcher-restore {
-  display: flex;
-  justify-content: center;
-  margin-top: 10px;
-}
-
-.se-switcher-restore + .se-switcher-divider {
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
   margin-top: 14px;
+}
+
+.se-switcher-section {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.se-switcher-section__header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding-inline: 2px;
+}
+
+.se-switcher-section__title-group {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  min-width: 0;
+}
+
+.se-switcher-section__title {
+  font-size: var(--el-font-size-small);
+  font-weight: 600;
+  color: var(--el-text-color-secondary);
+}
+
+.se-switcher-section__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--el-text-color-secondary);
+  background-color: color-mix(in oklch, var(--el-fill-color-darker) 55%, transparent);
+  border-radius: 999px;
 }
 
 .se-switcher-restore__btn {
   display: inline-flex;
-  gap: 5px;
+  gap: 4px;
   align-items: center;
   justify-content: center;
-  height: 28px;
-  padding: 0 12px;
+  height: 26px;
+  padding: 0 10px;
   font-family: inherit;
   font-size: var(--el-font-size-extra-small);
+  font-weight: 500;
   line-height: 1;
   color: var(--el-text-color-secondary);
   cursor: pointer;
@@ -419,122 +475,298 @@ html.colorful .se-switcher__dialog {
   }
 }
 
-.se-switcher-restore__icon {
+.se-switcher-restore__icon,
+.se-switcher-section__action-icon {
   flex-shrink: 0;
   width: 14px;
   height: 14px;
 }
 
-.se-switcher-container {
+.se-switcher-section__action {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: var(--el-font-size-extra-small);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--el-color-primary-dark-2);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-color-primary) 13%, transparent);
+  border: none;
+  border-radius: 999px;
+  transition:
+    color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  html.dark & {
+    color: var(--el-color-primary-light-3);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: color-mix(in oklch, var(--el-color-primary) 22%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.se-switcher-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 
-  @media (width <= 480px) {
+  @media (width <= 500px) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
 
 .se-switcher-item {
   display: flex;
+  gap: 12px;
   align-items: center;
-  height: 65px;
-  padding: 16px 18px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 10px 10px 10px 12px;
   touch-action: manipulation;
   cursor: pointer;
   background-color: var(--se-item-background);
+  border: 1.5px solid var(--se-item-border);
   border-radius: var(--le-radius-surface);
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    box-shadow var(--el-transition-duration-fast) ease,
+    transform var(--el-transition-duration-fast) ease;
 
-  @media (width <= 480px) {
-    height: 56px;
-    padding: 12px 14px;
+  @media (width <= 500px) {
+    min-height: 56px;
+    padding: 9px 10px 9px 12px;
   }
 
   &:hover {
     background-color: var(--se-item-hover-background);
+    border-color: var(--se-item-hover-border);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
   }
 
   &.is-active {
-    color: var(--se-item-active-color);
     background-color: var(--se-item-active-background);
+    border-color: var(--el-color-primary);
+    box-shadow: 0 2px 10px -2px color-mix(in oklch, var(--el-color-primary) 24%, transparent);
+  }
+}
+
+.se-switcher-item__icon {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  background-color: var(--se-icon-background);
+  border: 1px solid var(--se-icon-border);
+  border-radius: var(--le-radius-inner);
+}
+
+.se-switcher-item__img {
+  display: block;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.se-switcher-item__auto-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  font-size: calc(15px * var(--auto-text-scale, 1));
+  font-weight: 600;
+  line-height: 1;
+  color: var(--auto-icon-light);
+  white-space: nowrap;
+  user-select: none;
+  border-radius: inherit;
+
+  html.monet & {
+    font-size: calc(14px * var(--auto-text-scale, 1));
+    color: var(--le-monet-icon-fg);
+    background-color: var(--le-monet-icon-bg);
+  }
+}
+
+.se-switcher-item__content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.se-switcher-item__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--el-font-size-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--el-text-color-primary);
+  white-space: nowrap;
+}
+
+.se-switcher-item__url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.3;
+  color: var(--el-text-color-secondary);
+  white-space: nowrap;
+}
+
+.se-switcher-item__trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  gap: 2px;
+  align-items: center;
+}
+
+.se-switcher-item__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background-color: transparent;
+  border: none;
+  border-radius: 50%;
+  opacity: 0;
+  transition:
+    opacity var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  .se-switcher-item:hover &,
+  .se-switcher-item:focus-within &,
+  .se-switcher-item.is-menu-open & {
+    opacity: 1;
   }
 
-  &--add {
-    color: var(--el-text-color-secondary);
+  &:hover,
+  &:focus-visible,
+  .se-switcher-item.is-menu-open & {
+    color: var(--el-text-color-primary);
+    background-color: color-mix(in oklch, var(--el-fill-color-darker) 65%, transparent);
   }
 
-  &__icon {
-    display: flex;
-    flex-grow: 0;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: 30px;
-    height: 30px;
-    margin-right: 8px;
-    overflow: hidden;
-    background-color: var(--se-icon-background);
-    border-radius: 50%;
-
-    img {
-      width: 16px;
-      height: 16px;
-      object-fit: cover;
-    }
-
-    .se-switcher-item__auto-text {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      font-size: calc(15px * var(--auto-text-scale, 1));
-      font-weight: 600;
-      line-height: 1;
-      color: var(--auto-icon-light);
-      white-space: nowrap;
-      user-select: none;
-      border-radius: 50%;
-
-      html.monet & {
-        font-size: calc(14px * var(--auto-text-scale, 1));
-        color: var(--le-monet-icon-fg);
-        background-color: var(--le-monet-icon-bg);
-      }
-    }
-
-    .se-switcher-item:hover &,
-    .se-switcher-item.is-active & {
-      background-color: var(--se-icon-active-background);
-    }
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 1px;
   }
 
-  &__content {
-    flex-grow: 1;
-    min-width: 0;
+  @media (hover: none), (pointer: coarse) {
+    opacity: 0.7;
+  }
+}
+
+.se-switcher-item__more-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.se-switcher-item__checked {
+  color: var(--el-color-primary);
+}
+
+.se-switcher-empty {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 12px 14px;
+  font-family: inherit;
+  color: var(--el-text-color-secondary);
+  text-align: left;
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--le-dialog-card-background) 60%, transparent);
+  border: 1.5px dashed color-mix(in oklch, var(--el-border-color) 85%, transparent);
+  border-radius: var(--le-radius-surface);
+  transition:
+    color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    background-color: var(--se-item-hover-background);
+    border-color: var(--el-color-primary);
   }
 
-  &__label {
-    font-weight: 600;
+  &:focus-visible {
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
   }
+}
 
-  &__url {
-    margin-top: 1px;
-    vertical-align: text-bottom;
-    color: var(--el-text-color-secondary);
-  }
+.se-switcher-empty__icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  color: var(--el-color-primary);
+  background-color: color-mix(in oklch, var(--el-color-primary) 12%, transparent);
+  border-radius: var(--le-radius-inner);
+}
 
-  &.is-active &__url {
-    color: var(--se-active-url-color);
-  }
+.se-switcher-empty__icon-svg {
+  width: 20px;
+  height: 20px;
+}
 
-  &__checked {
-    display: none;
-    flex-grow: 0;
-    margin-left: 12px;
+.se-switcher-empty__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
 
-    .is-active & {
-      display: block;
+.se-switcher-empty__title {
+  font-size: var(--el-font-size-base);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--el-text-color-primary);
+}
+
+.se-switcher-empty__hint {
+  font-size: var(--el-font-size-extra-small);
+  line-height: 1.4;
+  color: var(--el-text-color-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .se-switcher-item {
+    transition: none;
+
+    &:hover {
+      transform: none;
     }
   }
 }

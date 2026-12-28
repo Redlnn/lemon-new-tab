@@ -82,8 +82,10 @@
       "nameRequiredError": "Name cannot be empty",
       "urlHelp": "URL must contain %s as a placeholder for search keywords"
     },
+    "builtInTitle": "Built-in Search Engines",
     "deleteConfirm": "Are you sure you want to delete search engine \"{{name}}\"?",
     "edit": "Edit Custom Search Engine",
+    "moreActions": "More actions",
     "title": "Custom Search Engine"
   },
   "dock": {

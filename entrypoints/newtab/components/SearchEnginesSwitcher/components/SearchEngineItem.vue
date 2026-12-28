@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useSortable } from '@dnd-kit/vue/sortable'
+import { useTranslation } from 'i18next-vue'
 import CheckmarkCircle12Filled from '~icons/fluent/checkmark-circle-12-filled'
+import MoreVertRound from '~icons/ic/round-more-vert'
 
 import { autoTextIconCssVars, type AutoTextIconPresentation } from '@/shared/media'
 
@@ -16,6 +18,7 @@ const props = defineProps<{
   iconUrl?: string | null
   autoTextIcon?: AutoTextIconPresentation | null
   isActive?: boolean
+  isMenuOpen?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -23,7 +26,25 @@ const emit = defineEmits<{
   openMenu: [event: MouseEvent | TouchEvent | PointerEvent]
 }>()
 
+const { t } = useTranslation()
 const itemRef = ref<HTMLElement | null>(null)
+
+const displayHost = computed(() => {
+  try {
+    const parsed = new URL(props.url)
+    const host = parsed.hostname.replace(/^www\./i, '')
+    if (props.group === 'built-in') return host
+    const cleanPath = parsed.pathname
+      .replace(/\/+$/, '')
+      .split('/')
+      .filter((segment) => segment && !segment.includes('%s'))
+      .join('/')
+    if (!cleanPath || cleanPath.toLowerCase() === 'search') return host
+    return `${host}/${cleanPath}`
+  } catch {
+    return props.url
+  }
+})
 
 const { isDragging, isDropTarget } = useSortable({
   id: computed(() => `search-engine:${props.group}:${props.id}`),
@@ -59,6 +80,17 @@ function handleContextMenu(event: MouseEvent) {
   if (isSuppressed()) return
   emit('openMenu', event)
 }
+
+function handleMoreClick(event: MouseEvent) {
+  if (event.detail === 0) {
+    const rect = (event.currentTarget as HTMLElement | null)?.getBoundingClientRect()
+    if (rect) {
+      emit('openMenu', { clientX: rect.left, clientY: rect.bottom } as MouseEvent)
+      return
+    }
+  }
+  emit('openMenu', event)
+}
 </script>
 
 <template>
@@ -71,17 +103,19 @@ function handleContextMenu(event: MouseEvent) {
     :aria-pressed="isActive"
     :class="{
       'is-active': isActive,
+      'is-menu-open': isMenuOpen,
       'se-switcher-item--dragging': isDragging,
       'se-switcher-item--drop-target': isDropTarget,
     }"
     @click.capture="suppressDragClick"
     @click="emit('select', id)"
     @keydown.enter.prevent="emit('select', id)"
+    @keydown.space.prevent="emit('select', id)"
     @contextmenu.stop.prevent="handleContextMenu"
     @[TOUCH_CONTEXT_MENU_EVENT].stop="openTouchMenu"
   >
     <div class="se-switcher-item__icon">
-      <img v-if="iconUrl" :src="iconUrl" alt="" />
+      <img v-if="iconUrl" class="se-switcher-item__img" :src="iconUrl" alt="" />
       <span
         v-else-if="autoTextIcon"
         class="se-switcher-item__auto-text"
@@ -93,11 +127,25 @@ function handleContextMenu(event: MouseEvent) {
     </div>
     <div class="se-switcher-item__content">
       <div class="se-switcher-item__label">{{ name }}</div>
-      <el-text truncated class="se-switcher-item__url">{{ url }}</el-text>
+      <div class="se-switcher-item__url" :title="url">{{ displayHost }}</div>
     </div>
-    <el-icon size="16" class="se-switcher-item__checked">
-      <CheckmarkCircle12Filled />
-    </el-icon>
+    <div class="se-switcher-item__trailing">
+      <button
+        type="button"
+        class="se-switcher-item__more"
+        :aria-label="`${name} - ${t('customSearchEngine.moreActions')}`"
+        @pointerdown.stop
+        @mousedown.stop
+        @click.stop="handleMoreClick"
+        @keydown.enter.stop
+        @keydown.space.stop
+      >
+        <MoreVertRound class="se-switcher-item__more-icon" aria-hidden="true" />
+      </button>
+      <el-icon v-if="isActive" :size="18" class="se-switcher-item__checked" aria-hidden="true">
+        <CheckmarkCircle12Filled />
+      </el-icon>
+    </div>
   </div>
 </template>
 
@@ -105,9 +153,11 @@ function handleContextMenu(event: MouseEvent) {
 .se-switcher-item--dragging {
   z-index: 1;
   opacity: 0.45;
+  transform: scale(0.98);
 }
 
 .se-switcher-item--drop-target {
-  outline: 1px solid var(--el-color-primary-light-5);
+  border-color: var(--el-color-primary-light-3);
+  border-style: dashed;
 }
 </style>

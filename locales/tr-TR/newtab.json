@@ -82,8 +82,10 @@
       "nameRequiredError": "Ad boş olamaz",
       "urlHelp": "URL, arama anahtar kelimeleri için %s yer tutucusunu içermelidir"
     },
+    "builtInTitle": "Yerleşik Arama Motorları",
     "deleteConfirm": "“{{name}}” adlı arama motorunu silmek istediğinizden emin misiniz?",
     "edit": "Özel Arama Motorunu Düzenle",
+    "moreActions": "Diğer işlemler",
     "title": "Özel Arama Motoru"
   },
   "dock": {

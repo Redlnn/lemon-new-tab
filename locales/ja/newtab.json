@@ -82,8 +82,10 @@
       "nameRequiredError": "名前を入力してください",
       "urlHelp": "検索キーワードのプレースホルダーとして %s を含めてください"
     },
+    "builtInTitle": "内蔵検索エンジン",
     "deleteConfirm": "検索エンジン「{{name}}」を削除してもよろしいですか？",
     "edit": "カスタム検索エンジンを編集",
+    "moreActions": "その他の操作",
     "title": "カスタム検索エンジン"
   },
   "dock": {

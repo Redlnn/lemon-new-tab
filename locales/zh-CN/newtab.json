@@ -82,8 +82,10 @@
       "nameRequiredError": "名称不能为空~",
       "urlHelp": "URL 必须包含 %s 作为搜索关键词占位符"
     },
+    "builtInTitle": "内置搜索引擎",
     "deleteConfirm": "确定要删除搜索引擎「{{name}}」吗？",
     "edit": "编辑自定义搜索引擎",
+    "moreActions": "更多操作",
     "title": "自定义搜索引擎"
   },
   "dock": {
