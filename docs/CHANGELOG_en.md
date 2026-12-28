@@ -2,13 +2,32 @@
 
 > Translated by AI from Chinese.
 
+## Happy New Year 🎇
+
+See you in 2027! Lemon New Tab **5.0** is here to ring in the New Year with you 🍋
+
+This release adds the Web Edition and mobile adaptation. In the year ahead, may every new tab feel clean and effortless—wishing you a Happy New Year and all the very best!
+
+Because the author hasn't been feeling great lately, this project will temporarily enter maintenance mode starting from this release until after the Chinese New Year, focusing on bug fixes only. Wishing everyone an early Happy Chinese New Year and happiness to you and your family!
+
+## 5.0.1 (Dec 28, 2026)
+
+To make things feel lighter and less bloated, the following adjustments have been made:
+
+### Improvements⚡️
+
+- Streamlined the default fresh-install home screen: Quote, the built-in apps entry, and startup greetings are now off by default, and Quick Links no longer shows pinned icons by default.
+  > Existing users will need to turn off the corresponding settings manually.
+- **Settings:** Collapsed complex options into Advanced Settings.
+- **Settings:** Removed several low-frequency or redundant setting toggles.
+- **Clock:** Removed the legacy/new style switch and unified the clock style, with independent controls for showing seconds and AM/PM.
+
+### Bug Fixes🐛
+
+- **Bookmarks:** Fixed a blank white list when reopening the bookmark sidebar ([#138](https://github.com/Redlnn/lemon-new-tab/issues/138)).
+- **Popup:** Fixed the extension popup collapsing to a squished width ([#135](https://github.com/Redlnn/lemon-new-tab/issues/135), [#137](https://github.com/Redlnn/lemon-new-tab/issues/137)).
+
 ## 5.0.0 (Dec 27, 2026)
-
-### New Year, New Tab 🎇
-
-Happy 2027! Whether you're still in that post-Christmas limbo wondering what day of the week it is, or already making New Year's resolutions you _definitely_ plan to keep—Lemon New Tab **5.0** has you covered 🍋
-
-This release brings the new Web Edition for mobile and touch devices, built-in To-Do, Pomodoro, Timer, and Countdown widgets (so those 2027 goals actually stand a chance), plus three new animated wallpapers: Cosmos, Rain, and Aura. Here's to a fresh start—and a cleaner new tab—in 2027!
 
 ### New Features✨
 
