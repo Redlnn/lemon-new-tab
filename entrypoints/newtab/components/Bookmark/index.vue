@@ -259,7 +259,12 @@ function onDrawerResizeEnd(_e: MouseEvent, size: number): void {
   settings.bookmark.drawerWidth = size
 }
 
+function handleDrawerOpen() {
+  resetVirtualScroll()
+}
+
 function handleDrawerOpened() {
+  syncVirtualScrollTop()
   store.setActive(true)
 }
 
@@ -554,10 +559,19 @@ function handleVirtualScroll({ scrollTop }: { scrollTop: number }) {
   virtualScrollTop.value = scrollTop
 }
 
+function syncVirtualScrollTop() {
+  virtualScrollTop.value = virtualViewportRef.value?.scrollTop ?? 0
+}
+
 function resetVirtualScroll() {
   virtualScrollTop.value = 0
   virtualScrollbarRef.value?.setScrollTop(0)
+  virtualScrollbarRef.value?.update()
 }
+
+watch(virtualViewportRef, (viewport) => {
+  virtualScrollTop.value = viewport?.scrollTop ?? 0
+})
 
 watch(
   [searchQuery, () => store.sortMode],
@@ -666,6 +680,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
     resizable
     @resize="onDrawerResize"
     @resize-end="onDrawerResizeEnd"
+    @open="handleDrawerOpen"
     @close="store.setActive(false)"
     @opened="handleDrawerOpened"
     @closed="handleDrawerClosed"
