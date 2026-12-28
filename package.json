@@ -1,6 +1,6 @@
 {
   "name": "lemon-new-tab",
-  "version": "5.0.0",
+  "version": "5.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -31,9 +31,9 @@
   "dependencies": {
     "@dnd-kit/vue": "^0.5.4",
     "@material/material-color-utilities": "^0.4.0",
-    "@milkdown/crepe": "^7.27.0",
-    "@milkdown/kit": "^7.27.0",
-    "@milkdown/vue": "^7.27.0",
+    "@milkdown/crepe": "^7.28.0",
+    "@milkdown/kit": "^7.28.0",
+    "@milkdown/vue": "^7.28.0",
     "@vueuse/components": "^15.1.0",
     "@vueuse/core": "^15.1.0",
     "dayjs": "^1.11.23",

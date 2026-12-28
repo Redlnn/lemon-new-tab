@@ -1,11 +1,16 @@
 overrides:
   '@milkdown/crepe>@codemirror/*': '-'
   '@milkdown/components>@codemirror/*:peer': '-'
+  '@milkdown/crepe>@lezer/*': '-'
+  '@milkdown/crepe>@mermaid-js/*': '-'
   '@milkdown/crepe>codemirror': '-'
   '@milkdown/crepe>dompurify': '-'
   '@milkdown/crepe>katex': '-'
+  '@milkdown/crepe>mermaid': '-'
   '@milkdown/crepe>remark-math': '-'
   '@milkdown/crepe>yaml': '-'
+  '@milkdown/kit>@milkdown/plugin-agent': '-'
+  '@milkdown/kit>@milkdown/plugin-streaming': '-'
   unplugin-vue-markdown>markdown-exit: 'latest' # 统一版本
   sass: 'npm:sass-embedded@latest' # 替换为高性能实现
   markdown-it: 'npm:markdown-exit@latest' # 替换为高性能实现
