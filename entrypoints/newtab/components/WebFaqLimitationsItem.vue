@@ -5,19 +5,25 @@ const { t } = useTranslation('web')
 </script>
 
 <template>
-  <div class="faq-item">
-    <div class="faq-item__title">{{ t('faq.webLimitations.title') }}</div>
-    <div class="markdown-body">
+  <details class="faq-item" open>
+    <summary class="faq-item__summary">
+      <span class="faq-item__title">{{ t('faq.webLimitations.title') }}</span>
+      <i class="faq-item__chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="faq-item__body">
       <p>{{ t('faq.webLimitations.content.intro') }}</p>
       <p>{{ t('faq.webLimitations.content.extensionTip') }}</p>
     </div>
-  </div>
-  <div class="faq-item">
-    <div class="faq-item__title">{{ t('faq.webLoading.title') }}</div>
-    <div class="markdown-body">
+  </details>
+  <details class="faq-item">
+    <summary class="faq-item__summary">
+      <span class="faq-item__title">{{ t('faq.webLoading.title') }}</span>
+      <i class="faq-item__chevron" aria-hidden="true"></i>
+    </summary>
+    <div class="faq-item__body">
       <p>{{ t('faq.webLoading.content.reason') }}</p>
       <p>{{ t('faq.webLoading.content.after') }}</p>
       <p>{{ t('faq.webLoading.content.tip') }}</p>
     </div>
-  </div>
+  </details>
 </template>
