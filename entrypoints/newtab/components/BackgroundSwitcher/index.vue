@@ -910,13 +910,6 @@ function open(url: string) {
                   />
                 </el-select>
               </label>
-              <label class="bg-switcher-setting-row">
-                <span>{{ t('background.disableEntrance') }}</span>
-                <el-switch
-                  v-model="settings.background.dynamic.disableEntrance"
-                  :aria-label="t('background.disableEntrance')"
-                />
-              </label>
               <template v-if="dynamicSupportsNight">
                 <label class="bg-switcher-setting-row">
                   <span>{{ t('background.dynamicAutoNightTheme') }}</span>
@@ -935,6 +928,19 @@ function open(url: string) {
                   />
                 </label>
               </template>
+              <details class="bg-switcher-advanced">
+                <summary class="bg-switcher-advanced__summary">
+                  <span>{{ t('common.advancedSettings') }}</span>
+                  <i class="bg-switcher-advanced__chevron" aria-hidden="true"></i>
+                </summary>
+                <div class="bg-switcher-advanced__content">
+                  <label class="bg-switcher-setting-row">
+                    <span>{{ t('background.disableEntrance') }}</span>
+                    <el-switch
+                      v-model="settings.background.dynamic.disableEntrance"
+                      :aria-label="t('background.disableEntrance')"
+                    />
+                  </label>
               <template
                 v-if="
                   effectiveDynamicType === BgType.Meadow || effectiveDynamicType === BgType.Ocean
@@ -1217,17 +1223,19 @@ function open(url: string) {
                     :aria-label="t('background.aura.orbCount')"
                   />
                 </label>
-                <label class="bg-switcher-setting-row">
-                  <span>{{ t('background.aura.speed') }}</span>
-                  <el-slider
-                    v-model="settings.background.aura.speed"
-                    :min="AURA_SPEED_RANGE[0]"
-                    :max="AURA_SPEED_RANGE[1]"
-                    :step="0.1"
-                    :aria-label="t('background.aura.speed')"
-                  />
-                </label>
-              </template>
+                  <label class="bg-switcher-setting-row">
+                    <span>{{ t('background.aura.speed') }}</span>
+                    <el-slider
+                      v-model="settings.background.aura.speed"
+                      :min="AURA_SPEED_RANGE[0]"
+                      :max="AURA_SPEED_RANGE[1]"
+                      :step="0.1"
+                      :aria-label="t('background.aura.speed')"
+                    />
+                  </label>
+                </template>
+                </div>
+              </details>
             </template>
           </div>
         </template>

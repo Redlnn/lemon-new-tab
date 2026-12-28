@@ -49,7 +49,6 @@
     "traySwitch": "カプセル一覧"
   },
   "changelog": {
-    "hideMajor": "アップデート時に更新履歴を自動で開かない",
     "newVersionMsg": "Lemon New Tab がアップデートされました！",
     "otherVersions": {
       "description": "最新の 5 バージョンのみ表示しています。すべての更新履歴は以下のリンクから確認できます：",

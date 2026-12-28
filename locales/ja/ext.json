@@ -138,7 +138,6 @@
     }
   },
   "syncRetirement": {
-    "acknowledge": "OK",
     "clearCloudData": "クラウドデータを消去",
     "clearFailedMessage": "古いクラウドデータを削除できませんでした。アップロードや適用は行われず、次回の再起動後に再度お知らせします。",
     "clearFailedTitle": "クラウドデータを削除できませんでした",

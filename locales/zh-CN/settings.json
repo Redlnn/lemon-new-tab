@@ -41,7 +41,6 @@
       "noExpires": "缓存永不过期"
     },
     "change": "更改背景",
-    "changesApplyImmediately": "更改会立即生效",
     "cosmos": {
       "error": "星穹背景无法启动，已切换至纯色背景。",
       "galaxyBrightness": "银河亮度",
@@ -68,7 +67,6 @@
     "dynamicRandom": "随机切换",
     "dynamicRandomScope": "随机范围",
     "dynamicUnsupportedTip": "动态壁纸不支持此项",
-    "fasterBgAnim": "启动时更快地显示背景",
     "inUse": "使用中",
     "library": {
       "add": "添加",
@@ -84,7 +82,6 @@
       "group": "壁纸分组",
       "image": "图片",
       "importFailed": "有 {{count}} 个文件未能添加，其余文件已保留。",
-      "inherit": "未设置深色模式壁纸时，将自动使用浅色模式壁纸。",
       "light": "浅色模式",
       "loading": "信息读取中",
       "manage": "管理",
@@ -153,7 +150,6 @@
     "parallaxPermissionDenied": "未获得运动传感器权限，无法开启壁纸视差效果",
     "parallaxUnsupported": "当前浏览器不支持方向传感器，无法使用壁纸视差效果",
     "pauseWhenBlur": "页面失焦时暂停背景",
-    "pauseWhenHidden": "页面不可见时暂停背景",
     "permission": {
       "allowAll": "允许所有网站",
       "allowCurrent": "仅允许该API网址",
@@ -233,12 +229,8 @@
       "light": "浅色模式下使用深色文字"
     },
     "meridiem": {
-      "followSize": "「上午 / 下午」大字号",
       "show": "显示「上午 / 下午」"
     },
-    "newStyle": "新风格",
-    "newStyleDesc": "若开启将同时开启“显示「上午 / 下午」以及「显示秒钟」且不可关闭",
-    "newStyleDisabledTip": "已开启“新风格”，无法修改",
     "secondsTip": "开启会增加性能消耗",
     "shadow": "显示阴影",
     "showDate": "显示日期",
@@ -261,6 +253,7 @@
     }
   },
   "common": {
+    "advancedSettings": "高级设置",
     "copyLink": "复制链接地址",
     "disableOptionFirstTip": "已开启“{{option}}”，请先将其关闭",
     "enableOptionFirstTip": "需先开启“{{option}}”",
@@ -309,7 +302,6 @@
     "actionBtnNote": "开启 Dock 后，功能按钮只能放在顶部（可在「布局」中选择左/右）",
     "borderRadius": "圆角",
     "displayGroup": "展开显示的分组",
-    "emptyGroup": "此分组暂无链接",
     "folderCount": "显示的文件夹数量",
     "launchpad": {
       "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
@@ -359,10 +351,6 @@
     "title": "布局"
   },
   "other": {
-    "changelog": {
-      "description": "重大升级时仍会弹出",
-      "label": "版本升级时不弹出更新日志"
-    },
     "disableSettingsScrollRestore": "不保存设置窗口滚动位置",
     "faviconCache": {
       "description": "开启后将图标缓存至本地，加快加载速度；需要「访问所有网站」权限",
@@ -449,7 +437,6 @@
     },
     "bgSwitchAnim": "壁纸切换动画",
     "blurIntensity": "背景模糊度",
-    "blurRequiresTransparencyTip": "背景透明度大于 0% 时才可开启模糊",
     "bookmark": {
       "blur": "书签栏背景模糊",
       "transparent": "书签栏背景透明"
@@ -470,6 +457,13 @@
       "dim": "点击搜索框变暗背景",
       "scale": "点击搜索框缩放背景"
     },
+    "presets": {
+      "airy": "通透",
+      "custom": "自定义",
+      "soft": "轻磨砂",
+      "solid": "实色",
+      "standard": "标准"
+    },
     "quickLinks": {
       "blur": "快速导航、Dock 和启动台模糊",
       "transparent": "快速导航和 Dock 透明"
@@ -482,10 +476,9 @@
     "title": "性能与效果",
     "toggleAll": {
       "animation": "动画",
-      "blur": "模糊效果",
       "disable": "一键禁用所有",
       "enable": "一键启用所有",
-      "transparent": "透明效果"
+      "surface": "外观质感"
     },
     "transparency": "背景透明度",
     "wallpaper": "壁纸",

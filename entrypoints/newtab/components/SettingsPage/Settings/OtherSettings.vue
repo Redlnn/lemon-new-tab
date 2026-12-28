@@ -496,14 +496,6 @@ function changeLanguage(lang: string) {
           />
         </el-select>
       </div>
-      <div data-setting-id="other.changelog" class="settings__item settings__item--horizontal">
-        <div class="settings__label">
-          {{ t('other.changelog.label') }}
-          <SettingsInfoTip :content="t('other.changelog.description')" />
-          <SyncAvailabilityIcon catalog-key="settings" />
-        </div>
-        <el-switch v-model="settings.hideMajorChangelog" />
-      </div>
       <div data-setting-id="other.greeting" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('other.greeting.label') }}
@@ -515,16 +507,6 @@ function changeLanguage(lang: string) {
           <SyncAvailabilityIcon catalog-key="settings" />
         </div>
         <el-switch v-model="settings.greetingEnabled" />
-      </div>
-      <div
-        data-setting-id="other.disableSettingsScrollRestore"
-        class="settings__item settings__item--horizontal"
-      >
-        <div class="settings__label">
-          {{ t('other.disableSettingsScrollRestore') }}
-          <SyncAvailabilityIcon catalog-key="settings" />
-        </div>
-        <el-switch v-model="settings.disableSettingsScrollRestore" />
       </div>
       <div data-setting-id="other.showWidgetsBtn" class="settings__item settings__item--horizontal">
         <div class="settings__label">

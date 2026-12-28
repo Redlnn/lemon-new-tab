@@ -190,36 +190,44 @@ const dockGroupId = computed({
         :max="20"
         :label="t('dock.maxCount')"
       />
-      <SettingsNumberSlider
-        data-setting-id="dock.iconSize"
-        v-model="settings.dock.iconSize"
-        :min="30"
-        :max="64"
-        :label="t('quickLinks.iconSize')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="dock.iconRatio"
-        v-model="settings.dock.iconRatio"
-        :min="0.1"
-        :max="1"
-        :step="0.05"
-        :label="t('quickLinks.iconRatio')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="dock.gap"
-        v-model="settings.dock.gap"
-        :min="3"
-        :max="10"
-        :label="t('quickLinks.spacing.itemGapX')"
-      />
-      <SettingsNumberSlider
-        v-if="settings.dock.replaceQuickLinks"
-        data-setting-id="dock.marginTop"
-        v-model="settings.quickLinks.marginTop"
-        :min="10"
-        :max="150"
-        :label="t('quickLinks.marginTop')"
-      />
+      <details class="settings-advanced settings-control-wide">
+        <summary class="settings-advanced__summary">
+          <span>{{ t('common.advancedSettings') }}</span>
+          <i class="settings-advanced__chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="settings-advanced__content settings-control-grid">
+          <SettingsNumberSlider
+            data-setting-id="dock.iconSize"
+            v-model="settings.dock.iconSize"
+            :min="30"
+            :max="64"
+            :label="t('quickLinks.iconSize')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="dock.iconRatio"
+            v-model="settings.dock.iconRatio"
+            :min="0.1"
+            :max="1"
+            :step="0.05"
+            :label="t('quickLinks.iconRatio')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="dock.gap"
+            v-model="settings.dock.gap"
+            :min="3"
+            :max="10"
+            :label="t('quickLinks.spacing.itemGapX')"
+          />
+          <SettingsNumberSlider
+            v-if="settings.dock.replaceQuickLinks"
+            data-setting-id="dock.marginTop"
+            v-model="settings.quickLinks.marginTop"
+            :min="10"
+            :max="150"
+            :label="t('quickLinks.marginTop')"
+          />
+        </div>
+      </details>
     </SettingsSection>
 
     <SettingsSection

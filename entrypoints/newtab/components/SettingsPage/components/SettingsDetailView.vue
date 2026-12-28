@@ -119,12 +119,23 @@ async function focusSettingItem(targetRoute: SettingsPageKey, candidateIds: read
     return
   }
 
-  const details = targetEl.closest('details.settings-section') as HTMLDetailsElement | null
-  if (details && !details.open) {
-    details.classList.add('is-instant-open')
-    details.open = true
-    void details.offsetHeight
-    requestAnimationFrame(() => details.classList.remove('is-instant-open'))
+  const closedDetails: HTMLDetailsElement[] = []
+  let ancestor: HTMLElement | null = targetEl.parentElement
+  while (ancestor && ancestor !== pageRoot) {
+    if (ancestor instanceof HTMLDetailsElement && !ancestor.open) {
+      closedDetails.push(ancestor)
+    }
+    ancestor = ancestor.parentElement
+  }
+  if (closedDetails.length > 0) {
+    for (const details of closedDetails) {
+      details.classList.add('is-instant-open')
+      details.open = true
+      void details.offsetHeight
+    }
+    requestAnimationFrame(() => {
+      for (const details of closedDetails) details.classList.remove('is-instant-open')
+    })
   }
 
   const wrapRect = wrapEl.getBoundingClientRect()

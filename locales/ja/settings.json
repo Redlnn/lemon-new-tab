@@ -41,7 +41,6 @@
       "noExpires": "キャッシュを無期限にする"
     },
     "change": "背景を変更",
-    "changesApplyImmediately": "変更はすぐに反映されます",
     "cosmos": {
       "error": "星穹壁紙を起動できなかったため、単色背景に切り替えました。",
       "galaxyBrightness": "天の川の明るさ",
@@ -68,7 +67,6 @@
     "dynamicRandom": "ランダム切り替え",
     "dynamicRandomScope": "ランダム対象",
     "dynamicUnsupportedTip": "ライブ壁紙では利用できません。",
-    "fasterBgAnim": "起動時に背景を素早く表示",
     "inUse": "使用中",
     "library": {
       "add": "追加",
@@ -84,7 +82,6 @@
       "group": "壁紙グループ",
       "image": "画像",
       "importFailed": "{{count}} 件のファイルを追加できませんでした。その他のファイルは保持されています。",
-      "inherit": "ダークモード用の壁紙が未設定の場合、ライトモード用の壁紙が自動で使われます。",
       "light": "ライトモード",
       "loading": "情報を読み込み中",
       "manage": "管理",
@@ -153,7 +150,6 @@
     "parallaxPermissionDenied": "モーションセンサーの権限が許可されていないため、壁紙の視差効果を有効にできません",
     "parallaxUnsupported": "現在のブラウザは向きセンサーに対応していないため、壁紙の視差効果を使用できません",
     "pauseWhenBlur": "フォーカスが外れたら背景を一時停止",
-    "pauseWhenHidden": "ページが非表示のとき背景を一時停止",
     "permission": {
       "allowAll": "すべてのサイトを許可",
       "allowCurrent": "この API URL のみ許可",
@@ -233,12 +229,8 @@
       "light": "ライトモードで濃い文字色を使う"
     },
     "meridiem": {
-      "followSize": "「午前 / 午後」を大きく表示",
       "show": "「午前 / 午後」を表示"
     },
-    "newStyle": "新スタイル",
-    "newStyleDesc": "オンにすると「午前 / 午後を表示」と「秒を表示」が自動でオンになり、有効中は変更できません。",
-    "newStyleDisabledTip": "「新スタイル」が有効な間は変更できません。",
     "secondsTip": "リソース消費が増える場合があります。",
     "shadow": "影を表示",
     "showDate": "日付を表示",
@@ -261,6 +253,7 @@
     }
   },
   "common": {
+    "advancedSettings": "詳細設定",
     "copyLink": "リンクのアドレスをコピー",
     "disableOptionFirstTip": "先に「{{option}}」をオフにしてください。",
     "enableOptionFirstTip": "先に「{{option}}」をオンにしてください。",
@@ -309,7 +302,6 @@
     "actionBtnNote": "Dock を有効にすると、操作ボタンは上部のみに配置できます（「レイアウト」で左右を選択可能）",
     "borderRadius": "角丸",
     "displayGroup": "展開表示するグループ",
-    "emptyGroup": "このグループにはまだリンクがありません",
     "folderCount": "表示するフォルダ数",
     "launchpad": {
       "requiredTip": "カスタムリンクとよくアクセスするサイトの両方がオフのときは、Launchpad が常に有効になります。",
@@ -359,10 +351,6 @@
     "title": "レイアウト"
   },
   "other": {
-    "changelog": {
-      "description": "大型アップデート時は表示されます",
-      "label": "アップデート時に更新履歴を自動で開かない"
-    },
     "disableSettingsScrollRestore": "設定ウィンドウのスクロール位置を保存しない",
     "faviconCache": {
       "description": "サイトアイコンをローカルにキャッシュして高速化します（「すべてのサイトへのアクセス」権限が必要）",
@@ -449,7 +437,6 @@
     },
     "bgSwitchAnim": "壁紙の切り替えアニメーション",
     "blurIntensity": "背景のぼかし度",
-    "blurRequiresTransparencyTip": "ぼかしを有効にするには、背景の透明度を 0% より大きくしてください。",
     "bookmark": {
       "blur": "ブックマークバーのぼかし",
       "transparent": "ブックマークバーの透過"
@@ -470,6 +457,13 @@
       "dim": "検索フォーカス時に背景を暗くする",
       "scale": "検索フォーカス時に背景を拡大"
     },
+    "presets": {
+      "airy": "クリア",
+      "custom": "カスタム",
+      "soft": "ライト",
+      "solid": "不透明",
+      "standard": "標準"
+    },
     "quickLinks": {
       "blur": "クイックリンク・Dock・Launchpad のぼかし",
       "transparent": "クイックリンクと Dock の透過"
@@ -482,10 +476,9 @@
     "title": "パフォーマンスと効果",
     "toggleAll": {
       "animation": "アニメーション",
-      "blur": "ぼかし効果",
       "disable": "まとめてオフ",
       "enable": "まとめてオン",
-      "transparent": "透過効果"
+      "surface": "質感エフェクト"
     },
     "transparency": "背景の透明度",
     "wallpaper": "壁紙",

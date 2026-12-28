@@ -171,11 +171,9 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
     clock: createPageHandler([
       ...propRules(() => settings.clock, defaultSettings.clock, [
         'enabled',
-        'newStyle',
         'hour12',
         'showDate',
         'showSeconds',
-        'meridiem',
         'size',
         'dateSize',
         'dateGap',
@@ -183,6 +181,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'colorfulNum',
         'gradient',
       ]),
+      propRule(() => settings.clock.meridiem, 'show', defaultSettings.clock.meridiem.show),
       propRule(() => settings.clock, 'showLunar', defaultSettings.clock.showLunar, {
         when: () => isChinese.value,
       }),
@@ -241,19 +240,13 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         defaultSettings.search.browserHistoryLimit,
         { when: () => CAP_BROWSER_HISTORY },
       ),
-      propRule(
-        () => settings.perf.searchBar,
-        'launchAnim',
-        defaultSettings.perf.searchBar.launchAnim,
-      ),
+      propRule(() => settings.perf, 'focus', defaultSettings.perf.focus),
     ]),
 
     background: createPageHandler([
       ...propRules(() => settings.background, defaultSettings.background, [
         'showDownloadBtn',
-        'pauseWhenHidden',
         'pauseOnBlur',
-        'fastAnimation',
         'parallax',
         'blur',
         'vignette',
@@ -369,12 +362,11 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
 
     yiyan: createPageHandler([
       // 保留用户自填的 customLines，仅恢复显示与内容源偏好。
-      propRule(
-        () => settings.yiyan,
+      ...propRules(() => settings.yiyan, defaultSettings.yiyan, [
         'enabled',
-        () => isChinese.value,
-      ),
-      ...propRules(() => settings.yiyan, defaultSettings.yiyan, ['alwaysShow', 'provider']),
+        'alwaysShow',
+        'provider',
+      ]),
       propRule(() => settings.yiyan.style, 'shadow', defaultSettings.yiyan.style.shadow),
     ]),
 
@@ -394,11 +386,6 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'focus',
       ]),
       propRule(() => settings.perf.dialog, 'animation', defaultSettings.perf.dialog.animation),
-      propRule(
-        () => settings.perf.searchBar,
-        'launchAnim',
-        defaultSettings.perf.searchBar.launchAnim,
-      ),
       propRule(() => settings.perf.yiyan, 'ripple', defaultSettings.perf.yiyan.ripple, {
         when: () => CAP_YIYAN,
       }),
@@ -408,7 +395,6 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
       ]),
       ...propRules(() => settings.background, defaultSettings.background, [
         'blur',
-        'pauseWhenHidden',
         'pauseOnBlur',
         'parallax',
       ]),
@@ -416,11 +402,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
     ]),
 
     other: createPageHandler([
-      ...propRules(() => settings, defaultSettings, [
-        'hideMajorChangelog',
-        'greetingEnabled',
-        'disableSettingsScrollRestore',
-      ]),
+      propRule(() => settings, 'greetingEnabled', defaultSettings.greetingEnabled),
       propRule(() => settings.layout, 'showWidgetsBtn', defaultSettings.layout.showWidgetsBtn),
       propRule(() => settings, 'faviconCacheEnabled', defaultSettings.faviconCacheEnabled, {
         when: () => CAP_REMOTE_FAVICONS,

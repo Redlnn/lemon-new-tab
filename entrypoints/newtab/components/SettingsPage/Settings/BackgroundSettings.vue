@@ -108,26 +108,10 @@ watch(
 
     <SettingsSection section="behavior" grid>
       <SettingsSwitch
-        data-setting-id="background.pauseWhenHidden"
-        v-model="settings.background.pauseWhenHidden"
-        :label="t('background.pauseWhenHidden')"
-        :tip="t('background.video.blurTip')"
-      />
-      <SettingsSwitch
         data-setting-id="background.pauseOnBlur"
         v-model="settings.background.pauseOnBlur"
-        :disabled="!settings.background.pauseWhenHidden"
-        :disabled-tip="
-          t('common.enableOptionFirstTip', { option: t('background.pauseWhenHidden') })
-        "
         :label="t('background.pauseWhenBlur')"
-      />
-      <SettingsSwitch
-        data-setting-id="background.fastAnimation"
-        v-model="settings.background.fastAnimation"
-        :disabled="isDynamicBgType(settings.background.bgType)"
-        :disabled-tip="t('background.dynamicUnsupportedTip')"
-        :label="t('background.fasterBgAnim')"
+        :tip="t('background.video.blurTip')"
       />
       <SettingsSwitch
         data-setting-id="background.parallax"

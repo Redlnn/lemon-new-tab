@@ -62,7 +62,6 @@ export interface AppearancePresetSnapshot {
   }
   clock: {
     enabled: boolean
-    newStyle: boolean
     colorfulNum: boolean
     gradient: boolean
     showDate: boolean
@@ -174,7 +173,6 @@ export function captureAppearanceSnapshot(
     },
     clock: {
       enabled: source.clock.enabled,
-      newStyle: source.clock.newStyle,
       colorfulNum: source.clock.colorfulNum,
       gradient: source.clock.gradient,
       showDate: source.clock.showDate,
@@ -364,6 +362,7 @@ export const APPEARANCE_PRESETS: readonly AppearancePreset[] = [
         marginTop: 46,
         spacing: { itemGapX: 10, itemGapY: 18, iconTitleGap: 8 },
       },
+      yiyan: { borderRadius: 22 },
       perf: {
         searchBar: { transparency: 35, blurIntensity: 14 },
         quickLinks: { transparency: 48, blurIntensity: 14 },
@@ -652,7 +651,6 @@ export function applyAppearanceSnapshot(
   }
 
   settings.clock.enabled = snapshot.clock.enabled
-  settings.clock.newStyle = snapshot.clock.newStyle
   settings.clock.colorfulNum = snapshot.clock.colorfulNum
   settings.clock.gradient = snapshot.clock.gradient
   settings.clock.showDate = snapshot.clock.showDate

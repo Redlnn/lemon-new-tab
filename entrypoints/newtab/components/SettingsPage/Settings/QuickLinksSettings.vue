@@ -137,11 +137,6 @@ const hoverAnimOptions = computed(() => [
         :label="t('quickLinks.shadow')"
       />
       <SettingsSwitch
-        data-setting-id="quickLinks.border"
-        v-model="settings.quickLinks.style.border"
-        :label="t('quickLinks.border')"
-      />
-      <SettingsSwitch
         data-setting-id="quickLinks.showTitle"
         v-model="settings.quickLinks.title.show"
         :label="t('quickLinks.showTitle')"
@@ -196,55 +191,63 @@ const hoverAnimOptions = computed(() => [
         show-icon
         :closable="false"
       />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.iconSize"
-        v-model="settings.quickLinks.iconSize"
-        :min="30"
-        :max="200"
-        :label="t('quickLinks.iconSize')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.iconRatio"
-        v-model="settings.quickLinks.iconRatio"
-        :min="0.1"
-        :max="1"
-        :step="0.1"
-        :label="t('quickLinks.iconRatio')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.iconTitleGap"
-        v-model="settings.quickLinks.spacing.iconTitleGap"
-        :max="50"
-        :disabled="!settings.quickLinks.title.show"
-        :label="t('quickLinks.spacing.iconTitleGap')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.titleExtraWidth"
-        v-model="settings.quickLinks.title.extraWidth"
-        :max="100"
-        :step="0.5"
-        :disabled="!settings.quickLinks.title.show"
-        :label="t('quickLinks.titleExtraWidth')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.itemGapX"
-        v-model="settings.quickLinks.spacing.itemGapX"
-        :max="50"
-        :label="t('quickLinks.spacing.itemGapX')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.itemGapY"
-        v-model="settings.quickLinks.spacing.itemGapY"
-        :max="30"
-        :label="t('quickLinks.spacing.itemGapY')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="quickLinks.marginTop"
-        v-model="settings.quickLinks.marginTop"
-        :min="10"
-        :max="150"
-        :label="t('quickLinks.marginTop')"
-      />
+      <details class="settings-advanced settings-control-wide">
+        <summary class="settings-advanced__summary">
+          <span>{{ t('common.advancedSettings') }}</span>
+          <i class="settings-advanced__chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="settings-advanced__content settings-control-grid">
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.iconSize"
+            v-model="settings.quickLinks.iconSize"
+            :min="30"
+            :max="200"
+            :label="t('quickLinks.iconSize')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.iconRatio"
+            v-model="settings.quickLinks.iconRatio"
+            :min="0.1"
+            :max="1"
+            :step="0.1"
+            :label="t('quickLinks.iconRatio')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.iconTitleGap"
+            v-model="settings.quickLinks.spacing.iconTitleGap"
+            :max="50"
+            :disabled="!settings.quickLinks.title.show"
+            :label="t('quickLinks.spacing.iconTitleGap')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.titleExtraWidth"
+            v-model="settings.quickLinks.title.extraWidth"
+            :max="100"
+            :step="0.5"
+            :disabled="!settings.quickLinks.title.show"
+            :label="t('quickLinks.titleExtraWidth')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.itemGapX"
+            v-model="settings.quickLinks.spacing.itemGapX"
+            :max="50"
+            :label="t('quickLinks.spacing.itemGapX')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.itemGapY"
+            v-model="settings.quickLinks.spacing.itemGapY"
+            :max="30"
+            :label="t('quickLinks.spacing.itemGapY')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="quickLinks.marginTop"
+            v-model="settings.quickLinks.marginTop"
+            :min="10"
+            :max="150"
+            :label="t('quickLinks.marginTop')"
+          />
+        </div>
+      </details>
     </SettingsSection>
   </div>
 </template>

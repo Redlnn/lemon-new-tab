@@ -24,15 +24,6 @@ const weightOptions = (
     [ClockWeight.Black, 'clock.weight.black'],
   ] as const
 ).map(([value, label]) => ({ value, label, weight: CLOCK_WEIGHT_VALUES[value] }))
-
-function handleNewStyleChange(val: string | number | boolean) {
-  if (val as boolean) {
-    settings.clock.meridiem.show = true
-    settings.clock.meridiem.followSize = false
-    settings.clock.showSeconds = true
-    settings.clock.hour12 = true
-  }
-}
 </script>
 
 <template>
@@ -45,14 +36,6 @@ function handleNewStyleChange(val: string | number | boolean) {
         :label="t('newtab:common.enable')"
       />
       <template v-if="settings.clock.enabled">
-        <SettingsSwitch
-          data-setting-id="clock.newStyle"
-          class="settings__item--with-note settings-control-wide"
-          v-model="settings.clock.newStyle"
-          @change="handleNewStyleChange"
-          :label="t('clock.newStyle')"
-          :note="t('clock.newStyleDesc')"
-        />
         <SettingsSwitch
           data-setting-id="clock.hour12"
           v-model="settings.clock.hour12"
@@ -72,63 +55,18 @@ function handleNewStyleChange(val: string | number | boolean) {
         <SettingsSwitch
           data-setting-id="clock.showSeconds"
           v-model="settings.clock.showSeconds"
-          :disabled="settings.clock.newStyle"
-          :disabled-tip="t('clock.newStyleDisabledTip')"
           :label="t('clock.showSeconds')"
           :tip="t('clock.secondsTip')"
         />
         <SettingsSwitch
           data-setting-id="clock.meridiemShow"
           v-model="settings.clock.meridiem.show"
-          :disabled="settings.clock.newStyle"
-          :disabled-tip="t('clock.newStyleDisabledTip')"
           :label="t('clock.meridiem.show')"
-        />
-        <SettingsSwitch
-          data-setting-id="clock.meridiemFollowSize"
-          v-model="settings.clock.meridiem.followSize"
-          :disabled="!settings.clock.meridiem.show || settings.clock.newStyle"
-          :disabled-tip="
-            settings.clock.newStyle
-              ? t('clock.newStyleDisabledTip')
-              : t('common.enableOptionFirstTip', { option: t('clock.meridiem.show') })
-          "
-          :label="t('clock.meridiem.followSize')"
         />
       </template>
     </SettingsSection>
 
     <SettingsSection v-if="settings.clock.enabled" section="appearance" grid>
-      <SettingsNumberSlider
-        data-setting-id="clock.size"
-        v-model="settings.clock.size"
-        :min="30"
-        :max="200"
-        :label="t('clock.size.title')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="clock.dateSize"
-        v-model="settings.clock.dateSize"
-        :min="10"
-        :max="50"
-        :label="t('clock.dateSize')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="clock.dateGap"
-        class="settings-control-wide"
-        v-model="settings.clock.dateGap"
-        :min="CLOCK_DATE_GAP_RANGE[0]"
-        :max="CLOCK_DATE_GAP_RANGE[1]"
-        :label="t('clock.dateGap')"
-      />
-      <SettingsNumberSlider
-        data-setting-id="clock.transparency"
-        class="settings-control-wide"
-        v-model="settings.clock.style.transparency"
-        :min="TRANSPARENCY_RANGE[0]"
-        :max="TRANSPARENCY_RANGE[1]"
-        :label="t('clock.transparency')"
-      />
       <div data-setting-id="clock.weightTime" class="settings__item settings__item--horizontal">
         <div class="settings__label">{{ t('clock.weight.title') }}</div>
         <el-select
@@ -196,6 +134,42 @@ function handleNewStyleChange(val: string | number | boolean) {
         :label="t('clock.blink')"
         :tip="t('clock.blinkingTip')"
       />
+      <details class="settings-advanced settings-control-wide">
+        <summary class="settings-advanced__summary">
+          <span>{{ t('common.advancedSettings') }}</span>
+          <i class="settings-advanced__chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="settings-advanced__content settings-control-grid">
+          <SettingsNumberSlider
+            data-setting-id="clock.size"
+            v-model="settings.clock.size"
+            :min="30"
+            :max="200"
+            :label="t('clock.size.title')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="clock.dateSize"
+            v-model="settings.clock.dateSize"
+            :min="10"
+            :max="50"
+            :label="t('clock.dateSize')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="clock.dateGap"
+            v-model="settings.clock.dateGap"
+            :min="CLOCK_DATE_GAP_RANGE[0]"
+            :max="CLOCK_DATE_GAP_RANGE[1]"
+            :label="t('clock.dateGap')"
+          />
+          <SettingsNumberSlider
+            data-setting-id="clock.transparency"
+            v-model="settings.clock.style.transparency"
+            :min="TRANSPARENCY_RANGE[0]"
+            :max="TRANSPARENCY_RANGE[1]"
+            :label="t('clock.transparency')"
+          />
+        </div>
+      </details>
     </SettingsSection>
   </div>
 </template>

@@ -41,7 +41,6 @@
       "noExpires": "快取永不過期"
     },
     "change": "更改背景",
-    "changesApplyImmediately": "變更會立即生效",
     "cosmos": {
       "error": "星穹背景無法啟動，已切換至純色背景。",
       "galaxyBrightness": "銀河亮度",
@@ -68,7 +67,6 @@
     "dynamicRandom": "隨機切換",
     "dynamicRandomScope": "隨機範圍",
     "dynamicUnsupportedTip": "動態桌布不支援此項",
-    "fasterBgAnim": "啟動時更快地顯示背景",
     "inUse": "使用中",
     "library": {
       "add": "新增",
@@ -84,7 +82,6 @@
       "group": "桌布群組",
       "image": "圖片",
       "importFailed": "有 {{count}} 個檔案無法新增，其餘檔案已保留。",
-      "inherit": "未設定深色模式桌布時，將自動使用淺色模式桌布。",
       "light": "淺色模式",
       "loading": "正在讀取資訊",
       "manage": "管理",
@@ -153,7 +150,6 @@
     "parallaxPermissionDenied": "未取得動態感測器權限，無法開啟桌布視差效果",
     "parallaxUnsupported": "目前瀏覽器不支援方向感測器，無法使用桌布視差效果",
     "pauseWhenBlur": "頁面失焦時暫停背景",
-    "pauseWhenHidden": "頁面不可見時暫停背景",
     "permission": {
       "allowAll": "允許所有網站",
       "allowCurrent": "僅允許這個 API 網址",
@@ -233,12 +229,8 @@
       "light": "淺色模式下使用深色文字"
     },
     "meridiem": {
-      "followSize": "「上午／下午」大字顯示",
       "show": "顯示「上午 / 下午」"
     },
-    "newStyle": "新樣式",
-    "newStyleDesc": "若啟用將同時啟用「顯示『上午 / 下午』」以及「顯示秒鐘」且無法停用",
-    "newStyleDisabledTip": "已啟用「新樣式」，無法修改",
     "secondsTip": "開啟會增加效能消耗",
     "shadow": "顯示陰影",
     "showDate": "顯示日期",
@@ -261,6 +253,7 @@
     }
   },
   "common": {
+    "advancedSettings": "進階設定",
     "copyLink": "複製連結網址",
     "disableOptionFirstTip": "已啟用「{{option}}」，請先將其停用",
     "enableOptionFirstTip": "需先啟用「{{option}}」",
@@ -309,7 +302,6 @@
     "actionBtnNote": "開啟 Dock 後，功能按鈕只能放在頂部（可在「佈局」中選擇左/右）",
     "borderRadius": "圓角",
     "displayGroup": "展開顯示的群組",
-    "emptyGroup": "此群組尚無連結",
     "folderCount": "顯示的資料夾數量",
     "launchpad": {
       "requiredTip": "關閉自訂連結和最常造訪時，啟動台會保持啟用。",
@@ -359,10 +351,6 @@
     "title": "佈局"
   },
   "other": {
-    "changelog": {
-      "description": "重大升級時仍會彈出",
-      "label": "版本升級時不彈出更新日誌"
-    },
     "disableSettingsScrollRestore": "不儲存設定視窗捲動位置",
     "faviconCache": {
       "description": "開啟後將圖示快取至本機，加快載入速度；需要「存取所有網站」權限",
@@ -449,7 +437,6 @@
     },
     "bgSwitchAnim": "桌布切換動畫",
     "blurIntensity": "背景模糊度",
-    "blurRequiresTransparencyTip": "背景透明度大於 0% 時才可開啟模糊",
     "bookmark": {
       "blur": "書籤欄背景模糊",
       "transparent": "書籤欄背景透明"
@@ -470,6 +457,13 @@
       "dim": "點擊搜尋框時背景變暗",
       "scale": "點擊搜尋框時縮放背景"
     },
+    "presets": {
+      "airy": "通透",
+      "custom": "自訂",
+      "soft": "輕磨砂",
+      "solid": "實色",
+      "standard": "標準"
+    },
     "quickLinks": {
       "blur": "快速連結、Dock 和啟動台模糊",
       "transparent": "快速連結和 Dock 透明"
@@ -482,10 +476,9 @@
     "title": "效能與效果",
     "toggleAll": {
       "animation": "動畫",
-      "blur": "模糊效果",
       "disable": "一鍵停用所有",
       "enable": "一鍵啟用所有",
-      "transparent": "透明效果"
+      "surface": "外觀質感"
     },
     "transparency": "背景透明度",
     "wallpaper": "桌布",

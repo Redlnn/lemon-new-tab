@@ -138,7 +138,6 @@
     }
   },
   "syncRetirement": {
-    "acknowledge": "OK",
     "clearCloudData": "Clean up cloud data",
     "clearFailedMessage": "The old cloud data could not be deleted right now. It will not be uploaded or applied, and you will be reminded again after a future restart.",
     "clearFailedTitle": "Unable to delete cloud data",

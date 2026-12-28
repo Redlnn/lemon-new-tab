@@ -281,13 +281,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'layout.actionBtn.borderRadius',
   },
   {
-    id: 'layout.yiyanBorderRadius',
-    page: 'layout',
-    section: 'radius',
-    title: 'ext:yiyan.borderRadius',
-    available: () => CAP_YIYAN,
-  },
-  {
     id: 'layout.globalBorderRadius',
     page: 'layout',
     section: 'radius',
@@ -300,14 +293,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'clock',
     section: 'display',
     title: ['clock.title', 'newtab:common.enable'],
-  },
-  {
-    id: 'clock.newStyle',
-    page: 'clock',
-    section: 'display',
-    title: 'clock.newStyle',
-    descKeys: ['clock.newStyleDesc'],
-    fallbackIds: ['clock.enabled'],
   },
   {
     id: 'clock.hour12',
@@ -344,13 +329,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'clock',
     section: 'display',
     title: 'clock.meridiem.show',
-    fallbackIds: ['clock.enabled'],
-  },
-  {
-    id: 'clock.meridiemFollowSize',
-    page: 'clock',
-    section: 'display',
-    title: 'clock.meridiem.followSize',
     fallbackIds: ['clock.enabled'],
   },
   {
@@ -501,13 +479,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['search.enabled'],
   },
   {
-    id: 'search.launchAnim',
-    page: 'search',
-    section: 'appearance',
-    title: 'search.launchAnim',
-    fallbackIds: ['search.enabled'],
-  },
-  {
     id: 'search.expandWidth',
     page: 'search',
     section: 'appearance',
@@ -529,17 +500,31 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['search.enabled'],
   },
   {
-    id: 'search.border',
-    page: 'search',
-    section: 'appearance',
-    title: 'search.border',
-    fallbackIds: ['search.enabled'],
-  },
-  {
     id: 'search.leftAlignInput',
     page: 'search',
     section: 'appearance',
     title: 'search.leftAlignInput',
+    fallbackIds: ['search.enabled'],
+  },
+  {
+    id: 'search.focusScale',
+    page: 'search',
+    section: 'appearance',
+    title: 'perf.focus.scale',
+    fallbackIds: ['search.enabled'],
+  },
+  {
+    id: 'search.focusBlur',
+    page: 'search',
+    section: 'appearance',
+    title: 'perf.focus.blur',
+    fallbackIds: ['search.enabled'],
+  },
+  {
+    id: 'search.focusDim',
+    page: 'search',
+    section: 'appearance',
+    title: 'perf.focus.dim',
     fallbackIds: ['search.enabled'],
   },
   {
@@ -581,23 +566,11 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     descKeys: ['background.showDownloadBtnNote'],
   },
   {
-    id: 'background.pauseWhenHidden',
-    page: 'background',
-    section: 'behavior',
-    title: 'background.pauseWhenHidden',
-    descKeys: ['background.video.blurTip'],
-  },
-  {
     id: 'background.pauseOnBlur',
     page: 'background',
     section: 'behavior',
     title: 'background.pauseWhenBlur',
-  },
-  {
-    id: 'background.fastAnimation',
-    page: 'background',
-    section: 'behavior',
-    title: 'background.fasterBgAnim',
+    descKeys: ['background.video.blurTip'],
   },
   {
     id: 'background.parallax',
@@ -751,13 +724,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'quickLinks',
     section: 'appearance',
     title: 'quickLinks.shadow',
-    fallbackIds: ['quickLinks.enabled'],
-  },
-  {
-    id: 'quickLinks.border',
-    page: 'quickLinks',
-    section: 'appearance',
-    title: 'quickLinks.border',
     fallbackIds: ['quickLinks.enabled'],
   },
   {
@@ -1096,7 +1062,19 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'performance',
     section: 'perf.effectsTitle',
     title: ['perf.toggleAll.disable', 'perf.toggleAll.enable'],
-    descKeys: ['perf.toggleAll.animation', 'perf.toggleAll.transparent', 'perf.toggleAll.blur'],
+    descKeys: ['perf.toggleAll.animation', 'perf.toggleAll.surface'],
+  },
+  {
+    id: 'perf.surfacePresets',
+    page: 'performance',
+    section: 'perf.effectsTitle',
+    title: 'perf.effectsTitle',
+    descKeys: [
+      'perf.presets.solid',
+      'perf.presets.soft',
+      'perf.presets.standard',
+      'perf.presets.airy',
+    ],
   },
   {
     id: 'perf.resetTransparencyAndBlur',
@@ -1171,12 +1149,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'background.blur',
   },
   {
-    id: 'perf.anim.background.pauseWhenHidden',
-    page: 'performance',
-    section: 'perf.toggleAll.animation',
-    title: 'background.pauseWhenHidden',
-  },
-  {
     id: 'perf.anim.background.pauseWhenBlur',
     page: 'performance',
     section: 'perf.toggleAll.animation',
@@ -1219,12 +1191,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'clock.blink',
   },
   {
-    id: 'perf.anim.search.launchAnim',
-    page: 'performance',
-    section: 'perf.toggleAll.animation',
-    title: 'search.launchAnim',
-  },
-  {
     id: 'perf.anim.perf.dock.enterAnim',
     page: 'performance',
     section: 'perf.toggleAll.animation',
@@ -1235,13 +1201,6 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'performance',
     section: 'perf.toggleAll.animation',
     title: 'perf.dock.scale',
-  },
-  {
-    id: 'perf.anim.perf.yiyan.ripple',
-    page: 'performance',
-    section: 'perf.toggleAll.animation',
-    title: 'perf.yiyan.ripple',
-    available: () => CAP_YIYAN,
   },
   {
     id: 'perf.anim.perf.dialog.animation',
@@ -1309,24 +1268,11 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     title: 'other.language',
   },
   {
-    id: 'other.changelog',
-    page: 'other',
-    section: 'general',
-    title: 'other.changelog.label',
-    descKeys: ['other.changelog.description'],
-  },
-  {
     id: 'other.greeting',
     page: 'other',
     section: 'general',
     title: 'other.greeting.label',
     descKeys: [IS_WEB ? 'web:settings.other.greeting.description' : 'other.greeting.description'],
-  },
-  {
-    id: 'other.disableSettingsScrollRestore',
-    page: 'other',
-    section: 'general',
-    title: 'other.disableSettingsScrollRestore',
   },
   {
     id: 'other.showWidgetsBtn',

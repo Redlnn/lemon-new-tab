@@ -49,7 +49,6 @@
     "traySwitch": "膠囊列表"
   },
   "changelog": {
-    "hideMajor": "版本升級時不彈出",
     "newVersionMsg": "你的起始頁已更新啦～",
     "otherVersions": {
       "description": "僅顯示最近 5 個版本的更新日誌，其餘內容請點選下方連結查看：",

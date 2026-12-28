@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTranslation } from 'i18next-vue'
 
-import { isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
+import { BgType, isDynamicBgType, QuickLinksHoverAnim } from '@/shared/enums'
 import {
   CAP_YIYAN,
   isFeatureAvailable,
@@ -21,12 +21,75 @@ const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
 const meadowActive = computed(() => isDynamicBgType(settings.background.bgType))
+const backgroundBlurDisabled = computed(
+  () => meadowActive.value || settings.background.bgType === BgType.None,
+)
 const parallaxDisabled = computed(() => isOnlyTouchDevice.value && !isMotionParallaxSupported)
 const MAX_TRANSPARENCY = TRANSPARENCY_RANGE[1]
 const MAX_BACKDROP_BLUR = BLUR_RANGE[1]
 const MAX_WALLPAPER_BLUR = 100
 
 type EffectSettingKey = (typeof EFFECT_SURFACES)[number]
+type SurfacePresetId = 'solid' | 'soft' | 'standard' | 'airy'
+type SurfaceEffectValues = {
+  transparent: boolean
+  transparency: number
+  blur: boolean
+  blurIntensity: number
+}
+
+const SURFACE_PRESETS: readonly {
+  id: SurfacePresetId
+  labelKey: string
+  values: Record<EffectSettingKey, SurfaceEffectValues>
+}[] = [
+  {
+    id: 'solid',
+    labelKey: 'perf.presets.solid',
+    values: {
+      searchBar: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+      quickLinks: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+      yiyan: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+      bookmark: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+      dialog: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+      actionBtns: { transparent: false, transparency: 0, blur: false, blurIntensity: 0 },
+    },
+  },
+  {
+    id: 'soft',
+    labelKey: 'perf.presets.soft',
+    values: {
+      searchBar: { transparent: true, transparency: 30, blur: true, blurIntensity: 8 },
+      quickLinks: { transparent: true, transparency: 38, blur: true, blurIntensity: 8 },
+      yiyan: { transparent: true, transparency: 60, blur: true, blurIntensity: 8 },
+      bookmark: { transparent: true, transparency: 8, blur: true, blurIntensity: 8 },
+      dialog: { transparent: true, transparency: 8, blur: true, blurIntensity: 8 },
+      actionBtns: { transparent: true, transparency: 75, blur: true, blurIntensity: 4 },
+    },
+  },
+  {
+    id: 'standard',
+    labelKey: 'perf.presets.standard',
+    values: Object.fromEntries(
+      EFFECT_SURFACES.map((key) => {
+        const { transparent, transparency, blur, blurIntensity } = defaultSettings.perf[key]
+        return [key, { transparent, transparency, blur, blurIntensity }]
+      }),
+    ) as Record<EffectSettingKey, SurfaceEffectValues>,
+  },
+  {
+    id: 'airy',
+    labelKey: 'perf.presets.airy',
+    values: {
+      searchBar: { transparent: true, transparency: 65, blur: true, blurIntensity: 14 },
+      quickLinks: { transparent: true, transparency: 72, blur: true, blurIntensity: 14 },
+      yiyan: { transparent: true, transparency: 88, blur: true, blurIntensity: 12 },
+      bookmark: { transparent: true, transparency: 24, blur: true, blurIntensity: 14 },
+      dialog: { transparent: true, transparency: 24, blur: true, blurIntensity: 14 },
+      actionBtns: { transparent: true, transparency: 92, blur: true, blurIntensity: 8 },
+    },
+  },
+]
 
 const effectTitleGetters: Record<EffectSettingKey, () => string> = {
   searchBar: () => t('search.title'),
@@ -48,22 +111,75 @@ function isSurfaceAvailable(key: EffectSettingKey): boolean {
   return feature ? isFeatureAvailable(feature) : true
 }
 
+function isSurfaceDisabled(key: EffectSettingKey): boolean {
+  if (key === 'searchBar') return !settings.search.enabled
+  if (key === 'quickLinks') return !settings.quickLinks.enabled && !settings.dock.enabled
+  if (key === 'yiyan') return !settings.yiyan.enabled
+  return false
+}
+
 function formatBackdropBlur(value: number) {
   return `${value}px`
 }
 
-function toggleTransparentSettings(enable: boolean) {
-  for (const key of EFFECT_SURFACES) {
-    if (!isSurfaceAvailable(key)) continue
-    settings.perf[key].transparent = enable
+function getEffectiveTransparency(key: EffectSettingKey): number {
+  const model = settings.perf[key]
+  return model.transparent ? model.transparency : 0
+}
+
+function setEffectiveTransparency(key: EffectSettingKey, value: number) {
+  const model = settings.perf[key]
+  if (model.transparent && model.transparency > 0 && !model.blur) {
+    model.blurIntensity = 0
+  }
+  model.transparency = value
+  model.transparent = value > 0
+  if (value === 0) {
+    model.blur = false
+  } else if (model.blurIntensity > 0) {
+    model.blur = true
   }
 }
 
-function toggleBlurSettings(enable: boolean) {
+function getEffectiveBlur(key: EffectSettingKey): number {
+  const model = settings.perf[key]
+  return model.transparent && model.transparency > 0 && model.blur ? model.blurIntensity : 0
+}
+
+function setEffectiveBlur(key: EffectSettingKey, value: number) {
+  const model = settings.perf[key]
+  model.blurIntensity = value
+  model.blur = value > 0 && model.transparent && model.transparency > 0
+}
+
+function applySurfacePreset(presetId: SurfacePresetId) {
+  const preset = SURFACE_PRESETS.find((item) => item.id === presetId)
+  if (!preset) return
   for (const key of EFFECT_SURFACES) {
     if (!isSurfaceAvailable(key)) continue
-    settings.perf[key].blur = enable
+    Object.assign(settings.perf[key], preset.values[key])
   }
+}
+
+const activeSurfacePreset = computed<SurfacePresetId | null>(() => {
+  const available = EFFECT_SURFACES.filter(isSurfaceAvailable)
+  for (const preset of SURFACE_PRESETS) {
+    const matched = available.every((key) => {
+      const target = preset.values[key]
+      const targetTransparency = target.transparent ? target.transparency : 0
+      const targetBlur =
+        target.transparent && target.transparency > 0 && target.blur ? target.blurIntensity : 0
+      return (
+        getEffectiveTransparency(key) === targetTransparency && getEffectiveBlur(key) === targetBlur
+      )
+    })
+    if (matched) return preset.id
+  }
+  return null
+})
+
+function toggleSurfaceSettings(enable: boolean) {
+  applySurfacePreset(enable ? 'standard' : 'solid')
   if (!meadowActive.value) {
     settings.perf.focus.blur = enable
     if (enable) settings.perf.focus.dim = false
@@ -82,7 +198,7 @@ function toggleAnimationSettings(enable: boolean) {
   if (!parallaxDisabled.value) {
     void applyBackgroundParallaxSetting(enable, t)
   }
-  settings.perf.searchBar.launchAnim = enable
+  if (!enable) settings.perf.searchBar.launchAnim = false
   settings.perf.bgSwitchAnim = enable
   settings.perf.dockEnterAnim = enable
   settings.perf.dockScale = enable
@@ -95,21 +211,16 @@ function toggleAnimationSettings(enable: boolean) {
 }
 
 function resetTransparencyAndBlur() {
-  for (const key of EFFECT_SURFACES) {
-    if (!isSurfaceAvailable(key)) continue
-    settings.perf[key].transparency = defaultSettings.perf[key].transparency
-    settings.perf[key].blurIntensity = defaultSettings.perf[key].blurIntensity
-  }
-
+  applySurfacePreset('standard')
   settings.clock.style.transparency = defaultSettings.clock.style.transparency
-  if (!meadowActive.value) settings.background.blur = defaultSettings.background.blur
+  if (!backgroundBlurDisabled.value) settings.background.blur = defaultSettings.background.blur
 }
 
 const effects = computed(() =>
   EFFECT_SURFACES.filter(isSurfaceAvailable).map((key) => ({
     key,
     title: effectTitleGetters[key](),
-    model: settings.perf[key],
+    disabled: isSurfaceDisabled(key),
   })),
 )
 
@@ -138,33 +249,31 @@ const animationGroups = computed(() => [
   {
     title: 'perf.wallpaper',
     items: [
-      toggle('background.pauseWhenHidden', toRef(settings.background, 'pauseWhenHidden')),
-      toggle(
-        'background.pauseWhenBlur',
-        toRef(settings.background, 'pauseOnBlur'),
-        !settings.background.pauseWhenHidden,
-        t('common.enableOptionFirstTip', { option: t('background.pauseWhenHidden') }),
-      ),
+      toggle('background.pauseWhenBlur', toRef(settings.background, 'pauseOnBlur')),
       toggle('perf.bgSwitchAnim', toRef(settings.perf, 'bgSwitchAnim')),
       toggle(
         'perf.focus.scale',
         toRef(settings.perf.focus, 'scale'),
-        meadowActive.value,
-        t('background.dynamicUnsupportedTip'),
+        !settings.search.enabled || meadowActive.value,
+        !settings.search.enabled
+          ? t('common.enableOptionFirstTip', { option: t('search.title') })
+          : t('background.dynamicUnsupportedTip'),
         handleFocusScaleOrBlurChange,
       ),
       toggle(
         'perf.focus.blur',
         toRef(settings.perf.focus, 'blur'),
-        meadowActive.value,
-        t('background.dynamicUnsupportedTip'),
+        !settings.search.enabled || meadowActive.value,
+        !settings.search.enabled
+          ? t('common.enableOptionFirstTip', { option: t('search.title') })
+          : t('background.dynamicUnsupportedTip'),
         handleFocusScaleOrBlurChange,
       ),
       toggle(
         'perf.focus.dim',
         toRef(settings.perf.focus, 'dim'),
-        false,
-        undefined,
+        !settings.search.enabled,
+        t('common.enableOptionFirstTip', { option: t('search.title') }),
         handleFocusDimChange,
       ),
       toggle(
@@ -179,11 +288,24 @@ const animationGroups = computed(() => [
   {
     title: 'other.title',
     items: [
-      toggle('clock.blink', toRef(settings.clock.style, 'blink')),
-      toggle('search.launchAnim', toRef(settings.perf.searchBar, 'launchAnim')),
-      toggle('perf.dock.enterAnim', toRef(settings.perf, 'dockEnterAnim')),
-      toggle('perf.dock.scale', toRef(settings.perf, 'dockScale')),
-      ...(CAP_YIYAN ? [toggle('perf.yiyan.ripple', toRef(settings.perf.yiyan, 'ripple'))] : []),
+      toggle(
+        'clock.blink',
+        toRef(settings.clock.style, 'blink'),
+        !settings.clock.enabled,
+        t('common.enableOptionFirstTip', { option: t('clock.title') }),
+      ),
+      toggle(
+        'perf.dock.enterAnim',
+        toRef(settings.perf, 'dockEnterAnim'),
+        !settings.dock.enabled,
+        t('common.enableOptionFirstTip', { option: t('dock.title') }),
+      ),
+      toggle(
+        'perf.dock.scale',
+        toRef(settings.perf, 'dockScale'),
+        !settings.dock.enabled,
+        t('common.enableOptionFirstTip', { option: t('dock.title') }),
+      ),
       toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
     ],
   },
@@ -201,117 +323,127 @@ const animationGroups = computed(() => [
           <el-button @click="toggleAnimationSettings(enabled)">
             {{ t('perf.toggleAll.animation') }}
           </el-button>
-          <el-button @click="toggleTransparentSettings(enabled)">
-            {{ t('perf.toggleAll.transparent') }}
+          <el-button @click="toggleSurfaceSettings(enabled)">
+            {{ t('perf.toggleAll.surface') }}
           </el-button>
-          <el-button @click="toggleBlurSettings(enabled)">{{ t('perf.toggleAll.blur') }}</el-button>
         </el-space>
       </template>
     </section>
 
     <section class="perf-panel">
       <div data-setting-id="perf.resetTransparencyAndBlur" class="perf-panel-header">
-        <h3 class="perf-panel-title">{{ t('perf.effectsTitle') }}</h3>
+        <div class="perf-panel-title-group">
+          <h3 class="perf-panel-title">{{ t('perf.effectsTitle') }}</h3>
+          <el-tag v-if="activeSurfacePreset === null" size="small" type="info" effect="plain">
+            {{ t('perf.presets.custom') }}
+          </el-tag>
+        </div>
         <el-button @click="resetTransparencyAndBlur" size="small">
           {{ t('perf.resetTransparencyAndBlur') }}
         </el-button>
       </div>
-      <div class="perf-effect-list">
-        <article
-          v-for="item in effects"
-          :key="item.key"
-          :data-setting-id="`perf.effect.${item.key}`"
-          class="perf-effect-item"
+
+      <div
+        data-setting-id="perf.surfacePresets"
+        class="perf-preset-grid"
+        role="group"
+        :aria-label="t('perf.effectsTitle')"
+      >
+        <button
+          v-for="preset in SURFACE_PRESETS"
+          :key="preset.id"
+          type="button"
+          class="settings-option perf-preset-option"
+          :aria-pressed="activeSurfacePreset === preset.id"
+          @click="applySurfacePreset(preset.id)"
         >
-          <div class="perf-effect-header">{{ item.title }}</div>
-
-          <div class="perf-effect-row">
-            <span>{{ t('perf.toggleAll.transparent') }}</span>
-            <el-switch v-model="item.model.transparent" />
-          </div>
-
-          <div class="perf-slider-row" :class="{ 'is-disabled': !item.model.transparent }">
-            <span>{{ t('perf.transparency') }}</span>
-            <el-slider
-              v-model="item.model.transparency"
-              :disabled="!item.model.transparent"
-              :max="MAX_TRANSPARENCY"
-              :step="1"
-              :format-tooltip="formatPercent"
-            />
-            <span>{{ formatPercent(item.model.transparency) }}</span>
-          </div>
-
-          <div class="perf-effect-row">
-            <span>{{ t('perf.toggleAll.blur') }}</span>
-            <el-tooltip
-              :content="
-                !item.model.transparent
-                  ? t('common.enableOptionFirstTip', { option: t('perf.toggleAll.transparent') })
-                  : t('perf.blurRequiresTransparencyTip')
-              "
-              :disabled="item.model.transparent && item.model.transparency !== 0"
-              placement="top"
-              :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
-              popper-class="settings-tip-popper"
-            >
-              <span class="settings__switch-tooltip-trigger">
-                <el-switch
-                  v-model="item.model.blur"
-                  :disabled="!item.model.transparent || item.model.transparency === 0"
-                />
-              </span>
-            </el-tooltip>
-          </div>
-
-          <div
-            class="perf-slider-row"
-            :class="{
-              'is-disabled':
-                !item.model.transparent || item.model.transparency === 0 || !item.model.blur,
-            }"
-          >
-            <span>{{ t('perf.blurIntensity') }}</span>
-            <el-slider
-              v-model="item.model.blurIntensity"
-              :disabled="
-                !item.model.transparent || item.model.transparency === 0 || !item.model.blur
-              "
-              :max="MAX_BACKDROP_BLUR"
-              :step="1"
-              :format-tooltip="formatBackdropBlur"
-            />
-            <span>{{ formatBackdropBlur(item.model.blurIntensity) }}</span>
-          </div>
-        </article>
-
-        <article class="perf-effect-item">
-          <div class="perf-effect-header">{{ t('other.title') }}</div>
-
-          <div data-setting-id="perf.clockTransparency" class="perf-slider-row">
-            <span>{{ t('clock.transparency') }}</span>
-            <el-slider
-              v-model="settings.clock.style.transparency"
-              :max="MAX_TRANSPARENCY"
-              :step="1"
-              :format-tooltip="formatPercent"
-            />
-            <span>{{ formatPercent(settings.clock.style.transparency) }}</span>
-          </div>
-
-          <div data-setting-id="perf.backgroundBlur" class="perf-slider-row">
-            <span>{{ t('background.blur') }}</span>
-            <el-slider
-              v-model="settings.background.blur"
-              :disabled="meadowActive"
-              :max="MAX_WALLPAPER_BLUR"
-              :step="1"
-              :format-tooltip="formatBackdropBlur"
-            />
-            <span>{{ formatBackdropBlur(settings.background.blur) }}</span>
-          </div>
-        </article>
+          {{ t(preset.labelKey) }}
+        </button>
       </div>
+
+      <details class="settings-advanced perf-advanced">
+        <summary class="settings-advanced__summary">
+          <span>{{ t('common.advancedSettings') }}</span>
+          <i class="settings-advanced__chevron" aria-hidden="true"></i>
+        </summary>
+        <div class="settings-advanced__content">
+          <div class="perf-effect-list">
+            <article
+              v-for="item in effects"
+              :key="item.key"
+              :data-setting-id="`perf.effect.${item.key}`"
+              class="perf-effect-item"
+            >
+              <div class="perf-effect-header">{{ item.title }}</div>
+
+              <div class="perf-slider-row" :class="{ 'is-disabled': item.disabled }">
+                <span>{{ t('perf.transparency') }}</span>
+                <el-slider
+                  :model-value="getEffectiveTransparency(item.key)"
+                  :disabled="item.disabled"
+                  :max="MAX_TRANSPARENCY"
+                  :step="1"
+                  :format-tooltip="formatPercent"
+                  @update:model-value="setEffectiveTransparency(item.key, Number($event))"
+                />
+                <span>{{ formatPercent(getEffectiveTransparency(item.key)) }}</span>
+              </div>
+
+              <div
+                class="perf-slider-row"
+                :class="{ 'is-disabled': item.disabled || getEffectiveTransparency(item.key) === 0 }"
+              >
+                <span>{{ t('perf.blurIntensity') }}</span>
+                <el-slider
+                  :model-value="getEffectiveBlur(item.key)"
+                  :disabled="item.disabled || getEffectiveTransparency(item.key) === 0"
+                  :max="MAX_BACKDROP_BLUR"
+                  :step="1"
+                  :format-tooltip="formatBackdropBlur"
+                  @update:model-value="setEffectiveBlur(item.key, Number($event))"
+                />
+                <span>{{ formatBackdropBlur(getEffectiveBlur(item.key)) }}</span>
+              </div>
+            </article>
+
+            <article class="perf-effect-item">
+              <div class="perf-effect-header">{{ t('other.title') }}</div>
+
+              <div
+                data-setting-id="perf.clockTransparency"
+                class="perf-slider-row"
+                :class="{ 'is-disabled': !settings.clock.enabled }"
+              >
+                <span>{{ t('clock.transparency') }}</span>
+                <el-slider
+                  v-model="settings.clock.style.transparency"
+                  :disabled="!settings.clock.enabled"
+                  :max="MAX_TRANSPARENCY"
+                  :step="1"
+                  :format-tooltip="formatPercent"
+                />
+                <span>{{ formatPercent(settings.clock.style.transparency) }}</span>
+              </div>
+
+              <div
+                data-setting-id="perf.backgroundBlur"
+                class="perf-slider-row"
+                :class="{ 'is-disabled': backgroundBlurDisabled }"
+              >
+                <span>{{ t('background.blur') }}</span>
+                <el-slider
+                  v-model="settings.background.blur"
+                  :disabled="backgroundBlurDisabled"
+                  :max="MAX_WALLPAPER_BLUR"
+                  :step="1"
+                  :format-tooltip="formatBackdropBlur"
+                />
+                <span>{{ formatBackdropBlur(settings.background.blur) }}</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="perf-panel">
@@ -406,17 +538,40 @@ const animationGroups = computed(() => [
   gap: 12px;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 
   .el-button {
     margin-left: auto;
   }
 }
 
+.perf-panel-title-group {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+
 .perf-panel-title {
   margin: 0;
   font-size: var(--el-font-size-base);
   line-height: 1.4;
+}
+
+.perf-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.perf-preset-option {
+  min-height: 36px;
+  padding: 8px 10px;
+  font-size: var(--el-font-size-small);
+  text-align: center;
+}
+
+.perf-advanced {
+  margin-top: 12px;
 }
 
 .perf-animation-list,
@@ -438,7 +593,6 @@ const animationGroups = computed(() => [
 }
 
 .perf-effect-header,
-.perf-effect-row,
 .perf-behavior-row {
   display: flex;
   gap: 12px;
@@ -454,7 +608,6 @@ const animationGroups = computed(() => [
   color: var(--el-text-color-primary);
 }
 
-.perf-effect-row,
 .perf-behavior-row,
 .perf-slider-row {
   font-size: var(--el-font-size-small);
@@ -511,6 +664,10 @@ const animationGroups = computed(() => [
     min-width: 0;
     padding-inline: 8px;
     margin: 0;
+  }
+
+  .perf-preset-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .perf-slider-row {

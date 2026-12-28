@@ -60,7 +60,8 @@
 
   &__time-container {
     display: flex;
-    align-items: baseline;
+    gap: 10px;
+    align-items: center;
     justify-content: center;
     margin-bottom: var(--clock-time-margin-bottom, 5px);
     font-size: 50px;
@@ -74,36 +75,22 @@
       line-height: 1em;
     }
 
-    &.clock__new {
-      gap: 10px;
+    .clock__side {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      gap: 3px;
       align-items: center;
+      justify-content: center;
+      font-size: 16px;
 
-      .clock__new-container {
-        display: grid;
-        grid-template-areas:
-          '.'
-          'meridiem';
-        grid-template-rows: 1fr 1fr;
-        gap: 3px;
-        align-items: center;
-        justify-content: center;
-        font-size: 16px;
+      &--single {
+        grid-template-rows: 1fr;
       }
     }
 
     .clock__time {
       & .colorful {
         color: var(--clock-colorful-number);
-      }
-    }
-
-    .clock__meridiem {
-      margin-right: 5px;
-      line-height: 1em;
-      transition: font-size var(--el-transition-duration) cubic-bezier(0.5, 0, 0.5, 1.8);
-
-      &-small {
-        font-size: min(36px, 0.75em);
       }
     }
   }
@@ -140,7 +127,7 @@
     }
 
     .clock__time,
-    .clock__new-container .clock__second {
+    .clock__side .clock__second {
       display: inline-block;
       color: transparent;
       background-image: linear-gradient(

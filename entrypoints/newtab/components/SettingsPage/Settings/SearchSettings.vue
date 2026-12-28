@@ -3,6 +3,7 @@ import { useTranslation } from 'i18next-vue'
 import BubbleChartRound from '~icons/ic/round-bubble-chart'
 import CheckRound from '~icons/ic/round-check'
 
+import { isDynamicBgType } from '@/shared/enums'
 import { CAP_BROWSER_HISTORY, IS_WEB } from '@/shared/platform/capabilities'
 import {
   SEARCH_SUGGESTION_PROVIDER_IDS,
@@ -26,6 +27,7 @@ import SettingsSwitch from './SettingsSwitch.vue'
 const { t } = useTranslation('settings')
 
 const settings = useSettingsStore()
+const dynamicBgActive = computed(() => isDynamicBgType(settings.background.bgType))
 const { granted: historyGranted, request: requestHistory } = useBrowserHistoryPermission()
 const historyPermissionPending = ref(false)
 
@@ -76,6 +78,17 @@ async function toggleProvider(id: SearchSuggestionProviderId) {
       ? [...settings.search.suggestionProviders, id]
       : settings.search.suggestionProviders.filter((item) => item !== id),
   )
+}
+
+function handleFocusScaleOrBlurChange(enabled: string | number | boolean) {
+  if (enabled) settings.perf.focus.dim = false
+}
+
+function handleFocusDimChange(enabled: string | number | boolean) {
+  if (enabled) {
+    settings.perf.focus.scale = false
+    settings.perf.focus.blur = false
+  }
 }
 
 const dialogs = useAppDialogs()
@@ -148,9 +161,6 @@ const dialogs = useAppDialogs()
                   data-setting-id="search.suggestionProviders"
                   class="search-settings__provider-group"
                 >
-                  <div class="search-settings__sub-label">
-                    {{ t('search.suggestionProviders') }}
-                  </div>
                   <div
                     class="search-settings__providers"
                     role="group"
@@ -257,11 +267,6 @@ const dialogs = useAppDialogs()
           @change="!settings.search.expandAlways && (settings.search.showIconAlways = false)"
           :label="t('search.alwaysExpandSearchBar')"
         />
-        <SettingsSwitch
-          data-setting-id="search.launchAnim"
-          v-model="settings.perf.searchBar.launchAnim"
-          :label="t('search.launchAnim')"
-        />
         <SettingsNumberSlider
           data-setting-id="search.expandWidth"
           v-model="settings.search.expandWidth"
@@ -285,14 +290,31 @@ const dialogs = useAppDialogs()
           :label="t('search.shadow')"
         />
         <SettingsSwitch
-          data-setting-id="search.border"
-          v-model="settings.search.style.border"
-          :label="t('search.border')"
-        />
-        <SettingsSwitch
           data-setting-id="search.leftAlignInput"
           v-model="settings.search.leftAlignInput"
           :label="t('search.leftAlignInput')"
+        />
+        <SettingsSwitch
+          data-setting-id="search.focusScale"
+          v-model="settings.perf.focus.scale"
+          :disabled="dynamicBgActive"
+          :disabled-tip="t('background.dynamicUnsupportedTip')"
+          :label="t('perf.focus.scale')"
+          @change="handleFocusScaleOrBlurChange"
+        />
+        <SettingsSwitch
+          data-setting-id="search.focusBlur"
+          v-model="settings.perf.focus.blur"
+          :disabled="dynamicBgActive"
+          :disabled-tip="t('background.dynamicUnsupportedTip')"
+          :label="t('perf.focus.blur')"
+          @change="handleFocusScaleOrBlurChange"
+        />
+        <SettingsSwitch
+          data-setting-id="search.focusDim"
+          v-model="settings.perf.focus.dim"
+          :label="t('perf.focus.dim')"
+          @change="handleFocusDimChange"
         />
         <div data-setting-id="search.placeholder" class="settings__item settings__item--horizontal">
           <div class="settings__label">{{ t('search.placeholder') }}</div>
@@ -368,12 +390,6 @@ const dialogs = useAppDialogs()
   display: grid;
   gap: 8px;
   min-width: 0;
-}
-
-.search-settings__sub-label {
-  font-size: var(--el-font-size-extra-small);
-  line-height: 1.4;
-  color: var(--el-text-color-secondary);
 }
 
 .search-settings__providers {

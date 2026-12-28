@@ -138,7 +138,6 @@
     }
   },
   "syncRetirement": {
-    "acknowledge": "好的",
     "clearCloudData": "清理云端数据",
     "clearFailedMessage": "旧的云端数据暂时没有删除成功。我们不会再上传或应用这些数据，下次启动时会再次提醒你。",
     "clearFailedTitle": "未能删除云端数据",

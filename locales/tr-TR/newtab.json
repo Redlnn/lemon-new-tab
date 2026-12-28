@@ -49,7 +49,6 @@
     "traySwitch": "Kapsül listesi"
   },
   "changelog": {
-    "hideMajor": "Sürüm yükseltmelerinde değişiklik günlüğünü açma",
     "newVersionMsg": "Başlangıç sayfanız güncellendi!",
     "otherVersions": {
       "description": "Yalnızca son 5 sürüm dahildir. Tam değişiklik günlüğünü görüntülemek için aşağıdaki bağlantılara tıklayın:",

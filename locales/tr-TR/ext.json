@@ -138,7 +138,6 @@
     }
   },
   "syncRetirement": {
-    "acknowledge": "Tamam",
     "clearCloudData": "Bulut verilerini temizle",
     "clearFailedMessage": "Eski bulut verileri şu anda silinemedi. Yüklenmeyecek veya uygulanmayacak ve gelecekteki bir yeniden başlatmanın ardından size tekrar hatırlatılacaktır.",
     "clearFailedTitle": "Bulut verileri silinemiyor",

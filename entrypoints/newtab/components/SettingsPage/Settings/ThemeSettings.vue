@@ -16,6 +16,7 @@ import {
   usePermission,
 } from '@newtab/composables/usePermission'
 import { currentColorMode as currentMode, setColorMode } from '@newtab/shared/colorMode'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
 import AppearancePresetsSection from '../components/AppearancePresetsSection.vue'
@@ -273,12 +274,16 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
       <SettingsSwitch
         data-setting-id="theme.clockColorful"
         v-model="settings.clock.colorfulNum"
+        :disabled="!settings.clock.enabled"
+        :disabled-tip="t('common.enableOptionFirstTip', { option: t('clock.title') })"
         :label="t('clock.colorful')"
       />
       <SettingsSwitch
         v-if="settings.clock.colorfulNum"
         data-setting-id="theme.clockGradient"
         v-model="settings.clock.gradient"
+        :disabled="!settings.clock.enabled"
+        :disabled-tip="t('common.enableOptionFirstTip', { option: t('clock.title') })"
         :label="t('clock.gradient')"
       />
       <div
@@ -293,7 +298,20 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
             {{ t('quickLinks.titleWhiteInLight') }}
           </span>
         </div>
-        <el-switch v-model="settings.quickLinks.title.whiteInLightMode" />
+        <el-tooltip
+          :content="t('common.enableOptionFirstTip', { option: t('quickLinks.title') })"
+          :disabled="settings.quickLinks.enabled"
+          placement="top"
+          :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
+          popper-class="settings-tip-popper"
+        >
+          <span class="settings__switch-tooltip-trigger">
+            <el-switch
+              v-model="settings.quickLinks.title.whiteInLightMode"
+              :disabled="!settings.quickLinks.enabled"
+            />
+          </span>
+        </el-tooltip>
       </div>
       <template
         v-for="section in CAP_YIYAN ? (['clock', 'yiyan'] as const) : (['clock'] as const)"
@@ -311,7 +329,20 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
               {{ t(mode === 'light' ? 'clock.invertColor.light' : 'clock.invertColor.dark') }}
             </span>
           </div>
-          <el-switch v-model="settings[section].style.invertColor[mode]" />
+          <el-tooltip
+            :content="t('common.enableOptionFirstTip', { option: t(`${section}.title`) })"
+            :disabled="settings[section].enabled"
+            placement="top"
+            :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
+            popper-class="settings-tip-popper"
+          >
+            <span class="settings__switch-tooltip-trigger">
+              <el-switch
+                v-model="settings[section].style.invertColor[mode]"
+                :disabled="!settings[section].enabled"
+              />
+            </span>
+          </el-tooltip>
         </div>
       </template>
     </SettingsSection>

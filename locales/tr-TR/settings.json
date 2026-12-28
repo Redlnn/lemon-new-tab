@@ -41,7 +41,6 @@
       "noExpires": "Önbellek asla sona ermez"
     },
     "change": "Arka planı değiştir",
-    "changesApplyImmediately": "Değişiklikler hemen uygulanır",
     "cosmos": {
       "error": "Kozmos duvar kağıdı başlatılamadı; düz renge geçildi.",
       "galaxyBrightness": "Samanyolu parlaklığı",
@@ -68,7 +67,6 @@
     "dynamicRandom": "Rastgele değiştir",
     "dynamicRandomScope": "Rastgele kapsam",
     "dynamicUnsupportedTip": "Canlı duvar kağıtlarında desteklenmez.",
-    "fasterBgAnim": "Başlangıçta daha hızlı arka plan gösterimi",
     "inUse": "Aktif",
     "library": {
       "add": "Ekle",
@@ -84,7 +82,6 @@
       "group": "Duvar kağıdı grubu",
       "image": "Resim",
       "importFailed": "{{count}} dosya eklenemedi. Diğer dosyalar korundu.",
-      "inherit": "Koyu mod duvar kağıdı ayarlanmadığında açık mod duvar kağıtları otomatik olarak kullanılır.",
       "light": "Açık mod",
       "loading": "Bilgiler okunuyor",
       "manage": "Yönet",
@@ -153,7 +150,6 @@
     "parallaxPermissionDenied": "Hareket sensörü izni reddedildi, duvar kağıdı paralaks efekti etkinleştirilemiyor",
     "parallaxUnsupported": "Bu tarayıcı yön sensörlerini desteklemiyor",
     "pauseWhenBlur": "Sayfa odağı kaybettiğinde arka planı duraklat",
-    "pauseWhenHidden": "Sayfa görünmediğinde arka planı duraklat",
     "permission": {
       "allowAll": "Tüm sitelere izin ver",
       "allowCurrent": "Yalnızca bu API URL'sine izin ver",
@@ -233,12 +229,8 @@
       "light": "Açık modda koyu metin kullan"
     },
     "meridiem": {
-      "followSize": "Büyük ÖÖ/ÖS Etiketi",
       "show": "ÖÖ/ÖS göster"
     },
-    "newStyle": "Yeni stil",
-    "newStyleDesc": "Etkinleştirildiğinde, \"ÖÖ/ÖS göster\" ve \"Saniyeleri göster\" seçeneklerini otomatik olarak açar ve etkinken kapatılamaz",
-    "newStyleDisabledTip": "“Yeni stil” etkinken değiştirilemez.",
     "secondsTip": "Kaynak kullanımını artırabilir.",
     "shadow": "Gölge göster",
     "showDate": "Tarihi göster",
@@ -261,6 +253,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Gelişmiş ayarlar",
     "copyLink": "Bağlantı Adresini Kopyala",
     "disableOptionFirstTip": "Önce “{{option}}” seçeneğini kapatın.",
     "enableOptionFirstTip": "Önce “{{option}}” seçeneğini açın.",
@@ -309,7 +302,6 @@
     "actionBtnNote": "Dock etkinleştirildiğinde, düğme çubuğu yalnızca üste yerleştirilebilir (Düzen ayarlarında sol/sağ seçin)",
     "borderRadius": "Köşe yarıçapı",
     "displayGroup": "Açık gösterilen grup",
-    "emptyGroup": "Bu grupta henüz bağlantı yok",
     "folderCount": "Gösterilen klasör sayısı",
     "launchpad": {
       "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
@@ -359,10 +351,6 @@
     "title": "Düzen"
   },
   "other": {
-    "changelog": {
-      "description": "Büyük güncellemelerde yine açılır",
-      "label": "Sürüm yükseltmelerinde değişiklik günlüğünü açma"
-    },
     "disableSettingsScrollRestore": "Ayarlar penceresinin kaydırma konumunu kaydetme",
     "faviconCache": {
       "description": "Site simgelerini daha hızlı yükleme için yerel olarak önbelleğe alır; \"Tüm sitelere erişim\" izni gerektirir",
@@ -449,7 +437,6 @@
     },
     "bgSwitchAnim": "Duvar kağıdı geçiş animasyonu",
     "blurIntensity": "Arka plan bulanıklığı",
-    "blurRequiresTransparencyTip": "Bulanıklığı açmak için arka plan saydamlığını %0'ın üzerine çıkarın.",
     "bookmark": {
       "blur": "Yer imleri yan çubuğu bulanıklığı",
       "transparent": "Yer imleri yan çubuğu saydamlığı"
@@ -470,6 +457,13 @@
       "dim": "Arama odağında arka planı karart",
       "scale": "Arama odağında arka planı ölçeklendir"
     },
+    "presets": {
+      "airy": "Şeffaf",
+      "custom": "Özel",
+      "soft": "Hafif",
+      "solid": "Düz",
+      "standard": "Standart"
+    },
     "quickLinks": {
       "blur": "Hızlı Bağlantılar, Dock ve Başlatıcı bulanıklığı",
       "transparent": "Hızlı Bağlantılar ve Dock saydamlığı"
@@ -482,10 +476,9 @@
     "title": "Performans ve Efektler",
     "toggleAll": {
       "animation": "Animasyon",
-      "blur": "Bulanıklık",
       "disable": "Tümünü Devre Dışı Bırak",
       "enable": "Tümünü Etkinleştir",
-      "transparent": "Saydamlık"
+      "surface": "Yüzey efektleri"
     },
     "transparency": "Arka plan saydamlığı",
     "wallpaper": "Duvar kağıdı",

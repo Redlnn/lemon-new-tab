@@ -138,7 +138,6 @@
     }
   },
   "syncRetirement": {
-    "acknowledge": "好的",
     "clearCloudData": "清理雲端資料",
     "clearFailedMessage": "舊的雲端資料暫時未能刪除。我們不會再上傳或套用這些資料，下次啟動時會再次提醒你。",
     "clearFailedTitle": "未能刪除雲端資料",

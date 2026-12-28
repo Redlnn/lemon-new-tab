@@ -41,7 +41,6 @@
       "noExpires": "Cache never expires"
     },
     "change": "Change background",
-    "changesApplyImmediately": "Changes apply immediately",
     "cosmos": {
       "error": "The cosmos wallpaper could not start. Switched to a solid background.",
       "galaxyBrightness": "Milky Way brightness",
@@ -68,7 +67,6 @@
     "dynamicRandom": "Random switch",
     "dynamicRandomScope": "Random scope",
     "dynamicUnsupportedTip": "Not supported with live wallpapers.",
-    "fasterBgAnim": "Faster background display on startup",
     "inUse": "Active",
     "library": {
       "add": "Add",
@@ -84,7 +82,6 @@
       "group": "Wallpaper group",
       "image": "Image",
       "importFailed": "{{count}} files could not be added. Other files were kept.",
-      "inherit": "When no dark mode wallpapers are set, light mode wallpapers will be used automatically.",
       "light": "Light mode",
       "loading": "Reading details",
       "manage": "Manage",
@@ -153,7 +150,6 @@
     "parallaxPermissionDenied": "Motion sensor permission was denied. Unable to enable wallpaper parallax.",
     "parallaxUnsupported": "Orientation sensors are not supported in this browser.",
     "pauseWhenBlur": "Pause background when page is unfocused",
-    "pauseWhenHidden": "Pause background when page is hidden",
     "permission": {
       "allowAll": "Allow all sites",
       "allowCurrent": "Only allow this API URL",
@@ -233,12 +229,8 @@
       "light": "Use dark text in light mode"
     },
     "meridiem": {
-      "followSize": "Large AM/PM Label",
       "show": "Show AM/PM"
     },
-    "newStyle": "New style",
-    "newStyleDesc": "Automatically enables “Show AM/PM” and “Show seconds” and locks them on while active.",
-    "newStyleDisabledTip": "Locked while “New style” is enabled.",
     "secondsTip": "May increase resource usage.",
     "shadow": "Show shadow",
     "showDate": "Show date",
@@ -261,6 +253,7 @@
     }
   },
   "common": {
+    "advancedSettings": "Advanced settings",
     "copyLink": "Copy Link Address",
     "disableOptionFirstTip": "Disable “{{option}}” first.",
     "enableOptionFirstTip": "Enable “{{option}}” first.",
@@ -309,7 +302,6 @@
     "actionBtnNote": "When Dock is enabled, the button bar can only be placed at the top (choose left/right in Layout settings)",
     "borderRadius": "Radius",
     "displayGroup": "Group shown expanded",
-    "emptyGroup": "No links in this group yet",
     "folderCount": "Number of displayed folders",
     "launchpad": {
       "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
@@ -359,10 +351,6 @@
     "title": "Layout"
   },
   "other": {
-    "changelog": {
-      "description": "Still opens for major upgrades",
-      "label": "Don't open the changelog on version upgrades"
-    },
     "disableSettingsScrollRestore": "Don't save settings window scroll position",
     "faviconCache": {
       "description": "Cache site icons locally for faster loading; requires the “Access all sites” permission",
@@ -449,7 +437,6 @@
     },
     "bgSwitchAnim": "Wallpaper switch animation",
     "blurIntensity": "Background blur",
-    "blurRequiresTransparencyTip": "Set background transparency above 0% to enable blur.",
     "bookmark": {
       "blur": "Bookmarks sidebar blur",
       "transparent": "Bookmarks sidebar transparency"
@@ -470,6 +457,13 @@
       "dim": "Dim background on search focus",
       "scale": "Scale background on search focus"
     },
+    "presets": {
+      "airy": "Airy",
+      "custom": "Custom",
+      "soft": "Soft",
+      "solid": "Solid",
+      "standard": "Standard"
+    },
     "quickLinks": {
       "blur": "Quick Links, Dock, and Launchpad blur",
       "transparent": "Quick Links and Dock transparency"
@@ -482,10 +476,9 @@
     "title": "Performance & Effects",
     "toggleAll": {
       "animation": "Animation",
-      "blur": "Blur",
       "disable": "Disable All",
       "enable": "Enable All",
-      "transparent": "Transparency"
+      "surface": "Surface effects"
     },
     "transparency": "Background transparency",
     "wallpaper": "Wallpaper",

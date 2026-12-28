@@ -31,17 +31,13 @@ function updateClock() {
 
   const now = Date.now()
   timeNow.value = new Date(now)
-  const interval = settings.clock.showSeconds || settings.clock.newStyle ? 1000 : 60 * 1000
+  const interval = settings.clock.showSeconds ? 1000 : 60 * 1000
   // Align with the next wall clock boundary, including after reopening the tab.
   const delay = interval - (now % interval) + 10
   clockTimer = setTimeout(updateClock, delay)
 }
 
-watch(
-  [() => settings.clock.showSeconds, () => settings.clock.newStyle, documentVisibility],
-  updateClock,
-  { immediate: true },
-)
+watch([() => settings.clock.showSeconds, documentVisibility], updateClock, { immediate: true })
 
 onUnmounted(() => {
   if (clockTimer) clearTimeout(clockTimer)
@@ -77,7 +73,6 @@ const formattedDate = computed(() => {
   }
 })
 
-const clockClass = computed(() => [settings.clock.newStyle ? 'clock__new' : undefined])
 const clockRootStyle = computed(() => ({
   '--clock-opacity': (100 - settings.clock.style.transparency) / 100,
 }))
@@ -109,54 +104,29 @@ const dateStyle = computed(() => {
     ]"
     :style="clockRootStyle"
   >
-    <div class="clock__time-container" :class="clockClass" :style="clockStyle">
-      <div
-        :style="[settings.clock.newStyle ? { display: 'flex', alignItems: 'center' } : undefined]"
-      >
+    <div class="clock__time-container" :style="clockStyle">
+      <span class="clock__time">
+        <span class="clock__hour">
+          {{ formattedTime.hour }}
+        </span>
         <span
-          v-if="settings.clock.meridiem.show && !settings.clock.newStyle"
-          class="clock__meridiem"
-          :class="[settings.clock.meridiem.followSize ? undefined : 'clock__meridiem-small']"
+          class="clock__colon"
+          :class="{ 'clock__colon--blinking': settings.clock.style.blink }"
+          >:</span
         >
-          {{ isChinese ? meridiemZH : meridiem }}
+        <span class="clock__minute" :class="{ colorful: settings.clock.colorfulNum }">
+          {{ formattedTime.minute }}
         </span>
-        <span class="clock__time">
-          <span class="clock__hour">
-            {{ formattedTime.hour }}
-          </span>
-          <span
-            class="clock__colon"
-            :class="{ 'clock__colon--blinking': settings.clock.style.blink }"
-            >:</span
-          >
-          <span
-            class="clock__minute"
-            :class="[
-              settings.clock.colorfulNum && (!settings.clock.showSeconds || settings.clock.newStyle)
-                ? 'colorful'
-                : undefined,
-            ]"
-          >
-            {{ formattedTime.minute }}
-          </span>
-          <template v-if="settings.clock.showSeconds && !settings.clock.newStyle">
-            <span
-              class="clock__colon"
-              :class="{ 'clock__colon--blinking': settings.clock.style.blink }"
-              >:</span
-            >
-            <span
-              class="clock__second"
-              :class="[settings.clock.colorfulNum ? 'colorful' : undefined]"
-            >
-              {{ formattedSecond }}
-            </span>
-          </template>
-        </span>
-      </div>
-      <div class="clock__new-container" v-if="settings.clock.newStyle">
-        <span class="clock__second">{{ formattedSecond }}</span>
-        <span style="grid-area: meridiem">
+      </span>
+      <div
+        v-if="settings.clock.showSeconds || settings.clock.meridiem.show"
+        class="clock__side"
+        :class="{
+          'clock__side--single': !(settings.clock.showSeconds && settings.clock.meridiem.show),
+        }"
+      >
+        <span v-if="settings.clock.showSeconds" class="clock__second">{{ formattedSecond }}</span>
+        <span v-if="settings.clock.meridiem.show" class="clock__meridiem">
           {{ isChinese ? meridiemZH : meridiem }}
         </span>
       </div>

@@ -333,7 +333,7 @@ html.colorful.dialog-transparent .settings__dialog {
   grid-column: 1 / -1;
 }
 
-.settings-section summary {
+.settings-section > .settings-section__summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -368,20 +368,20 @@ html.colorful.dialog-transparent .settings__dialog {
     display: none;
     color: var(--el-text-color-secondary);
   }
-
-  i {
-    display: none;
-    width: 9px;
-    height: 9px;
-    color: var(--el-text-color-secondary);
-    border-right: 2px solid currentcolor;
-    border-bottom: 2px solid currentcolor;
-    transform: rotate(45deg);
-    transition: transform var(--el-transition-duration-fast) ease;
-  }
 }
 
-.settings-section[open] summary i {
+.settings-section__chevron {
+  display: none;
+  width: 9px;
+  height: 9px;
+  color: var(--el-text-color-secondary);
+  border-right: 2px solid currentcolor;
+  border-bottom: 2px solid currentcolor;
+  transform: rotate(45deg);
+  transition: transform var(--el-transition-duration-fast) ease;
+}
+
+.settings-section[open] > .settings-section__summary .settings-section__chevron {
   transform: translateY(3px) rotate(225deg);
 }
 
@@ -432,11 +432,11 @@ html.colorful.dialog-transparent .settings__dialog {
     transition: none !important;
   }
 
-  .settings-section__summary {
+  > .settings-section__summary {
     cursor: pointer;
   }
 
-  .settings-section__chevron {
+  > .settings-section__summary .settings-section__chevron {
     display: block;
   }
 
@@ -454,6 +454,96 @@ html.colorful.dialog-transparent .settings__dialog {
 
 .settings-section--collapsible {
   @include settings-section-collapsible;
+}
+
+.settings-advanced {
+  min-width: 0;
+  padding-top: 7px;
+  margin-bottom: -8px;
+  border-top: 1px solid color-mix(in oklch, var(--el-border-color), transparent 35%);
+
+  &[open] {
+    margin-bottom: 0;
+  }
+
+  &::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-inline: 4px;
+    margin-inline: -4px;
+    overflow: hidden;
+    transition:
+      grid-template-rows var(--el-transition-duration) ease,
+      content-visibility var(--el-transition-duration) allow-discrete;
+  }
+
+  &[open]::details-content {
+    grid-template-rows: 1fr;
+  }
+
+  &.is-instant-open::details-content,
+  &.is-instant-open .settings-advanced__content {
+    transition: none !important;
+  }
+}
+
+.settings-advanced__summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 4px 2px;
+  font-size: var(--el-font-size-small);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  transition: color var(--el-transition-duration-fast) ease;
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  &:hover {
+    color: var(--el-text-color-primary);
+  }
+
+  &:focus-visible {
+    color: var(--el-text-color-primary);
+    outline: 2px solid var(--el-color-primary);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+}
+
+.settings-advanced__chevron {
+  display: block;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 1.5px solid currentcolor;
+  border-bottom: 1.5px solid currentcolor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--el-transition-duration-fast) ease;
+
+  .settings-advanced[open] & {
+    transform: translateY(2px) rotate(225deg);
+  }
+}
+
+.settings-advanced__content {
+  min-width: 0;
+  min-height: 0;
+  padding-top: 0;
+  transition: padding-top var(--el-transition-duration) ease;
+
+  .settings-advanced[open] & {
+    padding-top: 10px;
+  }
 }
 
 .settings-control-grid {
@@ -536,7 +626,7 @@ html.colorful.dialog-transparent .settings__dialog {
     padding: 14px 16px;
   }
 
-  .settings-section summary {
+  .settings-section > .settings-section__summary {
     min-height: 44px;
 
     > span {

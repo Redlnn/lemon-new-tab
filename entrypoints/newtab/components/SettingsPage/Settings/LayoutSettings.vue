@@ -53,6 +53,14 @@ function selectActionBtn(pos: ActionBtnPosition) {
   if (dockEnabled.value && !pos.startsWith('top')) return
   settings.layout.actionBtnPosition = pos
 }
+
+const globalBorderRadius = computed({
+  get: () => settings.layout.globalBorderRadius,
+  set: (value: number) => {
+    settings.layout.globalBorderRadius = value
+    if (CAP_YIYAN) settings.yiyan.borderRadius = value
+  },
+})
 </script>
 
 <template>
@@ -129,9 +137,11 @@ function selectActionBtn(pos: ActionBtnPosition) {
       <SettingsSwitch
         data-setting-id="layout.hideClockInMinimal"
         v-model="settings.layout.hideClockInMinimal"
-        :disabled="!settings.layout.minimalModeOnDoubleClick"
+        :disabled="!settings.clock.enabled || !settings.layout.minimalModeOnDoubleClick"
         :disabled-tip="
-          t('common.enableOptionFirstTip', { option: t('layout.minimalModeOnDoubleClick') })
+          !settings.clock.enabled
+            ? t('common.enableOptionFirstTip', { option: t('clock.title') })
+            : t('common.enableOptionFirstTip', { option: t('layout.minimalModeOnDoubleClick') })
         "
         :label="t('layout.hideClockInMinimal')"
       />
@@ -146,10 +156,12 @@ function selectActionBtn(pos: ActionBtnPosition) {
       <SettingsSwitch
         data-setting-id="layout.hideClockOnIdle"
         v-model="settings.theme.hideClockOnIdle"
-        :disabled="!settings.theme.idleHide || isOnlyTouchDevice"
+        :disabled="!settings.clock.enabled || !settings.theme.idleHide || isOnlyTouchDevice"
         :disabled-tip="
           !isOnlyTouchDevice
-            ? t('common.enableOptionFirstTip', { option: t('theme.idleHide') })
+            ? !settings.clock.enabled
+              ? t('common.enableOptionFirstTip', { option: t('clock.title') })
+              : t('common.enableOptionFirstTip', { option: t('theme.idleHide') })
             : undefined
         "
         :label="t('theme.hideClockOnIdle')"
@@ -169,6 +181,7 @@ function selectActionBtn(pos: ActionBtnPosition) {
         data-setting-id="layout.searchBorderRadius"
         v-model="settings.search.borderRadius"
         :max="50"
+        :disabled="!settings.search.enabled"
         :label="`${t('search.borderRadius')} (%)`"
       />
       <SettingsNumberSlider
@@ -192,15 +205,8 @@ function selectActionBtn(pos: ActionBtnPosition) {
         :label="`${t('layout.actionBtn.borderRadius')} (%)`"
       />
       <SettingsNumberSlider
-        v-if="CAP_YIYAN"
-        data-setting-id="layout.yiyanBorderRadius"
-        v-model="settings.yiyan.borderRadius"
-        :max="40"
-        :label="`${t('ext:yiyan.borderRadius')} (px)`"
-      />
-      <SettingsNumberSlider
         data-setting-id="layout.globalBorderRadius"
-        v-model="settings.layout.globalBorderRadius"
+        v-model="globalBorderRadius"
         :max="40"
         :label="`${t('layout.globalBorderRadius')} (px)`"
       />
