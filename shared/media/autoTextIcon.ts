@@ -28,9 +28,16 @@ const AUTO_TEXT_ICON_PALETTE: readonly AutoTextIconColorPair[] = [
   { light: '#be123c', dark: '#fb7185' },
 ] as const
 
+const LEADING_INVISIBLE_RE = /^[\s\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]+/u
+
+/** 清理开头空白与零宽方向符等不可见控制字符（如 U+200E）及尾部空白。 */
+function cleanIconText(input?: string): string {
+  return input ? input.replace(LEADING_INVISIBLE_RE, '').trimEnd() : ''
+}
+
 export function extractTextIconInitial(title?: string): string {
-  const trimmed = title?.trim()
-  return trimmed ? (Array.from(trimmed)[0] ?? '') : ''
+  const cleaned = cleanIconText(title)
+  return cleaned ? (Array.from(cleaned)[0] ?? '') : ''
 }
 
 function hashSeed(input: string): number {
@@ -46,7 +53,7 @@ function hashSeed(input: string): number {
 export function pickAutoTextIconColor(url?: string, title?: string): AutoTextIconColorPair {
   const normalizedUrl = url ? normalizeUrlForDedup(url) : ''
   const host = normalizedUrl.split('/')[0] ?? ''
-  const seed = host || title?.trim().toLowerCase() || 'lemon'
+  const seed = host || cleanIconText(title).toLowerCase() || 'lemon'
   const index = hashSeed(seed) % AUTO_TEXT_ICON_PALETTE.length
   return AUTO_TEXT_ICON_PALETTE[index]!
 }
@@ -68,7 +75,7 @@ export function buildAutoTextIconPresentation(
   explicitText?: string,
 ): AutoTextIconPresentation | null {
   const text =
-    explicitText?.trim() ||
+    cleanIconText(explicitText) ||
     extractTextIconInitial(title) ||
     extractTextIconInitial(url ? normalizeUrlForDedup(url) : '')
   if (!text) return null
