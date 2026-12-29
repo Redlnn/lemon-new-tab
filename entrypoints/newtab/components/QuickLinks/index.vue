@@ -128,7 +128,7 @@ const userGroups = computed(() => {
 
 const hideAddButton = computed(
   () =>
-    settings.quickLinks.hideAddButton ||
+    (!batchEditing.value && settings.quickLinks.hideAddButton) ||
     (!settings.quickLinks.grouping && !effective.quickLinksShowCustomLinks.value),
 )
 
@@ -619,6 +619,52 @@ function openAddQuickLinkForSection(section: ScrollSection, fromFolder = false) 
 
 // 切换页面时重置并关闭已打开的菜单
 watch(currentPage, closeOpenedMenu)
+
+// 当分页结构变化（如进入/退出编辑模式导致添加按钮显隐切换）时，尽量停留在当前分组的对应页
+let activePageIdentity: { groupId: string; pageInGroup: number } | null = null
+watch(
+  [pages, currentPage],
+  ([nextPages, nextPageIndex], [prevPages]) => {
+    if (scrollView.value) {
+      activePageIdentity = null
+      return
+    }
+    if (prevPages && nextPages !== prevPages && activePageIdentity && nextPages.length > 0) {
+      const target = activePageIdentity
+      const current = nextPages[nextPageIndex]
+      if (current?.groupId !== target.groupId || current.pageInGroup !== target.pageInGroup) {
+        let targetIndex = nextPages.findIndex(
+          (page) => page.groupId === target.groupId && page.pageInGroup === target.pageInGroup,
+        )
+        if (targetIndex < 0) {
+          for (let i = nextPages.length - 1; i >= 0; i--) {
+            if (nextPages[i]?.groupId === target.groupId) {
+              targetIndex = i
+              break
+            }
+          }
+        }
+        if (targetIndex >= 0 && targetIndex !== nextPageIndex) {
+          noTransition.value = true
+          currentPage.value = targetIndex
+          activePageIdentity = {
+            groupId: nextPages[targetIndex]!.groupId,
+            pageInGroup: nextPages[targetIndex]!.pageInGroup,
+          }
+          nextTick(() => {
+            noTransition.value = false
+          })
+          return
+        }
+      }
+    }
+    const resolved = nextPages[nextPageIndex]
+    activePageIdentity = resolved
+      ? { groupId: resolved.groupId, pageInGroup: resolved.pageInGroup }
+      : null
+  },
+  { immediate: true },
+)
 
 // 网格解算
 const grid = computed(() => {
