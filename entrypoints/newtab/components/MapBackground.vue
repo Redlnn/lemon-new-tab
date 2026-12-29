@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 import { createMapScene } from '@newtab/shared/wallpaper/map/mapScene'
 
@@ -11,7 +12,7 @@ const background = useTemplateRef('background')
 const coast = useTemplateRef('coast')
 const details = useTemplateRef('details')
 const settings = useSettingsStore()
-const { disableEntrance } = settings.background.dynamic
+const disableEntrance = settings.background.dynamic.disableEntrance || prefersReducedMotion.value
 const firstFrameReady = ref(false)
 const { running, night, getRenderer, fail, getParallaxInset } = useDynamicWallpaper({
   name: 'map',
@@ -59,7 +60,7 @@ watch(
     class="dynamic-background map-background"
     :class="{
       'map-background--waiting': disableEntrance && !firstFrameReady,
-      'map-background--fade': disableEntrance && settings.perf.bgSwitchAnim,
+      'map-background--fade': disableEntrance && settings.perf.bgSwitchAnim && !prefersReducedMotion,
       'map-background--night': night,
     }"
     aria-hidden="true"
@@ -90,5 +91,9 @@ watch(
 
 .map-background--fade {
   transition: opacity var(--bg-opacity-duration);
+}
+
+html.reduced-motion .map-background--fade {
+  transition: none;
 }
 </style>

@@ -451,7 +451,7 @@ html.dark .faq__dialog {
   border-radius: var(--le-radius-tiny);
 }
 
-@media (prefers-reduced-motion: reduce) {
+html.reduced-motion {
   .faq-contact-card,
   .faq-item::details-content,
   .faq-item__body,

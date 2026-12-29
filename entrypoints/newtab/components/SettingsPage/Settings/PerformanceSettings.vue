@@ -14,6 +14,12 @@ import {
   applyBackgroundParallaxSetting,
   isMotionParallaxSupported,
 } from '@newtab/composables/useBackgroundParallax'
+import {
+  prefersReducedMotion,
+  prefersReducedTransparency,
+  systemPrefersReducedMotion,
+  systemPrefersReducedTransparency,
+} from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { formatPercent } from '@newtab/shared/utils'
 
@@ -153,6 +159,7 @@ function setEffectiveBlur(key: EffectSettingKey, value: number) {
 }
 
 function applySurfacePreset(presetId: SurfacePresetId) {
+  if (prefersReducedTransparency.value) return
   const preset = SURFACE_PRESETS.find((item) => item.id === presetId)
   if (!preset) return
   for (const key of EFFECT_SURFACES) {
@@ -179,6 +186,7 @@ const activeSurfacePreset = computed<SurfacePresetId | null>(() => {
 })
 
 function toggleSurfaceSettings(enable: boolean) {
+  if (prefersReducedTransparency.value) return
   applySurfacePreset(enable ? 'standard' : 'solid')
   if (!meadowActive.value) {
     settings.perf.focus.blur = enable
@@ -187,6 +195,7 @@ function toggleSurfaceSettings(enable: boolean) {
 }
 
 function toggleAnimationSettings(enable: boolean) {
+  if (prefersReducedMotion.value) return
   settings.clock.style.blink = enable
   settings.perf.dialog.animation = enable
   if (!meadowActive.value) {
@@ -211,6 +220,7 @@ function toggleAnimationSettings(enable: boolean) {
 }
 
 function resetTransparencyAndBlur() {
+  if (prefersReducedTransparency.value) return
   applySurfacePreset('standard')
   settings.clock.style.transparency = defaultSettings.clock.style.transparency
   if (!backgroundBlurDisabled.value) settings.background.blur = defaultSettings.background.blur
@@ -220,7 +230,7 @@ const effects = computed(() =>
   EFFECT_SURFACES.filter(isSurfaceAvailable).map((key) => ({
     key,
     title: effectTitleGetters[key](),
-    disabled: isSurfaceDisabled(key),
+    disabled: prefersReducedTransparency.value || isSurfaceDisabled(key),
   })),
 )
 
@@ -232,6 +242,23 @@ function toggle(
   onChange?: (value: boolean) => void,
 ) {
   return { label, model, disabled, disabledTip, onChange }
+}
+
+function animationToggle(
+  label: string,
+  model: Ref<boolean>,
+  disabled = false,
+  disabledTip?: string,
+  onChange?: (value: boolean) => void,
+) {
+  const reducedMotion = prefersReducedMotion.value
+  return toggle(
+    label,
+    model,
+    reducedMotion || disabled,
+    reducedMotion ? t('perf.reducedMotionDisabledTip') : disabledTip,
+    onChange,
+  )
 }
 
 function handleFocusScaleOrBlurChange(enabled: boolean) {
@@ -250,8 +277,8 @@ const animationGroups = computed(() => [
     title: 'perf.wallpaper',
     items: [
       toggle('background.pauseWhenBlur', toRef(settings.background, 'pauseOnBlur')),
-      toggle('perf.bgSwitchAnim', toRef(settings.perf, 'bgSwitchAnim')),
-      toggle(
+      animationToggle('perf.bgSwitchAnim', toRef(settings.perf, 'bgSwitchAnim')),
+      animationToggle(
         'perf.focus.scale',
         toRef(settings.perf.focus, 'scale'),
         !settings.search.enabled || meadowActive.value,
@@ -276,7 +303,7 @@ const animationGroups = computed(() => [
         t('common.enableOptionFirstTip', { option: t('search.title') }),
         handleFocusDimChange,
       ),
-      toggle(
+      animationToggle(
         'background.parallax',
         toRef(settings.background, 'parallax'),
         parallaxDisabled.value,
@@ -288,25 +315,25 @@ const animationGroups = computed(() => [
   {
     title: 'other.title',
     items: [
-      toggle(
+      animationToggle(
         'clock.blink',
         toRef(settings.clock.style, 'blink'),
         !settings.clock.enabled,
         t('common.enableOptionFirstTip', { option: t('clock.title') }),
       ),
-      toggle(
+      animationToggle(
         'perf.dock.enterAnim',
         toRef(settings.perf, 'dockEnterAnim'),
         !settings.dock.enabled,
         t('common.enableOptionFirstTip', { option: t('dock.title') }),
       ),
-      toggle(
+      animationToggle(
         'perf.dock.scale',
         toRef(settings.perf, 'dockScale'),
         !settings.dock.enabled,
         t('common.enableOptionFirstTip', { option: t('dock.title') }),
       ),
-      toggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
+      animationToggle('perf.dialog.animation', toRef(settings.perf.dialog, 'animation')),
     ],
   },
 ])
@@ -314,16 +341,34 @@ const animationGroups = computed(() => [
 
 <template>
   <div class="performance-preview">
+    <el-alert
+      v-if="prefersReducedMotion"
+      :title="t('perf.reducedMotionNote')"
+      type="warning"
+      show-icon
+      :closable="false"
+    />
+    <el-alert
+      v-if="prefersReducedTransparency"
+      :title="t('perf.reducedTransparencyNote')"
+      type="warning"
+      show-icon
+      :closable="false"
+    />
+
     <section data-setting-id="perf.toggleAll" class="perf-panel perf-panel--compact">
       <template v-for="enabled in [false, true]" :key="String(enabled)">
         <div class="perf-section-title" :class="{ 'perf-section-title--success': enabled }">
           {{ t(enabled ? 'perf.toggleAll.enable' : 'perf.toggleAll.disable') }}
         </div>
         <el-space class="perf-action-grid">
-          <el-button @click="toggleAnimationSettings(enabled)">
+          <el-button :disabled="prefersReducedMotion" @click="toggleAnimationSettings(enabled)">
             {{ t('perf.toggleAll.animation') }}
           </el-button>
-          <el-button @click="toggleSurfaceSettings(enabled)">
+          <el-button
+            :disabled="prefersReducedTransparency"
+            @click="toggleSurfaceSettings(enabled)"
+          >
             {{ t('perf.toggleAll.surface') }}
           </el-button>
         </el-space>
@@ -338,7 +383,11 @@ const animationGroups = computed(() => [
             {{ t('perf.presets.custom') }}
           </el-tag>
         </div>
-        <el-button @click="resetTransparencyAndBlur" size="small">
+        <el-button
+          :disabled="prefersReducedTransparency"
+          @click="resetTransparencyAndBlur"
+          size="small"
+        >
           {{ t('perf.resetTransparencyAndBlur') }}
         </el-button>
       </div>
@@ -354,11 +403,21 @@ const animationGroups = computed(() => [
           :key="preset.id"
           type="button"
           class="settings-option perf-preset-option"
+          :disabled="prefersReducedTransparency"
           :aria-pressed="activeSurfacePreset === preset.id"
           @click="applySurfacePreset(preset.id)"
         >
           {{ t(preset.labelKey) }}
         </button>
+      </div>
+
+      <div
+        v-if="systemPrefersReducedTransparency"
+        data-setting-id="perf.ignoreReducedTransparency"
+        class="perf-system-override-row"
+      >
+        <span>{{ t('perf.ignoreReducedTransparency') }}</span>
+        <el-switch v-model="settings.perf.ignoreReducedTransparency" />
       </div>
 
       <details class="settings-advanced perf-advanced">
@@ -412,12 +471,12 @@ const animationGroups = computed(() => [
               <div
                 data-setting-id="perf.clockTransparency"
                 class="perf-slider-row"
-                :class="{ 'is-disabled': !settings.clock.enabled }"
+                :class="{ 'is-disabled': prefersReducedTransparency || !settings.clock.enabled }"
               >
                 <span>{{ t('clock.transparency') }}</span>
                 <el-slider
                   v-model="settings.clock.style.transparency"
-                  :disabled="!settings.clock.enabled"
+                  :disabled="prefersReducedTransparency || !settings.clock.enabled"
                   :max="MAX_TRANSPARENCY"
                   :step="1"
                   :format-tooltip="formatPercent"
@@ -449,6 +508,14 @@ const animationGroups = computed(() => [
     <section class="perf-panel">
       <div class="perf-panel-header">
         <h3 class="perf-panel-title">{{ t('perf.toggleAll.animation') }}</h3>
+      </div>
+      <div
+        v-if="systemPrefersReducedMotion"
+        data-setting-id="perf.ignoreReducedMotion"
+        class="perf-system-override-row perf-system-override-row--top"
+      >
+        <span>{{ t('perf.ignoreReducedMotion') }}</span>
+        <el-switch v-model="settings.perf.ignoreReducedMotion" />
       </div>
       <div class="perf-animation-list">
         <article v-for="group in animationGroups" :key="group.title" class="perf-animation-card">
@@ -499,6 +566,10 @@ const animationGroups = computed(() => [
 
   .is-mobile & {
     margin-bottom: 8px;
+  }
+
+  :deep(.el-alert__title) {
+    line-height: initial;
   }
 }
 
@@ -572,6 +643,24 @@ const animationGroups = computed(() => [
 
 .perf-advanced {
   margin-top: 12px;
+}
+
+.perf-system-override-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  margin-top: 12px;
+  font-size: var(--el-font-size-small);
+  color: var(--el-text-color-regular);
+  background-color: var(--settings-group-active-background);
+  border-radius: var(--le-radius-inner);
+
+  &--top {
+    margin-top: 0;
+    margin-bottom: 10px;
+  }
 }
 
 .perf-animation-list,

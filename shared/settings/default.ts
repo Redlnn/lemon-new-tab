@@ -286,6 +286,8 @@ export const defaultSettings = {
     },
   },
   perf: {
+    ignoreReducedMotion: false,
+    ignoreReducedTransparency: false,
     bgSwitchAnim: true,
     dockEnterAnim: true,
     dockScale: true,

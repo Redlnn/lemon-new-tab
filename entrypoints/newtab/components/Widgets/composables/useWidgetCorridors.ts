@@ -10,6 +10,8 @@ import {
   type WidgetPlacement,
 } from '@/shared/widgets'
 
+import { prefersReducedTransparency } from '@newtab/shared/motion'
+
 export interface WidgetDimensions {
   expandedW: number
   expandedH: number
@@ -301,6 +303,7 @@ function resolveSideRects(
 export function useWidgetSurfaceClasses() {
   const settings = useSettingsStore()
   const flags = computed(() => {
+    if (prefersReducedTransparency.value) return { tran: false, blur: false }
     const perf = settings.perf.quickLinks
     const tran = perf.transparent && perf.transparency > 0
     return { tran, blur: perf.blur && tran }

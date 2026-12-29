@@ -2,6 +2,13 @@ import { defaultSettings, useSettingsStore } from '@/shared/settings'
 import { BLUR_RANGE, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 import { cacheBootPrimaryColors, changeTheme, toggleDocumentClass } from '@/shared/theme'
 
+import {
+  prefersReducedMotion,
+  prefersReducedTransparency,
+  setReducedMotionIgnored,
+  setReducedTransparencyIgnored,
+} from '@newtab/shared/motion'
+
 type Surface = 'bookmark' | 'dialog' | 'searchBar' | 'quickLinks' | 'yiyan' | 'actionBtns'
 type TransparencyRule = [
   suffix: string,
@@ -120,8 +127,34 @@ function applyActionBtnBorderRadius(value: number) {
  */
 export function useThemeWatcher() {
   const settings = useSettingsStore()
+
+  watch(
+    () => settings.perf.ignoreReducedMotion,
+    (ignored) => setReducedMotionIgnored(ignored),
+    { immediate: true, flush: 'sync' },
+  )
+
+  watch(
+    () => settings.perf.ignoreReducedTransparency,
+    (ignored) => setReducedTransparencyIgnored(ignored),
+    { immediate: true, flush: 'sync' },
+  )
+
+  watch(prefersReducedMotion, (reduced) => toggleDocumentClass('reduced-motion', reduced), {
+    immediate: true,
+  })
+
+  watch(
+    prefersReducedTransparency,
+    (reduced) => toggleDocumentClass('reduced-transparency', reduced),
+    { immediate: true },
+  )
+
   const dialogTransparencyEnabled = computed(
-    () => settings.perf.dialog.transparent && settings.perf.dialog.transparency > 0,
+    () =>
+      !prefersReducedTransparency.value &&
+      settings.perf.dialog.transparent &&
+      settings.perf.dialog.transparency > 0,
   )
 
   watch(
@@ -175,6 +208,7 @@ export function useThemeWatcher() {
   for (const { key, prefix, transparency, blur } of surfaces) {
     const defaults = defaultSettings.perf[key]
     const enabledTransparency = () => {
+      if (prefersReducedTransparency.value) return 0
       const config = settings.perf[key]
       return config.transparent ? config.transparency : 0
     }

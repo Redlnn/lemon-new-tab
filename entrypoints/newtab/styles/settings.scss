@@ -315,6 +315,7 @@ html.colorful.dialog-transparent .settings__dialog {
     color: var(--el-text-color-disabled);
     cursor: not-allowed;
     background-color: var(--settings-option-background);
+    border-color: var(--el-border-color);
     opacity: 0.6;
   }
 }
@@ -1379,7 +1380,24 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+html.reduced-transparency {
+  .settings-spotlight::before {
+    backdrop-filter: none;
+  }
+}
+
+html.reduced-motion {
+  .settings__dialog:not(.is-mobile),
+  .settings__dialog:not(.is-mobile) .settings-layout,
+  .settings-fade-enter-active,
+  .settings-fade-leave-active,
+  .settings-slide-left-enter-active,
+  .settings-slide-left-leave-active,
+  .settings-slide-right-enter-active,
+  .settings-slide-right-leave-active {
+    transition: none;
+  }
+
   .settings-spotlight-fade-enter-active,
   .settings-spotlight-fade-leave-active {
     &::before,

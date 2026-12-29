@@ -15,6 +15,7 @@ import { isSuggestionProviderAvailable, useSettingsStore } from '@/shared/settin
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useBrowserHistoryPermission } from '@newtab/composables/useBrowserHistoryPermission'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { searchSuggestAPIs } from '@newtab/shared/search'
 
 import SettingsInfoTip from '../components/SettingsInfoTip.vue'
@@ -297,8 +298,12 @@ const dialogs = useAppDialogs()
         <SettingsSwitch
           data-setting-id="search.focusScale"
           v-model="settings.perf.focus.scale"
-          :disabled="dynamicBgActive"
-          :disabled-tip="t('background.dynamicUnsupportedTip')"
+          :disabled="prefersReducedMotion || dynamicBgActive"
+          :disabled-tip="
+            prefersReducedMotion
+              ? t('perf.reducedMotionDisabledTip')
+              : t('background.dynamicUnsupportedTip')
+          "
           :label="t('perf.focus.scale')"
           @change="handleFocusScaleOrBlurChange"
         />
@@ -596,7 +601,7 @@ const dialogs = useAppDialogs()
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+html.reduced-motion {
   .search-settings__divider-collapse,
   .search-settings__suggestions-collapse {
     transition-duration: 0ms;

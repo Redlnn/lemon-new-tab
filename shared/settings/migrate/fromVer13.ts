@@ -81,6 +81,8 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
       ...old.yiyan,
     },
     perf: {
+      ignoreReducedMotion: defaultSettings.perf.ignoreReducedMotion,
+      ignoreReducedTransparency: defaultSettings.perf.ignoreReducedTransparency,
       ...old.perf,
       focus: {
         dim: defaultSettings.perf.focus.dim,

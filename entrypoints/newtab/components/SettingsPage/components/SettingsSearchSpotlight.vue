@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { usePreferredReducedMotion } from '@vueuse/core'
-
 import { useTranslation } from 'i18next-vue'
 import SearchOutlined from '~icons/ant-design/search-outlined'
 import ChevronRightRound from '~icons/ic/round-chevron-right'
@@ -9,6 +7,7 @@ import CloseRound from '~icons/ic/round-close'
 import { ensureI18nNamespaces } from '@/shared/i18n'
 import { CAP_WEBDAV_SYNC } from '@/shared/platform/capabilities'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { splitHighlightSegments, tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 
 import { SETTINGS_PAGES } from '../composables/SettingsAsyncViews'
@@ -32,8 +31,7 @@ const emit = defineEmits<{
 }>()
 
 const { t, i18next } = useTranslation('settings')
-const reducedMotion = usePreferredReducedMotion()
-const transitionDuration = computed(() => (reducedMotion.value === 'reduce' ? 0 : 160))
+const transitionDuration = computed(() => (prefersReducedMotion.value ? 0 : 160))
 const query = ref('')
 const activeIndex = ref(0)
 const isComposing = ref(false)

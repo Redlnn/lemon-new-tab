@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 import { createOceanRenderer } from '@newtab/shared/wallpaper/ocean'
 
@@ -12,7 +13,10 @@ const { running, night, loseContext, restoreContext, getRenderer, toCanvasPoint 
     name: 'ocean',
     create: () => {
       if (!canvas.value) throw new Error('Missing canvas')
-      return createOceanRenderer(canvas.value, settings.background.dynamic.disableEntrance)
+      return createOceanRenderer(
+        canvas.value,
+        settings.background.dynamic.disableEntrance || prefersReducedMotion.value,
+      )
     },
     draw: (renderer, time, bounds, parallax) =>
       renderer.draw(

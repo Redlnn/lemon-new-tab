@@ -3,6 +3,8 @@ import { useTimeoutFn } from '@vueuse/core'
 
 import type { ScrollbarInstance } from 'element-plus'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
+
 import {
   isSettingsPageDisabled,
   SETTINGS_PAGES,
@@ -144,11 +146,9 @@ async function focusSettingItem(targetRoute: SettingsPageKey, candidateIds: read
     wrapEl.scrollTop +
     (targetRect.top - wrapRect.top) -
     Math.max(0, (wrapRect.height - targetRect.height) / 2)
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
   wrapEl.scrollTo({
     top: Math.max(0, desiredTop),
-    behavior: reducedMotion ? 'auto' : 'smooth',
+    behavior: prefersReducedMotion.value ? 'auto' : 'smooth',
   })
   scrollbarRef.value?.update()
 
@@ -175,7 +175,8 @@ defineExpose({
   <el-main class="settings-main noselect" :aria-label="title">
     <el-scrollbar ref="scrollbar" class="settings-content">
       <Transition
-        :name="disableTransition ? undefined : 'settings-fade'"
+        :name="disableTransition || prefersReducedMotion ? undefined : 'settings-fade'"
+        :css="!disableTransition && !prefersReducedMotion"
         mode="out-in"
         @before-leave="handleBeforeLeave"
         @enter="handleEnter"

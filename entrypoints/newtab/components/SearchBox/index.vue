@@ -21,6 +21,7 @@ import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useSearchHistoryCache } from '@newtab/composables/useSearchHistoryCache'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { showMessage } from '@newtab/shared/feedback'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import {
   getAvailableSearchEngineIds,
   getSearchEngineUrl,
@@ -265,9 +266,15 @@ function doSearch() {
   searchText.value = ''
 }
 
+const launchAnimEnabled = computed(
+  () => settings.perf.searchBar.launchAnim && !prefersReducedMotion.value,
+)
+
 onMounted(() => {
-  if (settings.perf.searchBar.launchAnim) {
+  if (launchAnimEnabled.value) {
     useTimeoutFn(() => (mounted.value = true), 100)
+  } else {
+    mounted.value = true
   }
 })
 </script>
@@ -284,7 +291,7 @@ onMounted(() => {
       class="search-box__form"
       :class="formPerfClass"
       :style="{
-        '--width': settings.perf.searchBar.launchAnim ? (mounted ? undefined : '0') : undefined,
+        '--width': launchAnimEnabled ? (mounted ? undefined : '0') : undefined,
         '--search-expand-width': `${settings.search.expandWidth}px`,
       }"
       @submit.prevent="doSearch"

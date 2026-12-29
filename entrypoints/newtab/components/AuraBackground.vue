@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { createAuraScene } from '@newtab/shared/wallpaper/aura/auraScene'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 
@@ -12,7 +13,10 @@ const { night, loseContext, restoreContext } = useDynamicWallpaper({
   name: 'aura',
   create: () => {
     if (!canvas.value) throw new Error('Missing canvas')
-    return createAuraScene(canvas.value, settings.background.dynamic.disableEntrance)
+    return createAuraScene(
+      canvas.value,
+      settings.background.dynamic.disableEntrance || prefersReducedMotion.value,
+    )
   },
   draw: (renderer, time) =>
     renderer.draw(

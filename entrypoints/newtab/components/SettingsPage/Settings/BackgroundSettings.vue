@@ -13,6 +13,7 @@ import {
   applyBackgroundParallaxSetting,
   isMotionParallaxSupported,
 } from '@newtab/composables/useBackgroundParallax'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
@@ -117,15 +118,18 @@ watch(
         data-setting-id="background.parallax"
         v-model="settings.background.parallax"
         :disabled="
+          prefersReducedMotion ||
           (isOnlyTouchDevice && !isMotionParallaxSupported) ||
           (!settings.background.dynamic.random && settings.background.bgType === BgType.Aura)
         "
         :disabled-tip="
-          isOnlyTouchDevice && !isMotionParallaxSupported
-            ? t('background.parallaxUnsupported')
-            : !settings.background.dynamic.random && settings.background.bgType === BgType.Aura
-              ? t('background.aura.noParallaxTip')
-              : undefined
+          prefersReducedMotion
+            ? t('perf.reducedMotionDisabledTip')
+            : isOnlyTouchDevice && !isMotionParallaxSupported
+              ? t('background.parallaxUnsupported')
+              : !settings.background.dynamic.random && settings.background.bgType === BgType.Aura
+                ? t('background.aura.noParallaxTip')
+                : undefined
         "
         :label="t('background.parallax')"
         @change="(value) => void applyBackgroundParallaxSetting(Boolean(value), t)"

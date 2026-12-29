@@ -39,6 +39,8 @@ export interface SettingsSchemaV14 extends Omit<
     bottomOffset: number
   }
   perf: Omit<SettingsSchemaV13['perf'], 'focus'> & {
+    ignoreReducedMotion: boolean
+    ignoreReducedTransparency: boolean
     focus: SettingsSchemaV13['perf']['focus'] & {
       dim: boolean
     }

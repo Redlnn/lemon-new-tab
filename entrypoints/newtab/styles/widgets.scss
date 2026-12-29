@@ -182,21 +182,12 @@ html.launchpad-no-blur .lemon-widgets-tray {
     both;
 }
 
-@media (prefers-reduced-motion: reduce) {
+html.reduced-motion {
   .lemon-widget-md-enter,
   .lemon-widget-tray-enter,
   .lemon-widget-tray-exit {
     animation-duration: 1ms;
     animation-delay: 0ms;
-  }
-
-  .lemon-widget-card,
-  .lemon-widget-ghost,
-  .lemon-countdown-tray-collapse,
-  .lemon-countdown-tray-list,
-  .lemon-countdown-tray-head__layer,
-  .lemon-countdown-tray-toggle__icon {
-    transition: none;
   }
 }
 
@@ -207,7 +198,9 @@ html.launchpad-no-blur .lemon-widgets-tray {
     opacity: 1;
     animation: none;
   }
+}
 
+:is(html.reduced-motion, .lemon-widget-no-anim) {
   .lemon-widget-card,
   .lemon-widget-ghost,
   .lemon-countdown-tray-collapse,

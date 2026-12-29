@@ -9,6 +9,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import { useSharedDocumentVisibility } from '@newtab/composables/useSharedDocumentVisibility'
 import { dayjsLanguage, formatLunarDate } from '@newtab/shared/dayjs'
+import { prefersReducedMotion, prefersReducedTransparency } from '@newtab/shared/motion'
 import { getTimePeriod } from '@newtab/shared/timePeriod'
 
 const { t } = useTranslation('newtab')
@@ -74,7 +75,9 @@ const formattedDate = computed(() => {
 })
 
 const clockRootStyle = computed(() => ({
-  '--clock-opacity': (100 - settings.clock.style.transparency) / 100,
+  '--clock-opacity': prefersReducedTransparency.value
+    ? 1
+    : (100 - settings.clock.style.transparency) / 100,
 }))
 const clockStyle = computed(() => {
   return {
@@ -111,7 +114,7 @@ const dateStyle = computed(() => {
         </span>
         <span
           class="clock__colon"
-          :class="{ 'clock__colon--blinking': settings.clock.style.blink }"
+          :class="{ 'clock__colon--blinking': settings.clock.style.blink && !prefersReducedMotion }"
           >:</span
         >
         <span class="clock__minute" :class="{ colorful: settings.clock.colorfulNum }">

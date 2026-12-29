@@ -51,6 +51,8 @@ import {
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { isDark } from '@newtab/shared/colorMode'
+import { prefersReducedMotion } from '@newtab/shared/motion'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { bingWallpaperURLGetter, useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 import { useDynamicSelection } from '@newtab/shared/wallpaper/dynamic/selection'
 import { readWallpaperMetadata } from '@newtab/shared/wallpaper/thumbnail'
@@ -936,10 +938,21 @@ function open(url: string) {
                 <div class="bg-switcher-advanced__content">
                   <label class="bg-switcher-setting-row">
                     <span>{{ t('background.disableEntrance') }}</span>
-                    <el-switch
-                      v-model="settings.background.dynamic.disableEntrance"
-                      :aria-label="t('background.disableEntrance')"
-                    />
+                    <el-tooltip
+                      :content="t('perf.reducedMotionDisabledTip')"
+                      :disabled="!prefersReducedMotion"
+                      placement="top"
+                      :trigger="isOnlyTouchDevice ? 'click' : 'hover'"
+                      popper-class="settings-tip-popper"
+                    >
+                      <span class="bg-switcher-switch-tooltip-trigger">
+                        <el-switch
+                          v-model="settings.background.dynamic.disableEntrance"
+                          :disabled="prefersReducedMotion"
+                          :aria-label="t('background.disableEntrance')"
+                        />
+                      </span>
+                    </el-tooltip>
                   </label>
               <template
                 v-if="

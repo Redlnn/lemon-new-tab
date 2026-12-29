@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { createCosmosScene } from '@newtab/shared/wallpaper/cosmos/cosmosScene'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 
@@ -11,7 +12,10 @@ const { running, loseContext, restoreContext, getRenderer, toCanvasPoint } = use
   name: 'cosmos',
   create: () => {
     if (!canvas.value) throw new Error('Missing canvas')
-    return createCosmosScene(canvas.value, settings.background.dynamic.disableEntrance)
+    return createCosmosScene(
+      canvas.value,
+      settings.background.dynamic.disableEntrance || prefersReducedMotion.value,
+    )
   },
   draw: (renderer, time, bounds, parallax) =>
     renderer.draw(time, bounds, settings.background.cosmos, parallax),

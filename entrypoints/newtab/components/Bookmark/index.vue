@@ -36,6 +36,7 @@ import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { openLinkUrl } from '@newtab/shared/linkNavigation'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import { useBookmarkStore } from './bookmarks'
@@ -736,7 +737,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
         </button>
       </el-tooltip>
     </template>
-    <Transition name="el-fade-in" mode="out-in">
+    <Transition name="el-fade-in" mode="out-in" :css="!prefersReducedMotion">
       <section class="bookmark-body-panel" v-if="canShowTree">
         <div class="bookmark-search">
           <el-input
@@ -776,7 +777,9 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
                 @dragMove="handleBookmarkDragMove"
                 @dragEnd="handleBookmarkDragEnd"
               >
-                <TransitionGroup :name="animateTreeChanges ? 'bookmark-tree' : undefined">
+                <TransitionGroup
+                  :name="animateTreeChanges && !prefersReducedMotion ? 'bookmark-tree' : undefined"
+                >
                   <bookmark-item
                     v-for="row in renderedRows"
                     :key="row.node.id"
@@ -809,7 +812,7 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
             <div class="bookmark-404--desc">{{ t('ext:bookmark.404') }}</div>
           </div>
         </template>
-        <Transition name="bookmark-selection-bar">
+        <Transition name="bookmark-selection-bar" :css="!prefersReducedMotion">
           <div v-if="isSelectMode" class="bookmark-selection-bar">
             <div class="bookmark-selection-bar__info">
               <span class="bookmark-selection-bar__count">

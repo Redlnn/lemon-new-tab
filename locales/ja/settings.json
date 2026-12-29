@@ -457,6 +457,8 @@
       "dim": "検索フォーカス時に背景を暗くする",
       "scale": "検索フォーカス時に背景を拡大"
     },
+    "ignoreReducedMotion": "システムの「視差効果を減らす」を強制無視",
+    "ignoreReducedTransparency": "システムの「透明度を下げる」を強制無視",
     "presets": {
       "airy": "クリア",
       "custom": "カスタム",
@@ -468,6 +470,9 @@
       "blur": "クイックリンク・Dock・Launchpad のぼかし",
       "transparent": "クイックリンクと Dock の透過"
     },
+    "reducedMotionDisabledTip": "システムの「視差効果を減らす」が有効です",
+    "reducedMotionNote": "システムの「視差効果を減らす」が有効なため、アニメーションは自動的にオフになり、関連設定は無効化されています。",
+    "reducedTransparencyNote": "システムの「透明度を下げる」が有効なため、質感エフェクトは不透明表示となり、関連設定は無効化されています。",
     "resetTransparencyAndBlur": "透過とぼかしをリセット",
     "searchBar": {
       "blur": "検索バーのぼかし",

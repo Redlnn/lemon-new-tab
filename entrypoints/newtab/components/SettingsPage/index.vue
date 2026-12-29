@@ -15,6 +15,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import SettingsDetailView from './components/SettingsDetailView.vue'
@@ -288,7 +289,11 @@ watch(windowWidth, (newWidth, oldWidth) => {
         @select="handleMenuSelect"
       />
 
-      <Transition v-if="isMobile" :name="slideTransitionName">
+      <Transition
+        v-if="isMobile"
+        :name="prefersReducedMotion ? undefined : slideTransitionName"
+        :css="!prefersReducedMotion"
+      >
         <settings-menu-view
           v-if="router.isAtMenu.value"
           key="menu"

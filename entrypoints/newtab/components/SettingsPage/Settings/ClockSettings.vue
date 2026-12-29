@@ -6,6 +6,8 @@ import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
 import { CLOCK_DATE_GAP_RANGE, TRANSPARENCY_RANGE } from '@/shared/settings/constraints'
 
+import { prefersReducedMotion, prefersReducedTransparency } from '@newtab/shared/motion'
+
 import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
@@ -131,6 +133,8 @@ const weightOptions = (
       <SettingsSwitch
         data-setting-id="clock.blink"
         v-model="settings.clock.style.blink"
+        :disabled="prefersReducedMotion"
+        :disabled-tip="prefersReducedMotion ? t('perf.reducedMotionDisabledTip') : undefined"
         :label="t('clock.blink')"
         :tip="t('clock.blinkingTip')"
       />
@@ -166,6 +170,7 @@ const weightOptions = (
             v-model="settings.clock.style.transparency"
             :min="TRANSPARENCY_RANGE[0]"
             :max="TRANSPARENCY_RANGE[1]"
+            :disabled="prefersReducedTransparency"
             :label="t('clock.transparency')"
           />
         </div>

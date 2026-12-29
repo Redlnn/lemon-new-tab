@@ -227,3 +227,14 @@ html.light:not(.colorful) .search-box {
     font-size: 16px;
   }
 }
+
+html.reduced-motion {
+  .search-box__form {
+    transition: none;
+    animation: none;
+
+    .search-box__input {
+      transition: none;
+    }
+  }
+}

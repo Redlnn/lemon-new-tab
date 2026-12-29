@@ -21,6 +21,7 @@ import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { showMessage } from '@newtab/shared/feedback'
 import { tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isTouchEvent } from '@newtab/shared/touch'
 import { stableViewportHeight } from '@newtab/shared/viewport'
 
@@ -189,10 +190,16 @@ const replacementMarginTop = computed(() =>
 )
 let positionAnimation: Animation | undefined
 
+const dockScaleEnabled = computed(() => settings.perf.dockScale && !prefersReducedMotion.value)
+
 // 保留原位置的占位，通过前后坐标差让 Dock 平滑往返，快速切换时从当前位置继续。
 watch(inlineDock, async (_inline, _previous, onCleanup) => {
   const dock = dockRef.value
   if (!dock) return
+  if (prefersReducedMotion.value) {
+    positionAnimation?.cancel()
+    return
+  }
   let active = true
   onCleanup(() => {
     active = false
@@ -264,7 +271,7 @@ function measureDockScaleLayout() {
   applyTransition('0s')
   updateScales(null)
   cacheNaturalCenters()
-  updateScales(settings.perf.dockScale && !isUsingTouch.value ? dockPointerX : null)
+  updateScales(dockScaleEnabled.value && !isUsingTouch.value ? dockPointerX : null)
 }
 
 const { resume: measureDockNextFrame } = useRafFn(measureDockScaleLayout, {
@@ -315,7 +322,7 @@ function onFolderHide(groupId: string) {
   if (!openFolderIds.delete(groupId) || openFolderIds.size) return
   if (scaleLayoutPending) measureDockScaleLayout()
   applyTransition(TRANSITION_DURATION)
-  updateScales(settings.perf.dockScale && !isUsingTouch.value ? dockPointerX : null)
+  updateScales(dockScaleEnabled.value && !isUsingTouch.value ? dockPointerX : null)
   finishScaleTransition()
 }
 
@@ -329,7 +336,7 @@ function applyTransition(duration: string): void {
 
 function onMouseEnter(e: MouseEvent): void {
   dockPointerX = e.clientX
-  if (!settings.perf.dockScale || isUsingTouch.value || openFolderIds.size) return
+  if (!dockScaleEnabled.value || isUsingTouch.value || openFolderIds.size) return
 
   applyTransition(TRANSITION_DURATION)
   finishScaleTransition()
@@ -339,19 +346,26 @@ function onMouseEnter(e: MouseEvent): void {
 
 function onMouseMove(e: MouseEvent): void {
   dockPointerX = e.clientX
-  if (!settings.perf.dockScale || isUsingTouch.value || openFolderIds.size) return
+  if (!dockScaleEnabled.value || isUsingTouch.value || openFolderIds.size) return
 
   updateScales(e.clientX)
 }
 
 function onMouseLeave(): void {
   dockPointerX = null
-  if (!settings.perf.dockScale || isUsingTouch.value || openFolderIds.size) return
+  if (!dockScaleEnabled.value || isUsingTouch.value || openFolderIds.size) return
 
   applyTransition(TRANSITION_DURATION)
   updateScales(null)
   finishScaleTransition()
 }
+
+watch(dockScaleEnabled, (enabled) => {
+  if (!enabled) {
+    applyTransition('0s')
+    updateScales(null)
+  }
+})
 
 // ---- 右键上下文菜单 ----
 const folderMenu = useTemplateRef<InstanceType<typeof QuickLinkGroupContextMenu>>('folderMenu')
@@ -472,7 +486,7 @@ defineExpose({ refresh, toggleLaunchpad })
     aria-hidden="true"
     :style="{ height: `${settings.dock.iconSize + 10}px`, marginTop: replacementMarginTop }"
   />
-  <Transition appear name="dock" :css="settings.perf.dockEnterAnim">
+  <Transition appear name="dock" :css="settings.perf.dockEnterAnim && !prefersReducedMotion">
     <div
       v-if="ready"
       ref="dockRef"
@@ -789,5 +803,16 @@ html.monet .dock--opacity .dock-item:has(> .favicon-image__auto-text) {
 .dock-enter-to {
   opacity: var(--dock-opacity, 1);
   transform: translateX(var(--dock-translate-x));
+}
+
+html.reduced-motion {
+  .dock,
+  .dock-item,
+  .dock-item img,
+  .dock-item .favicon-image__component,
+  .dock-item .favicon-image__auto-text,
+  .dock-gap {
+    transition: none;
+  }
 }
 </style>

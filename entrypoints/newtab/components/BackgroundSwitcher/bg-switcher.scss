@@ -718,6 +718,11 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
       min-width: 0;
       overflow-wrap: break-word;
     }
+
+    .bg-switcher-switch-tooltip-trigger {
+      display: inline-flex;
+      flex-shrink: 0;
+    }
   }
 
   .el-slider,

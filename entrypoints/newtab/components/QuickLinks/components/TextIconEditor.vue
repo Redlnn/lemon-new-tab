@@ -648,7 +648,7 @@ function swapColors() {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+html.reduced-motion {
   .text-icon-editor__collapse,
   .text-icon-editor__preview-img,
   .text-icon-editor__radius-row,

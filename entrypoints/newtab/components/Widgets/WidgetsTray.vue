@@ -11,6 +11,7 @@ import type { WidgetId } from '@/shared/widgets'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { dndPluginsWithoutCursor, dndSensors } from '@newtab/shared/dnd'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 
 import {
   isOutsidePointerEvent,
@@ -51,7 +52,7 @@ const localAnimKey = ref(0)
 const listEntering = ref(false)
 let enterTimer: number | null = null
 
-const animEnabled = computed(() => settings.perf.dialog.animation)
+const animEnabled = computed(() => settings.perf.dialog.animation && !prefersReducedMotion.value)
 
 function clearEnterTimer() {
   if (enterTimer !== null) {

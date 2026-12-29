@@ -46,16 +46,14 @@
     color var(--el-transition-duration-fast) ease;
   animation: delayedFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 
-  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    &:hover {
+  @media (hover: hover) {
+    html:not(.reduced-motion) &:hover {
       transform: scale(1.1);
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    &:active {
-      transform: scale(1.1);
-    }
+  html:not(.reduced-motion) &:active {
+    transform: scale(1.1);
   }
 
   &__time-container {
@@ -169,5 +167,22 @@ html.dark .clock {
 
   &.clock--invert.clock--night {
     color: var(--clock-night-invert-color);
+  }
+}
+
+html.reduced-motion {
+  .clock {
+    transition: none;
+    animation: none;
+
+    &__time-container,
+    &__date {
+      transition: none;
+    }
+
+    &__colon.clock__colon--blinking,
+    &--gradient .clock__time-container .clock__colon--blinking {
+      animation: none;
+    }
   }
 }

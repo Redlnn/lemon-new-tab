@@ -8,6 +8,7 @@ import { BgType } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
 import { showMessage } from '@newtab/shared/feedback'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import {
   bingWallpaperURLGetter,
   getCachedOnlineWallpaper,
@@ -23,7 +24,7 @@ const { resume: updatePlayingNextFrame } = useRafFn(() => (playing.value = canAn
 const { t } = useTranslation()
 
 function play() {
-  if (playing.value) return
+  if (prefersReducedMotion.value || playing.value) return
   canAnimation.value = true
   updatePlayingNextFrame()
 }
@@ -180,6 +181,12 @@ async function download() {
 
   .arrow2 {
     transform: translateY(0);
+  }
+}
+
+:global(html.reduced-motion) .arrow {
+  .canAnimation & {
+    transition: none;
   }
 }
 </style>

@@ -49,10 +49,10 @@ const { t } = useTranslation()
   --batch-icon-size: 44px;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .quick-batch-item :is(.quick-links__icon, .launchpad-item__icon, .dock-folder-panel__favicon) {
-    animation: quick-batch-wiggle 180ms ease-in-out infinite alternate;
-  }
+html:not(.reduced-motion)
+  .quick-batch-item
+  :is(.quick-links__icon, .launchpad-item__icon, .dock-folder-panel__favicon) {
+  animation: quick-batch-wiggle 180ms ease-in-out infinite alternate;
 }
 
 @keyframes quick-batch-wiggle {

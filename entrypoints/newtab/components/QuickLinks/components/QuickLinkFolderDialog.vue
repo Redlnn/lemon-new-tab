@@ -204,12 +204,10 @@ function addLink() {
   backdrop-filter: blur(0) saturate(1) brightness(1);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .folder-expand-enter-active,
-  .folder-expand-leave-active,
-  .folder-expand-enter-active .quick-folder-layer,
-  .folder-expand-leave-active .quick-folder-layer {
-    transition: none;
-  }
+html.reduced-motion .folder-expand-enter-active,
+html.reduced-motion .folder-expand-leave-active,
+html.reduced-motion .folder-expand-enter-active .quick-folder-layer,
+html.reduced-motion .folder-expand-leave-active .quick-folder-layer {
+  transition: none;
 }
 </style>

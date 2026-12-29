@@ -37,6 +37,7 @@ import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import { usePerfClasses } from '@newtab/composables/usePerfClasses'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { dndSensors } from '@newtab/shared/dnd'
+import { prefersReducedMotion, prefersReducedTransparency } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen, stableViewportHeight } from '@newtab/shared/viewport'
 
@@ -106,6 +107,7 @@ const effective = useEffectiveSettings()
 
 const quickLinksBlurEnabled = computed(
   () =>
+    !prefersReducedTransparency.value &&
     settings.perf.quickLinks.transparent &&
     settings.perf.quickLinks.transparency > 0 &&
     settings.perf.quickLinks.blur,
@@ -603,7 +605,7 @@ onBeforeUnmount(() => {
     </div>
   </DefineAddTile>
   <Teleport to="body">
-    <Transition name="launchpad-fade" appear>
+    <Transition name="launchpad-fade" appear :css="!prefersReducedMotion">
       <el-overlay v-show="model" :overlay-class="launchpadOverlayClass" :z-index="1">
         <el-focus-trap
           loop
@@ -719,7 +721,7 @@ onBeforeUnmount(() => {
                       :name="
                         pageDirection === 'backward' ? 'launchpad-page-back' : 'launchpad-page'
                       "
-                      :css="folderView && !suppressFolderTransition"
+                      :css="folderView && !suppressFolderTransition && !prefersReducedMotion"
                       mode="out-in"
                     >
                       <section
@@ -1026,6 +1028,7 @@ onBeforeUnmount(() => {
               <Transition
                 v-else
                 :name="pageDirection === 'backward' ? 'launchpad-page-back' : 'launchpad-page'"
+                :css="!prefersReducedMotion"
                 mode="out-in"
               >
                 <quick-link-drop-target
@@ -1620,5 +1623,19 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
 .launchpad-page-back-leave-to {
   opacity: 0;
   transform: translateX(24px);
+}
+
+html.reduced-motion {
+  .launchpad-fade-enter-active,
+  .launchpad-fade-leave-active,
+  .launchpad-fade-enter-active .launchpad-wrapper,
+  .launchpad-fade-leave-active .launchpad-wrapper,
+  .launchpad-page-enter-active,
+  .launchpad-page-leave-active,
+  .launchpad-page-back-enter-active,
+  .launchpad-page-back-leave-active,
+  .launchpad-dot {
+    transition: none;
+  }
 }
 </style>

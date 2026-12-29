@@ -167,3 +167,10 @@ html.launchpad-no-blur {
     opacity: 0;
   }
 }
+
+html.reduced-motion {
+  .app,
+  .app__content {
+    transition: none;
+  }
+}

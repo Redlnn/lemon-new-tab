@@ -15,6 +15,7 @@ import {
   GET_ACTIVE_QUICK_LINK_GROUP_ID,
   QUICK_LINKS_EDITING,
 } from '@newtab/shared/keys'
+import { prefersReducedMotion, prefersReducedTransparency } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
@@ -537,7 +538,10 @@ watch(isMobileSearchFocus, (focused) => {
 
 const actionClass = computed(() => {
   const { perf } = settings
-  const enableTransparent = perf.actionBtns.transparent && perf.actionBtns.transparency > 0
+  const enableTransparent =
+    !prefersReducedTransparency.value &&
+    perf.actionBtns.transparent &&
+    perf.actionBtns.transparency > 0
   const enableBlur = perf.actionBtns.blur && enableTransparent
 
   return {
@@ -605,7 +609,7 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
   <el-config-provider
     :locale="elLocale"
     :dialog="{
-      transition: settings.perf.dialog.animation ? 'dialog' : 'none',
+      transition: settings.perf.dialog.animation && !prefersReducedMotion ? 'dialog' : 'none',
       alignCenter: true,
     }"
     :message="{

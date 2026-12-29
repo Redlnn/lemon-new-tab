@@ -17,6 +17,7 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { dndPluginsWithoutCursor, dndSensors } from '@newtab/shared/dnd'
 import { FOCUS_STATE } from '@newtab/shared/keys'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 
 import {
   clamp,
@@ -78,7 +79,7 @@ function unpinWidget(id: WidgetId) {
   void store.setWidgetPinned(id, false)
 }
 
-const animEnabled = computed(() => settings.perf.dialog.animation)
+const animEnabled = computed(() => settings.perf.dialog.animation && !prefersReducedMotion.value)
 
 const ENTER_DURATION_MS = 420
 const ENTER_STAGGER_MS = 65

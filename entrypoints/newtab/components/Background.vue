@@ -26,6 +26,7 @@ import { useWallpaperActivity } from '@newtab/composables/useWallpaperActivity'
 import { beginAsyncProgress, defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { isDark } from '@newtab/shared/colorMode'
 import { showMessage, showNotification } from '@newtab/shared/feedback'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import {
   bingWallpaperURLGetter,
@@ -283,6 +284,7 @@ const backgroundParallaxEnabled = computed(
     renderedType.value !== BgType.None &&
     renderedType.value !== BgType.Aura &&
     settings.background.parallax &&
+    !prefersReducedMotion.value &&
     (!isOnlyTouchDevice.value || isMotionParallaxSupported),
 )
 const backgroundParallaxPaused = computed(
@@ -318,10 +320,17 @@ const containerParallaxInset = computed(() =>
 )
 provideDynamicParallax(backgroundParallaxOffset, dynamicParallaxInset)
 
+const effectiveFocusScale = computed(
+  () => settings.perf.focus.scale && !prefersReducedMotion.value,
+)
+const bgSwitchAnimEnabled = computed(
+  () => settings.perf.bgSwitchAnim && !prefersReducedMotion.value,
+)
+
 const backgroundScale = computed(() => {
-  if (focusStore.isFocused && settings.perf.focus.scale) {
+  if (focusStore.isFocused && effectiveFocusScale.value) {
     return 1.1
-  } else if (!settings.perf.focus.scale) {
+  } else if (!effectiveFocusScale.value) {
     return 1.05
   } else {
     return 1
@@ -633,7 +642,7 @@ async function updateBackgroundURL(type: BgType, bustCache = false): Promise<voi
       return
     }
 
-    const animate = settings.perf.bgSwitchAnim && !isDynamicBgType(type)
+    const animate = bgSwitchAnimEnabled.value && !isDynamicBgType(type)
     // 动态壁纸由场景自身入场，其他壁纸先让旧画面渐隐。
     if (hasDisplayedBackground && animate) {
       isSwitching.value = true
@@ -888,7 +897,7 @@ onUnmounted(() => {
     />
     <Transition
       name="bg-fade"
-      :css="settings.perf.bgSwitchAnim"
+      :css="bgSwitchAnimEnabled"
       @before-leave="(element) => element.querySelector('video')?.pause()"
     >
       <div
@@ -900,7 +909,8 @@ onUnmounted(() => {
           {
             'background-container--dynamic': isDynamicBgType(renderedType),
             'background-container--map-direct':
-              renderedType === BgType.Map && settings.background.dynamic.disableEntrance,
+              renderedType === BgType.Map &&
+              (settings.background.dynamic.disableEntrance || prefersReducedMotion),
           },
         ]"
         :style="{
@@ -988,6 +998,10 @@ onUnmounted(() => {
   height: 100%;
   background-color: var(--background-mask-color);
   transition: background-color var(--el-transition-duration-fast) cubic-bezier(0.65, 0.05, 0.1, 1);
+
+  html.reduced-motion & {
+    transition: none;
+  }
 }
 
 .background__focus-dim {
@@ -1009,7 +1023,7 @@ onUnmounted(() => {
     opacity: 1;
   }
 
-  @media (prefers-reduced-motion: reduce) {
+  html.reduced-motion & {
     transition: none;
   }
 }
@@ -1052,6 +1066,13 @@ html.dark .background-wrapper {
 
   &--dynamic {
     transition: opacity var(--bg-opacity-duration);
+  }
+
+  html.reduced-motion & {
+    &,
+    &--dynamic {
+      transition: none;
+    }
   }
 
   &--focused {

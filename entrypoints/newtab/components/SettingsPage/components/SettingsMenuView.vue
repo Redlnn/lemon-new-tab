@@ -7,6 +7,7 @@ import ChevronRightRound from '~icons/ic/round-chevron-right'
 import Icon from '@/assets/icon.svg?component'
 
 import { notifyFeatureUnavailable } from '@newtab/shared/featureUnavailable'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 
 import {
   getSettingsPageFeature,
@@ -69,7 +70,7 @@ function handleKeyActivate(key: SettingsPageKey, event: KeyboardEvent) {
     <el-menu
       :default-active="activeKey"
       :collapse="isCollapse"
-      :collapse-transition="!isMobile"
+      :collapse-transition="!isMobile && !prefersReducedMotion"
       class="settings-menu"
       @select="handleSelect"
     >

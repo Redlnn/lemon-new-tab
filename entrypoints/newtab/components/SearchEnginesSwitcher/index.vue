@@ -761,13 +761,11 @@ html.dark .se-switcher__dialog {
   color: var(--el-text-color-secondary);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .se-switcher-item {
-    transition: none;
+html.reduced-motion .se-switcher-item {
+  transition: none;
 
-    &:hover {
-      transform: none;
-    }
+  &:hover {
+    transform: none;
   }
 }
 </style>

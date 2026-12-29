@@ -10,6 +10,7 @@ import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useYiYan } from '@newtab/composables/useYiYan'
 import { useYiYanLayout } from '@newtab/composables/useYiYanLayout'
 import { showMessage } from '@newtab/shared/feedback'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 const { yiyan, yiyanOrigin, load, isEnabled } = useYiYan()
@@ -75,7 +76,7 @@ function onTransitionEnd(e: TransitionEvent, ripple: Ripple) {
 }
 
 function onPointerDown(e: PointerEvent) {
-  if (!settings.perf.yiyan.ripple) return
+  if (!settings.perf.yiyan.ripple || prefersReducedMotion.value) return
 
   const x = e.clientX - left.value
   const y = e.clientY - top.value
@@ -127,7 +128,7 @@ async function copyToClipboard() {
 </script>
 
 <template>
-  <Transition name="el-fade-in">
+  <Transition name="el-fade-in" :css="!prefersReducedMotion">
     <div
       v-if="isEnabled"
       class="yiyan noselect"
@@ -375,5 +376,21 @@ html.colorful .yiyan {
 
 .ripple.leaving {
   opacity: 0;
+}
+
+html.reduced-motion {
+  .yiyan {
+    transition: none;
+    animation: none;
+
+    .yiyan__copy-btn,
+    .yiyan__extra {
+      transition: none;
+    }
+  }
+
+  .ripple {
+    transition: none;
+  }
 }
 </style>

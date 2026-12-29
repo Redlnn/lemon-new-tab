@@ -11,6 +11,7 @@ import { useSettingsStore } from '@/shared/settings'
 import { type WidgetId } from '@/shared/widgets'
 
 import { FOCUS_STATE } from '@newtab/shared/keys'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 
 import { useInjectedWidgetCorridors } from '../Widgets/composables/useWidgetCorridors'
 import { useWidgetsStore } from '../Widgets/composables/useWidgetsState'
@@ -35,7 +36,7 @@ const trayHasExpanded = ref(false)
 const animKey = ref(0)
 let closeTimer: number | null = null
 
-const animEnabled = computed(() => settings.perf.dialog.animation)
+const animEnabled = computed(() => settings.perf.dialog.animation && !prefersReducedMotion.value)
 
 const orderedBuiltInApps = computed<BuiltInAppId[]>(() =>
   normalizeBuiltInAppOrder(settings.layout.trayAppOrder),

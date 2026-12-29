@@ -457,6 +457,8 @@
       "dim": "Arama odağında arka planı karart",
       "scale": "Arama odağında arka planı ölçeklendir"
     },
+    "ignoreReducedMotion": "Sistem “Hareketi Azalt” ayarını yoksay",
+    "ignoreReducedTransparency": "Sistem “Saydamlığı Azalt” ayarını yoksay",
     "presets": {
       "airy": "Şeffaf",
       "custom": "Özel",
@@ -468,6 +470,9 @@
       "blur": "Hızlı Bağlantılar, Dock ve Başlatıcı bulanıklığı",
       "transparent": "Hızlı Bağlantılar ve Dock saydamlığı"
     },
+    "reducedMotionDisabledTip": "Sistemde “Hareketi Azalt” etkin",
+    "reducedMotionNote": "Sistemde “Hareketi Azalt” etkin olduğu için animasyonlar otomatik olarak kapatıldı ve ilgili ayarlar devre dışı bırakıldı.",
+    "reducedTransparencyNote": "Sistemde “Saydamlığı Azalt” etkin olduğu için yüzey efektleri düz renge döndürüldü ve ilgili ayarlar devre dışı bırakıldı.",
     "resetTransparencyAndBlur": "Saydamlık ve bulanıklığı sıfırla",
     "searchBar": {
       "blur": "Arama çubuğu bulanıklığı",

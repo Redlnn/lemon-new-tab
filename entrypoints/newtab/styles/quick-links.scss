@@ -381,8 +381,9 @@
             @include acrylic.acrylic(var(--le-quick-links-backdrop-blur, 10px));
           }
 
-          @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-            .quick-links--hover-float:not(.quick-links--dragging)
+          @media (hover: hover) {
+            html:not(.reduced-motion)
+              .quick-links--hover-float:not(.quick-links--dragging)
               .quick-links__item:not(.quick-batch-item):hover
               & {
               transform: translateY(-4px);
@@ -427,8 +428,9 @@
             background: var(--le-bg-color-overlay-quick-links-hover);
           }
 
-          @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-            .quick-links--hover-scale:not(.quick-links--dragging)
+          @media (hover: hover) {
+            html:not(.reduced-motion)
+              .quick-links--hover-scale:not(.quick-links--dragging)
               .quick-links__item:not(.quick-batch-item):hover
               & {
               transform: scale(1.08);
@@ -438,7 +440,8 @@
                 transform var(--quick-links-icon-hover-in-transition);
             }
 
-            .quick-links--hover-float:not(.quick-links--dragging)
+            html:not(.reduced-motion)
+              .quick-links--hover-float:not(.quick-links--dragging)
               .quick-links__item:not(.quick-batch-item):hover
               & {
               transform: translateY(-4px);
@@ -757,5 +760,17 @@ html.light .quick-links {
     font-size: var(--el-font-size-extra-small);
     color: var(--el-text-color-primary);
     white-space: nowrap;
+  }
+}
+
+html.reduced-motion {
+  .quick-links,
+  .quick-links__container,
+  .quick-links__pagination-dot {
+    transition: none;
+  }
+
+  .quick-links__pagination-dot:hover {
+    transform: none;
   }
 }

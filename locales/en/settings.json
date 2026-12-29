@@ -457,6 +457,8 @@
       "dim": "Dim background on search focus",
       "scale": "Scale background on search focus"
     },
+    "ignoreReducedMotion": "Force ignore system “Reduce Motion”",
+    "ignoreReducedTransparency": "Force ignore system “Reduce Transparency”",
     "presets": {
       "airy": "Airy",
       "custom": "Custom",
@@ -468,6 +470,9 @@
       "blur": "Quick Links, Dock, and Launchpad blur",
       "transparent": "Quick Links and Dock transparency"
     },
+    "reducedMotionDisabledTip": "System “Reduce Motion” is enabled",
+    "reducedMotionNote": "System “Reduce Motion” is enabled. Animations are automatically turned off and animation controls are disabled.",
+    "reducedTransparencyNote": "System “Reduce Transparency” is enabled. Surface effects have fallen back to solid and transparency controls are disabled.",
     "resetTransparencyAndBlur": "Reset transparency and blur",
     "searchBar": {
       "blur": "Search bar blur",

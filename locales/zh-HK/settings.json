@@ -457,6 +457,8 @@
       "dim": "點擊搜尋框時背景變暗",
       "scale": "點擊搜尋框時縮放背景"
     },
+    "ignoreReducedMotion": "強制忽略系統「減少動態效果」",
+    "ignoreReducedTransparency": "強制忽略系統「減少透明度」",
     "presets": {
       "airy": "通透",
       "custom": "自訂",
@@ -468,6 +470,9 @@
       "blur": "快速連結、Dock 和啟動台模糊",
       "transparent": "快速連結和 Dock 透明"
     },
+    "reducedMotionDisabledTip": "系統已開啟「減少動態效果」",
+    "reducedMotionNote": "偵測到系統已開啟「減少動態效果」，已自動關閉頁面動效，相關開關已停用。",
+    "reducedTransparencyNote": "偵測到系統已開啟「減少透明度」，外觀質感已退回實色，相關設定已停用。",
     "resetTransparencyAndBlur": "重設透明與模糊",
     "searchBar": {
       "blur": "搜尋框模糊",

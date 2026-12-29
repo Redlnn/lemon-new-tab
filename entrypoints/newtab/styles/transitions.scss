@@ -30,3 +30,12 @@
   opacity: 0;
   transform: scale(1.05);
 }
+
+html.reduced-motion {
+  .dialog-enter-active,
+  .dialog-enter-active .el-dialog,
+  .dialog-leave-active,
+  .dialog-leave-active .el-dialog {
+    transition: none !important;
+  }
+}

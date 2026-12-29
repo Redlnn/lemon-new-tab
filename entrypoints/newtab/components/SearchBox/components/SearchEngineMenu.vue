@@ -13,6 +13,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useCustomSearchEngineStore } from '@newtab/shared/customSearchEngine'
 import { useCustomEngineFavicon } from '@newtab/shared/customSearchEngine/useCustomEngineFavicon'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { getVisibleBuiltInSearchEngineKeys, searchEngines } from '@newtab/shared/search'
 
 const { t } = useTranslation()
@@ -205,7 +206,7 @@ defineExpose({ hide, showEngineToast })
         </span>
       </div>
     </el-tooltip>
-    <transition name="engine-toast" mode="out-in">
+    <transition name="engine-toast" mode="out-in" :css="!prefersReducedMotion">
       <div v-if="showingToast" :key="currentEngineName" class="search-engine-menu__toast">
         {{ currentEngineName }}
       </div>
@@ -372,5 +373,12 @@ defineExpose({ hide, showEngineToast })
 .engine-toast-leave-to {
   opacity: 0;
   transform: translateY(-70%);
+}
+
+html.reduced-motion {
+  .engine-toast-enter-active,
+  .engine-toast-leave-active {
+    transition: none;
+  }
 }
 </style>

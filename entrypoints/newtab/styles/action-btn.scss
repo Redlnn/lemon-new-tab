@@ -235,3 +235,23 @@ html.colorful .setting-btn__popper {
   line-height: 1;
   color: var(--el-color-primary);
 }
+
+html.reduced-motion {
+  .action-btn-container,
+  .action-btn,
+  .action-btn .el-icon {
+    transition: none;
+  }
+
+  .bookmark-btn:hover .el-icon,
+  .bookmark-btn:focus-visible .el-icon,
+  .refresh-btn:hover .el-icon,
+  .refresh-btn:focus-visible .el-icon,
+  .setting-btn:hover .el-icon,
+  .setting-btn:focus-visible .el-icon,
+  .widgets-action-btn:hover .el-icon,
+  .widgets-action-btn:focus-visible .el-icon,
+  .widgets-action-btn--active .el-icon {
+    transform: none;
+  }
+}

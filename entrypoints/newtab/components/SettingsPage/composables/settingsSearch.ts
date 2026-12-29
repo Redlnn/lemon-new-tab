@@ -17,6 +17,10 @@ import {
 import { isSuggestionProviderAvailable } from '@/shared/settings'
 import { SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 
+import {
+  systemPrefersReducedMotion,
+  systemPrefersReducedTransparency,
+} from '@newtab/shared/motion'
 import { tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isHasTouchDevice } from '@newtab/shared/touch'
 
@@ -1158,6 +1162,13 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     descKeys: ['background.blur'],
   },
   {
+    id: 'perf.ignoreReducedTransparency',
+    page: 'performance',
+    section: 'perf.effectsTitle',
+    title: 'perf.ignoreReducedTransparency',
+    available: () => systemPrefersReducedTransparency.value,
+  },
+  {
     id: 'perf.anim.background.pauseWhenBlur',
     page: 'performance',
     section: 'perf.toggleAll.animation',
@@ -1210,6 +1221,13 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     page: 'performance',
     section: 'perf.toggleAll.animation',
     title: 'perf.dock.scale',
+  },
+  {
+    id: 'perf.ignoreReducedMotion',
+    page: 'performance',
+    section: 'perf.toggleAll.animation',
+    title: 'perf.ignoreReducedMotion',
+    available: () => systemPrefersReducedMotion.value,
   },
   {
     id: 'perf.anim.perf.dialog.animation',

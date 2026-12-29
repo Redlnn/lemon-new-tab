@@ -1,6 +1,7 @@
 import { useRafFn, useSwipe, useTimeoutFn } from '@vueuse/core'
 
 import { DND_CLICK_SUPPRESS_DURATION } from '@newtab/composables/useDragClickGuard'
+import { prefersReducedMotion } from '@newtab/shared/motion'
 
 const ANIMATION_DURATION = 300 // ms
 
@@ -97,6 +98,21 @@ export function useQuickLinksPagination(
     if (targetPage < 0 || targetPage >= totalPages.value) return
     if (targetPage === currentPage.value) return
 
+    if (prefersReducedMotion.value) {
+      transitionVersion++
+      stopRestoreTransition()
+      stopSnapBack()
+      stopPageAnimation()
+      isSnapBack.value = false
+      isAnimating.value = false
+      noTransition.value = true
+      slideDirection.value = null
+      currentPage.value = targetPage
+      preloadTargetPage.value = null
+      restoreTransitionNextFrame()
+      return
+    }
+
     const version = ++transitionVersion
     stopRestoreTransition()
     stopSnapBack()
@@ -131,7 +147,7 @@ export function useQuickLinksPagination(
     const direction = page > currentPage.value ? 'left' : 'right'
 
     // 跨页跳转（距离 > 1）：先将目标页内容预加载到即将滑入的 prev/next 位置
-    if (distance > 1) {
+    if (distance > 1 && !prefersReducedMotion.value) {
       const version = transitionVersion
       // 设置预加载目标页（组件会据此渲染目标页内容到相邻位置）
       preloadTargetPage.value = page
@@ -187,7 +203,7 @@ export function useQuickLinksPagination(
         const hadOffset = transX.value !== 0
         transX.value = 0
         noTransition.value = false
-        if (hadOffset && !isAnimating.value) {
+        if (hadOffset && !isAnimating.value && !prefersReducedMotion.value) {
           isSnapBack.value = true
           finishSnapBackLater()
         }

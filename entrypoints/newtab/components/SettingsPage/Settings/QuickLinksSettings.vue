@@ -6,6 +6,8 @@ import { IS_CHROMIUM } from '@/shared/env'
 import { CAP_REMOTE_FAVICONS, CAP_TOP_SITES } from '@/shared/platform/capabilities'
 import { useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
+
 import DockReplacementSwitch from '../components/DockReplacementSwitch.vue'
 import QuickLinksGroupingSettings from '../components/QuickLinksGroupingSettings.vue'
 import RestoreTopSitesSetting from '../components/RestoreTopSitesSetting.vue'
@@ -144,15 +146,20 @@ const hoverAnimOptions = computed(() => [
       <div
         data-setting-id="quickLinks.hoverAnim"
         class="settings__item settings__item--horizontal settings-control-wide settings-control-stackable"
+        :class="{ 'settings__item--with-note': prefersReducedMotion }"
       >
         <div class="settings__label">{{ t('quickLinks.hoverAnim.label') }}</div>
         <el-segmented
           v-model="settings.quickLinks.hoverAnim"
           size="default"
           class="quick-links-segmented"
+          :disabled="prefersReducedMotion"
           :aria-label="t('quickLinks.hoverAnim.label')"
           :options="hoverAnimOptions"
         />
+        <p v-if="prefersReducedMotion" class="settings__item-note">
+          {{ t('perf.reducedMotionDisabledTip') }}
+        </p>
       </div>
     </SettingsSection>
 

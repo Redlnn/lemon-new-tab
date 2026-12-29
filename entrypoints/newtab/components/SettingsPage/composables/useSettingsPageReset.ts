@@ -12,6 +12,10 @@ import { defaultSettings, isSuggestionProviderAvailable, useSettingsStore } from
 import { EFFECT_SURFACES } from '@/shared/settings/constraints'
 
 import { currentColorMode, setColorMode } from '@newtab/shared/colorMode'
+import {
+  systemPrefersReducedMotion,
+  systemPrefersReducedTransparency,
+} from '@newtab/shared/motion'
 import { BUILT_IN_SEARCH_ENGINE_KEYS } from '@newtab/shared/search'
 
 import type { SettingsPageKey, SettingsRoute } from './SettingsAsyncViews'
@@ -379,6 +383,18 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
           ['transparent', 'transparency', 'blur', 'blurIntensity'],
           { when: () => isSurfaceAvailable(key) },
         ),
+      ),
+      propRule(
+        () => settings.perf,
+        'ignoreReducedMotion',
+        defaultSettings.perf.ignoreReducedMotion,
+        { when: () => systemPrefersReducedMotion.value },
+      ),
+      propRule(
+        () => settings.perf,
+        'ignoreReducedTransparency',
+        defaultSettings.perf.ignoreReducedTransparency,
+        { when: () => systemPrefersReducedTransparency.value },
       ),
       ...propRules(() => settings.perf, defaultSettings.perf, [
         'bgSwitchAnim',

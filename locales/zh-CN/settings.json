@@ -457,6 +457,8 @@
       "dim": "点击搜索框变暗背景",
       "scale": "点击搜索框缩放背景"
     },
+    "ignoreReducedMotion": "强制忽略系统「减弱动态效果」",
+    "ignoreReducedTransparency": "强制忽略系统「降低透明度」",
     "presets": {
       "airy": "通透",
       "custom": "自定义",
@@ -468,6 +470,9 @@
       "blur": "快速导航、Dock 和启动台模糊",
       "transparent": "快速导航和 Dock 透明"
     },
+    "reducedMotionDisabledTip": "系统已开启「减弱动态效果」",
+    "reducedMotionNote": "检测到系统已开启「减弱动态效果」，已自动关闭页面动画，相关开关已禁用。",
+    "reducedTransparencyNote": "检测到系统已开启「降低透明度」，外观质感已回退为实色，相关设置已禁用。",
     "resetTransparencyAndBlur": "重置透明与模糊",
     "searchBar": {
       "blur": "搜索框模糊",

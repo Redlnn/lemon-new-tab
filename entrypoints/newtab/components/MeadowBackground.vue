@@ -2,6 +2,7 @@
 import { MeadowCharacter } from '@/shared/enums'
 import { useSettingsStore } from '@/shared/settings'
 
+import { prefersReducedMotion } from '@newtab/shared/motion'
 import { useDynamicWallpaper } from '@newtab/shared/wallpaper/dynamic/useDynamicWallpaper'
 import { createMeadowRenderer } from '@newtab/shared/wallpaper/meadow'
 
@@ -13,7 +14,10 @@ const { running, night, loseContext, restoreContext, getRenderer, toCanvasPoint 
     name: 'meadow',
     create: () => {
       if (!canvas.value) throw new Error('Missing canvas')
-      return createMeadowRenderer(canvas.value, settings.background.dynamic.disableEntrance)
+      return createMeadowRenderer(
+        canvas.value,
+        settings.background.dynamic.disableEntrance || prefersReducedMotion.value,
+      )
     },
     draw: (renderer, time, bounds, parallax) =>
       renderer.draw(
