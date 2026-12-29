@@ -46,6 +46,7 @@
       "enter": "多選",
       "selectedCount": "已選 {{count}} 項"
     },
+    "openBrowserManager": "開啟瀏覽器書籤管理",
     "rightClickDisabledNote": "已啟用右鍵背景開啟啟動台，請先將其關閉。",
     "rightClickToOpenTip": "在背景空白處右鍵即可開啟書籤欄",
     "showBtn": "顯示右下角快捷入口",

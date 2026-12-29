@@ -7,6 +7,7 @@ import {
   type DragMoveEvent,
   type DragStartEvent,
 } from '@dnd-kit/vue'
+import { openBrowserInternalUrl } from '@platform/runtime'
 import type { DropdownInstance, ScrollbarInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Dismiss12Regular from '~icons/fluent/dismiss-12-regular'
@@ -15,11 +16,13 @@ import EditOutlined from '~icons/ic/outline-edit'
 import ChecklistRound from '~icons/ic/round-checklist'
 import ContentCopyRound from '~icons/ic/round-content-copy'
 import DeleteOutlineRound from '~icons/ic/round-delete-outline'
+import OpenInNewRound from '~icons/ic/round-open-in-new'
 import SearchRound from '~icons/ic/round-search'
 
 import { browser, type Browser } from 'wxt/browser'
 
 import { SortMode } from '@/shared/enums'
+import { IS_CHROMIUM } from '@/shared/env'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 import { isBrowserNavigableUrl, isValidUrl } from '@/shared/url'
@@ -33,6 +36,7 @@ import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
 import { openLinkUrl } from '@newtab/shared/linkNavigation'
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
 import { useBookmarkStore } from './bookmarks'
 import BookmarkEditDialog from './components/BookmarkEditDialog.vue'
@@ -148,6 +152,17 @@ function openBookmarkMenu(payload: {
 
 function openMenuLinkInNewTab(url: string) {
   openLinkUrl(url, '_blank')
+}
+
+const browserBookmarkManagerUrl = IS_CHROMIUM
+  ? import.meta.env.EDGE || /\bEdg\//.test(navigator.userAgent)
+    ? 'edge://favorites/'
+    : 'chrome://bookmarks/'
+  : null
+
+function openBrowserBookmarkManager() {
+  if (!browserBookmarkManagerUrl) return
+  void openBrowserInternalUrl(browserBookmarkManagerUrl, 'new-tab')
 }
 
 async function addMenuTargetToQuickLinks() {
@@ -705,6 +720,21 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
           {{ t(isSelectMode ? 'ext:bookmark.multiSelect.done' : 'ext:bookmark.multiSelect.enter') }}
         </span>
       </button>
+      <el-tooltip
+        v-if="browserBookmarkManagerUrl"
+        :content="t('ext:bookmark.openBrowserManager')"
+        placement="bottom"
+        :disabled="isOnlyTouchDevice"
+      >
+        <button
+          type="button"
+          class="bookmark-manager-btn"
+          :aria-label="t('ext:bookmark.openBrowserManager')"
+          @click="openBrowserBookmarkManager"
+        >
+          <el-icon><open-in-new-round /></el-icon>
+        </button>
+      </el-tooltip>
     </template>
     <Transition name="el-fade-in" mode="out-in">
       <section class="bookmark-body-panel" v-if="canShowTree">
@@ -973,16 +1003,13 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
   }
 }
 
-.bookmark-select-toggle {
+.bookmark-select-toggle,
+.bookmark-manager-btn {
   display: inline-flex;
   flex-shrink: 0;
-  gap: 4px;
   align-items: center;
   height: 30px;
-  padding: 0 10px;
   font-family: inherit;
-  font-size: var(--el-font-size-extra-small);
-  font-weight: 500;
   color: var(--el-text-color-secondary);
   cursor: pointer;
   background-color: transparent;
@@ -1002,6 +1029,13 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
   &:focus-visible {
     box-shadow: 0 0 0 2px var(--el-color-primary);
   }
+}
+
+.bookmark-select-toggle {
+  gap: 4px;
+  padding: 0 10px;
+  font-size: var(--el-font-size-extra-small);
+  font-weight: 500;
 
   &.is-active {
     color: var(--le-on-primary, var(--el-color-white));
@@ -1013,6 +1047,13 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
       background-color: var(--el-color-primary-dark-2);
     }
   }
+}
+
+.bookmark-manager-btn {
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  font-size: 16px;
 }
 
 .bookmark-body-panel {

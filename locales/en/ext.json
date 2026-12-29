@@ -46,6 +46,7 @@
       "enter": "Select",
       "selectedCount": "{{count}} selected"
     },
+    "openBrowserManager": "Open browser bookmark manager",
     "rightClickDisabledNote": "Right-click to open Launchpad is enabled. Turn it off first.",
     "rightClickToOpenTip": "Right-click an empty area of the background to open the bookmarks bar.",
     "showBtn": "Show bottom-right button",

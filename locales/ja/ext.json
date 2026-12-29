@@ -46,6 +46,7 @@
       "enter": "複数選択",
       "selectedCount": "{{count}} 件選択"
     },
+    "openBrowserManager": "ブラウザのブックマークマネージャを開く",
     "rightClickDisabledNote": "「背景を右クリックして Launchpad を開く」が有効になっています。先にオフにしてください。",
     "rightClickToOpenTip": "背景の空白部分を右クリックするとブックマークバーが開きます。",
     "showBtn": "右下のボタンを表示",

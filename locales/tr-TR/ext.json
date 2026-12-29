@@ -46,6 +46,7 @@
       "enter": "Seç",
       "selectedCount": "{{count}} seçildi"
     },
+    "openBrowserManager": "Tarayıcı yer imi yöneticisini aç",
     "rightClickDisabledNote": "Başlatıcı'yı açmak için sağ tıklama etkinleştirildi. Önce kapatın.",
     "rightClickToOpenTip": "Yer imleri çubuğunu açmak için arka planın boş bir alanına sağ tıklayın.",
     "showBtn": "Sağ alt düğmesini göster",
