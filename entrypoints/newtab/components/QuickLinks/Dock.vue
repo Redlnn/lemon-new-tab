@@ -180,8 +180,10 @@ const MAX_SCALE = computed(() => {
 
 const dockRef = ref<HTMLElement | null>(null)
 const showLaunchpad = dialogs.launchpadVisible
+const launchpadOverlayVisible = ref(false)
 onBeforeUnmount(() => {
   showLaunchpad.value = false
+  launchpadOverlayVisible.value = false
 })
 const launchpadLoaded = ref(false)
 const inlineDock = computed(() => settings.dock.replaceQuickLinks && !showLaunchpad.value)
@@ -491,7 +493,13 @@ defineExpose({ refresh, toggleLaunchpad })
       v-if="ready"
       ref="dockRef"
       class="dock noselect"
-      :class="[dockClass, { 'dock--replace-quick-links': inlineDock }]"
+      :class="[
+        dockClass,
+        {
+          'dock--replace-quick-links': inlineDock,
+          'dock--launchpad-open': showLaunchpad || launchpadOverlayVisible,
+        },
+      ]"
       :style="{
         '--dock-opacity': isHideDock,
         pointerEvents: isHideDock === '0' ? 'none' : 'auto',
@@ -617,7 +625,11 @@ defineExpose({ refresh, toggleLaunchpad })
       </template>
 
       <!-- 启动台覆盖层 -->
-      <Launchpad v-if="launchpadLoaded" v-model="showLaunchpad" />
+      <Launchpad
+        v-if="launchpadLoaded"
+        v-model="showLaunchpad"
+        @overlay-visible-change="launchpadOverlayVisible = $event"
+      />
 
       <!-- 共享右键菜单 -->
       <quick-link-group-context-menu
@@ -695,6 +707,10 @@ defineExpose({ refresh, toggleLaunchpad })
     flex-shrink: 0;
     align-items: center;
     align-self: center;
+  }
+
+  &--launchpad-open {
+    z-index: 31;
   }
 }
 

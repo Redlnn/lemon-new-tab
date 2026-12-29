@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import HeartFilled from '~icons/ant-design/heart-filled'
 import Apps24Regular from '~icons/fluent/apps-24-regular'
@@ -21,7 +22,12 @@ const dialogs = useAppDialogs()
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
+const dropdownRef = useTemplateRef<DropdownInstance>('dropdownRef')
 const menuOpen = ref(false)
+
+watch(dialogs.launchpadVisible, (open) => {
+  if (open) dropdownRef.value?.handleClose()
+})
 
 const dropdownPlacement = computed(() => {
   const pos = settings.layout.actionBtnPosition
@@ -56,6 +62,7 @@ function sponsorMessage() {
 
 <template>
   <el-dropdown
+    ref="dropdownRef"
     style="display: block"
     :popper-class="popperPerfClass"
     :show-arrow="false"

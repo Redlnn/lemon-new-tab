@@ -94,6 +94,9 @@ const {
 onScopeDispose(() => refreshDebounced.cancel())
 
 const model = defineModel<boolean>({ required: true })
+const emit = defineEmits<{
+  overlayVisibleChange: [visible: boolean]
+}>()
 
 type GroupView = {
   group: QuickLinkGroup
@@ -581,6 +584,7 @@ watch(
 
 onBeforeUnmount(() => {
   toggleDocumentClass('launchpad-no-blur', false)
+  emit('overlayVisibleChange', false)
 })
 </script>
 
@@ -605,8 +609,15 @@ onBeforeUnmount(() => {
     </div>
   </DefineAddTile>
   <Teleport to="body">
-    <Transition name="launchpad-fade" appear :css="!prefersReducedMotion">
-      <el-overlay v-show="model" :overlay-class="launchpadOverlayClass" :z-index="1">
+    <Transition
+      name="launchpad-fade"
+      appear
+      :css="!prefersReducedMotion"
+      @before-appear="emit('overlayVisibleChange', true)"
+      @before-enter="emit('overlayVisibleChange', true)"
+      @after-leave="emit('overlayVisibleChange', false)"
+    >
+      <el-overlay v-show="model" :overlay-class="launchpadOverlayClass" :z-index="30">
         <el-focus-trap
           loop
           :trapped="model"

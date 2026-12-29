@@ -165,9 +165,9 @@ watch(activePopoverId, (id) => {
 })
 
 watch(
-  () => focusStore?.isFocused,
-  (focused) => {
-    if (focused) {
+  () => Boolean(focusStore?.isFocused) || dialogs.launchpadVisible.value,
+  (dismiss) => {
+    if (dismiss) {
       activePopoverId.value = null
       ctxDropdownRef.value?.handleClose()
     }

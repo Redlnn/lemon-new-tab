@@ -10,6 +10,7 @@ import {
 import { useSettingsStore } from '@/shared/settings'
 import { type WidgetId } from '@/shared/widgets'
 
+import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 import { prefersReducedMotion } from '@newtab/shared/motion'
 
@@ -25,6 +26,7 @@ const props = defineProps<{
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
+const dialogs = useAppDialogs()
 const focusStore = inject(FOCUS_STATE)
 const store = useWidgetsStore()
 const { geometry } = useInjectedWidgetCorridors()
@@ -156,9 +158,9 @@ function toggleTray() {
 }
 
 watch(
-  () => [focusStore?.isFocused, visibleInActionBar.value],
-  ([focused, visible]) => {
-    if (focused || !visible) {
+  () => [focusStore?.isFocused, visibleInActionBar.value, dialogs.launchpadVisible.value],
+  ([focused, visible, launchpadOpen]) => {
+    if (focused || !visible || launchpadOpen) {
       closeTrayGracefully(true)
     }
   },
