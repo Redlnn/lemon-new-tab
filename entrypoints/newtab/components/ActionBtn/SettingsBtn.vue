@@ -21,6 +21,7 @@ const dialogs = useAppDialogs()
 
 const { t } = useTranslation()
 const settings = useSettingsStore()
+const menuOpen = ref(false)
 
 const dropdownPlacement = computed(() => {
   const pos = settings.layout.actionBtnPosition
@@ -60,12 +61,14 @@ function sponsorMessage() {
     :show-arrow="false"
     :placement="dropdownPlacement"
     trigger="click"
+    @visible-change="menuOpen = $event"
     @contextmenu.prevent.stop
   >
     <div
       role="button"
       tabindex="0"
       class="action-btn setting-btn"
+      :class="{ 'action-btn--active': menuOpen }"
       :aria-label="t('a11y.openActionsMenu')"
       aria-haspopup="menu"
       @keydown.enter.prevent="clickCurrentTarget"

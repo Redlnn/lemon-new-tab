@@ -552,6 +552,18 @@ const actionClass = computed(() => {
   }
 })
 
+function blurPointerClickedActionBtn(event: MouseEvent) {
+  const isPointerClick =
+    event.detail !== 0 || ('pointerType' in event && Boolean((event as PointerEvent).pointerType))
+  if (!isPointerClick) return
+  const btn =
+    event.target instanceof Element ? event.target.closest<HTMLElement>('.action-btn') : null
+  const active = document.activeElement
+  if (btn && active instanceof HTMLElement && btn.contains(active)) {
+    active.blur()
+  }
+}
+
 const quickLinksScrollEnabled = computed(
   () => settings.quickLinks.enabled && settings.quickLinks.useScroll,
 )
@@ -655,6 +667,7 @@ function handleQuickLinksContextMenu(event: MouseEvent) {
       :class="actionClass"
       role="toolbar"
       :aria-label="t('a11y.actions')"
+      @click.capture="blurPointerClickedActionBtn"
     >
       <settings-btn />
       <widgets-btn :minimal-mode="minimalMode" />

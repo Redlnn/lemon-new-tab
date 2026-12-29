@@ -36,7 +36,8 @@
   }
 
   &:hover,
-  &:focus-within {
+  &:has(:focus-visible),
+  &:has(.action-btn--active) {
     box-shadow: var(--el-box-shadow-lighter);
   }
 
@@ -49,8 +50,8 @@
     );
 
     &:hover,
-    &:focus-within,
-    &:has(.widgets-action-btn--active) {
+    &:has(:focus-visible),
+    &:has(.action-btn--active) {
       color: var(--el-text-color-regular);
       background-color: color-mix(
         in oklch,
@@ -85,7 +86,8 @@ html.colorful .action-btn-container {
   transition: var(--el-transition-duration-fast) ease-in-out;
 
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &--active {
     color: var(--el-color-primary);
 
     svg {
@@ -131,7 +133,8 @@ html.colorful .action-btn-container {
 
 .setting-btn {
   &:hover,
-  &:focus-visible {
+  &:focus-visible,
+  &.action-btn--active {
     .el-icon {
       transform: rotate(90deg);
     }
@@ -195,7 +198,7 @@ html.colorful .setting-btn__popper {
 
   &:hover,
   &:focus-visible,
-  &--active {
+  &.action-btn--active {
     .el-icon {
       transform: rotate(90deg);
     }
@@ -204,14 +207,6 @@ html.colorful .setting-btn__popper {
   &--live {
     padding-inline: 7px;
     border-radius: 999px;
-  }
-
-  &--active {
-    color: var(--el-color-primary);
-
-    .el-icon {
-      filter: drop-shadow(0 0 3px rgb(255 255 255 / 60%));
-    }
   }
 }
 
@@ -249,9 +244,10 @@ html.reduced-motion {
   .refresh-btn:focus-visible .el-icon,
   .setting-btn:hover .el-icon,
   .setting-btn:focus-visible .el-icon,
+  .setting-btn.action-btn--active .el-icon,
   .widgets-action-btn:hover .el-icon,
   .widgets-action-btn:focus-visible .el-icon,
-  .widgets-action-btn--active .el-icon {
+  .widgets-action-btn.action-btn--active .el-icon {
     transform: none;
   }
 }

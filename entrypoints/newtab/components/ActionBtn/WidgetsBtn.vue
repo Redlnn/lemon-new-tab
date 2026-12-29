@@ -178,7 +178,7 @@ onBeforeUnmount(clearCloseTimer)
     class="action-btn widgets-action-btn"
     :class="{
       'widgets-action-btn--live': showLiveTime,
-      'widgets-action-btn--active': trayOpen && !trayClosing,
+      'action-btn--active': trayOpen && !trayClosing,
     }"
     @pointerenter="prefetchTray"
     @pointerdown.stop
