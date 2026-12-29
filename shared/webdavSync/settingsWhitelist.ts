@@ -1,4 +1,5 @@
 import { isJsonObject, jsonEquals } from '../json.ts'
+import type { CURRENT_CONFIG_SCHEMA } from '../settings/current.ts'
 import { projectSettings } from '../settings/projection.ts'
 
 import type { JsonObject } from './types.ts'
@@ -25,20 +26,23 @@ export function syncWallpaperSettingsChanged(previous: unknown, next: unknown): 
 }
 
 /** Both trees are owned by the caller's projection. */
-export function mergeProjectedSettings(target: JsonObject, incoming: JsonObject): JsonObject {
+export function mergeProjectedSettings<T extends object>(target: T, incoming: JsonObject): T {
   for (const [key, value] of Object.entries(incoming)) {
     if (key === '__proto__' || key === 'constructor' || key === 'prototype') continue
-    const current = target[key]
+    const current: unknown = Reflect.get(target, key)
     if (isJsonObject(current) && isJsonObject(value)) mergeProjectedSettings(current, value)
-    else target[key] = value
+    else Reflect.set(target, key, value)
   }
   return target
 }
 
-export function applySyncSettings<T>(current: T, incoming: JsonObject): T {
+export function applySyncSettings(
+  current: CURRENT_CONFIG_SCHEMA,
+  incoming: JsonObject,
+): CURRENT_CONFIG_SCHEMA {
   // 应用时同步清理本机已废弃字段；本机专用字段沿用当前值。
-  const settings = projectSettings(current, { defaults: true, strict: false }) as JsonObject
-  return mergeProjectedSettings(settings, pickSyncSettings(incoming)) as T
+  const settings = projectSettings(current, { defaults: true, strict: false })
+  return mergeProjectedSettings(settings, pickSyncSettings(incoming))
 }
 
 /** 缺少字段表示旧发布尚未携带，沿用比较基线；未知字段不会进入工作数据。 */

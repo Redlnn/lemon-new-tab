@@ -1,3 +1,4 @@
+import { isPlainRecord } from '../json'
 import { migrateWallpaperLibrary } from '../wallpaperLibrary'
 
 import { CURRENT_CONFIG_VERSION, type CURRENT_CONFIG_SCHEMA } from './current'
@@ -5,10 +6,11 @@ import {
   migrateFromVer7To8,
   migrateFromVer8To9,
   migrateFromVer9To10,
+  migrateFromVer10To11,
+  migrateFromVer11To12,
   migrateFromVer12To13,
   migrateFromVer13To14,
 } from './migrate'
-import { SYNC_SETTINGS_MIGRATIONS } from './migrate/sync.ts'
 import { normalizeCurrentSettings } from './normalize'
 import type {
   SettingsSchemaV10,
@@ -30,6 +32,16 @@ export type MigratableSettings =
   | SettingsSchemaV13
   | CURRENT_CONFIG_SCHEMA
 
+export function isMigratableSettings(value: unknown): value is MigratableSettings {
+  return (
+    isPlainRecord(value) &&
+    typeof value.version === 'number' &&
+    Number.isSafeInteger(value.version) &&
+    value.version >= 7 &&
+    value.version <= CURRENT_CONFIG_VERSION
+  )
+}
+
 export function migrateSettingsOneVersion(settings: MigratableSettings): MigratableSettings {
   switch (settings.version) {
     case 7:
@@ -38,17 +50,16 @@ export function migrateSettingsOneVersion(settings: MigratableSettings): Migrata
       return migrateFromVer8To9(settings)
     case 9:
       return migrateFromVer9To10(settings)
+    case 10:
+      return migrateFromVer10To11(settings)
+    case 11:
+      return migrateFromVer11To12(settings)
     case 12:
       return migrateFromVer12To13(settings)
     case 13:
       return migrateFromVer13To14(settings)
-    default: {
-      const migrate = SYNC_SETTINGS_MIGRATIONS[settings.version]
-      if (!migrate) throw new Error(`Unsupported config version: ${settings.version}`)
-      return migrate(
-        settings as unknown as Record<string, unknown>,
-      ) as unknown as MigratableSettings
-    }
+    default:
+      throw new Error(`Unsupported config version: ${settings.version}`)
   }
 }
 

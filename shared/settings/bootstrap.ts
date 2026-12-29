@@ -1,9 +1,22 @@
 import { getLocalValues } from '@platform/storage'
 
+import { isPlainRecord } from '@/shared/json'
 import type { MonetColors } from '@/shared/theme/monetStorage'
 import type { UiPreferencesV1 } from '@/shared/uiPreferences'
 
 import { type CURRENT_CONFIG_SCHEMA, CURRENT_CONFIG_VERSION } from './current'
+
+function isCurrentSettingsCandidate(
+  value: unknown,
+  metaVersion: unknown,
+): value is CURRENT_CONFIG_SCHEMA {
+  return (
+    isPlainRecord(value) &&
+    'pluginVersion' in value &&
+    value.version === CURRENT_CONFIG_VERSION &&
+    metaVersion === CURRENT_CONFIG_VERSION
+  )
+}
 
 export async function inspectSettings() {
   const raw = await getLocalValues(['settings$', 'settings', 'uiPreferences', 'monetColors'])
@@ -57,12 +70,9 @@ export async function inspectSettings() {
     }
   }
 
-  const preloadedSettings =
-    storedSettings.settings &&
-    storedSettings.settings.version === CURRENT_CONFIG_VERSION &&
-    storedSettings.settings$?.v === CURRENT_CONFIG_VERSION
-      ? (storedSettings.settings as unknown as CURRENT_CONFIG_SCHEMA)
-      : undefined
+  const preloadedSettings = isCurrentSettingsCandidate(raw.settings, storedSettings.settings$?.v)
+    ? raw.settings
+    : undefined
 
   return {
     compatible: true,

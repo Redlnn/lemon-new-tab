@@ -43,10 +43,11 @@ export function migrateSyncFromVer13To14(
 }
 
 export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 {
-  const migrated = migrateSyncFromVer13To14(old)
   const { keepClockVisibleOnIdle, ...restTheme } = old.theme
+  const { fallbackToTitleInitial: _fallbackToTitleInitial, ...restQuickLinks } = old.quickLinks
+  void _fallbackToTitleInitial
   return {
-    ...(migrated as unknown as SettingsSchemaV14),
+    ...old,
     version: 14,
     theme: {
       ...restTheme,
@@ -67,13 +68,17 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
     },
     quickLinks: {
       hoverAnim: defaultSettings.quickLinks.hoverAnim,
-      ...(migrated.quickLinks as Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'>),
+      ...restQuickLinks,
     },
     search: {
       ...old.search,
       suggestionProviders: Array.isArray(old.search?.suggestionProviders)
         ? normalizeSuggestionProviders([...old.search.suggestionProviders, 'bookmarks'])
         : [...defaultSettings.search.suggestionProviders],
+    },
+    yiyan: {
+      bottomOffset: defaultSettings.yiyan.bottomOffset,
+      ...old.yiyan,
     },
     perf: {
       ...old.perf,

@@ -82,12 +82,11 @@ export function decodeWorkingRecord<T extends object>(
       members.remoteVersions as NonNullable<StoredSyncConflictV1['remoteVersions']>
     ).map(({ revisionId, deviceName, modifiedAt }) => ({ revisionId, deviceName, modifiedAt }))
   if (members.stage === 'local-remote') {
-    const conflict = value as unknown as StoredSyncConflictV1
-    conflict.conflicts = mergeSyncSnapshots(
-      conflict.base,
-      conflict.local,
-      conflict.remote,
-      conflict.tombstones,
+    members.conflicts = mergeSyncSnapshots(
+      members.base as SyncSnapshotV1,
+      members.local as SyncSnapshotV1,
+      members.remote as SyncSnapshotV1,
+      members.tombstones as TombstoneV1[] | undefined,
     ).conflicts
   }
   return value

@@ -54,12 +54,11 @@ export function scriptJsonp<T = unknown>(options: ScriptJsonpOptions): Promise<T
     script.referrerPolicy = 'no-referrer'
     if (charset) script.charset = charset
 
-    const win = window as unknown as Record<string, unknown>
     let settled = false
     let cleanupTimer: ReturnType<typeof setTimeout> | undefined
 
     const removeCallback = () => {
-      delete win[callbackName]
+      Reflect.deleteProperty(window, callbackName)
       if (cleanupTimer !== undefined) {
         clearTimeout(cleanupTimer)
         cleanupTimer = undefined
@@ -74,7 +73,7 @@ export function scriptJsonp<T = unknown>(options: ScriptJsonpOptions): Promise<T
       script.remove()
       if (keepNoopCallback) {
         // 中止或超时后脚本可能稍晚到达，暂留空回调避免全局 ReferenceError，随后自动清理。
-        win[callbackName] = () => removeCallback()
+        Reflect.set(window, callbackName, () => removeCallback())
         cleanupTimer = setTimeout(removeCallback, 15_000)
       } else {
         removeCallback()
@@ -97,12 +96,12 @@ export function scriptJsonp<T = unknown>(options: ScriptJsonpOptions): Promise<T
 
     signal?.addEventListener('abort', onAbort, { once: true })
 
-    win[callbackName] = (payload: T) => {
+    Reflect.set(window, callbackName, (payload: T) => {
       if (settled) return
       settled = true
       detach(false)
       resolve(payload)
-    }
+    })
 
     script.onload = () => {
       if (settled) return

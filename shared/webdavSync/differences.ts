@@ -1,4 +1,4 @@
-import { isJsonObject, jsonEquals } from '../json.ts'
+import { canonicalize, isJsonObject, jsonEquals } from '../json.ts'
 
 import type { JsonObject, JsonValue, SyncConflict, SyncSnapshotV1 } from './types.ts'
 
@@ -20,37 +20,25 @@ export function compareSyncSnapshots(
   limit = 200,
 ): SyncDifferenceResult {
   const result: SyncDifferenceResult = { differences: [], truncated: false }
-  const sections: Array<
-    [SyncConflict['category'], string, JsonValue | undefined, JsonValue | undefined]
-  > = [
-    ['scope', 'scope', current.scope as unknown as JsonValue, target.scope as unknown as JsonValue],
+  const sections: Array<[SyncConflict['category'], string, unknown, unknown]> = [
+    ['scope', 'scope', current.scope, target.scope],
     ['settings', 'settings', current.settings, target.settings],
-    [
-      'quick-links',
-      'quickLinks',
-      current.quickLinks as unknown as JsonValue,
-      target.quickLinks as unknown as JsonValue,
-    ],
-    ['notes', 'notes', current.notes as unknown as JsonValue, target.notes as unknown as JsonValue],
+    ['quick-links', 'quickLinks', current.quickLinks, target.quickLinks],
+    ['notes', 'notes', current.notes, target.notes],
     [
       'search-engines',
       'customSearchEngines',
-      current.customSearchEngines as unknown as JsonValue,
-      target.customSearchEngines as unknown as JsonValue,
+      current.customSearchEngines,
+      target.customSearchEngines,
     ],
-    ['ui', 'ui', current.ui as unknown as JsonValue, target.ui as unknown as JsonValue],
+    ['ui', 'ui', current.ui, target.ui],
     [
       'blocked-top-sites',
       'optional.blockedTopSites',
-      current.optional?.blockedTopSites as unknown as JsonValue | undefined,
-      target.optional?.blockedTopSites as unknown as JsonValue | undefined,
+      current.optional?.blockedTopSites,
+      target.optional?.blockedTopSites,
     ],
-    [
-      'wallpaper',
-      'optional.wallpapers',
-      current.optional?.wallpapers as unknown as JsonValue | undefined,
-      target.optional?.wallpapers as unknown as JsonValue | undefined,
-    ],
+    ['wallpaper', 'optional.wallpapers', current.optional?.wallpapers, target.optional?.wallpapers],
     [
       'settings',
       'optional.onlineWallpaperUrl',
@@ -68,8 +56,8 @@ export function compareSyncSnapshots(
 function compareValue(
   category: SyncConflict['category'],
   path: string,
-  current: JsonValue | undefined,
-  target: JsonValue | undefined,
+  current: unknown,
+  target: unknown,
   result: SyncDifferenceResult,
   limit: number,
 ): void {
@@ -99,8 +87,8 @@ function compareValue(
   result.differences.push({
     category,
     path,
-    ...(current === undefined ? {} : { current }),
-    ...(target === undefined ? {} : { target }),
+    ...(current === undefined ? {} : { current: canonicalize(current) }),
+    ...(target === undefined ? {} : { target: canonicalize(target) }),
   })
 }
 
@@ -127,7 +115,7 @@ function compareEntityArray(
   )
 }
 
-function isEntityArray(value: JsonValue | undefined): value is Array<JsonObject & { id: string }> {
+function isEntityArray(value: unknown): value is Array<JsonObject & { id: string }> {
   return (
     Array.isArray(value) && value.every((item) => isJsonObject(item) && typeof item.id === 'string')
   )

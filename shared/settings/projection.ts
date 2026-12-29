@@ -31,6 +31,7 @@ import {
   TRANSPARENCY_RANGE,
   YIYAN_BOTTOM_OFFSET_RANGE,
 } from './constraints.ts'
+import type { CURRENT_CONFIG_SCHEMA } from './current.ts'
 import { defaultSettings } from './default.ts'
 
 type RecordValue = Record<string, unknown>
@@ -193,8 +194,16 @@ export function enforceSettingsInvariants(settings: RecordValue): void {
 
 export function projectSettings(
   input: unknown,
+  options: { syncOnly?: false; defaults: true; strict?: boolean },
+): CURRENT_CONFIG_SCHEMA
+export function projectSettings(
+  input: unknown,
+  options?: { syncOnly?: boolean; defaults?: boolean; strict?: boolean },
+): RecordValue
+export function projectSettings(
+  input: unknown,
   { syncOnly = false, defaults = false, strict = true } = {},
-): RecordValue {
+): CURRENT_CONFIG_SCHEMA | RecordValue {
   const visit = (template: RecordValue, source: RecordValue, prefix: string): RecordValue => {
     const result: RecordValue = {}
     for (const [key, fallback] of Object.entries(template)) {

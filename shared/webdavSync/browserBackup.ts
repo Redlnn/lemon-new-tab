@@ -13,8 +13,8 @@ import {
 } from '@/shared/quickLinks'
 import { CURRENT_CONFIG_VERSION } from '@/shared/settings'
 import {
+  isMigratableSettings,
   migrateSettingsToCurrent,
-  type MigratableSettings,
 } from '@/shared/settings/migrateToCurrent'
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { getUiPreferences } from '@/shared/uiPreferences'
@@ -69,20 +69,28 @@ export function serializeJsonBackup(snapshot: SyncSnapshotV1, pluginVersion: str
   })
 }
 
+function parseSyncSource(record: Record<string, unknown>): SyncSource {
+  const { formatVersion, settingsSchemaVersion, pluginVersion } = record
+  if (typeof formatVersion !== 'number' || typeof settingsSchemaVersion !== 'number') {
+    throw new TypeError('Invalid sync source')
+  }
+  if (typeof pluginVersion !== 'string') {
+    throw new TypeError('Invalid extension version')
+  }
+  return { formatVersion, settingsSchemaVersion, pluginVersion }
+}
+
 export function parseJsonBackup(value: unknown, pluginVersion: string): ParsedLocalBackup {
   if (!isPlainRecord(value)) {
     throw new TypeError('Backup must be an object')
   }
-  requireSupportedSource(value as unknown as SyncSource, pluginVersion)
+  const source = parseSyncSource(value)
+  requireSupportedSource(source, pluginVersion)
   if (value.product !== 'lemon-new-tab' || value.formatVersion !== FORMAT_VERSION) {
     throw new TypeError('Backup format is unsupported')
   }
   return {
-    snapshot: decodeSyncSnapshot(
-      validateSnapshot(value.snapshot),
-      value as unknown as SyncSource,
-      pluginVersion,
-    ),
+    snapshot: decodeSyncSnapshot(validateSnapshot(value.snapshot), source, pluginVersion),
   }
 }
 
@@ -175,9 +183,9 @@ async function prepareLegacyImport(value: unknown): Promise<PreparedBrowserImpor
 
   let importedSettings: unknown
   if (record.settings !== undefined) {
-    if (!isPlainRecord(record.settings) || !Number.isSafeInteger(record.settings.version))
+    if (!isMigratableSettings(record.settings))
       throw new TypeError('Legacy settings version is invalid')
-    importedSettings = migrateSettingsToCurrent(record.settings as unknown as MigratableSettings)
+    importedSettings = migrateSettingsToCurrent(record.settings)
   }
   let importedLinks: QuickLinksData | undefined
   if (quickLinksValue !== undefined) {

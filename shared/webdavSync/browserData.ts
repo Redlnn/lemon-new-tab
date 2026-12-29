@@ -9,7 +9,6 @@ import {
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { getNoteSnapshot, withNotesLock, NoteSaveError, type NoteSnapshot } from '@/shared/notes'
 import { getQuickLinksStorageValue } from '@/shared/quickLinks'
-import type { CURRENT_CONFIG_SCHEMA } from '@/shared/settings'
 import {
   CURRENT_CONFIG_VERSION,
   defaultSettings,
@@ -207,7 +206,7 @@ async function materializeSettings(snapshot: SyncSnapshotV1, scope: SyncScopePre
   const current = await settingsStorage.getValue()
   const merged =
     scope.settings && snapshot.settings
-      ? applySyncSettings<CURRENT_CONFIG_SCHEMA>(current, snapshot.settings)
+      ? applySyncSettings(current, snapshot.settings)
       : structuredClone(current)
   if (scope.onlineWallpaperUrl && snapshot.optional?.onlineWallpaperUrl !== undefined) {
     merged.background.online.url = snapshot.optional.onlineWallpaperUrl

@@ -7,17 +7,24 @@ import type { PartialSettings } from './partial.ts'
 
 const MEADOW_CHARACTERS = new Set<unknown>(Object.values(MeadowCharacter))
 
+function isMeadowCharacter(value: unknown): value is MeadowCharacter {
+  return MEADOW_CHARACTERS.has(value)
+}
+
 function transformVer12Meadow(
   meadow: NonNullable<NonNullable<PartialSettings<SettingsSchemaV12>['background']>['meadow']>,
 ): NonNullable<NonNullable<PartialSettings<SettingsSchemaV13>['background']>['meadow']> {
   const { showBoy, ...restMeadow } = meadow
   if (showBoy === undefined) return { ...restMeadow }
+  const rawShowBoy: unknown = showBoy
   const character =
-    typeof showBoy === 'boolean'
-      ? showBoy
+    typeof rawShowBoy === 'boolean'
+      ? rawShowBoy
         ? MeadowCharacter.Boy
         : MeadowCharacter.None
-      : (showBoy as unknown as MeadowCharacter)
+      : isMeadowCharacter(rawShowBoy)
+        ? rawShowBoy
+        : defaultSettings.background.meadow.character
   return { ...restMeadow, character }
 }
 
@@ -41,14 +48,19 @@ export function migrateSyncFromVer12To13(
 }
 
 export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 {
-  const migrated = migrateSyncFromVer12To13(old)
-  const meadow = migrated.background?.meadow
-  const character = MEADOW_CHARACTERS.has(meadow?.character)
-    ? (meadow!.character as MeadowCharacter)
-    : defaultSettings.background.meadow.character
+  const { showBoy, ...restMeadow } = old.background.meadow
+  const rawShowBoy: unknown = showBoy
+  const character =
+    typeof rawShowBoy === 'boolean'
+      ? rawShowBoy
+        ? MeadowCharacter.Boy
+        : MeadowCharacter.None
+      : isMeadowCharacter(rawShowBoy)
+        ? rawShowBoy
+        : defaultSettings.background.meadow.character
 
   return {
-    ...(migrated as unknown as SettingsSchemaV13),
+    ...old,
     version: 13,
     theme: {
       monetScheme: defaultSettings.theme.monetScheme,
@@ -79,9 +91,9 @@ export function migrateFromVer12To13(old: SettingsSchemaV12): SettingsSchemaV13 
         ...old.background.beach,
       },
       meadow: {
-        ...meadow,
+        ...restMeadow,
         character,
-      } as SettingsSchemaV13['background']['meadow'],
+      },
     },
   }
 }

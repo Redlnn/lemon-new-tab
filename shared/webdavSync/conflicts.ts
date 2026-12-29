@@ -1,4 +1,4 @@
-import { isJsonObject } from '../json.ts'
+import { isJsonObject, isPlainRecord } from '../json.ts'
 
 import { pruneInlineImages } from './apply.ts'
 import { mergeSyncSnapshots } from './merge.ts'
@@ -13,7 +13,7 @@ import type {
 } from './types.ts'
 import { MAX_ENTITY_ID_LENGTH, validateSyncSnapshot } from './validation.ts'
 
-type EntityValue = { id: string; [key: string]: JsonValue }
+type EntityValue = { id: string }
 type QuickLinks = NonNullable<SyncSnapshotV1['quickLinks']>
 type SearchEngines = NonNullable<SyncSnapshotV1['customSearchEngines']>
 type Notes = NonNullable<SyncSnapshotV1['notes']>
@@ -95,7 +95,7 @@ function wallpaperDescriptor(variant: 'light' | 'dark'): ConflictEntityDescripto
     target(snapshot) {
       const group = snapshot.optional?.wallpapers?.[variant]
       if (!group) throw new TypeError('Wallpaper conflict has no group')
-      return { items: group.items as unknown as EntityValue[], order: group.order }
+      return { items: group.items, order: group.order }
     },
     resolveOrder(target, source) {
       const group = target.optional?.wallpapers?.[variant]
@@ -118,7 +118,7 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
     readItems: (snapshot) => snapshot.quickLinks?.items,
     target(snapshot) {
       const links = quickLinks(snapshot)
-      return { items: links.items as unknown as EntityValue[], order: links.rootOrder }
+      return { items: links.items, order: links.rootOrder }
     },
   },
   {
@@ -127,7 +127,7 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
     readItems: (snapshot) => snapshot.quickLinks?.groups,
     target(snapshot) {
       const links = quickLinks(snapshot)
-      return { items: links.groups as unknown as EntityValue[], order: links.groupOrder }
+      return { items: links.groups, order: links.groupOrder }
     },
     resolveOrder(target, source) {
       return {
@@ -143,7 +143,7 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
     readItems: (snapshot) => snapshot.customSearchEngines?.items,
     target(snapshot) {
       const engines = searchEngines(snapshot)
-      return { items: engines.items as unknown as EntityValue[], order: engines.order }
+      return { items: engines.items, order: engines.order }
     },
     resolveOrder(target, source) {
       return {
@@ -157,7 +157,7 @@ const CONFLICT_ENTITY_DESCRIPTORS: readonly ConflictEntityDescriptor[] = [
     kind: 'note',
     prefix: 'notes.items.',
     readItems: (snapshot) => snapshot.notes?.items,
-    target: (snapshot) => ({ items: notes(snapshot).items as unknown as EntityValue[], order: [] }),
+    target: (snapshot) => ({ items: notes(snapshot).items, order: [] }),
   },
 ]
 
@@ -325,11 +325,14 @@ function applyEntity(
 ): void {
   const { descriptor, rest: id } = requireEntityMatch(conflict.path)
   const destination = descriptor.target(target)
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+  if (!isJsonObject(value)) {
     removeEntity(destination, target, descriptor, id, orderTracker)
     return
   }
-  const entity = structuredClone(value) as EntityValue
+  const entity: JsonObject & EntityValue = {
+    ...structuredClone(value),
+    id: typeof value.id === 'string' ? value.id : id,
+  }
   if (descriptor.kind === 'quick-link-group') {
     const sourceGroup = quickLinks(source).groups.find((group) => group.id === id)
     const targetLinks = quickLinks(target)
@@ -378,7 +381,7 @@ function keepBothEntities(
   const remoteValue = conflict.remote
   const duplicateRemote = conflict.kind === 'simultaneous-create' || conflict.kind === 'field'
   const modified = duplicateRemote ? remoteValue : (localValue ?? remoteValue)
-  if (!modified || typeof modified !== 'object' || Array.isArray(modified)) {
+  if (!isJsonObject(modified)) {
     throw new TypeError('Conflict has no entity to duplicate')
   }
   if (conflict.kind === 'delete-vs-modify') {
@@ -387,7 +390,7 @@ function keepBothEntities(
     // 便签字段冲突已聚合为整个实体，保留本机原文并复制远端原文。
     applyEntity(target, local, conflict, localValue, orderTracker)
   }
-  const duplicate = { ...(structuredClone(modified) as JsonObject), id: duplicateId } as EntityValue
+  const duplicate: JsonObject & EntityValue = { ...structuredClone(modified), id: duplicateId }
   getItemIndexMap(orderTracker, destination.items).set(duplicateId, destination.items.length)
   destination.items.push(duplicate)
   const source = duplicateRemote || !localValue ? remote : local
@@ -751,7 +754,7 @@ function applyPathValue(
   ) {
     throw new TypeError(`Unsupported conflict path: ${path}`)
   }
-  applyObjectPath(snapshot as unknown as JsonObject, [root, ...keys], value, present)
+  applyObjectPath(snapshot, [root, ...keys], value, present)
 }
 
 function applyEntityField(
@@ -783,24 +786,29 @@ function applyQuickLinkGroupPath(
   if (key === 'itemIds') {
     group.itemIds = present && Array.isArray(value) ? ([...value] as string[]) : []
   } else {
-    applyObjectPath(group as unknown as JsonObject, key.split('.'), value, present)
+    applyObjectPath(group, key.split('.'), value, present)
   }
 }
 
 function applyObjectPath(
-  root: JsonObject,
+  root: object,
   keys: readonly string[],
   value: JsonValue | undefined,
   present: boolean,
 ): void {
-  let current = root
+  let current: object = root
   for (const key of keys.slice(0, -1)) {
-    const child = current[key]
-    if (!child || typeof child !== 'object' || Array.isArray(child)) current[key] = {}
-    current = current[key] as JsonObject
+    const child: unknown = Reflect.get(current, key)
+    if (!isPlainRecord(child)) {
+      const next: JsonObject = {}
+      Reflect.set(current, key, next)
+      current = next
+    } else {
+      current = child
+    }
   }
   const key = keys.at(-1)
   if (!key) throw new TypeError('Conflict path is empty')
-  if (present && value !== undefined) current[key] = structuredClone(value)
-  else delete current[key]
+  if (present && value !== undefined) Reflect.set(current, key, structuredClone(value))
+  else Reflect.deleteProperty(current, key)
 }

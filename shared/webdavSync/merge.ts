@@ -21,6 +21,7 @@ import type {
   SyncQuickLinkV1,
   SyncNoteV1,
   SyncSnapshotV1,
+  SyncWallpapersV1,
   ThreeWayMergeResult,
   TombstoneV1,
 } from './types.ts'
@@ -120,8 +121,8 @@ function mergeEntities<T extends Entity>(
             'simultaneous-create',
             itemPath,
             undefined,
-            localItem as unknown as JsonValue,
-            remoteItem as unknown as JsonValue,
+            canonicalize(localItem),
+            canonicalize(remoteItem),
             canKeepBoth,
           )
         }
@@ -139,9 +140,9 @@ function mergeEntities<T extends Entity>(
           category,
           'delete-vs-modify',
           itemPath,
-          baseItem as unknown as JsonValue,
-          localItem as unknown as JsonValue | undefined,
-          remoteItem as unknown as JsonValue | undefined,
+          canonicalize(baseItem),
+          canonicalOrUndefined(localItem),
+          canonicalOrUndefined(remoteItem),
           canKeepBoth,
         )
         result.push(survivor)
@@ -363,9 +364,9 @@ function mergeNotes(
       'notes',
       conflict.kind,
       `notes.items.${id}`,
-      baseById.get(id) as unknown as JsonValue | undefined,
-      localById.get(id) as unknown as JsonValue | undefined,
-      remoteById.get(id) as unknown as JsonValue | undefined,
+      canonicalOrUndefined(baseById.get(id)),
+      canonicalOrUndefined(localById.get(id)),
+      canonicalOrUndefined(remoteById.get(id)),
       true,
     )
   }
@@ -469,14 +470,15 @@ function mergeOptional(
         fixedId: validIds.has(fixedId) ? fixedId : (items[0]?.id ?? ''),
       }
     }
-    wallpapers.rotation = mergeJson(
+    const mergedRotation = mergeJson(
       'wallpaper',
       'optional.wallpapers.rotation',
       canonicalize(base?.wallpapers?.rotation ?? { enabled: false, order: 'random' }),
       canonicalize(local.wallpapers.rotation ?? { enabled: false, order: 'random' }),
       canonicalize(remote.wallpapers.rotation ?? { enabled: false, order: 'random' }),
       conflicts,
-    ) as unknown as typeof wallpapers.rotation
+    )
+    wallpapers.rotation = normalizeWallpaperRotation(mergedRotation)
     result.wallpapers = wallpapers
   } else {
     result.wallpapers = local?.wallpapers ?? remote?.wallpapers
@@ -497,6 +499,18 @@ function mergeOptional(
   return result.blockedTopSites || result.wallpapers || result.onlineWallpaperUrl !== undefined
     ? result
     : undefined
+}
+
+function normalizeWallpaperRotation(
+  value: JsonValue | undefined,
+): NonNullable<SyncWallpapersV1['rotation']> {
+  return {
+    enabled: isJsonObject(value) && typeof value.enabled === 'boolean' ? value.enabled : false,
+    order:
+      isJsonObject(value) && (value.order === 'random' || value.order === 'ordered')
+        ? value.order
+        : 'random',
+  }
 }
 
 function canonicalOrUndefined(value: object | undefined): JsonValue | undefined {

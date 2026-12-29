@@ -41,12 +41,11 @@ export {
 }
 
 function normalizeScope(value: Partial<SyncScopePreferences> | undefined): SyncScopePreferences {
-  return Object.fromEntries(
-    SYNC_SCOPE_KEYS.map((key) => [
-      key,
-      typeof value?.[key] === 'boolean' ? value[key] : DEFAULT_SYNC_SCOPE[key],
-    ]),
-  ) as unknown as SyncScopePreferences
+  const scope: SyncScopePreferences = { ...DEFAULT_SYNC_SCOPE }
+  for (const key of SYNC_SCOPE_KEYS) {
+    if (typeof value?.[key] === 'boolean') scope[key] = value[key]
+  }
+  return scope
 }
 
 export function normalizeLocalSyncState(value: unknown): LocalSyncStateV1 {

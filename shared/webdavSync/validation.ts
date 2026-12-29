@@ -278,7 +278,11 @@ function isInlineImages(value: unknown): value is Record<string, string> {
   return total <= MAX_SYNC_INLINE_IMAGES_BYTES
 }
 
-function isSyncSnapshot(value: unknown): boolean {
+function isRevisionReason(value: unknown): value is SyncRevisionReason {
+  return typeof value === 'string' && REVISION_REASONS.has(value as SyncRevisionReason)
+}
+
+function isSyncSnapshot(value: unknown): value is SyncSnapshotV1 {
   if (!isPlainRecord(value) || !isSyncScope(value.scope) || !isInlineImages(value.inlineImages))
     return false
   const images = (value.inlineImages ?? {}) as Record<string, string>
@@ -314,24 +318,23 @@ function isSyncSnapshot(value: unknown): boolean {
 export function validateStoredSyncSnapshot(value: unknown): ValidationResult<SyncSnapshotV1> {
   if (!isSyncSnapshot(value)) return invalid('Sync snapshot is invalid')
   if (!hasJsonSizeAtMost(value, MAX_REVISION_BYTES)) return invalid('Sync snapshot is too large')
-  return { ok: true, value: value as SyncSnapshotV1 }
+  return { ok: true, value }
 }
 
 export function validateSyncSnapshot(value: unknown): ValidationResult<SyncSnapshotV1> {
   const structure = validateStoredSyncSnapshot(value)
   if (!structure.ok) return structure
   try {
-    const { notes } = value as SyncSnapshotV1
-    if (notes) assertNoteSnapshotSize({ notes: notes.items })
+    if (structure.value.notes) assertNoteSnapshotSize({ notes: structure.value.notes.items })
   } catch {
     return invalid('Sync notes are too large')
   }
   try {
-    if ((value as SyncSnapshotV1).settings) pickSyncSettings((value as SyncSnapshotV1).settings)
+    if (structure.value.settings) pickSyncSettings(structure.value.settings)
   } catch {
     return invalid('Sync settings are invalid')
   }
-  return { ok: true, value: value as unknown as SyncSnapshotV1 }
+  return structure
 }
 
 function isTombstone(value: unknown): value is TombstoneV1 {
@@ -381,14 +384,31 @@ export function validateCommitRecord(value: unknown): ValidationResult<CommitRec
     return invalid('Commit completion fields are invalid')
   }
   if (!isSyncScope(value.scope)) return invalid('Commit scope is invalid')
-  return { ok: true, value: value as unknown as CommitRecordV1 }
+  return {
+    ok: true,
+    value: {
+      formatVersion: 1,
+      vaultId: value.vaultId,
+      generationId: value.generationId,
+      revisionId: value.revisionId,
+      payloadPath: value.payloadPath,
+      payloadHash: value.payloadHash,
+      payloadSize,
+      encrypted: value.encrypted,
+      scope: value.scope,
+      complete: true,
+    },
+  }
 }
 
 export function validateSyncRevision(value: unknown): ValidationResult<SyncRevisionV1> {
   if (!isPlainRecord(value)) return invalid('Revision must be an object')
   if (value.formatVersion !== 1) return invalid('Unsupported revision format')
+  if (typeof value.pluginVersion !== 'string') {
+    return invalid('Extension source version is invalid')
+  }
   try {
-    compareReleaseVersions(value.pluginVersion as string, '0')
+    compareReleaseVersions(value.pluginVersion, '0')
   } catch {
     return invalid('Extension source version is invalid')
   }
@@ -414,7 +434,7 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
     !Array.isArray(value.parentRevisionIds) ||
     !value.parentRevisionIds.every(isUuid) ||
     new Set(value.parentRevisionIds).size !== value.parentRevisionIds.length ||
-    value.parentRevisionIds.includes(value.revisionId as string)
+    value.parentRevisionIds.includes(value.revisionId)
   ) {
     return invalid('Revision parents are invalid')
   }
@@ -429,15 +449,13 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
     return invalid('Revision device name is invalid')
   }
   if (!isDate(value.createdAt)) return invalid('Revision time is invalid')
-  if (
-    typeof value.reason !== 'string' ||
-    !REVISION_REASONS.has(value.reason as SyncRevisionReason)
-  ) {
+  if (!isRevisionReason(value.reason)) {
     return invalid('Revision reason is invalid')
   }
+  const { repairedRevisionId } = value
   if (
-    value.repairedRevisionId !== undefined &&
-    (!isUuid(value.repairedRevisionId) || value.reason !== 'repair')
+    repairedRevisionId !== undefined &&
+    (!isUuid(repairedRevisionId) || value.reason !== 'repair')
   ) {
     return invalid('Repaired revision reference is invalid')
   }
@@ -446,8 +464,7 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
     return invalid('Revision tombstones are invalid')
   }
   const tombstoneKeys = value.tombstones.map(
-    (tombstone) =>
-      `${(tombstone as TombstoneV1).entityType}\u0000${(tombstone as TombstoneV1).entityId}`,
+    (tombstone) => `${tombstone.entityType}\u0000${tombstone.entityId}`,
   )
   if (new Set(tombstoneKeys).size !== tombstoneKeys.length) {
     return invalid('Revision contains duplicate tombstones')
@@ -455,7 +472,7 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
   if (!Array.isArray(value.assets) || !value.assets.every(isAsset)) {
     return invalid('Revision assets are invalid')
   }
-  const assets = value.assets as AssetReferenceV1[]
+  const { assets } = value
   if (
     new Set(assets.map(({ id }) => id)).size !== assets.length ||
     new Set(assets.map(({ path }) => path)).size !== assets.length
@@ -464,5 +481,28 @@ export function validateSyncRevision(value: unknown): ValidationResult<SyncRevis
   }
   if (!isHash(value.snapshotHash)) return invalid('Revision snapshot hash is invalid')
   // 校验不能补写默认值，否则旧 revision 的内容哈希和 commit scope 会失配。
-  return { ok: true, value: value as unknown as SyncRevisionV1 }
+  return {
+    ok: true,
+    value: {
+      formatVersion: 1,
+      settingsSchemaVersion,
+      pluginVersion: value.pluginVersion,
+      vaultId: value.vaultId,
+      generationId: value.generationId,
+      revisionId: value.revisionId,
+      parentRevisionIds: value.parentRevisionIds,
+      operationId: value.operationId,
+      device: {
+        id: value.device.id,
+        name: value.device.name,
+      },
+      createdAt: value.createdAt,
+      reason: value.reason,
+      ...(repairedRevisionId !== undefined ? { repairedRevisionId } : {}),
+      snapshot: value.snapshot,
+      tombstones: value.tombstones,
+      assets,
+      snapshotHash: value.snapshotHash,
+    },
+  }
 }

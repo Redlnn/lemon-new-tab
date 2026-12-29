@@ -74,14 +74,14 @@ export const SYNC_ENTITIES = [
 
 /** 远端只记录数据覆盖情况；不携带本机开关。 */
 export function snapshotCoverage(snapshot: SyncSnapshotV1): SyncScopePreferences {
-  return Object.fromEntries(
-    SYNC_DOMAINS.map(({ id, path }) => [
-      id,
+  const coverage: SyncScopePreferences = { ...DEFAULT_SYNC_SCOPE }
+  for (const { id, path } of SYNC_DOMAINS) {
+    coverage[id] =
       path in snapshot
         ? snapshot[path as keyof SyncSnapshotV1] !== undefined
-        : snapshot.optional?.[path as keyof NonNullable<SyncSnapshotV1['optional']>] !== undefined,
-    ]),
-  ) as unknown as SyncScopePreferences
+        : snapshot.optional?.[path as keyof NonNullable<SyncSnapshotV1['optional']>] !== undefined
+  }
+  return coverage
 }
 
 export const DEFAULT_SYNC_SCOPE: Readonly<SyncScopePreferences> = {

@@ -57,9 +57,8 @@ function normalizeAndEstimateTree(nodes: BookmarkTreeNode[]) {
 
   while (stack.length) {
     const node = stack.pop()!
-    const rawNode = node as unknown as Record<string, unknown>
-    for (const key of Object.keys(rawNode)) {
-      if (!ALLOWED_BOOKMARK_KEYS.has(key)) delete rawNode[key]
+    for (const key of Object.keys(node)) {
+      if (!ALLOWED_BOOKMARK_KEYS.has(key)) Reflect.deleteProperty(node, key)
     }
 
     estimatedBytes +=

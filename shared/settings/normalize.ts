@@ -6,7 +6,7 @@ export function normalizeCurrentSettings(settings: CURRENT_CONFIG_SCHEMA): CURRE
   const current = projectSettings(settings, {
     defaults: true,
     strict: false,
-  }) as unknown as CURRENT_CONFIG_SCHEMA
+  })
   if (current.clock.newStyle) {
     current.clock.newStyle = false
     current.clock.showSeconds = true

@@ -76,7 +76,7 @@ function playChime() {
   if (typeof window === 'undefined') return
   const AudioCtx =
     window.AudioContext ||
-    (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+    (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!AudioCtx) return
   try {
     const ctx = new AudioCtx()
