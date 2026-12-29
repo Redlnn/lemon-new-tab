@@ -277,12 +277,14 @@ export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = f
     boundsTarget[3] = Math.max(0.08, (bounds.height * 0.5 + padY) / cssHeight)
   }
 
-  const applyViewport = (trim = false) => {
+  const applyViewport = () => {
     const host = getCanvasHostSize(canvas)
     cssWidth = host.width
     cssHeight = host.height
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const next = canvasViewportSize(canvas, dpr, scale, trim, maxTextureSize)
+    // 银河、黄道光与星场均按整幅画布归一化坐标渲染，
+    // 实时紧贴容器尺寸可避免 256px 缓冲桶导致的缩放跳变与防抖回弹。
+    const next = canvasViewportSize(canvas, dpr, scale, true, maxTextureSize)
     const changed =
       canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
     scale = next.scale
@@ -293,14 +295,14 @@ export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = f
     return changed
   }
 
-  applyViewport(true)
+  applyViewport()
 
   return {
     isContextLost: () => gl.isContextLost(),
     isEntranceDone: () => entranceElapsed >= 2.4,
-    resizeViewport: () => applyViewport(false),
+    resizeViewport: () => applyViewport(),
     resize(bounds: DOMRect | null) {
-      applyViewport(true)
+      applyViewport()
       updateBounds(bounds)
     },
     burst(x: number, y: number) {
@@ -440,6 +442,7 @@ export function createCosmosScene(canvas: HTMLCanvasElement, disableEntrance = f
       gl.bindTexture(gl.TEXTURE_2D, nebulaTex)
 
       gl.uniform2f(uniforms.uRes!, canvas.width, canvas.height)
+      gl.uniform1f(uniforms.uScale!, scale)
       gl.uniform1f(uniforms.uTime!, time)
       gl.uniform1f(uniforms.uZodiac!, zodiacSmooth)
       gl.uniform1f(uniforms.uGalaxyStrength!, options.galaxyBrightness)

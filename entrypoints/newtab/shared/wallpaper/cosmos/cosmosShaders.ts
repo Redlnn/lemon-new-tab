@@ -5,6 +5,7 @@ in vec2 vUv;
 out vec4 fragColor;
 
 uniform vec2 uRes;
+uniform float uScale;
 uniform float uTime;
 uniform float uZodiac;
 uniform float uGalaxyStrength;
@@ -179,7 +180,7 @@ float evalMilkyWayPowderStars(vec2 px, float bandWeight, float pxScale, float ti
 void main() {
   vec2 screenUv = vec2(vUv.x, 1.0 - vUv.y);
   float aspect = uRes.x / max(uRes.y, 1.0);
-  float pxScale = clamp(min(uRes.x, uRes.y) / 1000.0, 0.75, 1.85);
+  float pxScale = clamp(uScale, 0.75, 2.0);
 
   float entT = uSkyVariety.w;
   float skyEnter = smoothstep(0.0, 0.75, entT);

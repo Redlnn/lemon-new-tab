@@ -656,6 +656,7 @@ in vec2 vUv;
 out vec4 fragColor;
 
 uniform vec2 uRes;
+uniform float uScale;
 uniform float uTime;
 uniform float uNight;
 uniform float uBaseFog;
@@ -746,7 +747,7 @@ void main() {
   vec2 screenUv = vec2(vUv.x, 1.0 - vUv.y);
   vec2 sampleUv = vUv;
   vec2 px = screenUv * uRes;
-  float pxScale = clamp(min(uRes.x, uRes.y) / 1000.0, 0.75, 1.85);
+  float pxScale = clamp(uScale, 0.75, 2.0);
 
   vec2 avoidDelta = (screenUv - uAvoidBounds.xy) / max(uAvoidBounds.zw, vec2(0.05));
   float avoidCore = (1.0 - smoothstep(0.68, 1.35, length(avoidDelta))) * uAvoidStrength;

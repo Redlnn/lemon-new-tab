@@ -126,10 +126,11 @@ export function createAuraScene(canvas: HTMLCanvasElement, disableEntrance = fal
   const orbPosBuf = new Float32Array(16)
   const orbShapeBuf = new Float32Array(16)
 
-  const applyViewport = (trim = false) => {
-    // 弥散低频光晕无需 2x 超采样，1.25x 上限即可丝滑且极低功耗
+  const applyViewport = () => {
+    // 弥散低频光晕无需 2x 超采样，1.25x 上限即可丝滑且极低功耗；
+    // 光球坐标按整幅画布归一化分布，实时紧贴容器尺寸可避免 256px 缓冲桶导致的缩放回弹。
     const dpr = Math.min(window.devicePixelRatio || 1, 1.25)
-    const next = canvasViewportSize(canvas, dpr, scale, trim, maxTextureSize)
+    const next = canvasViewportSize(canvas, dpr, scale, true, maxTextureSize)
     const changed =
       canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
     scale = next.scale
@@ -140,14 +141,14 @@ export function createAuraScene(canvas: HTMLCanvasElement, disableEntrance = fal
     return changed
   }
 
-  applyViewport(true)
+  applyViewport()
 
   return {
     isContextLost: () => gl.isContextLost(),
     isEntranceDone: () => entranceElapsed >= 1.4,
-    resizeViewport: () => applyViewport(false),
+    resizeViewport: () => applyViewport(),
     resize() {
-      applyViewport(true)
+      applyViewport()
     },
     draw(
       time: number,

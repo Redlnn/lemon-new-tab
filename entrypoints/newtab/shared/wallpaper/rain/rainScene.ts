@@ -399,12 +399,14 @@ export function createRainScene(
     boundsTarget[3] = Math.max(0.08, (bounds.height * 0.5 + padY) / cssHeight)
   }
 
-  const applyViewport = (trim = false) => {
+  const applyViewport = (rebuildTargets = false) => {
     const host = getCanvasHostSize(canvas)
     cssWidth = host.width
     cssHeight = host.height
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const next = canvasViewportSize(canvas, dpr, scale, trim, maxTextureSize)
+    // 听雨壁纸的窗外山景、挂件与雨滴均按整幅画布归一化坐标渲染，
+    // 实时紧贴容器尺寸可避免 256px 缓冲桶导致的缩放跳变与防抖回弹。
+    const next = canvasViewportSize(canvas, dpr, scale, true, maxTextureSize)
     const changed =
       canvas.width !== next.width || canvas.height !== next.height || scale !== next.scale
     scale = next.scale
@@ -416,7 +418,12 @@ export function createRainScene(
     const clearH = Math.max(210, Math.min(540, Math.round(cssHeight * 0.48)))
     const mistW = Math.max(180, Math.round(clearW * 0.5))
     const mistH = Math.max(100, Math.round(clearH * 0.5))
-    if (!worldClearTarget || worldClearTarget.w !== clearW || worldClearTarget.h !== clearH) {
+    // 拖拽途中复用现有离屏目标，避免每拖 2px 就销毁重建 RGBA16F FBO；缩放稳定后再重建到目标分辨率。
+    const needsTargets =
+      !worldClearTarget ||
+      !worldMistTarget ||
+      (rebuildTargets && (worldClearTarget.w !== clearW || worldClearTarget.h !== clearH))
+    if (needsTargets) {
       if (worldClearTarget) {
         gl.deleteFramebuffer(worldClearTarget.fbo)
         gl.deleteTexture(worldClearTarget.tex)
@@ -935,6 +942,7 @@ export function createRainScene(
       gl.bindTexture(gl.TEXTURE_2D, fogTrailTex)
 
       gl.uniform2f(glassProg.uniforms.uRes!, cw, ch)
+      gl.uniform1f(glassProg.uniforms.uScale!, scale)
       gl.uniform1f(glassProg.uniforms.uTime!, time)
       gl.uniform1f(glassProg.uniforms.uNight!, nightSmooth)
       gl.uniform1f(glassProg.uniforms.uBaseFog!, options.fogLevel)
