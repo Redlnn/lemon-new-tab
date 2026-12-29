@@ -55,7 +55,15 @@ const elLocale = useElementLang()
 const settings = useSettingsStore()
 const effective = useEffectiveSettings()
 const widgetsStore = useWidgetsStore()
-const widgetCorridors = useWidgetCorridors(toRef(widgetsStore, 'layout'))
+const countdownDesktopPillConfig = computed(() => ({
+  multi: widgetsStore.countdownTray.showMultiple && widgetsStore.trayCountdowns.length > 1,
+  expanded: widgetsStore.desktopCountdownExpanded,
+  count: widgetsStore.trayCountdowns.length,
+}))
+const widgetCorridors = useWidgetCorridors(
+  toRef(widgetsStore, 'layout'),
+  countdownDesktopPillConfig,
+)
 provide(WIDGET_CORRIDORS, widgetCorridors)
 onMounted(() => {
   void widgetsStore.init()

@@ -8,6 +8,7 @@ import {
   BUILT_IN_APP_IDS,
   isBuiltInAppId,
   isWidgetBuiltInAppId,
+  normalizeBuiltInAppOrder,
   type BuiltInAppId,
   type WidgetBuiltInAppId,
 } from './builtinAppIds.ts'
@@ -17,6 +18,7 @@ export {
   BUILT_IN_APP_IDS,
   isBuiltInAppId,
   isWidgetBuiltInAppId,
+  normalizeBuiltInAppOrder,
   type BuiltInAppId,
   type WidgetBuiltInAppId,
 }

@@ -91,6 +91,7 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
       hideClockInMinimal: defaultSettings.layout.hideClockInMinimal,
       showWidgetsBtn: defaultSettings.layout.showWidgetsBtn,
       hiddenTrayApps: [...defaultSettings.layout.hiddenTrayApps],
+      trayAppOrder: [...defaultSettings.layout.trayAppOrder],
       ...old.layout,
     },
   }

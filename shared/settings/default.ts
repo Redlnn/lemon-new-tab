@@ -1,3 +1,4 @@
+import { BUILT_IN_APP_IDS } from '../builtinAppIds.ts'
 import {
   BgType,
   ClockWeight,
@@ -346,6 +347,7 @@ export const defaultSettings = {
     hideClockInMinimal: false,
     showWidgetsBtn: false,
     hiddenTrayApps: [],
+    trayAppOrder: [...BUILT_IN_APP_IDS],
   },
 
   bookmark: {

@@ -2,9 +2,13 @@
 import { useTranslation } from 'i18next-vue'
 import WidgetsRound from '~icons/ic/round-widgets'
 
-import { BUILT_IN_APP_IDS, type BuiltInAppId } from '@/shared/builtinAppIds'
+import {
+  isWidgetBuiltInAppId,
+  normalizeBuiltInAppOrder,
+  type BuiltInAppId,
+} from '@/shared/builtinAppIds'
 import { useSettingsStore } from '@/shared/settings'
-import { WIDGET_IDS, type WidgetId } from '@/shared/widgets'
+import { type WidgetId } from '@/shared/widgets'
 
 import { FOCUS_STATE } from '@newtab/shared/keys'
 
@@ -33,9 +37,13 @@ let closeTimer: number | null = null
 
 const animEnabled = computed(() => settings.perf.dialog.animation)
 
+const orderedBuiltInApps = computed<BuiltInAppId[]>(() =>
+  normalizeBuiltInAppOrder(settings.layout.trayAppOrder),
+)
+
 const enabledTrayApps = computed<BuiltInAppId[]>(() => {
   const hidden = new Set(settings.layout.hiddenTrayApps)
-  return BUILT_IN_APP_IDS.filter((id) => !hidden.has(id))
+  return orderedBuiltInApps.value.filter((id) => !hidden.has(id))
 })
 
 const alwaysShow = computed(
@@ -51,8 +59,13 @@ watch(
 )
 
 const minimalActiveIds = computed<WidgetId[]>(() => {
-  const pool = alwaysShow.value ? WIDGET_IDS : store.pinnedIds
-  return pool.filter((id) => store.isWidgetKeptInMinimal(id))
+  const pinnedSet = new Set<WidgetId>(store.pinnedIds)
+  return orderedBuiltInApps.value.filter(
+    (id): id is WidgetId =>
+      isWidgetBuiltInAppId(id) &&
+      (alwaysShow.value || pinnedSet.has(id)) &&
+      store.isWidgetKeptInMinimal(id),
+  )
 })
 
 const trayItems = computed<readonly BuiltInAppId[]>(() => {
@@ -62,10 +75,22 @@ const trayItems = computed<readonly BuiltInAppId[]>(() => {
     // 窄屏下同时保留已贴到页面的小部件，确保不被隐藏
     const set = new Set<BuiltInAppId>(enabledTrayApps.value)
     for (const id of store.pinnedIds) set.add(id)
-    return BUILT_IN_APP_IDS.filter((id) => set.has(id))
+    return orderedBuiltInApps.value.filter((id) => set.has(id))
   }
-  return store.pinnedIds
+  const pinnedSet = new Set<BuiltInAppId>(store.pinnedIds)
+  return orderedBuiltInApps.value.filter((id) => pinnedSet.has(id))
 })
+
+function handleReorderTray(fromId: BuiltInAppId, toId: BuiltInAppId) {
+  if (fromId === toId) return
+  const order = normalizeBuiltInAppOrder(settings.layout.trayAppOrder)
+  const fromIdx = order.indexOf(fromId)
+  const toIdx = order.indexOf(toId)
+  if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return
+  const [moved] = order.splice(fromIdx, 1)
+  order.splice(toIdx, 0, moved!)
+  settings.layout.trayAppOrder = order
+}
 
 const visibleInActionBar = computed(() => {
   const compactPinned = store.ready && geometry.value.isCompactActionMode && store.hasPinnedWidgets
@@ -177,6 +202,7 @@ onBeforeUnmount(clearCloseTimer)
     :anim-key="animKey"
     :btn-el="btnRef"
     @expanded-change="trayHasExpanded = $event"
+    @reorder="handleReorderTray"
     @close="closeTrayGracefully()"
     @close-immediate="closeTrayGracefully(true)"
   />

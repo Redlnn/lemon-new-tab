@@ -26,8 +26,31 @@ export interface CountdownItem {
   updatedAt: string
 }
 
+export const COUNTDOWN_TRAY_MAX_OPTIONS = [3, 5, 0] as const
+export type CountdownTrayMaxCount = (typeof COUNTDOWN_TRAY_MAX_OPTIONS)[number]
+
+export interface CountdownTraySettings {
+  showMultiple: boolean
+  /** 0 表示展示全部 */
+  maxCount: CountdownTrayMaxCount
+}
+
+export const DEFAULT_COUNTDOWN_TRAY_SETTINGS: CountdownTraySettings = {
+  showMultiple: false,
+  maxCount: 3,
+}
+
 export interface CountdownSnapshot {
   items: CountdownItem[]
+  tray?: CountdownTraySettings
+  /** 操作区多胶囊组内手动拖拽后的排序；未设置时沿用默认排序 */
+  trayOrder?: string[]
+}
+
+export interface NormalizedCountdownSnapshot {
+  items: CountdownItem[]
+  tray: CountdownTraySettings
+  trayOrder?: string[]
 }
 
 export interface CountdownDisplayInfo {
@@ -45,7 +68,10 @@ const MAX_COUNTDOWN_ITEMS = 100
 const MAX_TITLE_LENGTH = 80
 
 export const countdownStorage = defineStorageItem<CountdownSnapshot>('local:countdowns', {
-  fallback: { items: [] },
+  fallback: {
+    items: [],
+    tray: { ...DEFAULT_COUNTDOWN_TRAY_SETTINGS },
+  },
 })
 
 export function withCountdownLock<T>(operation: () => Promise<T>): Promise<T> {
@@ -127,13 +153,46 @@ function normalizeCountdownItem(item: CountdownItem, index: number): CountdownIt
   }
 }
 
-export function projectCountdownSnapshot(
-  snapshot: CountdownSnapshot | null | undefined,
-): CountdownSnapshot {
-  return projectItemSnapshot(snapshot, normalizeCountdownItem, MAX_COUNTDOWN_ITEMS)
+function normalizeCountdownTraySettings(
+  raw: Partial<CountdownTraySettings> | null | undefined,
+): CountdownTraySettings {
+  const showMultiple =
+    typeof raw?.showMultiple === 'boolean'
+      ? raw.showMultiple
+      : DEFAULT_COUNTDOWN_TRAY_SETTINGS.showMultiple
+  const maxCount: CountdownTrayMaxCount =
+    raw?.maxCount === 0 || raw?.maxCount === 3 || raw?.maxCount === 5
+      ? raw.maxCount
+      : DEFAULT_COUNTDOWN_TRAY_SETTINGS.maxCount
+  return { showMultiple, maxCount }
 }
 
-export async function getCountdownSnapshot(): Promise<CountdownSnapshot> {
+function normalizeCountdownTrayOrder(
+  raw: readonly unknown[] | null | undefined,
+  validIds: ReadonlySet<string>,
+): string[] | undefined {
+  if (!Array.isArray(raw) || raw.length === 0) return undefined
+  const seen = new Set<string>()
+  const order: string[] = []
+  for (const id of raw) {
+    if (typeof id !== 'string' || !validIds.has(id) || seen.has(id)) continue
+    seen.add(id)
+    order.push(id)
+  }
+  return order.length > 0 ? order : undefined
+}
+
+export function projectCountdownSnapshot(
+  snapshot: CountdownSnapshot | null | undefined,
+): NormalizedCountdownSnapshot {
+  const { items } = projectItemSnapshot(snapshot, normalizeCountdownItem, MAX_COUNTDOWN_ITEMS)
+  const tray = normalizeCountdownTraySettings(snapshot?.tray)
+  const validIds = new Set(items.map((item) => item.id))
+  const trayOrder = normalizeCountdownTrayOrder(snapshot?.trayOrder, validIds)
+  return trayOrder ? { items, tray, trayOrder } : { items, tray }
+}
+
+export async function getCountdownSnapshot(): Promise<NormalizedCountdownSnapshot> {
   return projectCountdownSnapshot(await countdownStorage.getValue())
 }
 
@@ -157,7 +216,6 @@ export async function addCountdownItem(input: {
       title,
       date: input.date,
       ...(input.repeatYearly ? { repeatYearly: true } : {}),
-      ...(snapshot.items.length === 0 ? { pinned: true } : {}),
       color,
       createdAt: now,
       updatedAt: now,
@@ -193,22 +251,73 @@ export async function updateCountdownItem(
 export async function pinCountdownItem(id: string): Promise<CountdownItem[]> {
   return withCountdownLock(async () => {
     const snapshot = projectCountdownSnapshot(await countdownStorage.getValue())
+    const target = snapshot.items.find((item) => item.id === id)
+    if (!target) return snapshot.items
+    const nextPinned = !target.pinned
     const now = new Date().toISOString()
-    snapshot.items = snapshot.items.map((item) => ({
-      ...item,
-      pinned: item.id === id ? true : undefined,
-      updatedAt: item.id === id ? now : item.updatedAt,
-    }))
+    snapshot.items = snapshot.items.map((item) => {
+      if (item.id === id) {
+        return { ...item, pinned: nextPinned ? true : undefined, updatedAt: now }
+      }
+      return item.pinned ? { ...item, pinned: undefined, updatedAt: now } : item
+    })
     await countdownStorage.setValue(snapshot)
     return snapshot.items
   })
 }
 
-export async function deleteCountdownItem(id: string): Promise<CountdownItem[]> {
+export async function deleteCountdownItem(id: string): Promise<NormalizedCountdownSnapshot> {
   return withCountdownLock(async () => {
     const snapshot = projectCountdownSnapshot(await countdownStorage.getValue())
-    snapshot.items = snapshot.items.filter((item) => item.id !== id)
-    await countdownStorage.setValue(snapshot)
-    return snapshot.items
+    const next = projectCountdownSnapshot({
+      ...snapshot,
+      items: snapshot.items.filter((item) => item.id !== id),
+    })
+    await countdownStorage.setValue(next)
+    return next
+  })
+}
+
+export async function updateCountdownTraySettings(
+  patch: Partial<CountdownTraySettings>,
+): Promise<NormalizedCountdownSnapshot> {
+  return withCountdownLock(async () => {
+    const snapshot = projectCountdownSnapshot(await countdownStorage.getValue())
+    const next = projectCountdownSnapshot({
+      ...snapshot,
+      tray: { ...snapshot.tray, ...patch },
+    })
+    await countdownStorage.setValue(next)
+    return next
+  })
+}
+
+export async function reorderCountdownTrayItems(
+  orderedIds: readonly string[],
+): Promise<NormalizedCountdownSnapshot> {
+  return withCountdownLock(async () => {
+    const snapshot = projectCountdownSnapshot(await countdownStorage.getValue())
+    const validIds = new Set(snapshot.items.map((item) => item.id))
+    const mergedOrder = normalizeCountdownTrayOrder(
+      [...orderedIds, ...(snapshot.trayOrder ?? []), ...snapshot.items.map((item) => item.id)],
+      validIds,
+    )
+    const next: NormalizedCountdownSnapshot = mergedOrder
+      ? { items: snapshot.items, tray: snapshot.tray, trayOrder: mergedOrder }
+      : { items: snapshot.items, tray: snapshot.tray }
+    await countdownStorage.setValue(next)
+    return next
+  })
+}
+
+export async function resetCountdownTrayOrder(): Promise<NormalizedCountdownSnapshot> {
+  return withCountdownLock(async () => {
+    const snapshot = projectCountdownSnapshot(await countdownStorage.getValue())
+    const next: NormalizedCountdownSnapshot = {
+      items: snapshot.items,
+      tray: snapshot.tray,
+    }
+    await countdownStorage.setValue(next)
+    return next
   })
 }

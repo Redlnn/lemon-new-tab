@@ -47,5 +47,6 @@ export interface SettingsSchemaV14 extends Omit<
     hideClockInMinimal: boolean
     showWidgetsBtn: boolean
     hiddenTrayApps: BuiltInAppId[]
+    trayAppOrder: BuiltInAppId[]
   }
 }

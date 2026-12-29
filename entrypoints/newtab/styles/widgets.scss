@@ -85,25 +85,37 @@ html.launchpad-no-blur .lemon-widgets-tray {
   pointer-events: auto;
   border-radius: var(--le-radius-surface, 16px);
   transition:
-    left 0.22s var(--md-ease-decel),
-    top 0.22s var(--md-ease-decel),
-    width 0.22s var(--md-ease-decel),
-    height 0.22s var(--md-ease-decel),
+    left 0.24s var(--md-ease-decel),
+    top 0.24s var(--md-ease-decel),
+    width 0.24s var(--md-ease-decel),
+    height 0.24s var(--md-ease-decel),
+    border-radius 0.24s var(--md-ease-decel),
     opacity 0.2s ease,
-    transform 0.22s var(--md-ease-decel),
+    transform 0.24s var(--md-ease-decel),
     box-shadow 0.2s ease;
   will-change: transform, opacity;
 
   &--pill {
-    border-radius: 999px;
+    border-radius: 20px;
+  }
+
+  &--countdown-group {
+    border-radius: 27px;
+
+    .lemon-countdown-tray {
+      height: 100%;
+    }
   }
 
   &--dragging {
     z-index: 15;
-    cursor: grabbing;
     box-shadow: var(--el-box-shadow);
     transform: scale(1.02);
     transition: none;
+
+    &:not(.lemon-widget-card--pill, .lemon-widget-card--countdown-group) {
+      cursor: grabbing;
+    }
   }
 }
 
@@ -118,10 +130,15 @@ html.launchpad-no-blur .lemon-widgets-tray {
     left 0.14s var(--md-ease-decel),
     top 0.14s var(--md-ease-decel),
     width 0.14s var(--md-ease-decel),
-    height 0.14s var(--md-ease-decel);
+    height 0.14s var(--md-ease-decel),
+    border-radius 0.14s var(--md-ease-decel);
 
   &--pill {
-    border-radius: 999px;
+    border-radius: 20px;
+  }
+
+  &--countdown-group {
+    border-radius: 27px;
   }
 }
 
@@ -172,6 +189,15 @@ html.launchpad-no-blur .lemon-widgets-tray {
     animation-duration: 1ms;
     animation-delay: 0ms;
   }
+
+  .lemon-widget-card,
+  .lemon-widget-ghost,
+  .lemon-countdown-tray-collapse,
+  .lemon-countdown-tray-list,
+  .lemon-countdown-tray-head__layer,
+  .lemon-countdown-tray-toggle__icon {
+    transition: none;
+  }
 }
 
 .lemon-widget-no-anim {
@@ -180,6 +206,15 @@ html.launchpad-no-blur .lemon-widgets-tray {
   .lemon-widget-tray-exit {
     opacity: 1;
     animation: none;
+  }
+
+  .lemon-widget-card,
+  .lemon-widget-ghost,
+  .lemon-countdown-tray-collapse,
+  .lemon-countdown-tray-list,
+  .lemon-countdown-tray-head__layer,
+  .lemon-countdown-tray-toggle__icon {
+    transition: none;
   }
 }
 
@@ -315,7 +350,9 @@ html.launchpad-no-blur .lemon-widgets-tray {
 .lemon-widget-pill-action:focus-visible,
 .lemon-timer-preset-chip:focus-visible,
 .lemon-timer-extra-btn:focus-visible,
-.lemon-countdown-item:focus-visible {
+.lemon-countdown-item:focus-visible,
+.lemon-countdown-tray-head__main:focus-visible,
+.lemon-countdown-tray-row:focus-visible {
   outline: 2px solid var(--el-color-primary);
   outline-offset: 2px;
 }
@@ -683,6 +720,7 @@ html.launchpad-no-blur .lemon-widgets-tray {
   }
 
   &--tray {
+    min-height: 52px;
     padding: 9px 12px 9px 14px;
   }
 }
@@ -784,30 +822,232 @@ html.launchpad-no-blur .lemon-widgets-tray {
   position: fixed;
   z-index: 25;
   display: flex;
+  flex-direction: column;
   gap: 8px;
 
   &--scrollable {
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
   }
+}
 
-  &--down {
-    flex-direction: column;
+.lemon-widgets-tray-item {
+  flex-shrink: 0;
+  touch-action: manipulation;
+
+  &--dragging {
+    position: relative;
+    z-index: 2;
+    opacity: 0.72;
   }
 
-  &--up {
-    flex-direction: column-reverse;
+  &--drop-target .lemon-widget-surface {
+    border-color: color-mix(in oklch, var(--el-color-primary), transparent 35%);
   }
 }
 
 .lemon-widgets-tray-pill {
-  flex-shrink: 0;
   border-radius: 999px;
+}
+
+.lemon-widgets-tray-group {
+  overflow: hidden;
+  border-radius: 27px;
 }
 
 .lemon-widgets-tray-card {
   overflow: hidden;
   border-radius: var(--le-radius-surface, 16px);
+}
+
+.lemon-countdown-tray {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.lemon-countdown-tray-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 52px;
+  padding: 9px 12px 9px 14px;
+  border-bottom: 1px solid transparent;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-bottom-color 0.22s ease;
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 55%);
+  }
+
+  &--expanded {
+    border-bottom-color: color-mix(in oklch, var(--el-border-color-lighter), transparent 30%);
+  }
+}
+
+.lemon-countdown-tray-toggle__icon {
+  transition: transform 0.24s cubic-bezier(0.05, 0.7, 0.1, 1);
+
+  &--expanded {
+    transform: rotate(180deg);
+  }
+}
+
+.lemon-countdown-tray-head__main {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 0;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+}
+
+.lemon-countdown-tray-head__swap {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.lemon-countdown-tray-head__layer {
+  display: flex;
+  grid-area: 1 / 1;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.05, 0.7, 0.1, 1);
+
+  &.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.lemon-countdown-tray-head__summary {
+  justify-content: space-between;
+  transform: translateY(3px);
+
+  .lemon-widget-pill-text {
+    flex: 1;
+  }
+}
+
+.lemon-countdown-tray-head__heading {
+  transform: translateY(-3px);
+}
+
+.lemon-countdown-tray-head__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lemon-countdown-tray-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.26s cubic-bezier(0.05, 0.7, 0.1, 1),
+    opacity 0.2s ease;
+
+  &--expanded {
+    flex: 1;
+    grid-template-rows: 1fr;
+    min-height: 0;
+    opacity: 1;
+
+    .lemon-countdown-tray-list {
+      transform: translateY(0);
+    }
+  }
+}
+
+.lemon-countdown-tray-collapse__inner {
+  min-height: 0;
+  overflow: hidden;
+
+  &--scrollable {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+}
+
+.lemon-countdown-tray-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 8px 8px;
+  transform: translateY(-6px);
+  transition: transform 0.26s cubic-bezier(0.05, 0.7, 0.1, 1);
+}
+
+.lemon-countdown-tray-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 13px;
+  color: inherit;
+  text-align: left;
+  touch-action: manipulation;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    opacity var(--el-transition-duration-fast) ease;
+
+  &:hover {
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+  }
+
+  &--dragging {
+    position: relative;
+    z-index: 2;
+    background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+    opacity: 0.72;
+  }
+
+  &--drop-target {
+    border-color: color-mix(in oklch, var(--el-color-primary), transparent 40%);
+  }
+}
+
+.lemon-countdown-tray-row__title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.lemon-countdown-tray-row__days {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--cd-accent, var(--el-color-primary));
+  white-space: nowrap;
 }
 
 /* ==================== 计时器 & 秒表专属样式 ==================== */

@@ -110,6 +110,7 @@ const SETTING_TITLE_ALIASES: Partial<Record<SettingPath, string>> = {
   'layout.actionBtnBorderRadius': 'layout.actionBtn.borderRadius',
   'layout.showWidgetsBtn': 'newtab:builtinApps.actionBtnEntry',
   'layout.hiddenTrayApps': 'newtab:builtinApps.traySwitch',
+  'layout.trayAppOrder': 'webdav:conflicts.fields.trayAppOrder',
   'bookmark.direction': 'ext:bookmark.direction.title',
   'bookmark.defaultSortMode': 'ext:bookmark.defaultSort',
   'bookmark.rightClickToOpen': 'common.rightClickToOpen',
@@ -561,7 +562,8 @@ function isOrderPath(path: string): boolean {
     path === 'quickLinks.rootOrder' ||
     path === 'quickLinks.groupOrder' ||
     path.endsWith('.builtInEngineOrder') ||
-    path.endsWith('.hiddenBuiltInEngines')
+    path.endsWith('.hiddenBuiltInEngines') ||
+    path.endsWith('.trayAppOrder')
   )
 }
 

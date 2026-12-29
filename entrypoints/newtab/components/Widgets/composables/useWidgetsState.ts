@@ -1,3 +1,4 @@
+import { useStorage } from '@vueuse/core'
 import { defineStore } from 'pinia'
 
 import i18next from 'i18next'
@@ -11,6 +12,7 @@ import {
   completeTimerCountdown,
   computeCountdownDisplay,
   countdownStorage,
+  DEFAULT_COUNTDOWN_TRAY_SETTINGS,
   DEFAULT_WIDGET_LAYOUT,
   deleteCountdownItem,
   deleteTodoItem,
@@ -33,6 +35,8 @@ import {
   projectCountdownSnapshot,
   projectTodoSnapshot,
   recordStopwatchLap,
+  reorderCountdownTrayItems,
+  resetCountdownTrayOrder,
   resetPomodoro,
   resetStopwatch,
   resetTimerCountdown,
@@ -46,6 +50,7 @@ import {
   toggleStopwatch,
   toggleTimerCountdown,
   updateCountdownItem,
+  updateCountdownTraySettings,
   updatePomodoroSettings,
   updateTimerMeta,
   updateTodoItem,
@@ -54,6 +59,7 @@ import {
   widgetLayoutStorage,
   type CountdownDisplayInfo,
   type CountdownItem,
+  type CountdownTraySettings,
   type PomodoroPhase,
   type PomodoroSettings,
   type PomodoroState,
@@ -163,6 +169,10 @@ export const useWidgetsStore = defineStore('widgets', () => {
   const pomodoro = ref<PomodoroState>(normalizePomodoroState(null))
   const timer = ref<TimerState>(normalizeTimerState(null))
   const countdowns = ref<CountdownItem[]>([])
+  const countdownTray = ref<CountdownTraySettings>({ ...DEFAULT_COUNTDOWN_TRAY_SETTINGS })
+  const countdownTrayOrder = ref<string[]>([])
+  // 贴在页面上的倒数日胶囊展开状态，仅存本机浏览器不同步
+  const desktopCountdownExpanded = useStorage('lemon-countdown-desktop-pill-expanded', false)
   const layout = ref<WidgetLayoutState>(structuredClone(DEFAULT_WIDGET_LAYOUT))
   const nowMs = ref(Date.now())
   const todayKey = ref(getLocalDateKey())
@@ -327,6 +337,34 @@ export const useWidgetsStore = defineStore('widgets', () => {
 
   const heroCountdown = computed<CountdownViewItem | null>(() => orderedCountdowns.value[0] ?? null)
 
+  const hasCustomCountdownTrayOrder = computed(() => countdownTrayOrder.value.length > 0)
+
+  const orderedTrayCountdowns = computed<CountdownViewItem[]>(() => {
+    if (orderedCountdowns.value.length === 0) return []
+    if (countdownTrayOrder.value.length === 0) return orderedCountdowns.value
+    const byId = new Map(orderedCountdowns.value.map((item) => [item.id, item]))
+    const result: CountdownViewItem[] = []
+    const seen = new Set<string>()
+    for (const id of countdownTrayOrder.value) {
+      const item = byId.get(id)
+      if (!item || seen.has(id)) continue
+      seen.add(id)
+      result.push(item)
+    }
+    for (const item of orderedCountdowns.value) {
+      if (!seen.has(item.id)) result.push(item)
+    }
+    return result
+  })
+
+  const trayCountdowns = computed<CountdownViewItem[]>(() => {
+    if (!countdownTray.value.showMultiple) {
+      return heroCountdown.value ? [heroCountdown.value] : []
+    }
+    const max = countdownTray.value.maxCount
+    return max > 0 ? orderedTrayCountdowns.value.slice(0, max) : orderedTrayCountdowns.value
+  })
+
   // ==================== 完成通知与定时驱动 ====================
   const notifyIfFreshVisible = (
     notice: { id: number; finishedAt: number } | null,
@@ -479,6 +517,8 @@ export const useWidgetsStore = defineStore('widgets', () => {
       ])
       todos.value = todoSnap.items
       countdowns.value = countdownSnap.items
+      countdownTray.value = countdownSnap.tray
+      countdownTrayOrder.value = countdownSnap.trayOrder ?? []
       lastSeenPomoCompletionId = pomoState.lastCompletion?.id ?? null
       lastSeenTimerCompletionId = timerState.lastCompletion?.id ?? null
 
@@ -523,7 +563,10 @@ export const useWidgetsStore = defineStore('widgets', () => {
         notifyTimerCompletionIfNew(normalized)
       })
       countdownStorage.watch((next) => {
-        countdowns.value = projectCountdownSnapshot(next).items
+        const projected = projectCountdownSnapshot(next)
+        countdowns.value = projected.items
+        countdownTray.value = projected.tray
+        countdownTrayOrder.value = projected.trayOrder ?? []
       })
 
       watch(documentVisibility, (state) => {
@@ -728,7 +771,45 @@ export const useWidgetsStore = defineStore('widgets', () => {
   }
 
   const removeCountdown = async (id: string) => {
-    countdowns.value = await deleteCountdownItem(id)
+    const snap = await deleteCountdownItem(id)
+    countdowns.value = snap.items
+    countdownTray.value = snap.tray
+    countdownTrayOrder.value = snap.trayOrder ?? []
+  }
+
+  const patchCountdownTraySettings = async (patch: Partial<CountdownTraySettings>) => {
+    const snap = await updateCountdownTraySettings(patch)
+    countdowns.value = snap.items
+    countdownTray.value = snap.tray
+    countdownTrayOrder.value = snap.trayOrder ?? []
+  }
+
+  const reorderTrayCountdowns = async (orderedIds: readonly string[]) => {
+    const snap = await reorderCountdownTrayItems(orderedIds)
+    countdowns.value = snap.items
+    countdownTray.value = snap.tray
+    countdownTrayOrder.value = snap.trayOrder ?? []
+  }
+
+  const reorderVisibleTrayCountdowns = async (from: number, to: number) => {
+    const visibleIds = trayCountdowns.value.map((item) => item.id)
+    if (from === to || from < 0 || to < 0 || from >= visibleIds.length || to >= visibleIds.length) {
+      return
+    }
+    const [moved] = visibleIds.splice(from, 1)
+    visibleIds.splice(to, 0, moved!)
+    const visibleSet = new Set(visibleIds)
+    const remainingIds = orderedTrayCountdowns.value
+      .map((item) => item.id)
+      .filter((id) => !visibleSet.has(id))
+    await reorderTrayCountdowns([...visibleIds, ...remainingIds])
+  }
+
+  const resetTrayCountdownOrder = async () => {
+    const snap = await resetCountdownTrayOrder()
+    countdowns.value = snap.items
+    countdownTray.value = snap.tray
+    countdownTrayOrder.value = snap.trayOrder ?? []
   }
 
   // ==================== 贴片布局操作 ====================
@@ -753,6 +834,12 @@ export const useWidgetsStore = defineStore('widgets', () => {
     pomodoro,
     timer,
     countdowns,
+    countdownTray,
+    countdownTrayOrder,
+    desktopCountdownExpanded,
+    hasCustomCountdownTrayOrder,
+    orderedTrayCountdowns,
+    trayCountdowns,
     layout,
     pinnedIds,
     hasPinnedWidgets,
@@ -804,6 +891,10 @@ export const useWidgetsStore = defineStore('widgets', () => {
     editCountdown,
     setHeroCountdown,
     removeCountdown,
+    patchCountdownTraySettings,
+    reorderTrayCountdowns,
+    reorderVisibleTrayCountdowns,
+    resetTrayCountdownOrder,
     setWidgetPinned,
     setWidgetCollapsed,
     setWidgetPlacements,

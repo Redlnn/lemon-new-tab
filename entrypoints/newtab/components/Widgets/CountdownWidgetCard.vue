@@ -7,10 +7,17 @@ import {
   formatCountdownCompactDays,
   formatCountdownPrefixKey,
   useWidgetsStore,
+  type CountdownViewItem,
 } from './composables/useWidgetsState'
 import WidgetCardShell, { type WidgetCardMode } from './WidgetCardShell.vue'
 
-withDefaults(defineProps<{ mode?: WidgetCardMode }>(), { mode: 'desktop' })
+const props = withDefaults(
+  defineProps<{
+    mode?: WidgetCardMode
+    focusCountdownId?: string | null
+  }>(),
+  { mode: 'desktop', focusCountdownId: null },
+)
 
 const emit = defineEmits<{
   dragStart: [event: PointerEvent]
@@ -23,8 +30,29 @@ const emit = defineEmits<{
 const { t } = useTranslation()
 const store = useWidgetsStore()
 
-const hero = computed(() => store.heroCountdown)
-const secondaryItems = computed(() => store.orderedCountdowns.slice(1, 5))
+const activeFocusId = ref<string | null>(props.focusCountdownId)
+
+watch(
+  () => props.focusCountdownId,
+  (next) => {
+    activeFocusId.value = next
+  },
+)
+
+const hero = computed(
+  () =>
+    (activeFocusId.value
+      ? store.orderedCountdowns.find((item) => item.id === activeFocusId.value)
+      : null) ?? store.heroCountdown,
+)
+const secondaryItems = computed(() =>
+  store.orderedCountdowns.filter((item) => item.id !== hero.value?.id).slice(0, 4),
+)
+
+function handleSelectSecondary(item: CountdownViewItem) {
+  activeFocusId.value = null
+  if (!item.pinned) void store.setHeroCountdown(item.id)
+}
 </script>
 
 <template>
@@ -78,7 +106,7 @@ const secondaryItems = computed(() => store.orderedCountdowns.slice(1, 5))
           class="lemon-countdown-item"
           :style="{ '--cd-accent': item.color }"
           :title="t('widgets.countdown.pinCover')"
-          @click="store.setHeroCountdown(item.id)"
+          @click="handleSelectSecondary(item)"
         >
           <span class="lemon-countdown-item__dot"></span>
           <span class="lemon-countdown-item__title">{{ item.title }}</span>

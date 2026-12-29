@@ -1,4 +1,4 @@
-import { KeyboardSensor, PointerSensor } from '@dnd-kit/vue'
+import { KeyboardSensor, PointerSensor, type DragDropProviderProps } from '@dnd-kit/vue'
 
 export const TOUCH_CONTEXT_MENU_EVENT = 'touch-context-menu'
 export const DND_ACTIVATION_DELAY = 500
@@ -130,3 +130,7 @@ export const dndPointerSensor = PointerSensor.configure({
 })
 
 export const dndSensors = [dndPointerSensor, KeyboardSensor]
+
+/** 过滤 @dnd-kit 默认的 Cursor 插件，避免拖拽时注入全局 grabbing 抓手指针。 */
+export const dndPluginsWithoutCursor: DragDropProviderProps['plugins'] = (defaults) =>
+  defaults.filter((plugin) => !String(plugin).includes('cursor:'))

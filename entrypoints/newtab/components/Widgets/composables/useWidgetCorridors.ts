@@ -45,6 +45,14 @@ export interface ResolvedWidgetRect {
   anchor: WidgetAnchor
   collapsed: boolean
   autoCollapsed: boolean
+  isCountdownGroup?: boolean
+  countdownGroupClipped?: boolean
+}
+
+export interface CountdownDesktopPillConfig {
+  multi: boolean
+  expanded: boolean
+  count: number
 }
 
 export interface WidgetLayoutGeometry {
@@ -124,27 +132,64 @@ function resolveRectCoords(
   rect.top = Math.round(clamp(rawTop, corr.top, corr.bottom - rect.height))
 }
 
+const COUNTDOWN_GROUP_MAX_WIDTH = 252
+const COUNTDOWN_GROUP_COLLAPSED_HEIGHT = 54
+const COUNTDOWN_GROUP_BASE_HEIGHT = 67
+const COUNTDOWN_GROUP_ROW_HEIGHT = 38
+
+function resolvePillDimensions(
+  id: WidgetId,
+  corr: CorridorBounds,
+  countdownPill?: CountdownDesktopPillConfig,
+): { width: number; height: number; isCountdownGroup: boolean; clipped: boolean } {
+  const dims = WIDGET_DIMENSIONS[id]
+  if (id === 'countdown' && countdownPill?.multi && countdownPill.count > 1) {
+    const width = Math.min(COUNTDOWN_GROUP_MAX_WIDTH, Math.max(dims.pillW, corr.width))
+    if (!countdownPill.expanded) {
+      return {
+        width,
+        height: COUNTDOWN_GROUP_COLLAPSED_HEIGHT,
+        isCountdownGroup: true,
+        clipped: false,
+      }
+    }
+    const naturalHeight = COUNTDOWN_GROUP_BASE_HEIGHT + countdownPill.count * COUNTDOWN_GROUP_ROW_HEIGHT
+    const maxHeight = Math.max(COUNTDOWN_GROUP_COLLAPSED_HEIGHT, corr.height)
+    return {
+      width,
+      height: Math.min(naturalHeight, maxHeight),
+      isCountdownGroup: true,
+      clipped: naturalHeight > maxHeight,
+    }
+  }
+  return { width: dims.pillW, height: dims.pillH, isCountdownGroup: false, clipped: false }
+}
+
 function buildRectForPlacement(
   id: WidgetId,
   placement: WidgetPlacement,
   corr: CorridorBounds,
   forceCollapsed = false,
+  countdownPill?: CountdownDesktopPillConfig,
 ): ResolvedWidgetRect {
   const side: 'left' | 'right' = placement.anchor.endsWith('left') ? 'left' : 'right'
   const dims = WIDGET_DIMENSIONS[id]
   const autoCollapsed =
     forceCollapsed || corr.width < dims.expandedW || corr.height < dims.expandedH
   const collapsed = autoCollapsed || placement.userCollapsed
+  const pill = collapsed ? resolvePillDimensions(id, corr, countdownPill) : null
   const rect: ResolvedWidgetRect = {
     id,
     left: 0,
     top: 0,
-    width: collapsed ? dims.pillW : dims.expandedW,
-    height: collapsed ? dims.pillH : dims.expandedH,
+    width: pill ? pill.width : dims.expandedW,
+    height: pill ? pill.height : dims.expandedH,
     side,
     anchor: placement.anchor,
     collapsed,
     autoCollapsed,
+    ...(pill?.isCountdownGroup ? { isCountdownGroup: true } : {}),
+    ...(pill?.clipped ? { countdownGroupClipped: true } : {}),
   }
   resolveRectCoords(rect, corr, placement.offsetX, placement.offsetY)
   return rect
@@ -168,12 +213,13 @@ function resolveSideRects(
   sideIds: WidgetId[],
   placements: Record<WidgetId, WidgetPlacement>,
   geom: WidgetLayoutGeometry,
+  countdownPill?: CountdownDesktopPillConfig,
 ): ResolvedWidgetRect[] {
   if (sideIds.length === 0) return []
   const corr = geom.corridors[side]
   if (sideIds.length === 1) {
     const id = sideIds[0]!
-    return [buildRectForPlacement(id, placements[id], corr)]
+    return [buildRectForPlacement(id, placements[id], corr, false, countdownPill)]
   }
 
   const hasAnyExplicitOrder = sideIds.some((id) => placements[id].order !== undefined)
@@ -183,7 +229,9 @@ function resolveSideRects(
     return ka[0] - kb[0] || ka[1] - kb[1] || ka[2] - kb[2]
   })
 
-  const group = sideIds.map((id) => buildRectForPlacement(id, placements[id], corr))
+  const group = sideIds.map((id) =>
+    buildRectForPlacement(id, placements[id], corr, false, countdownPill),
+  )
   let totalHeight = STACK_GAP * (group.length - 1)
   for (const item of group) totalHeight += item.height
 
@@ -192,13 +240,31 @@ function resolveSideRects(
   for (let i = group.length - 1; i >= 0 && totalHeight > corr.height; i--) {
     const item = group[i]!
     if (!item.collapsed) {
-      const pill = WIDGET_DIMENSIONS[item.id]
-      totalHeight -= item.height - pill.pillH
+      const pill = resolvePillDimensions(item.id, corr, countdownPill)
+      totalHeight -= item.height - pill.height
       item.collapsed = true
       item.autoCollapsed = true
-      item.width = pill.pillW
-      item.height = pill.pillH
+      item.width = pill.width
+      item.height = pill.height
+      if (pill.isCountdownGroup) item.isCountdownGroup = true
+      if (pill.clipped) item.countdownGroupClipped = true
       hasAutoCollapsed = true
+    }
+  }
+
+  // 若全部折叠后仍因展开态倒数日大胶囊超出走廊高度，则收敛其高度并由内部列表滚动承载
+  if (totalHeight > corr.height) {
+    const cdGroup = group.find(
+      (item) => item.isCountdownGroup && item.height > COUNTDOWN_GROUP_COLLAPSED_HEIGHT,
+    )
+    if (cdGroup) {
+      const overflow = totalHeight - corr.height
+      const nextHeight = Math.max(COUNTDOWN_GROUP_COLLAPSED_HEIGHT, cdGroup.height - overflow)
+      if (nextHeight < cdGroup.height) {
+        cdGroup.height = nextHeight
+        cdGroup.countdownGroupClipped = true
+        hasAutoCollapsed = true
+      }
     }
   }
 
@@ -250,7 +316,10 @@ export function useWidgetSurfaceClasses() {
   return { surfaceClasses, popoverSurfaceClasses }
 }
 
-export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
+export function useWidgetCorridors(
+  layout: Ref<WidgetLayoutState>,
+  countdownPill?: Ref<CountdownDesktopPillConfig>,
+) {
   const settings = useSettingsStore()
   const { width: viewportWidth, height: viewportHeight } = useWindowSize()
   const measuredCenterWidth = ref(520)
@@ -406,11 +475,12 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
       else rightIds.push(id)
     }
 
+    const cdConfig = countdownPill?.value
     const rects: Partial<Record<WidgetId, ResolvedWidgetRect>> = {}
-    for (const item of resolveSideRects('left', leftIds, layout.value, geom)) {
+    for (const item of resolveSideRects('left', leftIds, layout.value, geom, cdConfig)) {
       rects[item.id] = item
     }
-    for (const item of resolveSideRects('right', rightIds, layout.value, geom)) {
+    for (const item of resolveSideRects('right', rightIds, layout.value, geom, cdConfig)) {
       rects[item.id] = item
     }
     return rects
@@ -472,10 +542,11 @@ export function useWidgetCorridors(layout: Ref<WidgetLayoutState>) {
       simulatedPlacements[wid] = { ...layout.value[wid], ...patch }
     }
 
-    const resolvedSide = resolveSideRects(side, newSideIds, simulatedPlacements, geom)
+    const cdConfig = countdownPill?.value
+    const resolvedSide = resolveSideRects(side, newSideIds, simulatedPlacements, geom, cdConfig)
     const rect =
       resolvedSide.find((item) => item.id === id) ??
-      buildRectForPlacement(id, simulatedPlacements[id], corr)
+      buildRectForPlacement(id, simulatedPlacements[id], corr, false, cdConfig)
 
     return {
       anchor,

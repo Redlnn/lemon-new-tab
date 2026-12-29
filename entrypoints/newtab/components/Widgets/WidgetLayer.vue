@@ -2,6 +2,7 @@
 import '@newtab/styles/widgets.scss'
 import type { StyleValue } from 'vue'
 
+import { DragDropProvider, type DragEndEvent } from '@dnd-kit/vue'
 import type { DropdownInstance } from 'element-plus'
 import { useTranslation } from 'i18next-vue'
 import Pin12Regular from '~icons/fluent/pin-12-regular'
@@ -14,6 +15,7 @@ import type { WidgetId } from '@/shared/widgets'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { dndPluginsWithoutCursor, dndSensors } from '@newtab/shared/dnd'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 
 import {
@@ -26,6 +28,7 @@ import {
   type ResolvedWidgetRect,
 } from './composables/useWidgetCorridors'
 import { useWidgetsStore } from './composables/useWidgetsState'
+import CountdownTrayGroup from './CountdownTrayGroup.vue'
 import { WIDGET_CARD_COMPONENTS } from './widgetCards'
 import WidgetPill from './WidgetPill.vue'
 
@@ -154,6 +157,11 @@ watch(
 
 // ==================== 桌面胶囊临时展开浮层 ====================
 const activePopoverId = ref<WidgetId | null>(null)
+const expandedCountdownFocusId = ref<string | null>(null)
+
+watch(activePopoverId, (id) => {
+  if (id !== 'countdown') expandedCountdownFocusId.value = null
+})
 
 watch(
   () => focusStore?.isFocused,
@@ -213,13 +221,39 @@ const activePopoverRect = computed(() => {
   }
 })
 
-function handleExpandPill(rect: ResolvedWidgetRect, forceOpen = false) {
+function handleExpandPill(
+  rect: ResolvedWidgetRect,
+  forceOpen = false,
+  countdownFocusId: string | null = null,
+) {
+  expandedCountdownFocusId.value = rect.id === 'countdown' ? countdownFocusId : null
   if (!rect.autoCollapsed) {
     void store.setWidgetCollapsed(rect.id, false)
     activePopoverId.value = null
   } else {
     activePopoverId.value = forceOpen || activePopoverId.value !== rect.id ? rect.id : null
   }
+}
+
+function handleCollapseCard(id: WidgetId) {
+  if (id === 'countdown') expandedCountdownFocusId.value = null
+  void store.setWidgetCollapsed(id, true)
+}
+
+function handleCountdownRowDragEnd(event: DragEndEvent) {
+  if (event.canceled) return
+  const source = event.operation.source as {
+    data?: unknown
+    initialIndex?: unknown
+    index?: unknown
+  } | null
+  const data = source?.data as { kind?: unknown; index?: number } | undefined
+  if (data?.kind !== 'tray-countdown') return
+  const from = typeof source?.initialIndex === 'number' ? source.initialIndex : data.index
+  const to = typeof source?.index === 'number' ? source.index : from
+  if (from === undefined || to === undefined || from === to) return
+
+  void store.reorderVisibleTrayCountdowns(from, to)
 }
 
 function handleOpenFull(id: WidgetId) {
@@ -385,7 +419,10 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
     <div
       v-if="dragSession"
       class="lemon-widget-ghost"
-      :class="{ 'lemon-widget-ghost--pill': dragSession.ghost.collapsed }"
+      :class="{
+        'lemon-widget-ghost--pill': dragSession.ghost.collapsed && !dragSession.ghost.isCountdownGroup,
+        'lemon-widget-ghost--countdown-group': dragSession.ghost.isCountdownGroup,
+      }"
       :style="{
         left: `${dragSession.ghost.left}px`,
         top: `${dragSession.ghost.top}px`,
@@ -402,7 +439,8 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
       :class="[
         surfaceClasses,
         {
-          'lemon-widget-card--pill': rect.collapsed,
+          'lemon-widget-card--pill': rect.collapsed && !rect.isCountdownGroup,
+          'lemon-widget-card--countdown-group': rect.isCountdownGroup,
           'lemon-widget-card--dragging': dragSession?.id === rect.id,
           'lemon-widget-card--keep-minimal': store.isWidgetKeptInMinimal(rect.id),
           'lemon-widget-md-enter': enteringDelays.has(rect.id),
@@ -415,8 +453,24 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
       @dblclick.stop
       @contextmenu="handleCardContextMenu($event, rect)"
     >
+      <DragDropProvider
+        v-if="rect.collapsed && rect.isCountdownGroup"
+        :sensors="dndSensors"
+        :plugins="dndPluginsWithoutCursor"
+        @dragEnd="handleCountdownRowDragEnd"
+      >
+        <countdown-tray-group
+          draggable
+          :expanded="store.desktopCountdownExpanded"
+          :scrollable-list="Boolean(rect.countdownGroupClipped)"
+          @drag-start="startDrag($event, rect, true)"
+          @toggle-expanded="store.desktopCountdownExpanded = !store.desktopCountdownExpanded"
+          @expand="handleExpandPill(rect)"
+          @expand-item="handleExpandPill(rect, true, $event)"
+        />
+      </DragDropProvider>
       <widget-pill
-        v-if="rect.collapsed"
+        v-else-if="rect.collapsed"
         :widget-id="rect.id"
         draggable
         @drag-start="startDrag($event, rect, true)"
@@ -426,8 +480,9 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
         :is="WIDGET_CARD_COMPONENTS[rect.id]"
         v-else
         mode="desktop"
+        v-bind="rect.id === 'countdown' ? { focusCountdownId: expandedCountdownFocusId } : {}"
         @drag-start="startDrag($event, rect, false)"
-        @collapse="store.setWidgetCollapsed(rect.id, true)"
+        @collapse="handleCollapseCard(rect.id)"
         @open-full="handleOpenFull(rect.id)"
       />
     </div>
@@ -455,6 +510,11 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
         <component
           :is="WIDGET_CARD_COMPONENTS[activePopoverRect.id]"
           mode="popover"
+          v-bind="
+            activePopoverRect.id === 'countdown'
+              ? { focusCountdownId: expandedCountdownFocusId }
+              : {}
+          "
           @close="activePopoverId = null"
           @open-full="handleOpenFull(activePopoverRect.id)"
         />

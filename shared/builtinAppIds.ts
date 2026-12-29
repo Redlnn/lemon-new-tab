@@ -16,3 +16,12 @@ export function isBuiltInAppId(value: unknown): value is BuiltInAppId {
 export function isWidgetBuiltInAppId(value: unknown): value is WidgetBuiltInAppId {
   return typeof value === 'string' && WIDGET_BUILT_IN_APP_ID_SET.has(value)
 }
+
+export function normalizeBuiltInAppOrder(order: readonly string[]): BuiltInAppId[] {
+  const seen = new Set<string>()
+  return [...order, ...BUILT_IN_APP_IDS].filter((id): id is BuiltInAppId => {
+    if (!isBuiltInAppId(id) || seen.has(id)) return false
+    seen.add(id)
+    return true
+  })
+}

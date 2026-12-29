@@ -10,7 +10,13 @@ import EditRound from '~icons/ic/round-edit'
 import EventRound from '~icons/ic/round-event'
 import PushPinRound from '~icons/ic/round-push-pin'
 
-import { COUNTDOWN_COLORS, formatLocalIsoDate, isValidLocalIsoDate } from '@/shared/widgets'
+import {
+  COUNTDOWN_COLORS,
+  COUNTDOWN_TRAY_MAX_OPTIONS,
+  formatLocalIsoDate,
+  isValidLocalIsoDate,
+  type CountdownTrayMaxCount,
+} from '@/shared/widgets'
 
 import BaseDialog from '../BaseDialog.vue'
 
@@ -47,6 +53,13 @@ const filterOptions = computed(() => [
   { label: t('widgets.countdown.filterUpcoming'), value: 'upcoming' },
   { label: t('widgets.countdown.filterPast'), value: 'past' },
 ])
+
+const trayMaxCountOptions = computed(() =>
+  COUNTDOWN_TRAY_MAX_OPTIONS.map((value) => ({
+    label: value === 0 ? t('widgets.todo.filterAll') : String(value),
+    value,
+  })),
+)
 
 const filteredItems = computed(() =>
   store.orderedCountdowns.filter((item) => {
@@ -232,8 +245,13 @@ async function handleDelete(id: string) {
               type="button"
               class="lemon-widget-icon-btn"
               :class="{ 'lemon-widget-icon-btn--active': item.pinned }"
-              :title="t('widgets.countdown.pinCover')"
-              :aria-label="t('widgets.countdown.pinCover')"
+              :title="
+                item.pinned ? t('widgets.countdown.unpinCover') : t('widgets.countdown.pinCover')
+              "
+              :aria-label="
+                item.pinned ? t('widgets.countdown.unpinCover') : t('widgets.countdown.pinCover')
+              "
+              :aria-pressed="Boolean(item.pinned)"
               @click="store.setHeroCountdown(item.id)"
             >
               <el-icon><push-pin-round /></el-icon>
@@ -248,6 +266,47 @@ async function handleDelete(id: string) {
               <el-icon><delete-outline-round /></el-icon>
             </button>
           </div>
+        </div>
+      </div>
+
+      <div class="lemon-settings-group-card">
+        <div class="lemon-settings-group-row">
+          <span class="lemon-settings-group-row__label">
+            {{ t('widgets.countdown.settingTrayMultiple') }}
+          </span>
+          <el-switch
+            :model-value="store.countdownTray.showMultiple"
+            :aria-label="t('widgets.countdown.settingTrayMultiple')"
+            @update:model-value="store.patchCountdownTraySettings({ showMultiple: Boolean($event) })"
+          />
+        </div>
+        <div v-if="store.countdownTray.showMultiple" class="lemon-settings-group-row">
+          <span class="lemon-settings-group-row__label">
+            {{ t('widgets.countdown.settingTrayMaxCount') }}
+          </span>
+          <el-segmented
+            :model-value="store.countdownTray.maxCount"
+            :options="trayMaxCountOptions"
+            size="small"
+            @update:model-value="
+              store.patchCountdownTraySettings({ maxCount: $event as CountdownTrayMaxCount })
+            "
+          />
+        </div>
+        <div
+          v-if="store.countdownTray.showMultiple && store.hasCustomCountdownTrayOrder"
+          class="lemon-settings-group-row"
+        >
+          <span class="lemon-settings-group-row__label">
+            {{ t('widgets.countdown.settingTrayOrder') }}
+          </span>
+          <button
+            type="button"
+            class="lemon-widget-text-btn"
+            @click="store.resetTrayCountdownOrder()"
+          >
+            {{ t('widgets.countdown.resetTrayOrder') }}
+          </button>
         </div>
       </div>
     </div>

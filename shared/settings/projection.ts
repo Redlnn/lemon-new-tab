@@ -1,4 +1,4 @@
-import { isBuiltInAppId } from '../builtinAppIds.ts'
+import { isBuiltInAppId, normalizeBuiltInAppOrder } from '../builtinAppIds.ts'
 import {
   BgType,
   ClockWeight,
@@ -165,6 +165,9 @@ function normalizeLeaf(value: unknown, fallback: unknown, path: string): unknown
   if (path === 'search.suggestionProviders') return normalizeSuggestionProviders(value as string[])
   if (path === 'layout.hiddenTrayApps') {
     return Array.from(new Set((value as string[]).filter(isBuiltInAppId)))
+  }
+  if (path === 'layout.trayAppOrder') {
+    return normalizeBuiltInAppOrder(value as string[])
   }
   const floatRange = FLOAT_RANGES[path]
   if (floatRange) return Math.min(floatRange[1], Math.max(floatRange[0], value as number))
