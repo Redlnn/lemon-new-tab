@@ -4,7 +4,7 @@ import { useTranslation } from 'i18next-vue'
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { CAP_BOOKMARKS } from '@/shared/platform/capabilities'
 import { useQuickLinksStore } from '@/shared/quickLinks'
-import { isSafeUrl } from '@/shared/url'
+import { isBrowserNavigableUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { showMessage } from '@newtab/shared/feedback'
@@ -64,7 +64,7 @@ export function useQuickLinkContextMenu(options: {
   const ctxCreateBookmark = async (): Promise<void> => {
     if (!CAP_BOOKMARKS || !ctxItem.value || resolveBuiltInAppId(ctxItem.value)) return
     const { url, title } = ctxItem.value
-    if (!isSafeUrl(url)) return
+    if (!isBrowserNavigableUrl(url)) return
     const result = await createBrowserBookmark(title, url)
     if (result.status === 'unavailable') return
     if (result.status === 'existing') {

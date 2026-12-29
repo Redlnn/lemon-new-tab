@@ -20,6 +20,7 @@ import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { defineTrackedAsyncComponent } from '@newtab/shared/asyncProgress'
 import { showMessage } from '@newtab/shared/feedback'
+import { tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
 import { isTouchEvent } from '@newtab/shared/touch'
 import { stableViewportHeight } from '@newtab/shared/viewport'
 
@@ -32,7 +33,7 @@ import type { CtxQuickLinkItem } from './composables/useQuickLinkContextMenu'
 import { useQuickLinkGroupActions } from './composables/useQuickLinkGroupActions'
 import { useDockLayout } from './composables/useQuickLinksLayout'
 import { mergeTopSites } from './composables/useTopSitesMerge'
-import { tryOpenBuiltInApp } from './utils/quickLink'
+import { handleQuickLinkAuxClick, tryOpenBuiltInApp } from './utils/quickLink'
 import { rawTopSites } from './utils/topSites'
 
 const Launchpad = defineTrackedAsyncComponent(() => import('./Launchpad.vue'))
@@ -48,8 +49,18 @@ const settings = useSettingsStore()
 const effective = useEffectiveSettings()
 const quickLinksStore = useQuickLinksStore()
 
-function openBuiltInItem(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
-  tryOpenBuiltInApp(event, item, dialogs.open)
+function openDockItem(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
+  if (tryOpenBuiltInApp(event, item, dialogs.open)) return
+  tryHandleBrowserInternalLinkClick(event, item.url, {
+    openInNewTab: settings.dock.openInNewTab,
+  })
+}
+
+function handleDockItemAuxClick(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
+  handleQuickLinkAuxClick(event, item, {
+    disabled: isSuppressed(),
+    openInNewTab: settings.dock.openInNewTab,
+  })
 }
 
 const perf = usePerfClasses(() => settings.perf.quickLinks)
@@ -519,7 +530,8 @@ defineExpose({ refresh, toggleLaunchpad })
             @contextmenu.stop.prevent="
               handleDockContextMenu($event, item, true, quickLinks.indexOf(item))
             "
-            @click="openBuiltInItem($event, item)"
+            @click="openDockItem($event, item)"
+            @auxclick="handleDockItemAuxClick($event, item)"
             @trigger="onItemLongPress($event, item, true, quickLinks.indexOf(item))"
           >
             <favicon-image
@@ -573,7 +585,8 @@ defineExpose({ refresh, toggleLaunchpad })
             :rel="settings.dock.openInNewTab ? 'noopener noreferrer' : undefined"
             @click.capture="handleClickCapture"
             @contextmenu.stop.prevent="handleDockContextMenu($event, item, false, j)"
-            @click="openBuiltInItem($event, item)"
+            @click="openDockItem($event, item)"
+            @auxclick="handleDockItemAuxClick($event, item)"
             @trigger="onItemLongPress($event, item, false, j)"
           >
             <favicon-image :url="item.url" :favicon="item.favicon" :title="item.title" />

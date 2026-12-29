@@ -2,7 +2,7 @@ import i18next from 'i18next'
 
 import { version } from '@/package.json'
 
-import type { IncognitoOpenResult } from '../types'
+import type { IncognitoOpenResult, OpenUrlMode } from '../types'
 
 import { broadcastWebAppReload, suspendWebWrites } from './controlChannel'
 
@@ -58,6 +58,9 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
     document.removeEventListener('visibilitychange', report)
   }
 }
+
+export const openBrowserInternalUrl: (url: string, mode?: OpenUrlMode) => Promise<boolean> =
+  async () => false
 
 export const openUrlInNewWindow: (url: string) => Promise<void> = async () => {}
 

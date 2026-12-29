@@ -8,7 +8,11 @@ import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { isTouchEvent } from '@newtab/shared/touch'
 
-import { handleBatchEditableLinkClick, isQuickLinkBatchEditable } from '../utils/quickLink'
+import {
+  handleBatchEditableLinkClick,
+  handleQuickLinkAuxClick,
+  isQuickLinkBatchEditable,
+} from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 import FaviconImage from './FaviconImage.vue'
@@ -46,6 +50,13 @@ function open(event: MouseEvent) {
     onEdit: (e, id) => emit('edit', e, id),
     onOpen: (e) => emit('open', e, props.item),
     openDialog: dialogs.open,
+    openInNewTab: props.openInNewTab,
+  })
+}
+function handleAuxClick(event: MouseEvent) {
+  handleQuickLinkAuxClick(event, props.item, {
+    disabled: editable.value || isSuppressed(),
+    openInNewTab: props.openInNewTab,
   })
 }
 </script>
@@ -68,6 +79,7 @@ function open(event: MouseEvent) {
       draggable="false"
       @click.capture="handleClickCapture"
       @click="open"
+      @auxclick="handleAuxClick"
       @contextmenu.stop.prevent="handleContextMenu"
     >
       <span class="dock-folder-panel__favicon">

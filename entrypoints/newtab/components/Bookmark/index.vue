@@ -22,7 +22,7 @@ import { browser, type Browser } from 'wxt/browser'
 import { SortMode } from '@/shared/enums'
 import { useQuickLinksStore } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
-import { isSafeUrl, isValidUrl } from '@/shared/url'
+import { isBrowserNavigableUrl, isValidUrl } from '@/shared/url'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useAppDialogs } from '@newtab/composables/appDialogs'
@@ -32,6 +32,7 @@ import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useVirtualContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { useVisualWindowSize } from '@newtab/composables/useVisualWindowSize'
 import { BOOKMARK_ACTIVE_MAP, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
+import { openLinkUrl } from '@newtab/shared/linkNavigation'
 
 import { useBookmarkStore } from './bookmarks'
 import BookmarkEditDialog from './components/BookmarkEditDialog.vue'
@@ -146,7 +147,7 @@ function openBookmarkMenu(payload: {
 }
 
 function openMenuLinkInNewTab(url: string) {
-  open(url, '_blank')
+  openLinkUrl(url, '_blank')
 }
 
 async function addMenuTargetToQuickLinks() {
@@ -387,7 +388,7 @@ async function batchAddSelectedToQuickLinks() {
   const importableNodes: Browser.bookmarks.BookmarkTreeNode[] = []
   let invalidCount = 0
   for (const node of getSelectedLinks()) {
-    if (!node.url || !isSafeUrl(node.url)) {
+    if (!node.url || !isBrowserNavigableUrl(node.url)) {
       invalidCount++
       continue
     }

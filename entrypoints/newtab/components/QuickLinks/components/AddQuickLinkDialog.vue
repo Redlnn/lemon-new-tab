@@ -20,7 +20,7 @@ import {
 } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 import { isValidHexColor, normalizeTo6Hex } from '@/shared/theme/utils'
-import { formatUrl, isValidUrl } from '@/shared/url'
+import { formatUrl, isBrowserInternalUrl, isValidUrl } from '@/shared/url'
 
 import FaviconUploader from '@newtab/components/FaviconUploader.vue'
 import { useAppDialogs, type QuickLinkDialogRequest } from '@newtab/composables/appDialogs'
@@ -311,7 +311,12 @@ async function saveLink() {
   showDialog.value = false
   emit('saved')
 
-  if (CAP_REMOTE_FAVICONS && !quickLink.favicon && !getBuiltinFavicon(quickLink.url)) {
+  if (
+    CAP_REMOTE_FAVICONS &&
+    !quickLink.favicon &&
+    !getBuiltinFavicon(quickLink.url) &&
+    !isBrowserInternalUrl(quickLink.url)
+  ) {
     ElNotification({
       title: t('quickLinks.fetchingFavicon'),
       message: quickLink.url,

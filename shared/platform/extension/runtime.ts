@@ -1,6 +1,8 @@
 import { browser } from 'wxt/browser'
 
-import type { IncognitoOpenResult } from '../types'
+import { isBrowserInternalUrl } from '@/shared/url'
+
+import type { IncognitoOpenResult, OpenUrlMode } from '../types'
 
 export const IS_CHROME = Boolean(import.meta.env.CHROME)
 export const IS_FIREFOX = Boolean(import.meta.env.FIREFOX)
@@ -119,8 +121,46 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
   }
 }
 
+export async function openBrowserInternalUrl(
+  url: string,
+  mode: OpenUrlMode = 'current-tab',
+): Promise<boolean> {
+  if (!isBrowserInternalUrl(url)) return false
+  try {
+    if (mode === 'new-window') {
+      await browser.windows.create({ url })
+      return true
+    }
+
+    const currentTab = await browser.tabs.getCurrent().catch(() => undefined)
+    if (mode === 'new-tab' || mode === 'background-tab') {
+      await browser.tabs.create({
+        url,
+        active: mode === 'new-tab',
+        ...(currentTab?.index !== undefined ? { index: currentTab.index + 1 } : {}),
+        ...(currentTab?.id !== undefined ? { openerTabId: currentTab.id } : {}),
+      })
+      return true
+    }
+
+    if (currentTab?.id !== undefined) {
+      await browser.tabs.update(currentTab.id, { url })
+    } else {
+      await browser.tabs.update({ url })
+    }
+    return true
+  } catch (error) {
+    console.warn('[runtime] Failed to open browser internal URL:', url, error)
+    return false
+  }
+}
+
 export async function openUrlInNewWindow(url: string): Promise<void> {
-  await browser.windows.create({ url })
+  try {
+    await browser.windows.create({ url })
+  } catch (error) {
+    console.warn('[runtime] Failed to open URL in new window:', url, error)
+  }
 }
 
 export async function openUrlInIncognito(url: string): Promise<IncognitoOpenResult> {
@@ -128,8 +168,13 @@ export async function openUrlInIncognito(url: string): Promise<IncognitoOpenResu
     return 'permission-denied'
   }
 
-  await browser.windows.create({ incognito: true, url })
-  return 'opened'
+  try {
+    await browser.windows.create({ incognito: true, url })
+    return 'opened'
+  } catch (error) {
+    console.warn('[runtime] Failed to open URL in incognito window:', url, error)
+    return 'unavailable'
+  }
 }
 
 export async function ensureWebOnlyStyles(): Promise<void> {}

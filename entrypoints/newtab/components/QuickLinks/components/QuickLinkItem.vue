@@ -8,12 +8,13 @@ import { isValidUrl } from '@/shared/url'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
+import { tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import type { QuickLinkItemPresentation } from '../composables/quickLinkDisplayItems'
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
 import { useQuickLinkFavicon } from '../composables/useQuickLinkFavicon'
-import { tryOpenBuiltInApp } from '../utils/quickLink'
+import { handleQuickLinkAuxClick, tryOpenBuiltInApp } from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 
@@ -57,7 +58,17 @@ function openLink(event: MouseEvent) {
     emit('edit', event, props.item.id)
     return
   }
-  tryOpenBuiltInApp(event, props.item, dialogs.open)
+  if (tryOpenBuiltInApp(event, props.item, dialogs.open)) return
+  tryHandleBrowserInternalLinkClick(event, props.item.url, {
+    openInNewTab: props.presentation.linkTarget === '_blank',
+  })
+}
+
+function handleAuxClick(event: MouseEvent) {
+  handleQuickLinkAuxClick(event, props.item, {
+    disabled: props.editing || isSuppressed(),
+    openInNewTab: props.presentation.linkTarget === '_blank',
+  })
 }
 
 function openFocusedLink(event: KeyboardEvent) {
@@ -97,6 +108,7 @@ function openFocusedLink(event: KeyboardEvent) {
       @click.capture="handleClickCapture"
       @contextmenu.stop.prevent="handleContextMenu"
       @click="openLink"
+      @auxclick="handleAuxClick"
     >
       <div class="quick-links__icon-container" :style="{ marginBottom: presentation.iconTitleGap }">
         <div

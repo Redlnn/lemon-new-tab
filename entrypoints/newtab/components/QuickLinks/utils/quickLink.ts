@@ -2,10 +2,10 @@ import i18next from 'i18next'
 
 import { resolveBuiltInAppId, type BuiltInAppId } from '@/shared/builtinApps'
 import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
-import { isValidUrl } from '@/shared/url'
 
 import type { useAppDialogs } from '@newtab/composables/appDialogs'
 import { showMessage } from '@newtab/shared/feedback'
+import { openLinkUrl, tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
 
 export function tryOpenBuiltInApp(
   event: MouseEvent,
@@ -39,6 +39,7 @@ export function handleBatchEditableLinkClick(
     onEdit: (event: MouseEvent, id: string) => void
     onOpen?: (event: MouseEvent) => void
     openDialog: (appId: BuiltInAppId) => void
+    openInNewTab?: boolean
   },
 ): void {
   if (editable && item.id) {
@@ -47,7 +48,29 @@ export function handleBatchEditableLinkClick(
     return
   }
   callbacks.onOpen?.(event)
-  tryOpenBuiltInApp(event, item, callbacks.openDialog)
+  if (tryOpenBuiltInApp(event, item, callbacks.openDialog)) return
+  tryHandleBrowserInternalLinkClick(event, item.url, {
+    openInNewTab: callbacks.openInNewTab,
+  })
+}
+
+export function handleQuickLinkAuxClick(
+  event: MouseEvent,
+  item: { url: string; appId?: BuiltInAppId },
+  options: {
+    disabled?: boolean
+    openInNewTab?: boolean
+  } = {},
+): void {
+  if (event.button !== 1) return
+  if (options.disabled) {
+    event.preventDefault()
+    return
+  }
+  if (resolveBuiltInAppId(item)) return
+  tryHandleBrowserInternalLinkClick(event, item.url, {
+    openInNewTab: options.openInNewTab,
+  })
 }
 
 export function isQuickLinkEscapeBlocked(
@@ -71,8 +94,7 @@ export function isQuickLinkEscapeBlocked(
 }
 
 export function openQuickLinkUrl(url: string, target: '_blank' | '_self') {
-  if (!isValidUrl(url)) return
-  window.open(url, target, target === '_blank' ? 'noopener,noreferrer' : undefined)
+  openLinkUrl(url, target)
 }
 
 export async function removeQuickLink(

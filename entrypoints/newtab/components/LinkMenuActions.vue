@@ -6,7 +6,7 @@ import ContentCopyRound from '~icons/ic/round-content-copy'
 import OpenInNewRound from '~icons/ic/round-open-in-new'
 
 import { CAP_OPEN_IN_INCOGNITO, CAP_OPEN_IN_NEW_WINDOW } from '@/shared/platform/capabilities'
-import { isSafeUrl } from '@/shared/url'
+import { isBrowserNavigableUrl } from '@/shared/url'
 
 import { openUrlInIncognitoWindow } from '@newtab/shared/incognito'
 
@@ -18,7 +18,7 @@ function openWindow(incognito: boolean) {
   if (incognito && !CAP_OPEN_IN_INCOGNITO) return
   if (!incognito && !CAP_OPEN_IN_NEW_WINDOW) return
   const url = props.url
-  if (!url || !isSafeUrl(url)) return
+  if (!url || !isBrowserNavigableUrl(url)) return
   if (incognito) {
     return openUrlInIncognitoWindow(url)
   }

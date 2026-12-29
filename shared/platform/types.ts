@@ -72,6 +72,8 @@ export type ExtensionUpdateNoticeType = 'prompt' | 'toast' | null
 
 export type IncognitoOpenResult = 'opened' | 'permission-denied' | 'unavailable'
 
+export type OpenUrlMode = 'current-tab' | 'new-tab' | 'background-tab' | 'new-window'
+
 export type SyncNotificationCategory = 'conflict' | 'corrupted' | 'server'
 
 export type SyncApplyResumeCheck = { action: 'resume' } | { action: 'skip' } | { action: 'discard' }

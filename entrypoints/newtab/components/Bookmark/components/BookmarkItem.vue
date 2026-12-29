@@ -16,6 +16,7 @@ import {
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { BOOKMARK_ACTIVE_MAP } from '@newtab/shared/keys'
+import { tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
 import { isHasTouchDevice, isTouchEvent } from '@newtab/shared/touch'
 
 import { useBookmarkItemContext } from '../composables/bookmarkItemContext'
@@ -139,6 +140,23 @@ function handleSelectActivation(event: MouseEvent | KeyboardEvent): void {
   toggleSelection(props.node.id, { shiftKey: event.shiftKey })
 }
 
+function handleLinkClick(event: MouseEvent): void {
+  if (isSelectMode.value) {
+    handleSelectActivation(event)
+    return
+  }
+  tryHandleBrowserInternalLinkClick(event, props.node.url)
+}
+
+function handleLinkAuxClick(event: MouseEvent): void {
+  if (event.button !== 1) return
+  if (isSelectMode.value || isSuppressed()) {
+    event.preventDefault()
+    return
+  }
+  tryHandleBrowserInternalLinkClick(event, props.node.url)
+}
+
 function handleNativeContextmenu(event: MouseEvent): void {
   if (isSuppressed()) return
   handleContextmenu(event)
@@ -234,7 +252,8 @@ function toggleFolder() {
       :aria-selected="isSelectMode ? isSelected : undefined"
       draggable="false"
       :href="node.url"
-      @click="handleSelectActivation"
+      @click="handleLinkClick"
+      @auxclick="handleLinkAuxClick"
       @keydown.space="handleSelectActivation"
     >
       <span class="bookmark-select-check" :class="{ 'is-checked': isSelected }" aria-hidden="true">

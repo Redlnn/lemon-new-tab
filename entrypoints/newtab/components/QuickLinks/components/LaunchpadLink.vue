@@ -8,7 +8,11 @@ import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import type { QuickLinkViewItem } from '../composables/quickLinksViewModel'
-import { handleBatchEditableLinkClick, isQuickLinkBatchEditable } from '../utils/quickLink'
+import {
+  handleBatchEditableLinkClick,
+  handleQuickLinkAuxClick,
+  isQuickLinkBatchEditable,
+} from '../utils/quickLink'
 
 import BatchRemoveButton from './BatchRemoveButton.vue'
 import FaviconImage from './FaviconImage.vue'
@@ -50,6 +54,14 @@ function open(event: MouseEvent) {
   handleBatchEditableLinkClick(event, props.item, editable.value, {
     onEdit: (e, id) => emit('edit', e, id),
     openDialog: dialogs.open,
+    openInNewTab: props.openInNewTab,
+  })
+}
+
+function handleAuxClick(event: MouseEvent) {
+  handleQuickLinkAuxClick(event, props.item, {
+    disabled: editable.value || isSuppressed(),
+    openInNewTab: props.openInNewTab,
   })
 }
 </script>
@@ -72,6 +84,7 @@ function open(event: MouseEvent) {
       @click.capture="handleClickCapture"
       @contextmenu.prevent="handleContextMenu"
       @click="open"
+      @auxclick="handleAuxClick"
     >
       <div class="launchpad-item__icon">
         <favicon-image

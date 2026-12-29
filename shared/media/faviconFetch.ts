@@ -573,32 +573,37 @@ async function doFetch(pageUrl: string, origin: string): Promise<string | null> 
     let type: 'base64' | 'url' = 'base64'
     let probeTimedOut = false
 
-    // 缓存关闭时优先复用浏览器已经拥有的真实图标，避免每次新标签页都重新发起网络请求。
-    if (!_cacheEnabled && IS_CHROMIUM) {
+    const isHttpOrigin = origin.startsWith('http://') || origin.startsWith('https://')
+
+    // 缓存关闭或非 http(s) 内部协议时，优先复用浏览器本地图标接口。
+    if ((!_cacheEnabled || !isHttpOrigin) && IS_CHROMIUM) {
       data = await fetchViaChromeFaviconApi(pageUrl)
     }
 
-    // Chromium 内部接口未命中真实图标或其他浏览器时，再检查泛域名权限并回退探测。
-    const hasHostPerm = data ? false : await hasAllHostPermission()
+    // 非 http(s) 协议（如 chrome://、file://）不执行网络与 Image 探测，避免触发安全拦截报错。
+    if (isHttpOrigin) {
+      // Chromium 内部接口未命中真实图标或其他浏览器时，再检查泛域名权限并回退探测。
+      const hasHostPerm = data ? false : await hasAllHostPermission()
 
-    // 策略 A：读取页面声明的 icon 链接（需要主机权限）
-    if (!data && hasHostPerm) {
-      data = await fetchViaPageLinkIcon(pageUrl)
-    }
+      // 策略 A：读取页面声明的 icon 链接（需要主机权限）
+      if (!data && hasHostPerm) {
+        data = await fetchViaPageLinkIcon(pageUrl)
+      }
 
-    // 策略 B：常见直接路径抓取（需要主机权限，适用于所有浏览器）
-    if (!data && hasHostPerm) {
-      const result = await probeOrigin(origin, generationAtStart, 'direct')
-      probeTimedOut = result === undefined
-      data = result ?? null
-    }
+      // 策略 B：常见直接路径抓取（需要主机权限，适用于所有浏览器）
+      if (!data && hasHostPerm) {
+        const result = await probeOrigin(origin, generationAtStart, 'direct')
+        probeTimedOut = result === undefined
+        data = result ?? null
+      }
 
-    // 策略 C：通过 Image 探测（无需 CORS，仅返回 URL）
-    if (!data) {
-      const result = await probeOrigin(origin, generationAtStart, 'image')
-      probeTimedOut ||= result === undefined
-      data = result ?? null
-      if (data) type = 'url'
+      // 策略 C：通过 Image 探测（无需 CORS，仅返回 URL）
+      if (!data) {
+        const result = await probeOrigin(origin, generationAtStart, 'image')
+        probeTimedOut ||= result === undefined
+        data = result ?? null
+        if (data) type = 'url'
+      }
     }
 
     if (data && generationAtStart === cacheGeneration) {
