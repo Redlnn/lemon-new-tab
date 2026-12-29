@@ -156,6 +156,8 @@
   "yiyan": {
     "alwaysShow": "总是显示",
     "borderRadius": "一言背景圆角",
+    "bottomOffset": "底部距离",
+    "bottomOffsetScrollNote": "开启快速导航滚动模式后一言跟随页面排列，此项不生效",
     "customLinesLabel": "自定义内容",
     "customLinesNote": "每行为一条，行内使用「\\n」表示换行",
     "customLinesPlaceholder": "每行一条，行内使用 \\n 表示换行",

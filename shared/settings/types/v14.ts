@@ -5,7 +5,7 @@ import type { SettingsSchemaV13 } from './v13'
 
 export interface SettingsSchemaV14 extends Omit<
   SettingsSchemaV13,
-  'version' | 'theme' | 'background' | 'quickLinks' | 'perf' | 'layout'
+  'version' | 'theme' | 'background' | 'quickLinks' | 'yiyan' | 'perf' | 'layout'
 > {
   version: 14
   theme: Omit<SettingsSchemaV13['theme'], 'keepClockVisibleOnIdle'> & {
@@ -34,6 +34,9 @@ export interface SettingsSchemaV14 extends Omit<
   }
   quickLinks: Omit<SettingsSchemaV13['quickLinks'], 'fallbackToTitleInitial'> & {
     hoverAnim: QuickLinksHoverAnim
+  }
+  yiyan: SettingsSchemaV13['yiyan'] & {
+    bottomOffset: number
   }
   perf: Omit<SettingsSchemaV13['perf'], 'focus'> & {
     focus: SettingsSchemaV13['perf']['focus'] & {

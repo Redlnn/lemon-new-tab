@@ -129,6 +129,7 @@ export interface AppearancePresetSnapshot {
     enabled: boolean
     alwaysShow: boolean
     borderRadius: number
+    bottomOffset: number
   }
   perf: {
     searchBar: SurfacePerfPatch
@@ -224,6 +225,7 @@ export function captureAppearanceSnapshot(
       enabled: source.yiyan.enabled,
       alwaysShow: source.yiyan.alwaysShow,
       borderRadius: source.yiyan.borderRadius,
+      bottomOffset: source.yiyan.bottomOffset,
     },
     perf: {
       searchBar: {

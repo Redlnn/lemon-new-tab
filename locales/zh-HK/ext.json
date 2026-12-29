@@ -156,6 +156,8 @@
   "yiyan": {
     "alwaysShow": "總是顯示",
     "borderRadius": "一言背景圓角",
+    "bottomOffset": "底部距離",
+    "bottomOffsetScrollNote": "開啟快速連結捲動模式後一言會隨頁面排列，此項目不生效",
     "customLinesLabel": "自訂內容",
     "customLinesNote": "每一行為一條，行內使用「\\n」表示換行",
     "customLinesPlaceholder": "每行一條，行內使用 \\n 表示換行",

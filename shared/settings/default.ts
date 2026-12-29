@@ -274,6 +274,7 @@ export const defaultSettings = {
     provider: 'jinrishici',
     customLines: '',
     borderRadius: 20,
+    bottomOffset: 100,
 
     style: {
       shadow: true,

@@ -156,6 +156,8 @@
   "yiyan": {
     "alwaysShow": "Her zaman göster",
     "borderRadius": "Alıntı arka planı köşe yarıçapı",
+    "bottomOffset": "Alt kenar uzaklığı",
+    "bottomOffsetScrollNote": "Hızlı Bağlantılar kaydırma modu etkinken geçerli değildir",
     "customLinesLabel": "Özel içerik",
     "customLinesNote": "Her satır bir alıntıyı temsil eder. Bir satır içinde satır sonu belirtmek için \"\\n\" kullanın.",
     "customLinesPlaceholder": "Satır başına bir alıntı; satır içinde satır sonları için \\n kullanın",

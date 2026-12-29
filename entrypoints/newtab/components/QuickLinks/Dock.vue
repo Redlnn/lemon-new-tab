@@ -690,14 +690,6 @@ html.colorful .dock:not(.dock--opacity) {
   --dock-item-background: var(--el-color-primary-light-8);
 }
 
-.app:has(.yiyan) {
-  .dock:not(.dock--replace-quick-links) {
-    @media (height <= 800px) {
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-    }
-  }
-}
-
 .dock-item {
   display: inline-flex;
   flex-shrink: 0;

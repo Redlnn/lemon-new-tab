@@ -10,7 +10,11 @@ import { DEFAULT_QUICK_LINK_GROUP_ID } from '@/shared/quickLinks'
 import { defaultSettings, useEffectiveSettings, useSettingsStore } from '@/shared/settings'
 
 import { showMessage } from '@newtab/shared/feedback'
-import { FOCUS_STATE, GET_ACTIVE_QUICK_LINK_GROUP_ID } from '@newtab/shared/keys'
+import {
+  FOCUS_STATE,
+  GET_ACTIVE_QUICK_LINK_GROUP_ID,
+  QUICK_LINKS_EDITING,
+} from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { isDockedKeyboardOpen } from '@newtab/shared/viewport'
 
@@ -115,6 +119,8 @@ function handleBackgroundContextMenu() {
 
 const focusStore = createFocusState()
 provide(FOCUS_STATE, focusStore)
+const quickLinksEditing = ref(false)
+provide(QUICK_LINKS_EDITING, quickLinksEditing)
 const WATER_DRAG_THRESHOLD = 5
 const TOUCH_WATER_DRAG_THRESHOLD = 14
 const BOOKMARK_SWIPE_THRESHOLD = 64

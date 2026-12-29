@@ -3,15 +3,20 @@ import { useTranslation } from 'i18next-vue'
 
 import { isChinese } from '@/shared/i18n'
 import { useSettingsStore } from '@/shared/settings'
+import { YIYAN_BOTTOM_OFFSET_RANGE } from '@/shared/settings/constraints'
 
 import { isProviderKey, yiyanProviders } from '@newtab/shared/yiyan'
 
+import SettingsNumberSlider from './SettingsNumberSlider.vue'
 import SettingsSection from './SettingsSection.vue'
 import SettingsSwitch from './SettingsSwitch.vue'
 
 const { t } = useTranslation('ext')
 
 const settings = useSettingsStore()
+const quickLinksScrollEnabled = computed(
+  () => settings.quickLinks.enabled && settings.quickLinks.useScroll,
+)
 
 const currentProviderNote = computed(() => {
   if (isProviderKey(settings.yiyan.provider)) {
@@ -49,6 +54,19 @@ const currentProviderNote = computed(() => {
           v-model="settings.yiyan.style.shadow"
           :label="t('yiyan.shadow')"
         />
+        <div class="settings-control-wide">
+          <SettingsNumberSlider
+            data-setting-id="yiyan.bottomOffset"
+            v-model="settings.yiyan.bottomOffset"
+            :min="YIYAN_BOTTOM_OFFSET_RANGE[0]"
+            :max="YIYAN_BOTTOM_OFFSET_RANGE[1]"
+            :disabled="quickLinksScrollEnabled"
+            :label="`${t('yiyan.bottomOffset')} (px)`"
+          />
+          <p v-if="quickLinksScrollEnabled" class="settings__item-note">
+            {{ t('yiyan.bottomOffsetScrollNote') }}
+          </p>
+        </div>
       </template>
     </SettingsSection>
 

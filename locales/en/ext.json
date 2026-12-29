@@ -156,6 +156,8 @@
   "yiyan": {
     "alwaysShow": "Always show",
     "borderRadius": "Quote background radius",
+    "bottomOffset": "Bottom distance",
+    "bottomOffsetScrollNote": "Not applicable when Quick Links scroll mode is enabled",
     "customLinesLabel": "Custom content",
     "customLinesNote": "Each line represents one quote. Use \"\\n\" within a line to indicate a line break.",
     "customLinesPlaceholder": "One quote per line; use \\n within a line for line breaks",

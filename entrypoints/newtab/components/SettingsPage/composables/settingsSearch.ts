@@ -1036,6 +1036,14 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['yiyan.enabled'],
   },
   {
+    id: 'yiyan.bottomOffset',
+    page: 'yiyan',
+    section: 'general',
+    title: 'ext:yiyan.bottomOffset',
+    descKeys: ['ext:yiyan.bottomOffsetScrollNote'],
+    fallbackIds: ['yiyan.enabled'],
+  },
+  {
     id: 'yiyan.provider',
     page: 'yiyan',
     section: 'source',

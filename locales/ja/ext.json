@@ -156,6 +156,8 @@
   "yiyan": {
     "alwaysShow": "常に表示",
     "borderRadius": "ひとこと背景の角丸",
+    "bottomOffset": "下端からの距離",
+    "bottomOffsetScrollNote": "クイックリンクのスクロールモード有効時はページ末尾に配置されるため無効です",
     "customLinesLabel": "カスタム内容",
     "customLinesNote": "1 行につき 1 件として扱われます。行内で改行したい場合は「\\n」を使用してください。",
     "customLinesPlaceholder": "1 行に 1 件、行内改行は \\n を使用",

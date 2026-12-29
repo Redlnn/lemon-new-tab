@@ -20,6 +20,7 @@ import { useFocusState } from '@newtab/composables/useFocus'
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { dndSensors } from '@newtab/shared/dnd'
+import { QUICK_LINKS_EDITING } from '@newtab/shared/keys'
 import { stableViewportHeight } from '@newtab/shared/viewport'
 
 import AddQuickLink from './components/AddQuickLink.vue'
@@ -109,6 +110,17 @@ const {
   edit: editBatchLink,
   remove: removeBatchLink,
 } = useQuickLinkBatchEdit(closeOpenedMenu)
+const quickLinksEditing = inject(QUICK_LINKS_EDITING, null)
+watch(
+  batchEditing,
+  (editing) => {
+    if (quickLinksEditing) quickLinksEditing.value = editing
+  },
+  { immediate: true },
+)
+onBeforeUnmount(() => {
+  if (quickLinksEditing) quickLinksEditing.value = false
+})
 const quickLinks = computed(() => quickLinksStore.items)
 const topSites = useQuickLinkTopSites(
   () => effective.quickLinksTopSites.value,

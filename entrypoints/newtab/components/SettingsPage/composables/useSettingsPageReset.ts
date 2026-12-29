@@ -366,6 +366,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'enabled',
         'alwaysShow',
         'provider',
+        'bottomOffset',
       ]),
       propRule(() => settings.yiyan.style, 'shadow', defaultSettings.yiyan.style.shadow),
     ]),

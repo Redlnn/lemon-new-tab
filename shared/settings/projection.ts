@@ -29,6 +29,7 @@ import {
   RAIN_INTENSITY_RANGE,
   RAIN_LIGHT_COUNT_RANGE,
   TRANSPARENCY_RANGE,
+  YIYAN_BOTTOM_OFFSET_RANGE,
 } from './constraints.ts'
 import { defaultSettings } from './default.ts'
 
@@ -102,6 +103,7 @@ const INTEGER_RANGES: Record<string, readonly [number, number]> = {
   'search.browserHistoryLimit': [1, 5],
   'quickLinks.iconBorderRadius': [0, 50],
   'yiyan.borderRadius': [0, 40],
+  'yiyan.bottomOffset': YIYAN_BOTTOM_OFFSET_RANGE,
   'layout.actionBtnBorderRadius': [0, 50],
   'layout.globalBorderRadius': [0, 40],
   'dock.borderRadius': [0, 40],
