@@ -557,8 +557,8 @@ const iconPerfClass = perf('quick-links__icon', { withoutPrefix: true })
 const pinIconPerfClass = perf('quick-links__pin-icon', { withoutPrefix: true })
 
 const quickLinkItemPresentation = computed<QuickLinkItemPresentation>(() => {
-  const quickLinks = settings.quickLinks
-  const openInNewTab = quickLinks.openInNewTab
+  const { quickLinks } = settings
+  const { openInNewTab } = quickLinks
   const showTitle = quickLinks.title.show
 
   return {

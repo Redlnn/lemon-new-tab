@@ -17,7 +17,7 @@ const { t } = useTranslation()
 function openWindow(incognito: boolean) {
   if (incognito && !CAP_OPEN_IN_INCOGNITO) return
   if (!incognito && !CAP_OPEN_IN_NEW_WINDOW) return
-  const url = props.url
+  const { url } = props
   if (!url || !isBrowserNavigableUrl(url)) return
   if (incognito) {
     return openUrlInIncognitoWindow(url)

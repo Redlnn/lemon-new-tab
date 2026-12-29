@@ -331,7 +331,7 @@ const backgroundScale = computed(() => {
 const isVideoWallpaper = computed(() => renderedVideo.value)
 
 function getBingMonetSourceKey() {
-  const bing = settings.background.bing
+  const { bing } = settings.background
   return bing.id ? `bing:${bing.id}:${bing.updateDate}` : ''
 }
 
@@ -398,7 +398,7 @@ const bgTypeProviders: Record<BgType, (bustCache: boolean) => Promise<Background
   [BgType.Local]: async () => {
     const variant = activeVariant.value
     const id = localLibrary.selected[variant]
-    const items = localLibrary.library[variant].items
+    const { items } = localLibrary.library[variant]
     const tryLoad = async (item: (typeof items)[number]): Promise<BackgroundSource | undefined> => {
       try {
         const url = await localLibrary.getUrl(variant, item)

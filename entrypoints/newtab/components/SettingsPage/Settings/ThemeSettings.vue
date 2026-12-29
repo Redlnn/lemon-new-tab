@@ -90,7 +90,7 @@ watch(() => [settings.theme.monetColor, settings.background.bgType], refreshMone
 const beforeMonetChange = async () => {
   // 已经开了就是想要关，所以允许关
   if (settings.theme.monetColor) return true
-  const bgType = settings.background.bgType
+  const { bgType } = settings.background
   // 纯色、必应和动态壁纸可直接开启
   if (bgType === BgType.None || bgType === BgType.Bing || isDynamicBgType(bgType)) return true
   // 本地壁纸必须是图片才能开

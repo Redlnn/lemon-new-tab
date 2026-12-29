@@ -247,7 +247,7 @@ function startDrag(event: PointerEvent, rect: ResolvedWidgetRect, expandOnClick 
   stopDragListeners?.()
   stopDragListeners = null
 
-  const pointerId = event.pointerId
+  const { pointerId } = event
   const startX = event.clientX
   const startY = event.clientY
   const startLeft = rect.left

@@ -11,7 +11,7 @@ const background = useTemplateRef('background')
 const coast = useTemplateRef('coast')
 const details = useTemplateRef('details')
 const settings = useSettingsStore()
-const disableEntrance = settings.background.dynamic.disableEntrance
+const { disableEntrance } = settings.background.dynamic
 const firstFrameReady = ref(false)
 const { running, night, getRenderer, fail, getParallaxInset } = useDynamicWallpaper({
   name: 'map',

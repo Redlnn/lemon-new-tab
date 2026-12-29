@@ -634,7 +634,7 @@ export function createMapMotion(map: MotionData, getCounts: () => MapCounts, nig
       const alpha = visibility(place, false) * revealVisibility(place)
       if (alpha <= 0) continue
       ctx.globalAlpha = alpha
-      const x = place.x,
+      const { x } = place,
         y = place.y - 46,
         flutter = Math.sin(time * 2 + place.id) * 1.8
       mark(x - 2, y - 10, 16, 18)

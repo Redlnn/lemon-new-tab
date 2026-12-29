@@ -142,7 +142,7 @@ const draftKeys = [
   'mask',
 ] as const
 function snapshotDraft() {
-  const background = settings.background
+  const { background } = settings
   return Object.fromEntries(draftKeys.map((key) => [key, structuredClone(toRaw(background[key]))]))
 }
 let initialDraft = snapshotDraft()
@@ -268,7 +268,7 @@ const visibleItems = computed(() =>
   expanded.value || managing.value ? items.value : items.value.slice(0, columns.value * 2 - 1),
 )
 const visibleTiles = computed(() => {
-  const displayed = local.displayed
+  const { displayed } = local
   const displayedId = displayed?.variant === variant.value ? displayed?.item.id : undefined
   return visibleItems.value.map((item) => ({
     item,

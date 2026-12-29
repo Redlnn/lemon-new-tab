@@ -251,7 +251,7 @@ function collapseMenuSiblings(all = false) {
     closeOpenedMenu()
     return
   }
-  const depth = target.depth
+  const { depth } = target
   const self = String(target.id)
   const list = activeMap.value[depth] ?? []
 

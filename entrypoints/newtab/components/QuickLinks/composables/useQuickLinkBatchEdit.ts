@@ -8,14 +8,14 @@ export function useQuickLinkBatchEdit(refresh: () => Promise<void> | void) {
   const active = ref(false)
   const store = useQuickLinksStore()
   const dialogs = useAppDialogs()
-  function edit(event: MouseEvent, id?: string) {
+  const edit = (event: MouseEvent, id?: string) => {
     if (!active.value || !id) return false
     event.preventDefault()
     const target = store.findQuickLinkTargetById(id)
     if (target !== null) dialogs.open('quickLink', { mode: 'edit', target })
     return true
   }
-  async function remove(id: string) {
+  const remove = async (id: string) => {
     const target = store.findQuickLinkTargetById(id)
     if (target !== null) await removeQuickLink(target, store, refresh)
   }

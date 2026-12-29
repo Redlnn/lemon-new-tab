@@ -158,7 +158,7 @@ const isUpward = computed(
   () => settings.layout.mainPosition.type.startsWith('bottom-') && !isMobileSearchFocus.value,
 )
 const naturalHeight = computed(() => {
-  const length = displayedSuggestions.value.length
+  const { length } = displayedSuggestions.value
   return length ? (length + Number(isShowSearchHistories.value)) * 33 : 0
 })
 const isScrollable = computed(
@@ -453,7 +453,7 @@ function activateSuggest(index: number) {
   return item.inputText ?? item.text
 }
 function navigateActiveSuggest(direction: number, currentText: string, originText: string | null) {
-  const length = searchSuggestions.value.length
+  const { length } = searchSuggestions.value
   if (!length) return null
   const previous = currentActiveSuggest.value
   const origin = originText ?? currentText

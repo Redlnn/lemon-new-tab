@@ -29,7 +29,7 @@ function enhanceListItemLeadingTag(
   inlineToken: Token,
   TokenCtor: new (type: string, tag: string, nesting: -1 | 0 | 1) => Token,
 ) {
-  const children = inlineToken.children
+  const { children } = inlineToken
   if (!children?.length) return
 
   let start = 0
@@ -96,7 +96,7 @@ function enhanceInlineLinks(inlineToken: Token) {
 export function changelogPlugin(md: MarkdownExit) {
   md.core.ruler.push('changelog_excerpt', (state) => {
     const TokenCtor = state.Token
-    const tokens = state.tokens
+    const { tokens } = state
     const output: Token[] = []
 
     let inH1 = false

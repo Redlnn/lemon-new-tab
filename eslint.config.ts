@@ -37,6 +37,19 @@ export default defineConfigWithVueTs(
       'prefer-const': 'error',
       'prefer-rest-params': 'error',
       'prefer-spread': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'TSAsExpression[expression.type="TSAsExpression"][expression.typeAnnotation.type="TSUnknownKeyword"]',
+          message: 'Avoid double-casting via `as unknown as`; use type guards or narrower types.',
+        },
+        {
+          selector: ':matches(BlockStatement, SwitchCase) > FunctionDeclaration',
+          message:
+            'Avoid function declarations inside blocks; use a const function expression instead.',
+        },
+      ],
       'vue/multi-word-component-names': 'off',
     },
   },

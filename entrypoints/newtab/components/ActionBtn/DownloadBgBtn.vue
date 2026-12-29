@@ -85,7 +85,7 @@ function downloadBing() {
 }
 
 async function download() {
-  const bgType = settings.background.bgType
+  const { bgType } = settings.background
   if (bgType === BgType.Online) {
     await downloadOnline()
   } else if (bgType === BgType.Local) {

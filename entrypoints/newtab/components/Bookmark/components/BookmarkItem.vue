@@ -184,7 +184,7 @@ const collapsedSelectedCount = computed(() =>
 function toggleFolder() {
   if (!activeMap || !isFolder.value) return
 
-  const depth = props.depth
+  const { depth } = props
   const self = String(id.value)
   const current = activeMap.value[depth] ?? []
   const next = current.includes(self)

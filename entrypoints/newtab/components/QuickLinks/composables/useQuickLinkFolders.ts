@@ -51,7 +51,7 @@ export function useQuickLinkFolders(sites: () => QuickLink[]) {
       folders.value.length +
       (settings.quickLinks.topSitesFolder ? 0 : sites().length),
   )
-  async function move(key: string, slot: number) {
+  const move = async (key: string, slot: number) => {
     const keys = visibleOrder.value
     const from = positions.value.get(key)
     if (slot < 0 || slot > keys.length || from === undefined || from === slot || from + 1 === slot)

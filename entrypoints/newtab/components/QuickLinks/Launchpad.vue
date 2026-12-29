@@ -331,7 +331,7 @@ onKeyStroke('Escape', (e) => {
 })
 
 function canChangePage(event: KeyboardEvent) {
-  const target = event.target
+  const { target } = event
   return (
     model.value &&
     !isSearching.value &&

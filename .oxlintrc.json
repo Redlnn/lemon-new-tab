@@ -6,5 +6,20 @@
   },
   "categories": {
     "correctness": "error"
+  },
+  "rules": {
+    "prefer-destructuring": [
+      "error",
+      {
+        "VariableDeclarator": {
+          "array": false,
+          "object": true
+        },
+        "AssignmentExpression": {
+          "array": false,
+          "object": false
+        }
+      }
+    ]
   }
 }

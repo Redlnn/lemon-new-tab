@@ -213,7 +213,7 @@ function startMouseWaterDragTracking(event: PointerEvent) {
   if (!event.isPrimary || event.button !== 0) return
   if (!BackgroundRef.value?.isWallpaperInteractive()) return
 
-  const pointerId = event.pointerId
+  const { pointerId } = event
   const startX = event.clientX
   const startY = event.clientY
   let dragging = false
@@ -528,7 +528,7 @@ watch(isMobileSearchFocus, (focused) => {
 })
 
 const actionClass = computed(() => {
-  const perf = settings.perf
+  const { perf } = settings
   const enableTransparent = perf.actionBtns.transparent && perf.actionBtns.transparency > 0
   const enableBlur = perf.actionBtns.blur && enableTransparent
 

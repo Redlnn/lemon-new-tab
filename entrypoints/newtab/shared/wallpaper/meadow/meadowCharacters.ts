@@ -1210,7 +1210,7 @@ void main() {
           const cat = cats[index % cats.length]!
           const place = places[index]
           if (!cat.ready || !place) continue
-          const size = place.size,
+          const { size } = place,
             rect: Vec4 = [place.x - size / 2, place.y - size / 2, size, size],
             shadow: Vec2 = [size * 0.045, size * 0.06]
           visible.push({
