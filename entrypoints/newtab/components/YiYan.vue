@@ -6,49 +6,18 @@ import ContentCopyTwotone from '~icons/ic/twotone-content-copy'
 
 import { useSettingsStore } from '@/shared/settings'
 
-import { useFocusState } from '@newtab/composables/useFocus'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
 import { useYiYan } from '@newtab/composables/useYiYan'
+import { useYiYanLayout } from '@newtab/composables/useYiYanLayout'
 import { showMessage } from '@newtab/shared/feedback'
-import { QUICK_LINKS_EDITING } from '@newtab/shared/keys'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
-
-const MIN_TOP_GAP = 16
-const MIN_BOTTOM_EDGE_GAP = 12
-const DOCK_TOP_GAP = 16
-const RECOVER_HYSTERESIS = 12
-const POST_TRANSITION_DELAY_MS = 320
 
 const { yiyan, yiyanOrigin, load, isEnabled } = useYiYan()
 const settings = useSettingsStore()
-const focusStore = useFocusState()
-const quickLinksEditing = inject(QUICK_LINKS_EDITING, null)
 const { t } = useTranslation()
 
 const perf = usePerfClasses(() => settings.perf.yiyan)
 const yiyanPerfClass = perf('yiyan', { withoutPrefix: true })
-const isScrollMode = computed(() => settings.quickLinks.enabled && settings.quickLinks.useScroll)
-const bottomDockEnabled = computed(
-  () => settings.dock.enabled && !settings.dock.replaceQuickLinks,
-)
-
-function getMinBottom() {
-  // .dock 底部偏移 20px + 上下内边距 10px = 30px，在此基础上为一言留出呼吸间距
-  return bottomDockEnabled.value ? settings.dock.iconSize + 30 + DOCK_TOP_GAP : MIN_BOTTOM_EDGE_GAP
-}
-
-const hasEnoughSpace = ref(false)
-const resolvedBottom = ref(Math.max(settings.yiyan.bottomOffset, getMinBottom()))
-let hasMeasured = false
-
-const isObscured = computed(
-  () => Boolean(quickLinksEditing?.value) || (!isScrollMode.value && !hasEnoughSpace.value),
-)
-
-const yiyanStyle = computed(() => ({
-  '--yiyan-border-radius': `${settings.yiyan.borderRadius}px`,
-  '--yiyan-bottom': `${resolvedBottom.value}px`,
-}))
 
 onMounted(load)
 
@@ -63,6 +32,7 @@ interface Ripple {
 }
 
 const yiyanRef = useTemplateRef('yiyan')
+const { isObscured, yiyanStyle } = useYiYanLayout(yiyanRef)
 const ripples = ref<Ripple[]>([])
 const touchRevealed = ref(false)
 const { left, top, width, height } = useElementBounding(yiyanRef)
@@ -70,190 +40,6 @@ const isHovered = useElementHover(yiyanRef)
 
 watch(isObscured, (obscured) => {
   if (obscured) touchRevealed.value = false
-})
-
-function isObstacleVisible(el: HTMLElement): boolean {
-  if (el.classList.contains('yiyan')) return false
-  if (el.classList.contains('dock') && !el.classList.contains('dock--replace-quick-links')) {
-    return false
-  }
-  if (el.classList.contains('quick-links')) {
-    return !focusStore.isFocused || settings.quickLinks.showOnSearchFocus
-  }
-  if (el.classList.contains('dock--replace-quick-links')) {
-    return !focusStore.isFocused || settings.dock.showOnSearchFocus
-  }
-  if (el.classList.contains('clock')) {
-    return getComputedStyle(el).display !== 'none'
-  }
-  return true
-}
-
-function measureLayout() {
-  const minBottom = getMinBottom()
-  const preferredBottom = Math.max(settings.yiyan.bottomOffset, minBottom)
-
-  if (isScrollMode.value) {
-    hasMeasured = true
-    hasEnoughSpace.value = true
-    resolvedBottom.value = preferredBottom
-    return
-  }
-
-  const yiyanEl = yiyanRef.value
-  if (!yiyanEl) return
-  const contentEl = yiyanEl.parentElement
-  const appEl = contentEl?.closest('.app')
-  if (!(contentEl instanceof HTMLElement) || !(appEl instanceof HTMLElement)) return
-
-  const appRect = appEl.getBoundingClientRect()
-  const viewportHeight = appRect.height
-  if (viewportHeight <= 0) return
-
-  const safeBottom = parseFloat(getComputedStyle(yiyanEl).scrollMarginBottom) || 0
-  const yiyanHeight = yiyanEl.offsetHeight
-  if (yiyanHeight <= 0) return
-
-  let primaryBottom = 0
-  for (const child of appEl.children) {
-    if (child === contentEl) {
-      for (const contentChild of contentEl.children) {
-        if (!(contentChild instanceof HTMLElement) || !isObstacleVisible(contentChild)) continue
-        const rect = contentChild.getBoundingClientRect()
-        if (rect.height <= 0) continue
-        const relativeBottom = rect.bottom - appRect.top
-        if (relativeBottom > primaryBottom) primaryBottom = relativeBottom
-      }
-    } else if (child instanceof HTMLElement && isObstacleVisible(child)) {
-      const rect = child.getBoundingClientRect()
-      if (rect.height <= 0) continue
-      const relativeBottom = rect.bottom - appRect.top
-      if (relativeBottom > primaryBottom) primaryBottom = relativeBottom
-    }
-  }
-
-  const ceiling = primaryBottom + MIN_TOP_GAP
-  const floor = viewportHeight - safeBottom - minBottom
-  const available = floor - ceiling
-  const required = yiyanHeight + (hasMeasured && !hasEnoughSpace.value ? RECOVER_HYSTERESIS : 0)
-  hasMeasured = true
-
-  if (available < required) {
-    hasEnoughSpace.value = false
-    return
-  }
-
-  hasEnoughSpace.value = true
-  const maxAllowedBottom = Math.floor(viewportHeight - safeBottom - ceiling - yiyanHeight)
-  resolvedBottom.value = Math.max(minBottom, Math.min(preferredBottom, maxAllowedBottom))
-}
-
-let layoutRaf: number | null = null
-let postTransitionTimer: ReturnType<typeof setTimeout> | null = null
-let resizeObserver: ResizeObserver | null = null
-let mutationObserver: MutationObserver | null = null
-
-function clearLayoutTimers() {
-  if (layoutRaf !== null) {
-    cancelAnimationFrame(layoutRaf)
-    layoutRaf = null
-  }
-  if (postTransitionTimer !== null) {
-    clearTimeout(postTransitionTimer)
-    postTransitionTimer = null
-  }
-}
-
-function disconnectObservers() {
-  resizeObserver?.disconnect()
-  resizeObserver = null
-  mutationObserver?.disconnect()
-  mutationObserver = null
-}
-
-function scheduleMeasure(includePostTransition = false) {
-  if (layoutRaf === null) {
-    layoutRaf = requestAnimationFrame(() => {
-      layoutRaf = null
-      measureLayout()
-    })
-  }
-  if (includePostTransition) {
-    if (postTransitionTimer !== null) clearTimeout(postTransitionTimer)
-    postTransitionTimer = setTimeout(() => {
-      postTransitionTimer = null
-      measureLayout()
-    }, POST_TRANSITION_DELAY_MS)
-  }
-}
-
-function setupObservers(yiyanEl: HTMLElement) {
-  disconnectObservers()
-  const contentEl = yiyanEl.parentElement
-  const appEl = contentEl?.closest('.app')
-  if (!(contentEl instanceof HTMLElement) || !(appEl instanceof HTMLElement)) return
-
-  resizeObserver = new ResizeObserver(() => scheduleMeasure())
-  resizeObserver.observe(appEl)
-  resizeObserver.observe(contentEl)
-  resizeObserver.observe(yiyanEl)
-  for (const child of appEl.children) {
-    if (child !== contentEl && child instanceof HTMLElement) resizeObserver.observe(child)
-  }
-  for (const child of contentEl.children) {
-    if (child !== yiyanEl && child instanceof HTMLElement) resizeObserver.observe(child)
-  }
-
-  mutationObserver = new MutationObserver(() => {
-    setupObservers(yiyanEl)
-    scheduleMeasure(true)
-  })
-  mutationObserver.observe(appEl, { childList: true })
-  mutationObserver.observe(contentEl, { childList: true })
-}
-
-watch(
-  yiyanRef,
-  (el) => {
-    if (el) {
-      hasMeasured = false
-      setupObservers(el)
-      measureLayout()
-      scheduleMeasure(true)
-    } else {
-      disconnectObservers()
-      clearLayoutTimers()
-    }
-  },
-  { flush: 'post', immediate: true },
-)
-
-watch(
-  () => [
-    settings.yiyan.bottomOffset,
-    settings.layout.mainPosition.type,
-    settings.layout.mainPosition.value,
-    settings.quickLinks.enabled,
-    settings.quickLinks.useScroll,
-    settings.quickLinks.showOnSearchFocus,
-    settings.quickLinks.marginTop,
-    settings.dock.enabled,
-    settings.dock.replaceQuickLinks,
-    settings.dock.iconSize,
-    settings.dock.showOnSearchFocus,
-    focusStore.isFocused,
-  ],
-  () => scheduleMeasure(true),
-)
-
-useEventListener(window, 'resize', () => scheduleMeasure())
-if (typeof window !== 'undefined' && window.visualViewport) {
-  useEventListener(window.visualViewport, 'resize', () => scheduleMeasure())
-}
-
-onBeforeUnmount(() => {
-  disconnectObservers()
-  clearLayoutTimers()
 })
 
 onClickOutside(yiyanRef, () => {
@@ -411,6 +197,8 @@ async function copyToClipboard() {
   overflow: hidden;
   color: var(--yiyan-color);
   text-align: center;
+
+  /* 供 useYiYanLayout 通过 computedStyle 读取 env(safe-area-inset-bottom) 的像素值 */
   scroll-margin-bottom: env(safe-area-inset-bottom, 0);
   border-radius: var(--yiyan-border-radius, 20px);
   transition:

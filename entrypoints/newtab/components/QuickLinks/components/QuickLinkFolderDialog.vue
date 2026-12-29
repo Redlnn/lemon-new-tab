@@ -5,6 +5,7 @@ import Delete16Regular from '~icons/fluent/delete-16-regular'
 import Edit16Regular from '~icons/fluent/edit-16-regular'
 
 import { useImeAwareDialog } from '@newtab/composables/useImeAwareDialog'
+import { isBrowserInternalLinkClickHandled } from '@newtab/shared/linkNavigation'
 
 import FolderPanelHeader from './FolderPanelHeader.vue'
 import QuickLinkGroupName from './QuickLinkGroupName.vue'
@@ -69,7 +70,7 @@ function closed() {
 
 function openLink(event: MouseEvent) {
   if (
-    !event.defaultPrevented &&
+    (!event.defaultPrevented || isBrowserInternalLinkClickHandled(event)) &&
     event.target instanceof Element &&
     event.target.closest('a[href]')
   ) {

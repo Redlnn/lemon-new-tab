@@ -59,7 +59,6 @@ function openDockItem(event: MouseEvent, item: { url: string; appId?: BuiltInApp
 function handleDockItemAuxClick(event: MouseEvent, item: { url: string; appId?: BuiltInAppId }) {
   handleQuickLinkAuxClick(event, item, {
     disabled: isSuppressed(),
-    openInNewTab: settings.dock.openInNewTab,
   })
 }
 

@@ -5,7 +5,7 @@ import { useQuickLinksStore, type QuickLinkTarget } from '@/shared/quickLinks'
 
 import type { useAppDialogs } from '@newtab/composables/appDialogs'
 import { showMessage } from '@newtab/shared/feedback'
-import { openLinkUrl, tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
+import { tryHandleBrowserInternalLinkClick } from '@newtab/shared/linkNavigation'
 
 export function tryOpenBuiltInApp(
   event: MouseEvent,
@@ -59,7 +59,6 @@ export function handleQuickLinkAuxClick(
   item: { url: string; appId?: BuiltInAppId },
   options: {
     disabled?: boolean
-    openInNewTab?: boolean
   } = {},
 ): void {
   if (event.button !== 1) return
@@ -68,9 +67,7 @@ export function handleQuickLinkAuxClick(
     return
   }
   if (resolveBuiltInAppId(item)) return
-  tryHandleBrowserInternalLinkClick(event, item.url, {
-    openInNewTab: options.openInNewTab,
-  })
+  tryHandleBrowserInternalLinkClick(event, item.url)
 }
 
 export function isQuickLinkEscapeBlocked(
@@ -91,10 +88,6 @@ export function isQuickLinkEscapeBlocked(
     Boolean(document.querySelector('.quick-link-group-select-dialog')?.checkVisibility()) ||
     Object.values(options.dialogStates).some((dialog) => Boolean(dialog?.visible))
   )
-}
-
-export function openQuickLinkUrl(url: string, target: '_blank' | '_self') {
-  openLinkUrl(url, target)
 }
 
 export async function removeQuickLink(

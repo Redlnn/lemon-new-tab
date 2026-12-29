@@ -17,6 +17,12 @@ function resolveClickOpenMode(event: MouseEvent, openInNewTab?: boolean): OpenUr
   return openInNewTab ? 'new-tab' : 'current-tab'
 }
 
+const handledBrowserInternalClicks = new WeakSet<MouseEvent>()
+
+export function isBrowserInternalLinkClickHandled(event: MouseEvent): boolean {
+  return handledBrowserInternalClicks.has(event)
+}
+
 /**
  * 拦截扩展环境下的浏览器内部协议链接点击，并转交 Tabs / Windows API 打开。
  * 普通网页链接与外部应用协议均保持原生 <a> 导航行为。
@@ -30,6 +36,7 @@ export function tryHandleBrowserInternalLinkClick(
   const mode = resolveClickOpenMode(event, options?.openInNewTab)
   if (!mode) return false
   event.preventDefault()
+  handledBrowserInternalClicks.add(event)
   void openBrowserInternalUrl(url, mode)
   return true
 }

@@ -33,6 +33,7 @@ const title = ref('')
 const creating = ref(false)
 const renamingGroupId = ref<string | null>(null)
 const renameDraft = ref('')
+const renameInputFocused = ref(false)
 const isComposing = ref(false)
 const renameInputRef = useTemplateRef<InputInstance>('renameInputRef')
 
@@ -55,6 +56,7 @@ watch(
     creating.value = false
     renamingGroupId.value = null
     renameDraft.value = ''
+    renameInputFocused.value = false
     isComposing.value = false
     title.value =
       request.title ||
@@ -63,7 +65,7 @@ watch(
           ? 'quickLinks.folders.selectTitle'
           : 'quickLinks.groups.selectTitle',
       )
-    const currentGroupId = request.currentGroupId
+    const { currentGroupId } = request
     selectedGroupId.value = quickLinksStore.groups.some((group) => group.id === currentGroupId)
       ? currentGroupId!
       : (quickLinksStore.groups[0]?.id ?? DEFAULT_QUICK_LINK_GROUP_ID)
@@ -111,6 +113,7 @@ async function handleCreateGroup() {
 }
 
 function handleRenameBlur() {
+  renameInputFocused.value = false
   void commitRename(false)
 }
 
@@ -123,6 +126,7 @@ function cancelRename(event?: Event | KeyboardEvent) {
   if (isComposing.value || (event instanceof KeyboardEvent && event.isComposing)) return
   const group = renamingGroupId.value ? quickLinksStore.getGroup(renamingGroupId.value) : null
   renameDraft.value = group?.name ?? ''
+  renameInputFocused.value = false
   renamingGroupId.value = null
 }
 
@@ -137,6 +141,7 @@ function settle(groupId: string | null) {
   pending = false
   renamingGroupId.value = null
   renameDraft.value = ''
+  renameInputFocused.value = false
   isComposing.value = false
   visible.value = false
   emit('resolve', groupId)
@@ -151,7 +156,7 @@ onBeforeUnmount(() => settle(null))
     :title="title"
     width="min(360px, 92vw)"
     dialog-class="quick-link-group-select-dialog"
-    :close-on-press-escape="!isRenaming"
+    :close-on-press-escape="!renameInputFocused"
     destroy-on-close
     @closed="settle(null)"
   >
@@ -182,6 +187,7 @@ onBeforeUnmount(() => settle(null))
         :placeholder="t('quickLinks.groups.rename')"
         @compositionstart="isComposing = true"
         @compositionend="isComposing = false"
+        @focus="renameInputFocused = true"
         @blur="handleRenameBlur"
         @keydown.enter.prevent="handleRenameEnter"
         @keydown.esc.stop.prevent="cancelRename"

@@ -61,7 +61,6 @@ function open(event: MouseEvent) {
 function handleAuxClick(event: MouseEvent) {
   handleQuickLinkAuxClick(event, props.item, {
     disabled: editable.value || isSuppressed(),
-    openInNewTab: props.openInNewTab,
   })
 }
 </script>

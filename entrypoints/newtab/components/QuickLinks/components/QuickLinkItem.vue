@@ -67,7 +67,6 @@ function openLink(event: MouseEvent) {
 function handleAuxClick(event: MouseEvent) {
   handleQuickLinkAuxClick(event, props.item, {
     disabled: props.editing || isSuppressed(),
-    openInNewTab: props.presentation.linkTarget === '_blank',
   })
 }
 

@@ -18,10 +18,10 @@ import type { WidgetId } from '@/shared/widgets'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useWidgetsStore } from '@newtab/components/Widgets/composables/useWidgetsState'
+import { openLinkUrl } from '@newtab/shared/linkNavigation'
 
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
 import type { CtxQuickLinkItem } from '../composables/useQuickLinkContextMenu'
-import { openQuickLinkUrl } from '../utils/quickLink'
 
 const props = withDefaults(
   defineProps<{
@@ -151,7 +151,7 @@ defineExpose({ open, close })
         <link-menu-actions
           v-if="ctxItem && !isBuiltInApp"
           :url="ctxItem.url"
-          @open-tab="(url) => openQuickLinkUrl(url, '_blank')"
+          @open-tab="(url) => openLinkUrl(url, '_blank')"
         />
         <el-dropdown-item
           v-if="CAP_BOOKMARKS && ctxItem && !isBuiltInApp"

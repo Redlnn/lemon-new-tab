@@ -692,6 +692,7 @@ export function applyAppearanceSnapshot(
     settings.yiyan.enabled = snapshot.yiyan.enabled
     settings.yiyan.alwaysShow = snapshot.yiyan.alwaysShow
     settings.yiyan.borderRadius = snapshot.yiyan.borderRadius
+    settings.yiyan.bottomOffset = snapshot.yiyan.bottomOffset
     Object.assign(settings.perf.yiyan, snapshot.perf.yiyan)
   }
 
