@@ -18,6 +18,8 @@ import {
   type CountdownTrayMaxCount,
 } from '@/shared/widgets'
 
+import { isOnlyTouchDevice } from '@newtab/shared/touch'
+
 import BaseDialog from '../BaseDialog.vue'
 
 import {
@@ -36,13 +38,17 @@ const defaultTargetDate = () => {
   return formatLocalIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7))
 }
 
-const dateInputRef = useTemplateRef<HTMLInputElement>('dateInputRef')
 const filterMode = ref<'all' | 'upcoming' | 'past'>('all')
 const editingId = ref<string | null>(null)
 const formTitle = ref('')
 const formDate = ref(defaultTargetDate())
 const formRepeatYearly = ref(false)
 const formColor = ref<string>(COUNTDOWN_COLORS[0])
+
+function isDisabledDate(date: Date): boolean {
+  const year = date.getFullYear()
+  return year < 1000 || year > 9999
+}
 
 onMounted(() => {
   void store.init(true)
@@ -87,11 +93,7 @@ function startEdit(item: CountdownViewItem) {
 
 async function handleSubmit() {
   const title = formTitle.value.trim()
-  if (!title || !formDate.value) return
-  if (!isValidLocalIsoDate(formDate.value)) {
-    dateInputRef.value?.reportValidity()
-    return
-  }
+  if (!title || !formDate.value || !isValidLocalIsoDate(formDate.value)) return
   if (editingId.value) {
     const updated = await store.editCountdown(editingId.value, {
       title,
@@ -155,15 +157,20 @@ async function handleDelete(id: string) {
           </el-button>
         </div>
         <div class="lemon-countdown-composer__meta">
-          <input
-            ref="dateInputRef"
+          <el-date-picker
             v-model="formDate"
             type="date"
-            min="1000-01-01"
-            max="9999-12-31"
-            required
-            class="lemon-countdown-date-input"
+            size="small"
+            format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD"
+            placement="bottom-start"
+            :clearable="false"
+            :editable="!isOnlyTouchDevice"
+            :disabled-date="isDisabledDate"
+            :placeholder="t('widgets.countdown.dateLabel')"
             :aria-label="t('widgets.countdown.dateLabel')"
+            class="lemon-countdown-date-picker"
+            popper-class="lemon-countdown-date-popper"
           />
           <span class="lemon-countdown-repeat-toggle">
             <el-checkbox v-model="formRepeatYearly" size="small">

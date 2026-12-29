@@ -314,18 +314,38 @@
   justify-content: space-between;
 }
 
-.lemon-countdown-date-input {
-  height: 28px;
-  padding: 0 10px;
-  font-size: 12px;
-  color: var(--el-text-color-primary);
-  outline: none;
-  background-color: var(--el-bg-color);
-  border: 1px solid var(--el-border-color);
-  border-radius: 999px;
+.lemon-countdown-date-picker.el-date-editor {
+  --el-date-editor-width: 142px;
+  --el-input-border-radius: 999px;
 
-  &:focus {
-    border-color: var(--el-color-primary);
+  height: 28px;
+
+  .el-input__wrapper {
+    height: 28px;
+    padding: 0 10px;
+    background-color: var(--el-bg-color);
+  }
+
+  .el-input__inner {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.lemon-countdown-date-popper.el-popper {
+  --el-popper-border-radius: var(--le-radius-surface, 16px);
+
+  max-width: calc(100vw - 16px);
+  overflow: hidden;
+  border-radius: var(--le-radius-surface, 16px);
+
+  .el-popper__arrow {
+    display: none;
+  }
+
+  .el-picker-panel {
+    max-width: 100%;
+    border-radius: inherit;
   }
 }
 

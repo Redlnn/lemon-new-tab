@@ -350,6 +350,10 @@ body > .el-dropdown {
 }
 
 html.monet {
+  .el-date-table td.current:not(.disabled) .el-date-table-cell__text {
+    color: var(--le-on-primary);
+  }
+
   @each $type in (primary, success, warning, danger, info) {
     .el-button--#{$type}:not(.is-plain, .is-text, .is-link) {
       --el-button-text-color: var(--le-on-#{$type});
