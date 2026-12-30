@@ -7,6 +7,7 @@ import type { QuickLink, QuickLinkGroup } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
 import { useDragClickGuard } from '@newtab/composables/useDragClickGuard'
+import { useDismissOnOutsideContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { isTouchEvent } from '@newtab/shared/touch'
 
 import FolderLink from './FolderLink.vue'
@@ -30,6 +31,14 @@ const visible = ref(false)
 const triggerRef = useTemplateRef<HTMLElement>('trigger')
 const panelRef = useTemplateRef<HTMLElement>('panel')
 const { handleClickCapture, suppressUntilPointerUp, isSuppressed } = useDragClickGuard()
+
+useDismissOnOutsideContextMenu(
+  visible,
+  () => {
+    visible.value = false
+  },
+  '.dock-folder-popper, .el-dropdown__popper',
+)
 
 onLongPress(triggerRef, (event) => {
   if (!isTouchEvent(event)) return

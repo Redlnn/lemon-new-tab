@@ -18,6 +18,7 @@ import type { WidgetId } from '@/shared/widgets'
 
 import LinkMenuActions from '@newtab/components/LinkMenuActions.vue'
 import { useWidgetsStore } from '@newtab/components/Widgets/composables/useWidgetsState'
+import { useDismissOnOutsideContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { openLinkUrl } from '@newtab/shared/linkNavigation'
 
 import { useQuickLinkContextMenu } from '../composables/useQuickLinkContextMenu'
@@ -57,6 +58,7 @@ const settings = useSettingsStore()
 const widgetsStore = useWidgetsStore()
 
 const dropdownRef = useTemplateRef<DropdownInstance>('dropdownRef')
+const menuOpen = ref(false)
 
 const {
   ctxTriggerRef,
@@ -100,6 +102,13 @@ function close(): void {
   dropdownRef.value?.handleClose()
 }
 
+function handleVisibleChange(visible: boolean): void {
+  menuOpen.value = visible
+  emit('visible-change', visible)
+}
+
+useDismissOnOutsideContextMenu(menuOpen, close)
+
 function canMoveCurrentItemLeft() {
   return Boolean(ctxItem.value?.isPinned && props.canMoveLeft?.(ctxItem.value))
 }
@@ -133,7 +142,7 @@ defineExpose({ open, close })
       modifiers: [{ name: 'offset', options: { offset: [0, 0] } }],
     }"
     :popper-class="popperClass"
-    @visible-change="(v: boolean) => emit('visible-change', v)"
+    @visible-change="handleVisibleChange"
   >
     <template #dropdown>
       <el-dropdown-menu class="noselect">

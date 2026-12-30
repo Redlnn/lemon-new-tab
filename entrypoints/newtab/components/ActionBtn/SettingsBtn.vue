@@ -15,6 +15,7 @@ import { useSettingsStore } from '@/shared/settings'
 
 import { useAppDialogs, type AppDialogName } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { useDismissOnOutsideContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { alertMessageBox } from '@newtab/shared/feedback'
 import { isOnlyTouchDevice } from '@newtab/shared/touch'
 
@@ -28,6 +29,7 @@ const menuOpen = ref(false)
 watch(dialogs.launchpadVisible, (open) => {
   if (open) dropdownRef.value?.handleClose()
 })
+useDismissOnOutsideContextMenu(menuOpen, () => dropdownRef.value?.handleClose())
 
 const dropdownPlacement = computed(() => {
   const pos = settings.layout.actionBtnPosition

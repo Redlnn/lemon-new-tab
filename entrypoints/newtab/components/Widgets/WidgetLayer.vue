@@ -15,6 +15,7 @@ import type { WidgetId } from '@/shared/widgets'
 
 import { useAppDialogs } from '@newtab/composables/appDialogs'
 import usePerfClasses from '@newtab/composables/usePerfClasses'
+import { useDismissOnOutsideContextMenu } from '@newtab/composables/useVirtualContextMenu'
 import { dndPluginsWithoutCursor, dndSensors } from '@newtab/shared/dnd'
 import { FOCUS_STATE } from '@newtab/shared/keys'
 import { prefersReducedMotion } from '@newtab/shared/motion'
@@ -56,11 +57,14 @@ const ctxPopperClass = menuPerf('context-menu-popper', {
 })
 
 const ctxTarget = ref<ResolvedWidgetRect | null>(null)
+const ctxMenuOpen = ref(false)
 const ctxPoint = ref({ x: 0, y: 0 })
 const ctxTriggerRef = {
   getBoundingClientRect: () =>
     DOMRect.fromRect({ x: ctxPoint.value.x, y: ctxPoint.value.y, width: 0, height: 0 }),
 }
+
+useDismissOnOutsideContextMenu(ctxMenuOpen, () => ctxDropdownRef.value?.handleClose())
 
 function handleCardContextMenu(event: MouseEvent, rect: ResolvedWidgetRect) {
   event.stopPropagation()
@@ -531,6 +535,7 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
       placement="bottom-start"
       :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
       :popper-class="ctxPopperClass"
+      @visible-change="ctxMenuOpen = $event"
     >
       <template #dropdown>
         <el-dropdown-menu v-if="ctxTarget" class="noselect">

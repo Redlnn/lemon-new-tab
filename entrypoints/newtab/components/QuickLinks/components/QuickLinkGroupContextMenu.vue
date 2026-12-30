@@ -12,6 +12,8 @@ import AddRound from '~icons/ic/round-add'
 import { DEFAULT_QUICK_LINK_GROUP_ID, type QuickLinkGroup } from '@/shared/quickLinks'
 import { useSettingsStore } from '@/shared/settings'
 
+import { useDismissOnOutsideContextMenu } from '@newtab/composables/useVirtualContextMenu'
+
 const props = defineProps<{
   groups: readonly QuickLinkGroup[]
   surface?: 'dock' | 'launchpad'
@@ -29,6 +31,7 @@ const emit = defineEmits<{
 const settings = useSettingsStore()
 const { t } = useTranslation('newtab')
 const dropdownRef = useTemplateRef<DropdownInstance>('dropdownRef')
+const menuOpen = ref(false)
 const group = ref<QuickLinkGroup | null>(null)
 const position = ref(DOMRect.fromRect())
 const triggerRef = ref({ getBoundingClientRect: () => position.value })
@@ -44,6 +47,13 @@ function close() {
   dropdownRef.value?.handleClose()
 }
 
+function handleVisibleChange(visible: boolean) {
+  menuOpen.value = visible
+  emit('visible-change', visible)
+}
+
+useDismissOnOutsideContextMenu(menuOpen, close)
+
 defineExpose({ open, close })
 </script>
 
@@ -57,7 +67,7 @@ defineExpose({ open, close })
     placement="bottom-start"
     :popper-class="popperClass"
     :popper-options="{ modifiers: [{ name: 'offset', options: { offset: [0, 0] } }] }"
-    @visible-change="(visible: boolean) => emit('visible-change', visible)"
+    @visible-change="handleVisibleChange"
   >
     <template #dropdown>
       <el-dropdown-menu class="quick-links__group-menu noselect">
