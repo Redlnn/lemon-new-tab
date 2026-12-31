@@ -1,4 +1,4 @@
-import type { QuickLink, QuickLinksData } from '@/shared/quickLinks'
+import type { QuickLink, QuickLinksData } from '@/shared/quickLinks/quickLinksStorage'
 
 import { createRandomId } from '../id.ts'
 import { jsonEquals } from '../json.ts'

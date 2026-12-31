@@ -1,11 +1,9 @@
 import { browser } from 'wxt/browser'
 
 import { NoteSaveError, withNotesLock } from '@/shared/notes'
-import {
-  CURRENT_CONFIG_VERSION,
-  normalizeCurrentSettings,
-  settingsStorage,
-} from '@/shared/settings'
+import { CURRENT_CONFIG_VERSION } from '@/shared/settings/current'
+import { normalizeCurrentSettings } from '@/shared/settings/normalize'
+import { settingsStorage } from '@/shared/settings/settingsStorage'
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { readWallpaperLibrary, wallpaperLibrarySignature } from '@/shared/wallpaperLibrary'
 

@@ -10,8 +10,8 @@ import {
   quickLinksStorage,
   type QuickLink,
   type QuickLinksData,
-} from '@/shared/quickLinks'
-import { CURRENT_CONFIG_VERSION } from '@/shared/settings'
+} from '@/shared/quickLinks/quickLinksStorage'
+import { CURRENT_CONFIG_VERSION } from '@/shared/settings/current'
 import {
   isMigratableSettings,
   migrateSettingsToCurrent,

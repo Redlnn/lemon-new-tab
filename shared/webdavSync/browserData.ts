@@ -8,13 +8,11 @@ import {
 
 import { customSearchEngineStorage } from '@/shared/customSearchEngines/storage'
 import { getNoteSnapshot, withNotesLock, NoteSaveError, type NoteSnapshot } from '@/shared/notes'
-import { getQuickLinksStorageValue } from '@/shared/quickLinks'
-import {
-  CURRENT_CONFIG_VERSION,
-  defaultSettings,
-  normalizeCurrentSettings,
-  settingsStorage,
-} from '@/shared/settings'
+import { getQuickLinksStorageValue } from '@/shared/quickLinks/quickLinksStorage'
+import { CURRENT_CONFIG_VERSION } from '@/shared/settings/current'
+import { defaultSettings } from '@/shared/settings/default'
+import { normalizeCurrentSettings } from '@/shared/settings/normalize'
+import { settingsStorage } from '@/shared/settings/settingsStorage'
 import { idbDelete, idbGet } from '@/shared/storage/idb'
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { blockedTopSitesStorage } from '@/shared/topSites/storage'
