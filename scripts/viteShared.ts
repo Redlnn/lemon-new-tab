@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from 'node:fs'
+import path from 'node:path'
 import { fileURLToPath, URL } from 'node:url'
 
 import Vue from '@vitejs/plugin-vue'
@@ -15,6 +17,12 @@ import { changelogPlugin } from './changelog.ts'
 export const PROJECT_ROOT = fileURLToPath(new URL('..', import.meta.url))
 export const EXTENSION_BUILD_TARGET = ['chrome125', 'edge125', 'firefox147']
 export const WEB_BUILD_TARGET = ['chrome125', 'edge125', 'firefox147', 'safari18']
+
+export function sharedAssetsInlineLimit(filePath: string, content: Buffer): boolean {
+  // AVIF 已是高压缩二进制图片，内联成 base64 会白白膨胀 ~33%
+  if (filePath.endsWith('.avif')) return false
+  return content.length < 4096
+}
 
 const elementPlusResolver = ElementPlusResolver({
   importStyle: 'sass',
@@ -329,6 +337,106 @@ function minifyWallpaperGlslPlugin(): Plugin {
   }
 }
 
+/**
+ * 构建期把 locales/zh-HK/*.json 裁剪为相对 locales/zh-TW/*.json 的增量差集，
+ * 配合 shared/i18n.ts 中的 fallbackLng['zh-HK'] -> ['zh-TW', 'en'] 减少重复翻译体积，
+ * 同时保持源码中的 zh-HK 语言包完整便于维护。
+ */
+function diffLocaleObject(
+  target: Record<string, unknown>,
+  fallback: Record<string, unknown>,
+): Record<string, unknown> {
+  const result: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(target)) {
+    if (!(key in fallback)) {
+      result[key] = value
+      continue
+    }
+    const baseValue = fallback[key]
+    if (
+      value &&
+      baseValue &&
+      typeof value === 'object' &&
+      typeof baseValue === 'object' &&
+      !Array.isArray(value) &&
+      !Array.isArray(baseValue)
+    ) {
+      const nested = diffLocaleObject(
+        value as Record<string, unknown>,
+        baseValue as Record<string, unknown>,
+      )
+      if (Object.keys(nested).length > 0) result[key] = nested
+      continue
+    }
+    if (JSON.stringify(value) !== JSON.stringify(baseValue)) {
+      result[key] = value
+    }
+  }
+  return result
+}
+
+const ZH_HK_LOCALE_RE = /(?:^|\/)locales\/zh-HK\/([^/]+\.json)$/
+
+function pruneZhHkLocalePlugin(): Plugin {
+  return {
+    name: 'lemon-prune-zh-hk-locale',
+    enforce: 'pre',
+    apply: 'build',
+    transform(code, id) {
+      const cleanId = id.split('?')[0]!.replace(/\\/g, '/')
+      const match = ZH_HK_LOCALE_RE.exec(cleanId)
+      if (!match?.[1]) return null
+      const twPath = path.join(PROJECT_ROOT, 'locales', 'zh-TW', match[1])
+      if (!existsSync(twPath)) return null
+      const hkJson = JSON.parse(code) as Record<string, unknown>
+      const twJson = JSON.parse(readFileSync(twPath, 'utf8')) as Record<string, unknown>
+      return {
+        code: JSON.stringify(diffLocaleObject(hkJson, twJson)),
+        map: null,
+      }
+    },
+  }
+}
+
+const VUE_CORE_RE =
+  /node_modules[\\/](?:vue|@vue|pinia|i18next|@vueuse|idb|webextension-polyfill)[\\/]/
+const EP_LOCALE_RE = /node_modules[\\/]element-plus[\\/]es[\\/]locale[\\/]/
+const EP_MODULE_RE = /node_modules[\\/]element-plus[\\/]/
+
+/**
+ * 合并多处复用的核心框架与 Element Plus 公共 chunk，减少空壳 style-*.js 和碎片化 CSS 带来的 ZIP 开销：
+ * - vue-core 优先级高于 ep-common，避免 Element Plus 递归吞并 vue 导致 popup 被迫加载全量 EP JS/CSS；
+ * - 语言包、WebDAV、动态壁纸、便签编辑器、莫奈 Worker、历史迁移与单页重型组件保持按需懒加载。
+ */
+function consolidateSharedChunksPlugin(): Plugin {
+  return {
+    name: 'lemon-consolidate-shared-chunks',
+    apply: 'build',
+    outputOptions(options) {
+      if (options.format !== 'es' || options.codeSplitting === false) return null
+      return {
+        ...options,
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vue-core',
+              test: (id: string) => VUE_CORE_RE.test(id),
+              minShareCount: 2,
+              priority: 30,
+            },
+            {
+              name: 'ep-common',
+              test: (id: string) => EP_MODULE_RE.test(id) && !EP_LOCALE_RE.test(id),
+              minShareCount: 2,
+              priority: 20,
+            },
+          ],
+        },
+      }
+    },
+  }
+}
+
 export function createSharedVitePlugins({
   dts,
   platform,
@@ -338,6 +446,8 @@ export function createSharedVitePlugins({
 }): PluginOption[] {
   return [
     minifyWallpaperGlslPlugin(),
+    pruneZhHkLocalePlugin(),
+    consolidateSharedChunksPlugin(),
     inlinePlatformCapabilitiesInVuePlugin(platform),
     Vue({
       include: [/\.vue$/, /\.md$/],

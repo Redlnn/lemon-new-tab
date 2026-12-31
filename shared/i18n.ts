@@ -118,7 +118,8 @@ export async function initI18n(
     .init({
       lng: uiPreferences.language,
       fallbackLng: {
-        'zh-MO': ['zh-HK'],
+        'zh-HK': ['zh-TW', 'en'],
+        'zh-MO': ['zh-HK', 'zh-TW', 'en'],
         zh: ['zh-CN'],
         'ja-JP': ['ja'],
         tr: ['tr-TR'],

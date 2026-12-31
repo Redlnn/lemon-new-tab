@@ -11,6 +11,7 @@ import {
   createSharedVitePlugins,
   minifyThemeInitCode,
   PROJECT_ROOT,
+  sharedAssetsInlineLimit,
   sharedCssConfig,
   WEB_BUILD_TARGET,
 } from './scripts/viteShared.ts'
@@ -201,6 +202,12 @@ function webEntryAndPublicPlugin(): Plugin {
           addLocaleFile(localeMatch[1].toLowerCase(), chunk.fileName, chunk.imports)
         }
       }
+      // zh-HK 仅包含相对 zh-TW 的差集键，离线预缓存时补齐 zh-TW 回退包。
+      const hkLocaleSet = localeSets.get('zh-hk')
+      const twLocaleSet = localeSets.get('zh-tw')
+      if (hkLocaleSet && twLocaleSet) {
+        for (const file of twLocaleSet) hkLocaleSet.add(file)
+      }
       const offlineLocaleByLang: Record<string, string[]> = {}
       for (const [lang, set] of [...localeSets.entries()].sort(([a], [b]) => a.localeCompare(b))) {
         offlineLocaleByLang[lang] = [...set].sort()
@@ -320,6 +327,7 @@ export default defineConfig({
     outDir: WEB_OUT_DIR,
     emptyOutDir: true,
     target: WEB_BUILD_TARGET,
+    assetsInlineLimit: sharedAssetsInlineLimit,
     sourcemap: false,
     chunkSizeWarningLimit: 2000,
     rollupOptions: {

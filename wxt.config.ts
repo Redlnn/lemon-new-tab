@@ -9,6 +9,7 @@ import {
   createSharedVitePlugins,
   EXTENSION_BUILD_TARGET,
   minifyThemeInitCode,
+  sharedAssetsInlineLimit,
   sharedCssConfig,
 } from './scripts/viteShared.ts'
 
@@ -123,6 +124,7 @@ for (const event of queuedMessages) onmessage.call(self, event)`,
     build: {
       // 与 README 的最低浏览器版本保持一致。
       target: EXTENSION_BUILD_TARGET,
+      assetsInlineLimit: sharedAssetsInlineLimit,
       sourcemap: false, // for HMP (@wxt-dev/module-vue 会自动添加)
       chunkSizeWarningLimit: 2000,
     },
