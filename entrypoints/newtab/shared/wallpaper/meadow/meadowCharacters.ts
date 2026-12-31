@@ -2,7 +2,7 @@ import { smoothstep01 } from '../dynamic/math'
 import { loadWebGLImageTexture } from '../dynamic/webgl'
 
 import { chooseMeadowCats } from './meadowCats'
-import { RUN_ATLAS, RUN_FRAME_COUNT } from './meadowFrameAtlas'
+import { RUN_FRAME_COUNT } from './meadowFrameAtlas'
 import {
   meadowClickTarget,
   meadowMoveFacing,
@@ -421,10 +421,10 @@ export function createMeadowCharacters({
   const createMeadowBoyScene = () => {
     const shader = program(`#version 300 es
 precision highp float;
-uniform sampler2D uCharacter, uRunSprite, uFrontRunSprite, uBackRunSprite;
+uniform sampler2D uCharacter, uFrontRunSprite, uBackRunSprite;
 uniform vec2 uRes, uOffset, uKite, uKiteParallax, uBody, uLegs, uHand, uTug;
-uniform vec4 uMotion, uRunCrop;
-uniform vec2 uGround, uRunCellSize;
+uniform vec4 uMotion;
+uniform vec2 uGround;
 uniform vec3 uContactL, uContactR, uSleeveColor;
 uniform vec3 uPlace;
 uniform float uScale, uTime, uReel, uShadow, uRunWind, uTension, uKiteRock, uFacing;
@@ -527,14 +527,7 @@ vec4 characterColor(vec2 p) {
   arm.a*=armMask(armSource);
   // 肩关节留在手臂后面，挥手和拉线时袖口不会断开。
   vec4 shoulder=rigJoint(space,pivot,uSleeveColor,5.0);
-  vec4 front=over(over(person,shoulder),arm);
-  vec2 runPoint=p-vec2(0.,uMotion.w-10.);
-  vec2 cell=vec2(step(1.5,uMotion.x),0.);
-  vec2 runUV=(spriteUV(runPoint)*384.-uRunCrop.xy)/uRunCellSize;
-  float inRunFrame=step(0.,runUV.x)*step(0.,runUV.y)*step(runUV.x,uRunCrop.z/uRunCellSize.x)*step(runUV.y,uRunCrop.w/uRunCellSize.y);
-  vec4 back=spriteColor(textureLod(uRunSprite,(runUV+cell)*vec2(.5,1.),lod),runPoint);
-  back.a*=inRunFrame;
-  return uMotion.y>.5 ? back : front;
+  return over(over(person,shoulder),arm);
 }
 void main() {
   vec2 screen=uOffset+vec2(gl_FragCoord.x/uScale,uRes.y-gl_FragCoord.y/uScale);
@@ -571,11 +564,9 @@ void main() {
 }`)
     type CharacterTextures = {
       standing: WebGLTexture | null
-      run: WebGLTexture | null
       frontFrames: WebGLTexture | null
       backFrames: WebGLTexture | null
       standingReady: boolean
-      runReady: boolean
       frontReady: boolean
       backReady: boolean
     }
@@ -644,11 +635,9 @@ void main() {
       const source = assets.characters[kind]
       const set: CharacterTextures = {
         standing: gl.createTexture(),
-        run: source.run ? gl.createTexture() : null,
         frontFrames: gl.createTexture(),
         backFrames: gl.createTexture(),
         standingReady: false,
-        runReady: false,
         frontReady: false,
         backReady: false,
       }
@@ -656,11 +645,6 @@ void main() {
       loadSprite(source.standing, gl.TEXTURE4, set.standing, () => {
         set.standingReady = true
       })
-      if (source.run && set.run) {
-        loadSprite(source.run, gl.TEXTURE7, set.run, () => {
-          set.runReady = true
-        })
-      }
       loadSprite(source.frontFrames, gl.TEXTURE10, set.frontFrames, () => {
         set.frontReady = true
       })
@@ -714,11 +698,7 @@ void main() {
       draw(now: number, visible = true, kiteParallax: Vec2 = [0, 0]): Boy | null {
         const sprites = visible ? ensureSpriteSet(activeCharacter) : null
         const metrics = CHARACTER_METRICS[activeCharacter]
-        if (
-          visible &&
-          (!sprites || !sprites.standingReady || (!sprites.backReady && !sprites.runReady))
-        )
-          return null
+        if (visible && (!sprites || !sprites.standingReady || !sprites.backReady)) return null
         const dt =
           previousTime === null ? 0 : Math.min(0.05, Math.max(0, (now - previousTime) / 1000))
         previousTime = now
@@ -945,8 +925,6 @@ void main() {
         gl.useProgram(shader.program)
         gl.activeTexture(gl.TEXTURE4)
         gl.bindTexture(gl.TEXTURE_2D, sprites.standing)
-        gl.activeTexture(gl.TEXTURE7)
-        gl.bindTexture(gl.TEXTURE_2D, sprites.run ?? sprites.standing)
         gl.activeTexture(gl.TEXTURE10)
         gl.bindTexture(gl.TEXTURE_2D, sprites.frontFrames)
         gl.uniform1i(shader.uniforms.uFrontRunSprite!, 10)
@@ -954,11 +932,6 @@ void main() {
         gl.bindTexture(gl.TEXTURE_2D, sprites.backFrames)
         gl.uniform1i(shader.uniforms.uBackRunSprite!, 11)
         gl.uniform1f(shader.uniforms.uRunFrame!, runFrame)
-        const runFrameIndex = activity.frame > 1.5 ? 1 : 0
-        const runCrop = RUN_ATLAS.crops[runFrameIndex]!
-        gl.uniform4f(shader.uniforms.uRunCrop!, runCrop[0], runCrop[1], runCrop[2], runCrop[3])
-        gl.uniform2f(shader.uniforms.uRunCellSize!, RUN_ATLAS.cell[0], RUN_ATLAS.cell[1])
-        gl.uniform1i(shader.uniforms.uRunSprite!, 7)
         gl.uniform1i(shader.uniforms.uCharacter!, 4)
         gl.uniform2f(shader.uniforms.uRes!, width / k, height / k)
         gl.uniform2f(shader.uniforms.uOffset!, left / k, top / k)

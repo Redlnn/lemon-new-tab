@@ -1,6 +1,5 @@
 import boyBackFrames from '@newtab/assets/meadow/boy-back-frames.avif'
 import boyFrontFrames from '@newtab/assets/meadow/boy-front-frames.avif'
-import boyRun from '@newtab/assets/meadow/boy-run.avif'
 import boy from '@newtab/assets/meadow/boy.avif'
 import catCalico from '@newtab/assets/meadow/cat-calico.avif'
 import catRagdoll from '@newtab/assets/meadow/cat-ragdoll.avif'
@@ -23,7 +22,6 @@ export function createMeadowRenderer(canvas: HTMLCanvasElement, disableEntrance 
           characters: {
             boy: {
               standing: boy,
-              run: boyRun,
               frontFrames: boyFrontFrames,
               backFrames: boyBackFrames,
             },

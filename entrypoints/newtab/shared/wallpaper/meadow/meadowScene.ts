@@ -31,7 +31,6 @@ import {
 export type MeadowCharacterKind = 'boy' | 'girl'
 export type MeadowCharacterSpriteAssets = {
   standing: string
-  run?: string
   frontFrames: string
   backFrames: string
 }
