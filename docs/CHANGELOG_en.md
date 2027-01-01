@@ -8,7 +8,43 @@ See you in 2027! Lemon New Tab **5.0** is here to ring in the New Year with you 
 
 This release adds the Web Edition and mobile adaptation. In the year ahead, may every new tab feel clean and effortless—wishing you a Happy New Year and all the very best!
 
-Because the author hasn't been feeling great lately, this project will temporarily enter maintenance mode starting from this release until after the Chinese New Year, focusing on bug fixes only. Wishing everyone an early Happy Chinese New Year and happiness to you and your family!
+This project is temporarily entering light maintenance mode until the Chinese New Year, focusing on user-requested feature updates and bug fixes. Wishing everyone an early Happy Chinese New Year and happiness to you and your family!
+
+## 5.1.0 (Jan 1, 2027)
+
+### New Features✨
+
+- **Built-in Apps:** Added vertical drag-and-drop sorting for the action-bar app pill list (via email @fadventp).
+- **Built-in Apps:** Added collapsible multi-event display for Countdown pills (via email @fadventp).
+- **Performance:** Added support for the system “Reduce Motion” preference (can override the system setting).
+- **Performance:** Added support for the system “Reduce Transparency” preference (can override the system setting).
+- **Navigation:** Added inline creation and renaming directly inside the group/folder picker ([#140](https://github.com/Redlnn/lemon-new-tab/issues/140)).
+- **Bookmarks:** Added a quick shortcut in the bookmark sidebar to open the browser's built-in bookmark manager ([#139](https://github.com/Redlnn/lemon-new-tab/issues/139)).
+- **Quote:** Added a setting to adjust the bottom offset ([#142](https://github.com/Redlnn/lemon-new-tab/issues/142)).
+
+### Improvements⚡️
+
+- **Built-in Apps:** Allowed unpinning the Countdown cover event so the nearest event is shown by default.
+- **Built-in Apps:** Redesigned the Countdown date picker to match the UI style, with touch swipe and narrow-screen support.
+- **Built-in Apps:** Added smooth expand/collapse and corner-radius transition animations for Countdown pills and desktop widgets.
+- **Navigation:** Always show the Add Link button in Quick Links edit mode while preserving the current group page ([#141](https://github.com/Redlnn/lemon-new-tab/issues/141)).
+- **Quote:** Improved dynamic space avoidance and automatically hide Quote while editing Quick Links.
+- **Dock:** Enabled Launchpad by default when turning on the Dock.
+- **UI:** Kept the Settings button in an active state while its menu is open.
+- Reduced extension package and asset size and improved loading performance.
+- Updated multilingual translations and improved interaction smoothness and overall stability.
+
+### Bug Fixes🐛
+
+- **Bookmarks & Navigation:** Fixed an issue where browser-internal URLs could not be opened from Bookmarks and Quick Links ([#139](https://github.com/Redlnn/lemon-new-tab/issues/139)).
+- **Navigation:** Fixed icon caching failures on restricted sites and stale failure states after clearing the icon cache (via email @altriamorgan).
+- **Navigation:** Fixed auto-generated text icons rendering blank when titles start with invisible characters.
+- **Navigation:** Fixed Launchpad being covered by action buttons and pinned desktop widgets (via email @altriamorgan).
+- **Navigation:** Fixed Launchpad folder icons not displaying and causing layout collapse ([#144](https://github.com/Redlnn/lemon-new-tab/pull/144) by [@wan0ge](https://github.com/wan0ge)).
+- **Wallpaper:** Fixed jumping and flickering on Rain, Cosmos, and Aura animated wallpapers while resizing the window.
+- **UI:** Fixed action buttons retaining focus styling after pointer clicks.
+- **UI:** Fixed open context menus and popovers staying visible when opening the bookmark sidebar or Launchpad via right-click (via email @altriamorgan).
+- **Theme:** Fixed appearance preset apply and restore state mismatches.
 
 ## 5.0.1 (Dec 28, 2026)
 
