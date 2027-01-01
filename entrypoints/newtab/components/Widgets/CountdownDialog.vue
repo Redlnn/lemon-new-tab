@@ -18,8 +18,6 @@ import {
   type CountdownTrayMaxCount,
 } from '@/shared/widgets'
 
-import { isOnlyTouchDevice } from '@newtab/shared/touch'
-
 import BaseDialog from '../BaseDialog.vue'
 
 import {
@@ -27,6 +25,7 @@ import {
   useWidgetsStore,
   type CountdownViewItem,
 } from './composables/useWidgetsState'
+import CountdownDatePicker from './CountdownDatePicker.vue'
 import WidgetPinButton from './WidgetPinButton.vue'
 
 const opened = defineModel<boolean>({ required: true })
@@ -44,11 +43,6 @@ const formTitle = ref('')
 const formDate = ref(defaultTargetDate())
 const formRepeatYearly = ref(false)
 const formColor = ref<string>(COUNTDOWN_COLORS[0])
-
-function isDisabledDate(date: Date): boolean {
-  const year = date.getFullYear()
-  return year < 1000 || year > 9999
-}
 
 onMounted(() => {
   void store.init(true)
@@ -157,20 +151,10 @@ async function handleDelete(id: string) {
           </el-button>
         </div>
         <div class="lemon-countdown-composer__meta">
-          <el-date-picker
+          <countdown-date-picker
             v-model="formDate"
-            type="date"
-            size="small"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-            placement="bottom-start"
-            :clearable="false"
-            :editable="!isOnlyTouchDevice"
-            :disabled-date="isDisabledDate"
             :placeholder="t('widgets.countdown.dateLabel')"
             :aria-label="t('widgets.countdown.dateLabel')"
-            class="lemon-countdown-date-picker"
-            popper-class="lemon-countdown-date-popper"
           />
           <span class="lemon-countdown-repeat-toggle">
             <el-checkbox v-model="formRepeatYearly" size="small">

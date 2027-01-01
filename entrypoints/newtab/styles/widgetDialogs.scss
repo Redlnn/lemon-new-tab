@@ -1,3 +1,5 @@
+@use './mixins/acrylic.scss' as acrylic;
+
 /* ==================== 小部件完整弹窗（BaseDialog）专属样式 ==================== */
 .lemon-widget-dialog-body {
   display: flex;
@@ -314,38 +316,411 @@
   justify-content: space-between;
 }
 
-.lemon-countdown-date-picker.el-date-editor {
-  --el-date-editor-width: 142px;
-  --el-input-border-radius: 999px;
-
+.lemon-date-picker__trigger {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  width: 138px;
   height: 28px;
+  padding: 0 10px;
+  cursor: pointer;
+  background-color: var(--el-bg-color);
+  border: 1px solid color-mix(in oklch, var(--el-border-color), transparent 20%);
+  border-radius: 999px;
+  transition:
+    border-color var(--el-transition-duration-fast) ease,
+    box-shadow var(--el-transition-duration-fast) ease,
+    background-color var(--el-transition-duration-fast) ease;
 
-  .el-input__wrapper {
-    height: 28px;
-    padding: 0 10px;
-    background-color: var(--el-bg-color);
+  &:hover {
+    border-color: color-mix(in oklch, var(--el-color-primary), transparent 40%);
   }
 
-  .el-input__inner {
-    font-size: 12px;
-    font-variant-numeric: tabular-nums;
+  &:focus-within,
+  &--open {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 2px color-mix(in oklch, var(--el-color-primary), transparent 84%);
+
+    .lemon-date-picker__icon {
+      color: var(--el-color-primary);
+    }
+  }
+
+  @media (pointer: coarse) {
+    height: 34px;
+    padding: 0 12px;
   }
 }
 
-.lemon-countdown-date-popper.el-popper {
+.lemon-date-picker__icon {
+  flex-shrink: 0;
+  font-size: 14px;
+  color: var(--el-text-color-secondary);
+  transition: color var(--el-transition-duration-fast) ease;
+}
+
+.lemon-date-picker__input,
+.lemon-date-picker__value-btn {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  outline: none;
+  background: transparent;
+  border: none;
+}
+
+.lemon-date-picker__input::placeholder {
+  color: var(--el-text-color-placeholder);
+}
+
+.lemon-date-picker__value-btn {
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+
+  &--placeholder {
+    color: var(--el-text-color-placeholder);
+  }
+}
+
+.lemon-date-picker__popper.el-popper {
+  --el-popover-padding: 0;
   --el-popper-border-radius: var(--le-radius-surface, 16px);
 
+  min-width: 0;
   max-width: calc(100vw - 16px);
+  padding: 0;
   overflow: hidden;
+  background-color: var(--el-bg-color-overlay);
+  border: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 15%);
   border-radius: var(--le-radius-surface, 16px);
+  box-shadow: var(--el-box-shadow-light);
+}
 
-  .el-popper__arrow {
-    display: none;
+html.colorful .lemon-date-picker__popper.el-popper {
+  background-color: var(--el-color-primary-light-9);
+}
+
+html.dialog-transparent .lemon-date-picker__popper.el-popper {
+  background-color: var(--le-bg-color-overlay-dialog);
+}
+
+html.dialog-acrylic .lemon-date-picker__popper.el-popper {
+  @include acrylic.acrylic(var(--le-dialog-secondary-backdrop-blur, 10px));
+}
+
+.lemon-date-picker__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(276px, calc(100vw - 24px));
+  padding: 10px;
+  touch-action: manipulation;
+
+  @media (pointer: coarse) {
+    gap: 6px;
+    width: min(296px, calc(100vw - 24px));
+    padding: 10px;
+  }
+}
+
+.lemon-date-picker__header {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lemon-date-picker__nav-group,
+.lemon-date-picker__title-group {
+  display: inline-flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.lemon-date-picker__title-group {
+  min-width: 0;
+}
+
+.lemon-date-picker__nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 16px;
+  color: var(--el-text-color-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:not(:disabled):hover {
+      color: var(--el-text-color-primary);
+      background-color: color-mix(in oklch, var(--el-fill-color), transparent 15%);
+    }
   }
 
-  .el-picker-panel {
-    max-width: 100%;
-    border-radius: inherit;
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+
+  @media (pointer: coarse) {
+    width: 34px;
+    height: 34px;
+    font-size: 18px;
+  }
+}
+
+.lemon-date-picker__title-btn {
+  height: 28px;
+  padding: 0 7px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:hover {
+      color: var(--el-color-primary);
+      background-color: color-mix(in oklch, var(--el-color-primary), transparent 88%);
+    }
+  }
+
+  @media (pointer: coarse) {
+    height: 34px;
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+
+.lemon-date-picker__body {
+  touch-action: pan-y;
+}
+
+.lemon-date-picker__weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  margin-bottom: 4px;
+}
+
+.lemon-date-picker__weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-date-picker__days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px;
+  place-items: center;
+}
+
+.lemon-date-picker__day {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 32px;
+  aspect-ratio: 1;
+  padding: 0;
+  font-family: inherit;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease,
+    transform var(--el-transition-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:not(:disabled, .lemon-date-picker__day--selected):hover {
+      background-color: color-mix(in oklch, var(--el-fill-color), transparent 10%);
+    }
+  }
+
+  &:not(:disabled):active {
+    transform: scale(0.92);
+  }
+
+  &--outside {
+    color: var(--el-text-color-placeholder);
+  }
+
+  &--today {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--el-color-primary), transparent 45%);
+  }
+
+  &--selected {
+    font-weight: 600;
+    color: var(--le-on-primary, var(--el-color-white));
+    background-color: var(--el-color-primary);
+    box-shadow: none;
+    opacity: 1;
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.28;
+  }
+
+  @media (pointer: coarse) {
+    max-width: 34px;
+    font-size: 13px;
+  }
+}
+
+.lemon-date-picker__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.lemon-date-picker__cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-primary);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-fill-color-light), transparent 25%);
+  border: 1px solid transparent;
+  border-radius: var(--le-radius-small, 10px);
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease,
+    transform var(--el-transition-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:not(:disabled, .lemon-date-picker__cell--selected):hover {
+      background-color: color-mix(in oklch, var(--el-color-primary), transparent 90%);
+      border-color: color-mix(in oklch, var(--el-color-primary), transparent 45%);
+    }
+  }
+
+  &:not(:disabled):active {
+    transform: scale(0.96);
+  }
+
+  &--current {
+    font-weight: 600;
+    color: var(--el-color-primary);
+    border-color: color-mix(in oklch, var(--el-color-primary), transparent 50%);
+  }
+
+  &--selected {
+    font-weight: 600;
+    color: var(--le-on-primary, var(--el-color-white));
+    background-color: var(--el-color-primary);
+    border-color: var(--el-color-primary);
+  }
+
+  &:disabled {
+    pointer-events: none;
+    opacity: 0.28;
+  }
+
+  @media (pointer: coarse) {
+    height: 50px;
+    font-size: 14px;
+  }
+}
+
+.lemon-date-picker__footer {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 20%);
+}
+
+.lemon-date-picker__preview {
+  padding-left: 4px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--el-text-color-secondary);
+}
+
+.lemon-date-picker__today-btn {
+  height: 26px;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--el-color-primary);
+  cursor: pointer;
+  background-color: color-mix(in oklch, var(--el-color-primary), transparent 88%);
+  border: none;
+  border-radius: 999px;
+  transition:
+    background-color var(--el-transition-duration-fast) ease,
+    color var(--el-transition-duration-fast) ease;
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in oklch, var(--el-color-primary), transparent 78%);
+    }
+  }
+
+  @media (pointer: coarse) {
+    height: 32px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+}
+
+html.reduced-motion {
+  .lemon-date-picker__trigger,
+  .lemon-date-picker__icon,
+  .lemon-date-picker__nav-btn,
+  .lemon-date-picker__title-btn,
+  .lemon-date-picker__day,
+  .lemon-date-picker__cell,
+  .lemon-date-picker__today-btn {
+    transition: none;
+  }
+
+  .lemon-date-picker__day:not(:disabled):active,
+  .lemon-date-picker__cell:not(:disabled):active {
+    transform: none;
   }
 }
 
@@ -436,7 +811,12 @@
 
 .lemon-todo-composer__estimate:focus-visible,
 .lemon-todo-estimate-picker__chip:focus-visible,
-.lemon-countdown-color-dot:focus-visible {
+.lemon-countdown-color-dot:focus-visible,
+.lemon-date-picker__nav-btn:focus-visible,
+.lemon-date-picker__title-btn:focus-visible,
+.lemon-date-picker__day:focus-visible,
+.lemon-date-picker__cell:focus-visible,
+.lemon-date-picker__today-btn:focus-visible {
   outline: 2px solid var(--el-color-primary);
   outline-offset: 2px;
 }
