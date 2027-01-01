@@ -256,7 +256,7 @@ export const defaultSettings = {
     borderRadius: 15,
 
     launchpad: {
-      enabled: false,
+      enabled: true,
       topSites: true,
       openInNewTab: false,
       iconSize: 72,
