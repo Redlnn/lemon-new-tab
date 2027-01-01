@@ -70,6 +70,10 @@ export function migrateFromVer13To14(old: SettingsSchemaV13): SettingsSchemaV14 
       hoverAnim: defaultSettings.quickLinks.hoverAnim,
       ...restQuickLinks,
     },
+    dock: {
+      folderScroll: defaultSettings.dock.folderScroll,
+      ...old.dock,
+    },
     search: {
       ...old.search,
       suggestionProviders: Array.isArray(old.search?.suggestionProviders)

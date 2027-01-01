@@ -303,6 +303,8 @@
     "borderRadius": "Radius",
     "displayGroup": "Group shown expanded",
     "folderCount": "Number of displayed folders",
+    "folderScroll": "Scroll horizontally to view more folders",
+    "folderScrollNote": "When enabled, the displayed folder count sets the visible slots and folders beyond it can be viewed by horizontal scrolling.",
     "launchpad": {
       "requiredTip": "Launchpad stays enabled when custom links and most visited sites are both turned off.",
       "rightClickDisabledNote": "Right-click to open bookmarks is enabled. Turn it off first.",

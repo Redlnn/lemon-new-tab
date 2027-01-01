@@ -303,6 +303,8 @@
     "borderRadius": "Köşe yarıçapı",
     "displayGroup": "Açık gösterilen grup",
     "folderCount": "Gösterilen klasör sayısı",
+    "folderScroll": "Daha fazla klasörü görmek için yatay kaydırın",
+    "folderScrollNote": "Etkinleştirildiğinde, gösterilen klasör sayısı görünür yuvaları belirler ve bunun ötesindeki klasörler yatay kaydırarak görüntülenebilir.",
     "launchpad": {
       "requiredTip": "Özel bağlantılar ve en çok ziyaret edilenler kapalıyken Başlatıcı açık kalır.",
       "rightClickDisabledNote": "Yer imlerini açmak için sağ tıklama etkinleştirildi. Önce kapatın.",

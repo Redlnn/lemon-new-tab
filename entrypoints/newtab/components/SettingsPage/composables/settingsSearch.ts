@@ -893,6 +893,14 @@ const SETTINGS_SEARCH_ENTRIES: readonly SettingsSearchEntry[] = [
     fallbackIds: ['dock.showOtherGroups', 'dock.grouping', 'dock.enabled'],
   },
   {
+    id: 'dock.folderScroll',
+    page: 'dock',
+    section: 'general',
+    title: 'dock.folderScroll',
+    descKeys: ['dock.folderScrollNote'],
+    fallbackIds: ['dock.folderCount', 'dock.showOtherGroups', 'dock.grouping', 'dock.enabled'],
+  },
+  {
     id: 'dock.limitCount',
     page: 'dock',
     section: 'layout',

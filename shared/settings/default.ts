@@ -242,6 +242,7 @@ export const defaultSettings = {
     showCustomLinks: true,
     showOtherGroups: false,
     folderCount: 5,
+    folderScroll: false,
 
     topSites: true,
     showOnSearchFocus: true,

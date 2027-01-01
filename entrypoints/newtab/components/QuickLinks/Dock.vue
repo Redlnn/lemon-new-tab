@@ -110,10 +110,19 @@ const folderCount = computed(() =>
     ? Math.min(settings.dock.folderCount, maxFitCols.value)
     : 0,
 )
-const visibleFolderGroups = computed(() => folderGroups.value.slice(0, folderCount.value))
+const folderSlotCount = computed(() => Math.min(folderCount.value, folderGroups.value.length))
+const folderScrollable = computed(
+  () => settings.dock.folderScroll && folderGroups.value.length > folderSlotCount.value,
+)
+// 开启横向滑动后保留全部文件夹，可见槽位数仍由 folderCount 限制
+const visibleFolderGroups = computed(() =>
+  settings.dock.folderScroll
+    ? folderGroups.value
+    : folderGroups.value.slice(0, folderSlotCount.value),
+)
 // 达到槽位上限时只展示文件夹，即使分组不足也不补链接。
 const linkSlots = computed(() =>
-  folderCount.value === maxFitCols.value ? 0 : maxFitCols.value - visibleFolderGroups.value.length,
+  folderCount.value === maxFitCols.value ? 0 : maxFitCols.value - folderSlotCount.value,
 )
 const displayedQuickLinks = computed(() =>
   filterDisplayedQuickLinks(
@@ -135,6 +144,15 @@ const visibleTopSites = computed(() => {
 })
 
 watch([visibleQuickLinksData, visibleFolderGroups, visibleTopSites], refreshDebounced)
+
+watch(
+  [folderScrollable, visibleFolderGroups],
+  async () => {
+    await nextTick()
+    updateFoldersScrollState()
+  },
+  { flush: 'post' },
+)
 
 // 屏幕尺寸变化时刷新缩放测量
 // useResizeObserver 会在开始观察时立即触发一次，因此不需要额外的 onMounted 刷新调用
@@ -179,6 +197,9 @@ const MAX_SCALE = computed(() => {
 })
 
 const dockRef = ref<HTMLElement | null>(null)
+const foldersRef = ref<HTMLElement | null>(null)
+const foldersCanScrollLeft = ref(false)
+const foldersCanScrollRight = ref(false)
 const showLaunchpad = dialogs.launchpadVisible
 const launchpadOverlayVisible = ref(false)
 onBeforeUnmount(() => {
@@ -193,6 +214,8 @@ const replacementMarginTop = computed(() =>
 let positionAnimation: Animation | undefined
 
 const dockScaleEnabled = computed(() => settings.perf.dockScale && !prefersReducedMotion.value)
+
+useResizeObserver(foldersRef, updateFoldersScrollState)
 
 // 保留原位置的占位，通过前后坐标差让 Dock 平滑往返，快速切换时从当前位置继续。
 watch(inlineDock, async (_inline, _previous, onCleanup) => {
@@ -225,17 +248,21 @@ onBeforeUnmount(() => positionAnimation?.cancel())
 let scalableEls: HTMLElement[] = []
 // 缓存元素在 scale=1 时的中心点 X 坐标，避免放大后位置偏移导致波形变形
 let naturalCenters: number[] = []
+let foldersScrollLeft = 0
 let dockPointerX: number | null = null
 let scaleLayoutPending = false
 
 function cacheNaturalCenters(): void {
   scalableEls = Array.from(
-    dockRef.value?.querySelectorAll<HTMLElement>(':scope > .dock-item, :scope > .dock-gap') ?? [],
+    dockRef.value?.querySelectorAll<HTMLElement>(
+      ':scope > .dock-item, :scope > .dock-gap, :scope > .dock-folders > .dock-item, :scope > .dock-folders > .dock-gap',
+    ) ?? [],
   )
   naturalCenters = scalableEls.map((el) => {
     const { left, width } = el.getBoundingClientRect()
     return left + width / 2
   })
+  foldersScrollLeft = foldersRef.value?.scrollLeft ?? 0
 }
 
 function scaleCurve(curveCentreX: number, itemCentreX: number): number {
@@ -360,6 +387,44 @@ function onMouseLeave(): void {
   applyTransition(TRANSITION_DURATION)
   updateScales(null)
   finishScaleTransition()
+}
+
+function updateFoldersScrollState(): void {
+  const el = foldersRef.value
+  if (!el || !folderScrollable.value) {
+    foldersCanScrollLeft.value = false
+    foldersCanScrollRight.value = false
+    return
+  }
+  foldersCanScrollLeft.value = el.scrollLeft > 0.5
+  foldersCanScrollRight.value = el.scrollLeft + el.clientWidth < el.scrollWidth - 0.5
+}
+
+function onFoldersWheel(event: WheelEvent): void {
+  const el = foldersRef.value
+  if (!el || !folderScrollable.value) return
+  if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? el.clientWidth : 1
+  const before = el.scrollLeft
+  el.scrollLeft += event.deltaY * unit
+  if (el.scrollLeft !== before) event.preventDefault()
+}
+
+function onFoldersScroll(): void {
+  const el = foldersRef.value
+  if (!el) return
+  updateFoldersScrollState()
+  const { scrollLeft } = el
+  const delta = scrollLeft - foldersScrollLeft
+  foldersScrollLeft = scrollLeft
+  if (!delta) return
+  for (let i = 0; i < scalableEls.length; i++) {
+    const target = scalableEls[i]!
+    if (el.contains(target)) naturalCenters[i]! -= delta
+  }
+  if (!openFolderIds.size && dockScaleEnabled.value && !isUsingTouch.value) {
+    updateScales(dockPointerX)
+  }
 }
 
 watch(dockScaleEnabled, (enabled) => {
@@ -498,6 +563,7 @@ defineExpose({ refresh, toggleLaunchpad })
         {
           'dock--replace-quick-links': inlineDock,
           'dock--launchpad-open': showLaunchpad || launchpadOverlayVisible,
+          'dock--scale': dockScaleEnabled,
         },
       ]"
       :style="{
@@ -570,18 +636,34 @@ defineExpose({ refresh, toggleLaunchpad })
         <div class="dock-separator"></div>
         <div class="dock-gap"></div>
       </template>
-      <template v-for="(group, idx) in visibleFolderGroups" :key="group.id">
-        <dock-group-folder
-          :group="group"
-          @folder-menu="folderMenu?.open($event, group)"
-          :popper-class="dockTooltipClass"
-          @item-menu="(event, item, index) => openDockItemMenu(event, item, true, index, group.id)"
-          @add="openAddQuickLink(group.id, true)"
-          @show="onFolderShow(group.id)"
-          @hide="onFolderHide(group.id)"
-        />
-        <div v-if="idx !== visibleFolderGroups.length - 1" class="dock-gap"></div>
-      </template>
+      <div
+        v-if="visibleFolderGroups.length"
+        ref="foldersRef"
+        class="dock-folders"
+        :class="{
+          'dock-folders--scroll': folderScrollable,
+          'dock-folders--fade-left': folderScrollable && foldersCanScrollLeft,
+          'dock-folders--fade-right': folderScrollable && foldersCanScrollRight,
+        }"
+        :style="{ '--dock-folder-slots': folderSlotCount }"
+        @wheel="onFoldersWheel"
+        @scroll.passive="onFoldersScroll"
+      >
+        <template v-for="(group, idx) in visibleFolderGroups" :key="group.id">
+          <dock-group-folder
+            :group="group"
+            @folder-menu="folderMenu?.open($event, group)"
+            :popper-class="dockTooltipClass"
+            @item-menu="
+              (event, item, index) => openDockItemMenu(event, item, true, index, group.id)
+            "
+            @add="openAddQuickLink(group.id, true)"
+            @show="onFolderShow(group.id)"
+            @hide="onFolderHide(group.id)"
+          />
+          <div v-if="idx !== visibleFolderGroups.length - 1" class="dock-gap"></div>
+        </template>
+      </div>
       <template
         v-if="
           (settings.dock.launchpad.enabled ||
@@ -809,6 +891,51 @@ html.monet .dock--opacity .dock-item:has(> .favicon-image__auto-text) {
   width: 1px;
   height: 60%;
   background-color: rgb(255 255 255 / 50%);
+}
+
+.dock-folders {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-end;
+}
+
+.dock-folders--scroll {
+  --dock-folders-width: calc(
+    var(--dock-folder-slots) * (var(--item-size) + var(--gap-size)) - var(--gap-size)
+  );
+
+  max-width: var(--dock-folders-width);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.dock-folders--fade-left {
+  mask-image: linear-gradient(to right, transparent 0, #000 14px);
+}
+
+.dock-folders--fade-right {
+  mask-image: linear-gradient(to left, transparent 0, #000 14px);
+}
+
+.dock-folders--fade-left.dock-folders--fade-right {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 14px,
+    #000 calc(100% - 14px),
+    transparent 100%
+  );
+}
+
+@media (hover: hover) {
+  .dock--scale:hover .dock-folders--scroll {
+    max-width: calc(var(--dock-folders-width) + var(--item-size) * 1.2);
+  }
 }
 
 .dock-enter-from {

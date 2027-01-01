@@ -172,6 +172,14 @@ const dockGroupId = computed({
             :max="maxFitCols"
             :label="t('dock.folderCount')"
           />
+          <SettingsSwitch
+            v-if="settings.dock.showOtherGroups || dockGroupId === ''"
+            data-setting-id="dock.folderScroll"
+            class="settings__item--with-note settings-control-wide"
+            v-model="settings.dock.folderScroll"
+            :label="t('dock.folderScroll')"
+            :note="t('dock.folderScrollNote')"
+          />
         </template>
       </template>
     </SettingsSection>

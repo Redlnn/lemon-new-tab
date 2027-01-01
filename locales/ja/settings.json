@@ -303,6 +303,8 @@
     "borderRadius": "角丸",
     "displayGroup": "展開表示するグループ",
     "folderCount": "表示するフォルダ数",
+    "folderScroll": "横スクロールでさらに多くのフォルダーを表示",
+    "folderScrollNote": "有効にすると、表示するフォルダ数は表示枠数となり、それを超えるフォルダーは横スクロールで表示できます。",
     "launchpad": {
       "requiredTip": "カスタムリンクとよくアクセスするサイトの両方がオフのときは、Launchpad が常に有効になります。",
       "rightClickDisabledNote": "「背景を右クリックしてブックマークバーを開く」が有効になっています。先にオフにしてください。",

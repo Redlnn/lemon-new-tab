@@ -303,6 +303,8 @@
     "borderRadius": "圓角",
     "displayGroup": "展開顯示的群組",
     "folderCount": "顯示的資料夾數量",
+    "folderScroll": "橫向滑動查看更多資料夾",
+    "folderScrollNote": "開啟後，顯示的資料夾數量作為可見數量，超出部分可橫向滑動查看",
     "launchpad": {
       "requiredTip": "關閉自訂連結和最常造訪時，啟動台會保持啟用。",
       "rightClickDisabledNote": "已啟用右鍵背景開啟書籤欄，請先將其關閉。",

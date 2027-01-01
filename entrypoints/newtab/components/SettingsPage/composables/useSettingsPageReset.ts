@@ -318,6 +318,7 @@ export function useSettingsPageReset(page: Ref<ResettableSettingsPage>) {
         'showCustomLinks',
         'showOtherGroups',
         'folderCount',
+        'folderScroll',
         'showOnSearchFocus',
         'openInNewTab',
         'limitCount',

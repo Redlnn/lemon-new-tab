@@ -303,6 +303,8 @@
     "borderRadius": "圆角",
     "displayGroup": "展开显示的分组",
     "folderCount": "显示的文件夹数量",
+    "folderScroll": "横向滑动查看更多文件夹",
+    "folderScrollNote": "开启后，显示的文件夹数量作为可见数量，超出部分可横向滑动查看",
     "launchpad": {
       "requiredTip": "关闭自定义链接和最常访问时，启动台始终启用。",
       "rightClickDisabledNote": "已启用右键背景打开书签栏，请先将其关闭。",
