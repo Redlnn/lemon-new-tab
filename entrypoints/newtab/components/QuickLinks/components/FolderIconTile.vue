@@ -14,7 +14,7 @@ defineProps<{
 <template>
   <span :class="presentation ? 'quick-links__item-link' : 'quick-folders__link'">
     <span
-      :class="{ 'quick-links__icon-container': presentation }"
+      :class="presentation ? 'quick-links__icon-container' : 'quick-folders__icon'"
       :style="{ marginBottom: presentation?.iconTitleGap }"
     >
       <span

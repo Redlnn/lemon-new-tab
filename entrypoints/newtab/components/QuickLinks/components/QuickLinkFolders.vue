@@ -142,6 +142,12 @@ watchEffect(
   width: 100%;
 }
 
+.quick-folders__icon {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
 .quick-folders__launch-icon {
   background-color: rgb(255 255 255 / 15%);
 }
