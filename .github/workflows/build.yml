@@ -29,8 +29,6 @@ jobs:
           pnpm install --frozen-lockfile
           pnpm wxt build
           pnpm zip
-          pnpm zip -b edge
-          pnpm zip -b firefox
 
       - name: Replace version with commit hash for non-tag builds
         if: github.event_name != 'push'
