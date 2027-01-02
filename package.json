@@ -1,6 +1,6 @@
 {
   "name": "lemon-new-tab",
-  "version": "5.0.1",
+  "version": "5.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -30,11 +30,11 @@
     "format": "oxfmt ."
   },
   "dependencies": {
-    "@dnd-kit/vue": "^0.5.4",
-    "@material/material-color-utilities": "^0.4.0",
-    "@milkdown/crepe": "^7.28.0",
-    "@milkdown/kit": "^7.28.0",
-    "@milkdown/vue": "^7.28.0",
+    "@dnd-kit/vue": ">=0.5.4",
+    "@material/material-color-utilities": ">=0.4.0",
+    "@milkdown/crepe": "^7.28.1",
+    "@milkdown/kit": "^7.28.1",
+    "@milkdown/vue": "^7.28.1",
     "@vueuse/components": "^15.1.0",
     "@vueuse/core": "^15.1.0",
     "dayjs": "^1.11.23",
@@ -45,7 +45,7 @@
     "idb": "^8.0.4",
     "pinia": "^4.1.1",
     "vue": "rc",
-    "webextension-polyfill": "^0.12.0"
+    "webextension-polyfill": ">=0.12.0"
   },
   "devDependencies": {
     "@iconify-json/ant-design": "^1.2.9",
@@ -54,22 +54,22 @@
     "@iconify-json/fa7-solid": "^1.2.5",
     "@iconify-json/fluent": "^1.2.63",
     "@iconify-json/ic": "^1.2.4",
-    "@types/chrome": "^0.3.10",
+    "@types/chrome": ">=0.3.10",
     "@types/node": "^26.6.12",
-    "@types/webextension-polyfill": "^0.12.6",
+    "@types/webextension-polyfill": ">=0.12.6",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/eslint-config-typescript": "^14.9.0",
-    "@vue/tsconfig": "^0.9.1",
+    "@vue/tsconfig": ">=0.9.1",
     "@wxt-dev/webextension-polyfill": "^1.0.0",
     "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-oxlint": "^1.99.0",
+    "eslint-config-prettier": "^10.3.0",
+    "eslint-plugin-oxlint": "^1.100.0",
     "eslint-plugin-vue": "^10.14.0",
     "jiti": "^2.7.0",
-    "markdown-exit": "^2.1.3",
+    "markdown-exit": "^2.3.0",
     "npm-run-all2": "^9.1.0",
-    "oxfmt": "^0.84.0",
-    "oxlint": "^1.99.0",
+    "oxfmt": ">=0.84.0",
+    "oxlint": "^1.100.0",
     "postcss": "^8.5.35",
     "sass-embedded": "^2.3.0",
     "stylelint": "^18.3.0",
@@ -78,7 +78,7 @@
     "stylelint-config-standard-scss": "^18.0.0",
     "stylelint-config-standard-vue": "^2.0.0",
     "stylelint-order": "^9.0.0",
-    "stylelint-scss": "^7.6.0",
+    "stylelint-scss": "^7.6.1",
     "typescript": "npm:typescript-native-bridge@latest",
     "unplugin-auto-import": "^21.1.0",
     "unplugin-icons": "^24.0.1",
@@ -88,6 +88,6 @@
     "vite-svg-loader": "^5.1.3",
     "vue-tsc": "^3.4.5",
     "web-ext": "^10.10.0",
-    "wxt": "^0.21.5"
+    "wxt": ">=0.21.5"
   }
 }

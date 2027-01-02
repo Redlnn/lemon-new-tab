@@ -10,7 +10,7 @@ This release adds the Web Edition and mobile adaptation. In the year ahead, may 
 
 This project is temporarily entering light maintenance mode until the Chinese New Year, focusing on user-requested feature updates and bug fixes. Wishing everyone an early Happy Chinese New Year and happiness to you and your family!
 
-## 5.1.0 (Jan 1, 2027)
+## 5.1.0 (Jan 2, 2027)
 
 ### New Features✨
 
@@ -31,6 +31,7 @@ This project is temporarily entering light maintenance mode until the Chinese Ne
 - **Quote:** Improved dynamic space avoidance and automatically hide Quote while editing Quick Links.
 - **Dock:** Enabled Launchpad by default when turning on the Dock.
 - **UI:** Kept the Settings button in an active state while its menu is open.
+- **Theme:** Removed Global Color Mode under Monet and aligned Monet styling with Material Design guidelines.
 - Reduced extension package and asset size and improved loading performance.
 - Updated multilingual translations and improved interaction smoothness and overall stability.
 
