@@ -632,7 +632,7 @@
         "message": "To use dynamic theme colors, online wallpaper cache must be enabled. Enabling cache will store images from this domain. Do you want to enable it?",
         "title": "Enable wallpaper cache?"
       },
-      "desc": "Inspired by Material Design 3, extracts theme colors from your wallpaper. Video wallpapers are not supported. For the best visual effect, use it together with the “Global Color Mode” option.",
+      "desc": "Inspired by Material Design 3, extracts theme colors from your wallpaper. Video wallpapers are not supported.",
       "label": "Dynamic Theme Colors (Monet Extraction)",
       "scheme": {
         "expressive": "Expressive",

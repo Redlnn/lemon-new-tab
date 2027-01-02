@@ -19,6 +19,7 @@ import { isOnlyTouchDevice } from '@newtab/shared/touch'
 import { useLocalWallpaperStore } from '@newtab/shared/wallpaper'
 
 import AppearancePresetsSection from '../components/AppearancePresetsSection.vue'
+import SettingsInfoTip from '../components/SettingsInfoTip.vue'
 import SyncAvailabilityIcon from '../components/SyncAvailabilityIcon.vue'
 
 import SettingsSection from './SettingsSection.vue'
@@ -169,12 +170,10 @@ const tagType = computed(() =>
     </SettingsSection>
 
     <SettingsSection section="appearance">
-      <div
-        data-setting-id="theme.monetColor"
-        class="settings__item settings__item--horizontal settings__item--with-note"
-      >
+      <div data-setting-id="theme.monetColor" class="settings__item settings__item--horizontal">
         <div class="settings__label">
           {{ t('theme.monet.label') }}
+          <SettingsInfoTip :content="t('theme.monet.desc')" />
           <SyncAvailabilityIcon
             v-if="monetPermissionPending"
             catalog-key="permission.monet"
@@ -182,7 +181,6 @@ const tagType = computed(() =>
           />
         </div>
         <el-switch v-model="settings.theme.monetColor" :before-change="beforeMonetChange" />
-        <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
       </div>
       <div
         v-if="settings.theme.monetColor"
