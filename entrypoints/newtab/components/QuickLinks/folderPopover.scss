@@ -20,7 +20,15 @@
 }
 
 html.colorful .dock-tooltip {
-  --dock-tooltip-background: var(--el-color-primary-light-7);
+  --dock-tooltip-background: var(--le-colorful-surface);
+
+  &.dock-tooltip--opacity {
+    --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
+  }
+}
+
+html.monet .dock-tooltip {
+  --dock-tooltip-background: var(--md-surface-container);
 
   &.dock-tooltip--opacity {
     --dock-tooltip-background: var(--le-bg-color-overlay-quick-links-tooltip);
@@ -124,7 +132,7 @@ html.monet .dock-folder-panel__favicon:has(> .favicon-image__auto-text) {
 
 html.monet .dock-tooltip--opacity .dock-folder-panel__favicon:has(> .favicon-image__auto-text) {
   background: color-mix(
-    in oklch,
+    in oklab,
     var(--le-monet-icon-bg),
     transparent var(--le-quick-links-strong-transparency)
   );

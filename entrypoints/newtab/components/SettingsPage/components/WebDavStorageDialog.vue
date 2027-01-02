@@ -352,7 +352,10 @@ watch(
   display: grid;
   gap: 14px;
   padding: 16px;
-  background: var(--settings-option-background, var(--el-fill-color-light));
+  background: var(
+    --settings-option-background,
+    color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+  );
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 }
@@ -508,7 +511,10 @@ watch(
   align-items: center;
   padding: 14px 16px;
   color: var(--el-text-color-secondary);
-  background: var(--settings-option-background, var(--el-fill-color-light));
+  background: var(
+    --settings-option-background,
+    color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+  );
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 }
@@ -533,7 +539,10 @@ watch(
   gap: 10px;
   align-items: center;
   padding: 10px 12px;
-  background: var(--settings-option-background, var(--el-fill-color-light));
+  background: var(
+    --settings-option-background,
+    color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+  );
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 }

@@ -26,13 +26,13 @@
   --clock-gradient-start: var(--el-color-primary-light-9);
   --clock-gradient-middle: var(--el-color-primary-light-7);
   --clock-gradient-end: var(--el-color-primary-light-5);
-  --clock-time-shadow-main: 0 6px 13px color-mix(in oklch, var(--el-color-black), transparent 70%);
+  --clock-time-shadow-main: 0 6px 13px color-mix(in oklab, var(--el-color-black), transparent 70%);
   --clock-time-shadow-detail: 1px 1px 2px
-    color-mix(in oklch, var(--el-color-black), transparent 90%);
+    color-mix(in oklab, var(--el-color-black), transparent 90%);
   --clock-time-shadow: var(--clock-time-shadow-main), var(--clock-time-shadow-detail);
   --clock-date-shadow:
-    0 3px 6px color-mix(in oklch, var(--el-color-black), transparent 70%),
-    1px 1px 2px color-mix(in oklch, var(--el-color-black), transparent 90%);
+    0 3px 6px color-mix(in oklab, var(--el-color-black), transparent 70%),
+    1px 1px 2px color-mix(in oklab, var(--el-color-black), transparent 90%);
   --clock-night-invert-color: var(--clock-color);
 
   color: var(--clock-color);
@@ -157,12 +157,12 @@ html.dark .clock {
   --clock-gradient-start: var(--el-color-primary-dark-2);
   --clock-gradient-middle: var(--el-color-primary);
   --clock-gradient-end: var(--el-color-primary-light-3);
-  --clock-time-shadow-main: 0 1px 8px color-mix(in oklch, var(--el-color-black), transparent 50%);
+  --clock-time-shadow-main: 0 1px 8px color-mix(in oklab, var(--el-color-black), transparent 50%);
   --clock-time-shadow-detail: 1px 1px 2px
-    color-mix(in oklch, var(--el-color-black), transparent 90%);
+    color-mix(in oklab, var(--el-color-black), transparent 90%);
   --clock-date-shadow:
-    0 1px 4px color-mix(in oklch, var(--el-color-black), transparent 50%),
-    1px 1px 2px color-mix(in oklch, var(--el-color-black), transparent 90%);
+    0 1px 4px color-mix(in oklab, var(--el-color-black), transparent 50%),
+    1px 1px 2px color-mix(in oklab, var(--el-color-black), transparent 90%);
   --clock-night-invert-color: var(--el-fill-color-extra-light);
 
   &.clock--invert.clock--night {

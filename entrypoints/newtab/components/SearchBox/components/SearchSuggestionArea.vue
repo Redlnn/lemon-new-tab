@@ -657,7 +657,11 @@ defineExpose({
 }
 
 html.colorful .search-suggestion-area {
-  --search-suggestion-background: var(--el-color-primary-light-9);
+  --search-suggestion-background: var(--le-colorful-surface);
+}
+
+html.monet .search-suggestion-area {
+  --search-suggestion-background: var(--md-surface-container);
 }
 
 @media (width <= 600px) {
@@ -667,7 +671,7 @@ html.colorful .search-suggestion-area {
   }
 }
 
-html:not(.colorful) .search-suggestion-area {
+html:not(.colorful, .monet) .search-suggestion-area {
   &--dark {
     background-color: var(--el-fill-color-blank);
     border: solid 1px var(--el-border-color-light);

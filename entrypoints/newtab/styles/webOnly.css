@@ -63,7 +63,7 @@
   padding: 14px 16px;
   margin: 10px auto 0;
   text-align: center;
-  background-color: color-mix(in oklch, var(--el-fill-color-light), transparent 15%);
+  background-color: color-mix(in oklab, var(--el-fill-color-light), transparent 15%);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-surface);
 }
@@ -111,8 +111,13 @@
 }
 
 html.colorful .about-extension-card {
-  background-color: color-mix(in oklch, var(--el-color-primary-light-9), transparent 10%);
+  background-color: color-mix(in oklab, var(--le-colorful-surface), transparent 10%);
   border-color: var(--el-color-primary-light-7);
+}
+
+html.monet .about-extension-card {
+  background-color: color-mix(in oklab, var(--md-surface-container-low), transparent 10%);
+  border-color: var(--el-border-color);
 }
 
 .note-remote-image-placeholder {

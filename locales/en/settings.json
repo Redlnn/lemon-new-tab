@@ -615,6 +615,7 @@
     },
     "colorful": {
       "desc": "Apply the theme color to more elements",
+      "disabledByMonet": "Dynamic color already styles the full interface when Monet is enabled",
       "label": "Global Color Mode"
     },
     "hideClockOnIdle": "Hide clock and date when elements fade",

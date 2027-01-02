@@ -120,12 +120,16 @@ async function handleRestoreAll() {
 }
 
 html.colorful .blocked-top-sites-dialog {
-  --blocked-top-site-item-bg: var(--el-color-primary-light-8);
+  --blocked-top-site-item-bg: var(--le-colorful-surface-strong);
+}
+
+html.monet .blocked-top-sites-dialog {
+  --blocked-top-site-item-bg: var(--md-surface-container-highest);
 }
 
 html.dialog-transparent .blocked-top-sites-dialog {
   --blocked-top-site-item-bg: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-light),
     transparent var(--le-dialog-secondary-transparency)
   );
@@ -133,8 +137,16 @@ html.dialog-transparent .blocked-top-sites-dialog {
 
 html.colorful.dialog-transparent .blocked-top-sites-dialog {
   --blocked-top-site-item-bg: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
+    in oklab,
+    var(--le-colorful-surface-strong),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+}
+
+html.monet.dialog-transparent .blocked-top-sites-dialog {
+  --blocked-top-site-item-bg: color-mix(
+    in oklab,
+    var(--md-surface-container-highest),
     transparent var(--le-dialog-secondary-transparency)
   );
 }

@@ -45,7 +45,7 @@ function buildCssVars(scheme: DynamicScheme, mode: 'light' | 'dark') {
   const isLight = mode === 'light'
   const surfaceArgb = isLight ? scheme.surface : scheme.surfaceContainer
   const pageBgArgb = isLight ? scheme.surfaceContainerLow : scheme.surface
-  const overlayBgArgb = isLight ? scheme.surface : scheme.surfaceContainerHigh
+  const overlayBgArgb = isLight ? scheme.surfaceContainer : scheme.surfaceContainerHigh
 
   const surfaceRgba = rgbaFromArgb(surfaceArgb)
   const onSurfaceRgba = rgbaFromArgb(scheme.onSurface)
@@ -160,6 +160,16 @@ function buildCssVars(scheme: DynamicScheme, mode: 'light' | 'dark') {
     // MD 2025 主题图标配色（类 Android Material You Monet 图标）
     '--le-monet-icon-bg': hexFromArgb(scheme.primaryContainer),
     '--le-monet-icon-fg': hexFromArgb(scheme.onPrimaryContainer),
+
+    // MD 2025 官方表面容器梯级与选中态容器角色
+    '--md-surface': hexFromArgb(scheme.surface),
+    '--md-surface-container-lowest': hexFromArgb(scheme.surfaceContainerLowest),
+    '--md-surface-container-low': hexFromArgb(scheme.surfaceContainerLow),
+    '--md-surface-container': hexFromArgb(scheme.surfaceContainer),
+    '--md-surface-container-high': hexFromArgb(scheme.surfaceContainerHigh),
+    '--md-surface-container-highest': hexFromArgb(scheme.surfaceContainerHighest),
+    '--md-secondary-container': hexFromArgb(scheme.secondaryContainer),
+    '--md-on-secondary-container': hexFromArgb(scheme.onSecondaryContainer),
 
     '--el-bg-color': hexFromArgb(surfaceArgb),
     '--el-bg-color-page': hexFromArgb(pageBgArgb),

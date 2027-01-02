@@ -68,29 +68,34 @@
 }
 
 html.colorful .settings__dialog {
-  --settings-group-active-background: var(--el-color-primary-light-9);
-  --settings-option-background: var(--el-color-primary-light-9);
-  --settings-option-active-background: var(--el-color-primary-light-7);
+  --settings-group-active-background: var(--le-colorful-surface-strong);
+  --settings-option-background: var(--le-colorful-surface);
+  --settings-option-active-background: color-mix(
+    in oklab,
+    var(--el-color-primary) 14%,
+    var(--le-colorful-surface)
+  );
 }
 
-html.light.monet.colorful .settings__dialog {
-  --settings-option-background: var(--el-color-primary-light-8);
-  --settings-option-active-background: var(--el-color-primary-light-7);
+html.monet .settings__dialog {
+  --settings-group-active-background: var(--md-surface-container-highest);
+  --settings-option-background: var(--md-surface-container-low);
+  --settings-option-active-background: var(--le-active-container);
 }
 
 html.dialog-transparent .settings__dialog {
   --settings-group-active-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-dark),
     transparent var(--le-dialog-menu-transparency)
   );
   --settings-option-active-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary-light-9),
     transparent var(--le-dialog-menu-transparency)
   );
   --settings-option-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-bg-color-page),
     transparent var(--le-dialog-secondary-transparency)
   );
@@ -98,18 +103,32 @@ html.dialog-transparent .settings__dialog {
 
 html.colorful.dialog-transparent .settings__dialog {
   --settings-group-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
-    transparent var(--le-dialog-menu-transparency)
+    in oklab,
+    var(--le-colorful-surface-strong),
+    transparent var(--le-dialog-secondary-transparency)
   );
   --settings-option-active-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
-    transparent var(--le-dialog-menu-transparency)
+    in oklab,
+    color-mix(in oklab, var(--el-color-primary) 14%, var(--le-colorful-surface)),
+    transparent var(--le-dialog-secondary-transparency)
   );
   --settings-option-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
+    in oklab,
+    var(--le-colorful-surface),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+}
+
+html.monet.dialog-transparent .settings__dialog {
+  --settings-group-active-background: color-mix(
+    in oklab,
+    var(--md-surface-container-highest),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+  --settings-option-active-background: var(--le-active-container);
+  --settings-option-background: color-mix(
+    in oklab,
+    var(--md-surface-container-low),
     transparent var(--le-dialog-secondary-transparency)
   );
 }
@@ -189,7 +208,7 @@ html.colorful.dialog-transparent .settings__dialog {
       font-size: 11px;
       line-height: 1;
       color: var(--el-text-color-secondary);
-      background-color: color-mix(in oklch, var(--el-fill-color-darker) 55%, transparent);
+      background-color: color-mix(in oklab, var(--el-fill-color-darker) 55%, transparent);
       border-radius: 4px;
     }
   }
@@ -252,11 +271,11 @@ html.colorful.dialog-transparent .settings__dialog {
   &:not(:disabled):hover,
   &:not(:disabled):focus-visible {
     color: var(--el-color-danger);
-    background-color: color-mix(in oklch, var(--el-color-danger) 12%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-danger) 12%, transparent);
   }
 
   &:not(:disabled):active {
-    background-color: color-mix(in oklch, var(--el-color-danger) 18%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-danger) 18%, transparent);
   }
 
   &:focus-visible {
@@ -306,7 +325,7 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 
   &[aria-pressed='true'] {
-    color: var(--el-color-primary);
+    color: var(--le-on-active-container);
     background-color: var(--settings-option-active-background);
     border-color: var(--el-color-primary);
   }
@@ -461,7 +480,7 @@ html.colorful.dialog-transparent .settings__dialog {
   min-width: 0;
   padding-top: 7px;
   margin-bottom: -8px;
-  border-top: 1px solid color-mix(in oklch, var(--el-border-color), transparent 35%);
+  border-top: 1px solid color-mix(in oklab, var(--el-border-color), transparent 35%);
 
   &[open] {
     margin-bottom: 0;
@@ -875,7 +894,7 @@ html.colorful.dialog-transparent .settings__dialog {
 
   .settings-menu-item {
     --el-menu-item-height: 32px;
-    --el-menu-active-color: var(--el-color-primary);
+    --el-menu-active-color: var(--le-on-active-container);
     --el-menu-hover-bg-color: var(--le-dialog-item-hover-background);
     position: relative;
     border-radius: var(--le-radius-inner);
@@ -928,10 +947,17 @@ html.colorful.dialog-transparent .settings__dialog {
   }
 }
 
-html.colorful .settings__dialog {
+html.colorful .settings__dialog,
+html.monet .settings__dialog {
   .settings-menu-item:not(.is-active):hover,
   .settings-menu-item:not(.is-active):focus-visible {
     background-color: var(--le-dialog-item-hover-background);
+  }
+}
+
+html.monet .settings__dialog {
+  .settings-option[aria-pressed='true'] {
+    border-color: color-mix(in oklab, var(--md-on-secondary-container) 55%, transparent);
   }
 }
 
@@ -1051,7 +1077,7 @@ html.colorful .settings__dialog {
   &--active {
     background-color: var(--el-bg-color);
     border-color: var(--el-color-primary);
-    box-shadow: 0 4px 16px color-mix(in oklch, var(--el-color-black) 12%, transparent);
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--el-color-black) 12%, transparent);
   }
 
   &__icon {
@@ -1130,7 +1156,7 @@ html.colorful .settings__dialog {
     inset: 0;
     pointer-events: none;
     content: '';
-    background-color: color-mix(in oklch, var(--el-color-black) 32%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-black) 32%, transparent);
     backdrop-filter: blur(5px);
   }
 
@@ -1217,7 +1243,7 @@ html.colorful .settings__dialog {
     width: 28px;
     height: 28px;
     color: var(--el-color-primary);
-    background-color: color-mix(in oklch, var(--el-color-primary) 12%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
     border-radius: var(--le-radius-small);
   }
 
@@ -1262,7 +1288,7 @@ html.colorful .settings__dialog {
   &__mark {
     padding: 0 2px;
     color: inherit;
-    background-color: color-mix(in oklch, var(--el-color-primary) 28%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 28%, transparent);
     border-radius: 3px;
   }
 
@@ -1277,14 +1303,21 @@ html.colorful .settings__dialog {
 html.colorful .settings__dialog {
   .settings-search-field--active,
   .settings-spotlight__results {
-    background-color: var(--le-dialog-surface-background);
+    background-color: var(--le-colorful-surface);
+  }
+}
+
+html.monet .settings__dialog {
+  .settings-search-field--active,
+  .settings-spotlight__results {
+    background-color: var(--md-surface-container-low);
   }
 }
 
 html.dialog-transparent .settings__dialog {
   .settings-search-field--active,
   .settings-spotlight__results {
-    background-color: color-mix(in oklch, var(--el-bg-color) 96%, transparent);
+    background-color: color-mix(in oklab, var(--el-bg-color) 96%, transparent);
     backdrop-filter: blur(20px);
   }
 }
@@ -1292,7 +1325,14 @@ html.dialog-transparent .settings__dialog {
 html.colorful.dialog-transparent .settings__dialog {
   .settings-search-field--active,
   .settings-spotlight__results {
-    background-color: color-mix(in oklch, var(--el-color-primary-light-9) 96%, transparent);
+    background-color: color-mix(in oklab, var(--le-colorful-surface) 96%, transparent);
+  }
+}
+
+html.monet.dialog-transparent .settings__dialog {
+  .settings-search-field--active,
+  .settings-spotlight__results {
+    background-color: color-mix(in oklab, var(--md-surface-container-low) 96%, transparent);
   }
 }
 
@@ -1336,17 +1376,17 @@ html.colorful.dialog-transparent .settings__dialog {
 
 @keyframes settings-search-highlight-pulse {
   0% {
-    background-color: color-mix(in oklch, var(--el-color-primary) 24%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 24%, transparent);
     box-shadow:
       0 0 0 2px var(--el-color-primary),
-      0 0 0 6px color-mix(in oklch, var(--el-color-primary) 22%, transparent);
+      0 0 0 6px color-mix(in oklab, var(--el-color-primary) 22%, transparent);
   }
 
   65% {
-    background-color: color-mix(in oklch, var(--el-color-primary) 14%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
     box-shadow:
       0 0 0 2px var(--el-color-primary),
-      0 0 0 3px color-mix(in oklch, var(--el-color-primary) 12%, transparent);
+      0 0 0 3px color-mix(in oklab, var(--el-color-primary) 12%, transparent);
   }
 
   100% {

@@ -342,7 +342,11 @@ html.dark .yiyan {
 }
 
 html.colorful .yiyan {
-  --yiyan-hover-background: var(--el-color-primary-light-9);
+  --yiyan-hover-background: var(--le-colorful-surface);
+}
+
+html.monet .yiyan {
+  --yiyan-hover-background: var(--md-surface-container);
 }
 
 .app--quick-links-scroll .yiyan {

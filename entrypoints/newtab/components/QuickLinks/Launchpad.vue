@@ -1419,7 +1419,7 @@ html.monet .launchpad-item__icon .folder-preview__tile:has(> .favicon-image__aut
 
     html.monet &:has(> .favicon-image__auto-text) {
       background-color: color-mix(
-        in oklch,
+        in oklab,
         var(--le-monet-icon-bg),
         transparent var(--le-quick-links-strong-transparency)
       );

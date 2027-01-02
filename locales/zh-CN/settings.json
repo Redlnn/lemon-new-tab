@@ -615,6 +615,7 @@
     },
     "colorful": {
       "desc": "将主题色应用到更多元素",
+      "disabledByMonet": "开启莫奈取色时已自动应用完整的动态配色",
       "label": "全局色彩"
     },
     "hideClockOnIdle": "淡出元素时隐藏时钟和日期",

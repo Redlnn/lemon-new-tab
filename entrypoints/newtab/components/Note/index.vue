@@ -1211,11 +1211,11 @@ onScopeDispose(() => {
   font-size: var(--el-font-size-extra-small);
   color: var(--el-text-color-primary);
   background-color: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary) 12%,
     var(--le-dialog-card-background)
   );
-  border: 1px solid color-mix(in oklch, var(--el-color-primary) 30%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-color-primary) 30%, transparent);
   border-radius: var(--le-radius-inner);
 
   &__text {
@@ -1396,16 +1396,12 @@ onScopeDispose(() => {
 
   &.is-active {
     background-color: var(--le-dialog-item-active-background);
-    border-color: color-mix(in oklch, var(--el-color-primary) 34%, transparent);
+    border-color: color-mix(in oklab, var(--le-on-active-container) 34%, transparent);
 
     .note-aside-title {
-      color: var(--el-color-primary-dark-2);
+      color: var(--le-on-active-container);
     }
   }
-}
-
-html.dark .note-aside-item.is-active .note-aside-title {
-  color: var(--el-color-primary);
 }
 
 .note-aside-main {
@@ -1490,7 +1486,7 @@ html.dark .note-aside-item.is-active .note-aside-title {
 .note-search-mark {
   padding: 0 2px;
   color: inherit;
-  background-color: color-mix(in oklch, var(--el-color-primary) 28%, transparent);
+  background-color: color-mix(in oklab, var(--el-color-primary) 28%, transparent);
   border-radius: 3px;
 }
 
@@ -1621,12 +1617,12 @@ html.dark .note-aside-item.is-active .note-aside-title {
       &:hover,
       &:focus-visible {
         color: var(--el-text-color-primary);
-        background-color: color-mix(in oklch, var(--el-text-color-primary) 10%, transparent);
+        background-color: color-mix(in oklab, var(--el-text-color-primary) 10%, transparent);
       }
     }
 
     &.is-active {
-      background-color: color-mix(in oklch, var(--el-color-primary) 20%, transparent);
+      background-color: color-mix(in oklab, var(--el-color-primary) 20%, transparent);
     }
   }
 

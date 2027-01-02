@@ -615,6 +615,7 @@
     },
     "colorful": {
       "desc": "將主題色套用至更多介面元素",
+      "disabledByMonet": "開啟莫內取色時已自動套用完整的動態配色",
       "label": "全域色彩"
     },
     "hideClockOnIdle": "淡出元素時隱藏時鐘和日期",

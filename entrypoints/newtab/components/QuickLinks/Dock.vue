@@ -715,8 +715,13 @@ defineExpose({ refresh, toggleLaunchpad })
 }
 
 html.colorful .dock:not(.dock--opacity) {
-  --dock-background: var(--el-color-primary-light-9);
-  --dock-item-background: var(--el-color-primary-light-8);
+  --dock-background: var(--le-colorful-surface);
+  --dock-item-background: var(--le-colorful-surface-strong);
+}
+
+html.monet .dock:not(.dock--opacity) {
+  --dock-background: var(--md-surface-container);
+  --dock-item-background: var(--md-surface-container-highest);
 }
 
 .dock-item {
@@ -787,7 +792,7 @@ html.monet .dock-item:has(> .favicon-image__auto-text) {
 
 html.monet .dock--opacity .dock-item:has(> .favicon-image__auto-text) {
   background-color: color-mix(
-    in oklch,
+    in oklab,
     var(--le-monet-icon-bg),
     transparent var(--le-quick-links-strong-transparency)
   );

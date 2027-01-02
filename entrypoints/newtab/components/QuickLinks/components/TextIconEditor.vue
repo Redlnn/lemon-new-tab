@@ -514,16 +514,16 @@ function swapColors() {
   }
 
   &.is-active {
-    color: var(--el-color-primary);
-    background: color-mix(in oklch, var(--el-color-primary-light-9), transparent 15%);
-    border-color: var(--el-color-primary);
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
+    border-color: color-mix(in oklab, var(--le-on-active-container) 55%, transparent);
   }
 }
 
 .text-icon-editor__shape-svg {
   width: 22px;
   height: 22px;
-  fill: color-mix(in oklch, currentcolor 18%, transparent);
+  fill: color-mix(in oklab, currentcolor 18%, transparent);
   stroke: currentcolor;
   stroke-width: 7;
 }

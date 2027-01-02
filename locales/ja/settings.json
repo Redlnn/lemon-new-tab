@@ -615,6 +615,7 @@
     },
     "colorful": {
       "desc": "テーマカラーをより多くの UI 要素に適用します",
+      "disabledByMonet": "Monet 抽出が有効な場合は、動的配色が全体に自動適用されます",
       "label": "全体カラーモード"
     },
     "hideClockOnIdle": "要素のフェードアウト時に時計と日付を非表示",

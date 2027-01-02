@@ -169,7 +169,7 @@ export function useThemeWatcher() {
   )
 
   watch(
-    () => settings.theme.colorfulMode,
+    () => settings.theme.colorfulMode && !settings.theme.monetColor,
     (colorful) => {
       toggleDocumentClass('colorful', colorful)
     },

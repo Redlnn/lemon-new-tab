@@ -615,6 +615,7 @@
     },
     "colorful": {
       "desc": "Tema rengini daha fazla öğeye uygula",
+      "disabledByMonet": "Monet etkinken dinamik renkler arayüzün tamamına otomatik uygulanır",
       "label": "Küresel Renk Modu"
     },
     "hideClockOnIdle": "Öğeler soldurulurken saat ve tarihi gizle",

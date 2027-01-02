@@ -44,35 +44,41 @@ html.launchpad-no-blur .lemon-widgets-tray {
 
   color: var(--el-text-color-primary);
   background-color: var(--le-widget-bg);
-  border: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 35%);
+  border: 1px solid color-mix(in oklab, var(--el-border-color-lighter), transparent 35%);
   box-shadow: var(--el-box-shadow-light);
 
   html.colorful & {
-    --le-widget-bg: var(--el-color-primary-light-9);
+    --le-widget-bg: var(--le-colorful-surface);
+  }
+
+  html.monet & {
+    --le-widget-bg: var(--md-surface-container);
   }
 
   &--tran,
-  html.colorful &--tran {
+  html.colorful &--tran,
+  html.monet &--tran {
     --le-widget-bg: var(--le-bg-color-overlay-quick-links-hover);
-    --el-text-color-regular: color-mix(in oklch, var(--el-text-color-primary), transparent 14%);
-    --el-text-color-secondary: color-mix(in oklch, var(--el-text-color-primary), transparent 32%);
+    --el-text-color-regular: color-mix(in oklab, var(--el-text-color-primary), transparent 14%);
+    --el-text-color-secondary: color-mix(in oklab, var(--el-text-color-primary), transparent 32%);
 
-    border-color: color-mix(in oklch, var(--le-overlay-base), transparent 45%);
+    border-color: color-mix(in oklab, var(--le-overlay-base), transparent 45%);
     box-shadow:
       0 4px 18px rgb(0 0 0 / 12%),
-      inset 0 1px 0 color-mix(in oklch, var(--el-color-white), transparent 72%);
+      inset 0 1px 0 color-mix(in oklab, var(--el-color-white), transparent 72%);
   }
 
   &--popover-tran,
-  html.colorful &--popover-tran {
+  html.colorful &--popover-tran,
+  html.monet &--popover-tran {
     --le-widget-bg: var(--le-bg-color-overlay-quick-links-strong);
-    --el-text-color-regular: color-mix(in oklch, var(--el-text-color-primary), transparent 12%);
-    --el-text-color-secondary: color-mix(in oklch, var(--el-text-color-primary), transparent 28%);
+    --el-text-color-regular: color-mix(in oklab, var(--el-text-color-primary), transparent 12%);
+    --el-text-color-secondary: color-mix(in oklab, var(--el-text-color-primary), transparent 28%);
 
-    border-color: color-mix(in oklch, var(--le-overlay-base), transparent 40%);
+    border-color: color-mix(in oklab, var(--le-overlay-base), transparent 40%);
     box-shadow:
       0 6px 22px rgb(0 0 0 / 15%),
-      inset 0 1px 0 color-mix(in oklch, var(--el-color-white), transparent 68%);
+      inset 0 1px 0 color-mix(in oklab, var(--el-color-white), transparent 68%);
   }
 
   &--blur {
@@ -124,7 +130,7 @@ html.launchpad-no-blur .lemon-widgets-tray {
   position: absolute;
   z-index: 5;
   pointer-events: none;
-  background-color: color-mix(in oklch, var(--el-color-primary), transparent 84%);
+  background-color: color-mix(in oklab, var(--el-color-primary), transparent 84%);
   border: 2px dashed var(--el-color-primary);
   border-radius: var(--le-radius-surface, 16px);
   transition:
@@ -227,7 +233,7 @@ html.reduced-motion {
   align-items: center;
   justify-content: space-between;
   padding: 10px 12px;
-  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color-lighter), transparent 30%);
+  border-bottom: 1px solid color-mix(in oklab, var(--el-border-color-lighter), transparent 30%);
 
   &--draggable {
     cursor: grab;
@@ -258,8 +264,8 @@ html.reduced-motion {
   font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--el-color-primary);
-  background-color: var(--el-color-primary-light-9);
+  color: var(--le-on-active-container);
+  background-color: var(--le-active-container);
   border-radius: 999px;
 }
 
@@ -303,7 +309,7 @@ html.reduced-motion {
 
   &:hover {
     color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   }
 
   &--active {
@@ -325,7 +331,7 @@ html.reduced-motion {
 
   &:hover {
     color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   }
 
   &--active {
@@ -364,8 +370,8 @@ html.reduced-motion {
   font-size: 12px;
   color: var(--el-text-color-primary);
   outline: none;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
-  border: 1px solid transparent;
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 7%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border-radius: var(--le-radius-small, 10px);
   transition:
     border-color var(--el-transition-duration-fast) ease,
@@ -405,7 +411,7 @@ html.reduced-motion {
   transition: background-color var(--el-transition-duration-fast) ease;
 
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 30%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 7%, transparent);
 
     .lemon-todo-row-actions {
       opacity: 1;
@@ -422,7 +428,7 @@ html.reduced-motion {
   height: 18px;
   padding: 0;
   font-size: 12px;
-  color: #fff;
+  color: var(--le-on-primary, var(--el-color-white));
   cursor: pointer;
   background: transparent;
   border: 1.5px solid var(--el-text-color-secondary);
@@ -507,14 +513,14 @@ html.reduced-motion {
     color var(--el-transition-duration-fast) ease;
 
   &:hover {
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    color: var(--le-on-active-container);
+    background-color: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
   }
 
   &--active {
     font-weight: 600;
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    color: var(--le-on-active-container);
+    background-color: var(--le-active-container);
   }
 }
 
@@ -541,13 +547,13 @@ html.reduced-motion {
 
   &:hover {
     color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   }
 
   &--active {
     font-weight: 600;
-    color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    color: var(--le-on-active-container);
+    background-color: var(--le-active-container);
   }
 }
 
@@ -563,7 +569,7 @@ html.reduced-motion {
 
 .lemon-pomo-progress {
   .el-progress-circle__track {
-    stroke: color-mix(in oklch, var(--el-text-color-primary), transparent 80%);
+    stroke: color-mix(in oklab, var(--el-text-color-primary), transparent 80%);
   }
 }
 
@@ -605,7 +611,7 @@ html.reduced-motion {
   padding: 2px 8px;
   font-size: 12px;
   color: var(--el-text-color-regular);
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border-radius: 999px;
 
   &--dialog {
@@ -647,7 +653,7 @@ html.reduced-motion {
   padding: 0 18px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--el-color-white);
+  color: var(--le-on-primary, var(--el-color-white));
   cursor: pointer;
   background-color: var(--el-color-primary);
   border: none;
@@ -675,16 +681,17 @@ html.reduced-motion {
   font-size: 16px;
   color: var(--el-text-color-regular);
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
-  border: none;
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 9%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 10%, transparent);
   border-radius: 50%;
   transition:
     background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
 
   &:hover {
     color: var(--el-text-color-primary);
-    background-color: var(--el-fill-color-dark);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 15%, transparent);
   }
 
   &--large {
@@ -710,7 +717,7 @@ html.reduced-motion {
   transition: background-color var(--el-transition-duration-fast) ease;
 
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 55%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 6%, transparent);
   }
 
   &--tray {
@@ -723,7 +730,7 @@ html.reduced-motion {
   position: absolute;
   inset: 0 auto 0 0;
   pointer-events: none;
-  background-color: color-mix(in oklch, var(--el-color-primary), transparent 82%);
+  background-color: color-mix(in oklab, var(--el-color-primary), transparent 82%);
   transition: width 0.35s linear;
 }
 
@@ -790,16 +797,18 @@ html.reduced-motion {
   padding: 0;
   color: var(--el-text-color-regular);
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 15%);
-  border: none;
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 9%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border-radius: 50%;
   transition:
     background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
 
   &:hover {
     color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
+    border-color: color-mix(in oklab, var(--el-color-primary) 28%, transparent);
   }
 }
 
@@ -837,7 +846,7 @@ html.reduced-motion {
   }
 
   &--drop-target .lemon-widget-surface {
-    border-color: color-mix(in oklch, var(--el-color-primary), transparent 35%);
+    border-color: color-mix(in oklab, var(--el-color-primary), transparent 35%);
   }
 }
 
@@ -873,11 +882,11 @@ html.reduced-motion {
     border-bottom-color 0.22s ease;
 
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 55%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 6%, transparent);
   }
 
   &--expanded {
-    border-bottom-color: color-mix(in oklch, var(--el-border-color-lighter), transparent 30%);
+    border-bottom-color: color-mix(in oklab, var(--el-border-color-lighter), transparent 30%);
   }
 }
 
@@ -1011,18 +1020,18 @@ html.reduced-motion {
     opacity var(--el-transition-duration-fast) ease;
 
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 35%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 7%, transparent);
   }
 
   &--dragging {
     position: relative;
     z-index: 2;
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 10%, transparent);
     opacity: 0.72;
   }
 
   &--drop-target {
-    border-color: color-mix(in oklch, var(--el-color-primary), transparent 40%);
+    border-color: color-mix(in oklab, var(--el-color-primary), transparent 40%);
   }
 }
 
@@ -1063,16 +1072,18 @@ html.reduced-motion {
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-regular);
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
-  border: none;
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 9%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border-radius: 999px;
   transition:
     background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
 
   &:hover {
     color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
+    border-color: color-mix(in oklab, var(--el-color-primary) 28%, transparent);
   }
 
   &--dialog {
@@ -1091,16 +1102,18 @@ html.reduced-motion {
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-regular);
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-fill-color), transparent 20%);
-  border: none;
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 9%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 10%, transparent);
   border-radius: 999px;
   transition:
     background-color var(--el-transition-duration-fast) ease,
+    border-color var(--el-transition-duration-fast) ease,
     color var(--el-transition-duration-fast) ease;
 
   &:hover {
     color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
+    border-color: color-mix(in oklab, var(--el-color-primary) 28%, transparent);
   }
 
   &--large {
@@ -1225,7 +1238,7 @@ html.reduced-motion {
   width: 100%;
   height: 5px;
   overflow: hidden;
-  background-color: color-mix(in oklch, var(--el-text-color-primary), transparent 88%);
+  background-color: color-mix(in oklab, var(--el-text-color-primary), transparent 88%);
   border-radius: 999px;
 }
 
@@ -1262,7 +1275,7 @@ html.reduced-motion {
   transition: background-color var(--el-transition-duration-fast) ease;
 
   &:hover {
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 30%);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 7%, transparent);
   }
 }
 

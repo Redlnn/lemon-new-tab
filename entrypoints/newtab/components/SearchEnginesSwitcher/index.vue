@@ -362,29 +362,29 @@ async function handleDragEnd(event: DragEndEvent) {
 <style lang="scss">
 .se-switcher__dialog {
   --se-item-background: var(--le-dialog-card-background);
-  --se-item-border: color-mix(in oklch, var(--el-border-color) 55%, transparent);
+  --se-item-border: color-mix(in oklab, var(--el-border-color) 55%, transparent);
   --se-item-hover-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary) 5%,
     var(--le-dialog-card-background)
   );
   --se-item-hover-border: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary) 40%,
     var(--el-border-color)
   );
   --se-item-active-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary) 12%,
     var(--le-dialog-card-background)
   );
   --se-icon-background: var(--el-fill-color-blank);
-  --se-icon-border: color-mix(in oklch, var(--el-border-color) 48%, transparent);
+  --se-icon-border: color-mix(in oklab, var(--el-border-color) 48%, transparent);
 }
 
 html.dark .se-switcher__dialog {
-  --se-icon-background: color-mix(in oklch, var(--el-fill-color-light) 92%, white 8%);
-  --se-icon-border: color-mix(in oklch, var(--el-border-color) 65%, transparent);
+  --se-icon-background: color-mix(in oklab, var(--el-fill-color-light) 92%, white 8%);
+  --se-icon-border: color-mix(in oklab, var(--el-border-color) 65%, transparent);
 }
 
 .se-switcher-body {
@@ -435,7 +435,7 @@ html.dark .se-switcher__dialog {
   font-variant-numeric: tabular-nums;
   line-height: 1;
   color: var(--el-text-color-secondary);
-  background-color: color-mix(in oklch, var(--el-fill-color-darker) 55%, transparent);
+  background-color: color-mix(in oklab, var(--el-fill-color-darker) 55%, transparent);
   border-radius: 999px;
 }
 
@@ -462,11 +462,11 @@ html.dark .se-switcher__dialog {
   &:hover,
   &:focus-visible {
     color: var(--el-color-danger);
-    background-color: color-mix(in oklch, var(--el-color-danger) 12%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-danger) 12%, transparent);
   }
 
   &:active {
-    background-color: color-mix(in oklch, var(--el-color-danger) 18%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-danger) 18%, transparent);
   }
 
   &:focus-visible {
@@ -495,7 +495,7 @@ html.dark .se-switcher__dialog {
   line-height: 1;
   color: var(--el-color-primary-dark-2);
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--el-color-primary) 13%, transparent);
+  background-color: color-mix(in oklab, var(--el-color-primary) 13%, transparent);
   border: none;
   border-radius: 999px;
   transition:
@@ -508,7 +508,7 @@ html.dark .se-switcher__dialog {
 
   &:hover,
   &:focus-visible {
-    background-color: color-mix(in oklch, var(--el-color-primary) 22%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 22%, transparent);
   }
 
   &:focus-visible {
@@ -564,7 +564,7 @@ html.dark .se-switcher__dialog {
   &.is-active {
     background-color: var(--se-item-active-background);
     border-color: var(--el-color-primary);
-    box-shadow: 0 2px 10px -2px color-mix(in oklch, var(--el-color-primary) 24%, transparent);
+    box-shadow: 0 2px 10px -2px color-mix(in oklab, var(--el-color-primary) 24%, transparent);
   }
 }
 
@@ -671,7 +671,7 @@ html.dark .se-switcher__dialog {
   &:focus-visible,
   .se-switcher-item.is-menu-open & {
     color: var(--el-text-color-primary);
-    background-color: color-mix(in oklch, var(--el-fill-color-darker) 65%, transparent);
+    background-color: color-mix(in oklab, var(--el-fill-color-darker) 65%, transparent);
   }
 
   &:focus-visible {
@@ -703,8 +703,8 @@ html.dark .se-switcher__dialog {
   color: var(--el-text-color-secondary);
   text-align: left;
   cursor: pointer;
-  background-color: color-mix(in oklch, var(--le-dialog-card-background) 60%, transparent);
-  border: 1.5px dashed color-mix(in oklch, var(--el-border-color) 85%, transparent);
+  background-color: color-mix(in oklab, var(--le-dialog-card-background) 60%, transparent);
+  border: 1.5px dashed color-mix(in oklab, var(--el-border-color) 85%, transparent);
   border-radius: var(--le-radius-surface);
   transition:
     color var(--el-transition-duration-fast) ease,
@@ -732,7 +732,7 @@ html.dark .se-switcher__dialog {
   width: 36px;
   height: 36px;
   color: var(--el-color-primary);
-  background-color: color-mix(in oklch, var(--el-color-primary) 12%, transparent);
+  background-color: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
   border-radius: var(--le-radius-inner);
 }
 

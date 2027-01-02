@@ -31,7 +31,7 @@
 
   .el-drawer__footer {
     padding: 18px 30px;
-    background-color: color-mix(in oklch, var(--el-fill-color), transparent 50%);
+    background-color: color-mix(in oklab, var(--el-fill-color), transparent 50%);
     border-top: 1px solid var(--el-border-color-darker);
   }
 
@@ -53,13 +53,17 @@
   }
 
   .active {
-    color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
   }
 }
 
 html.colorful .bg-switcher__drawer.el-drawer.rtl {
-  --bg-switcher-background: var(--el-color-primary-light-9);
+  --bg-switcher-background: var(--le-colorful-surface);
+}
+
+html.monet .bg-switcher__drawer.el-drawer.rtl {
+  --bg-switcher-background: var(--md-surface-container);
 }
 
 html.dialog-transparent .bg-switcher__drawer {
@@ -100,9 +104,9 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   place-items: center;
   width: 48px;
   height: 48px;
-  color: var(--el-color-primary);
-  background: var(--el-color-primary-light-9);
-  border: 1px solid var(--el-color-primary-light-8);
+  color: var(--le-monet-icon-fg);
+  background: var(--le-monet-icon-bg);
+  border: 1px solid color-mix(in oklab, var(--le-monet-icon-fg) 18%, transparent);
   border-radius: 15px;
 
   svg {
@@ -147,7 +151,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   align-items: center;
   padding: 10px;
   margin-bottom: 10px;
-  background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
+  background: color-mix(in oklab, var(--el-bg-color), transparent 40%);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-base);
 }
@@ -281,7 +285,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   text-wrap: balance;
   overflow-wrap: anywhere;
   cursor: pointer;
-  background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
+  background: color-mix(in oklab, var(--el-bg-color), transparent 40%);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-surface);
   transition:
@@ -300,11 +304,16 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   }
 
   &:hover,
-  &:focus-visible,
-  &.active {
-    color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+  &:focus-visible {
+    color: var(--le-on-active-container);
+    background: color-mix(in oklab, var(--el-color-primary) 12%, transparent);
     border-color: var(--el-color-primary-light-5);
+  }
+
+  &.active {
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
+    border-color: color-mix(in oklab, var(--le-on-active-container) 50%, transparent);
   }
 }
 
@@ -314,7 +323,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   gap: 4px;
   padding: 3px;
   margin-bottom: 12px;
-  background: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  background: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 }
@@ -344,8 +353,8 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
   &.is-active {
     font-weight: 600;
-    color: var(--el-color-primary);
-    background: var(--el-bg-color);
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
     box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
   }
 }
@@ -370,7 +379,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   color: var(--el-text-color-primary);
   text-align: left;
   cursor: pointer;
-  background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
+  background: color-mix(in oklab, var(--el-bg-color), transparent 40%);
   border: 2px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-surface);
 
@@ -392,7 +401,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   display: block;
   padding: 5px 7px 4px 16px;
   font-size: 10px;
-  color: white;
+  color: var(--le-on-primary, white);
   background: var(--el-color-primary);
   border-radius: var(--le-radius-surface);
 
@@ -403,7 +412,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     width: 4px;
     height: 4px;
     content: '';
-    background: white;
+    background: currentcolor;
     border-radius: 50%;
     transform: translateY(-50%);
   }
@@ -417,7 +426,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   font-size: var(--el-font-size-extra-small);
   line-height: 1;
   color: var(--el-text-color-primary);
-  background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
+  background: color-mix(in oklab, var(--el-bg-color), transparent 40%);
   border-radius: var(--le-radius-surface);
 }
 
@@ -468,14 +477,17 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   .el-radio-button__inner {
     font-size: var(--el-font-size-small);
 
-    --el-button-bg-color: var(--el-fill-color-light);
+    --el-button-bg-color: color-mix(in oklab, var(--el-bg-color) 65%, transparent);
   }
 
   .el-radio-button.is-active
     .el-radio-button__original-radio:not(:disabled)
     + .el-radio-button__inner {
-    color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+    font-weight: 600;
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
+    border-color: color-mix(in oklab, var(--le-on-active-container) 45%, transparent);
+    box-shadow: -1px 0 0 0 color-mix(in oklab, var(--le-on-active-container) 45%, transparent);
   }
 }
 
@@ -553,7 +565,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   width: 20px;
   height: 20px;
   font-size: 12px;
-  color: white;
+  color: var(--le-on-primary, white);
   background: var(--el-color-primary);
   border-radius: 50%;
 }
@@ -650,7 +662,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
     gap: 18px;
     min-width: 0;
     padding: 16px;
-    background: color-mix(in oklch, var(--el-bg-color), transparent 40%);
+    background: color-mix(in oklab, var(--el-bg-color), transparent 40%);
     border: 1px solid var(--el-border-color-lighter);
     border-radius: var(--le-radius-surface);
   }
@@ -741,7 +753,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   flex: none;
   gap: 2px;
   padding: 2px;
-  background: color-mix(in oklch, var(--el-fill-color), transparent 20%);
+  background: color-mix(in oklab, var(--el-text-color-primary) 8%, transparent);
   border: 1px solid var(--el-border-color-lighter);
   border-radius: 10px;
 }
@@ -768,8 +780,8 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
   &.is-active {
     font-weight: 600;
-    color: var(--el-color-primary);
-    background: var(--el-bg-color);
+    color: var(--le-on-active-container);
+    background: var(--le-active-container);
     box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
   }
 }
@@ -901,7 +913,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
 
 .bg-switcher-advanced {
   margin-top: 4px;
-  border-top: 1px solid color-mix(in oklch, var(--el-border-color), transparent 35%);
+  border-top: 1px solid color-mix(in oklab, var(--el-border-color), transparent 35%);
 
   &::details-content {
     display: grid;
@@ -988,7 +1000,7 @@ html.dialog-acrylic .bg-switcher__drawer.el-drawer.rtl {
   &:focus-visible,
   &.active {
     color: var(--el-color-primary);
-    background-color: var(--el-color-primary-light-9);
+    background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
     border-color: var(--el-color-primary);
   }
 

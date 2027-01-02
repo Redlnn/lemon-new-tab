@@ -131,7 +131,7 @@ body {
 
 html.dialog-transparent .el-message {
   --le-message-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-message-bg-color),
     transparent var(--le-dialog-secondary-transparency)
   );
@@ -184,10 +184,15 @@ html.dialog-transparent .el-notification {
 }
 
 html.colorful .el-notification {
-  --le-notification-background: var(--el-color-primary-light-9);
+  --le-notification-background: var(--le-colorful-surface);
 }
 
-html.colorful.dialog-transparent .el-notification {
+html.monet .el-notification {
+  --le-notification-background: var(--md-surface-container-high);
+}
+
+html.colorful.dialog-transparent .el-notification,
+html.monet.dialog-transparent .el-notification {
   --le-notification-background: var(--le-bg-color-overlay-dialog-secondary);
 }
 
@@ -355,7 +360,7 @@ html.monet {
       --el-button-text-color: var(--le-on-#{$type});
       --el-button-hover-text-color: var(--le-on-#{$type});
       --el-button-active-text-color: var(--le-on-#{$type});
-      --el-button-disabled-text-color: color-mix(in oklch, var(--le-on-#{$type}), transparent 35%);
+      --el-button-disabled-text-color: color-mix(in oklab, var(--le-on-#{$type}), transparent 35%);
     }
 
     .el-button--#{$type}.is-plain {

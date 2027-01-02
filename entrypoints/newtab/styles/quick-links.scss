@@ -182,7 +182,7 @@
     }
 
     &--disabled {
-      color: color-mix(in oklch, var(--el-text-color-primary), transparent 60%);
+      color: color-mix(in oklab, var(--el-text-color-primary), transparent 60%);
       cursor: not-allowed;
     }
   }
@@ -536,11 +536,19 @@ html.dark .quick-links {
 }
 
 html.colorful .quick-links {
-  --quick-links-nav-background: var(--el-color-primary-light-9);
-  --quick-links-nav-hover-background: var(--el-color-primary-light-8);
-  --quick-links-pin-background: var(--el-color-primary-light-8);
-  --quick-links-icon-background: var(--el-color-primary-light-9);
-  --quick-links-icon-hover-background: var(--el-color-primary-light-8);
+  --quick-links-nav-background: var(--le-colorful-surface);
+  --quick-links-nav-hover-background: var(--le-colorful-surface-strong);
+  --quick-links-pin-background: var(--le-colorful-surface-strong);
+  --quick-links-icon-background: var(--le-colorful-surface);
+  --quick-links-icon-hover-background: var(--le-colorful-surface-strong);
+}
+
+html.monet .quick-links {
+  --quick-links-nav-background: var(--md-surface-container);
+  --quick-links-nav-hover-background: var(--md-surface-container-highest);
+  --quick-links-pin-background: var(--md-surface-container-highest);
+  --quick-links-icon-background: var(--md-surface-container);
+  --quick-links-icon-hover-background: var(--md-surface-container-highest);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -549,7 +557,7 @@ html.monet .quick-links__icon.quick-links__icon--auto-monet {
 
   &.quick-links__icon--opacity {
     background: color-mix(
-      in oklch,
+      in oklab,
       var(--le-monet-icon-bg),
       transparent var(--le-quick-links-transparency)
     );
@@ -560,11 +568,11 @@ html.monet
   .quick-links__item:hover
   .quick-links__icon-container
   .quick-links__icon.quick-links__icon--auto-monet {
-  background: color-mix(in oklch, var(--le-monet-icon-bg) 92%, var(--le-monet-icon-fg));
+  background: color-mix(in oklab, var(--le-monet-icon-bg) 92%, var(--le-monet-icon-fg));
 
   &.quick-links__icon--opacity {
     background: color-mix(
-      in oklch,
+      in oklab,
       var(--le-monet-icon-bg),
       transparent var(--le-quick-links-hover-transparency)
     );
@@ -617,7 +625,9 @@ html.light .quick-links {
     border-radius: var(--le-radius-inner);
 
     &--active {
-      background-color: var(--el-color-primary-light-9);
+      font-weight: 600;
+      color: var(--le-on-active-container);
+      background-color: var(--le-active-container);
     }
 
     svg,
@@ -650,7 +660,9 @@ html.light .quick-links {
     }
 
     &--active {
-      background-color: var(--le-bg-color-overlay-quick-links-hover);
+      font-weight: 600;
+      color: var(--el-color-primary);
+      background-color: var(--le-bg-color-overlay-quick-links-strong);
     }
   }
 
@@ -720,7 +732,7 @@ html.light .quick-links {
 
     html.monet &:has(> .favicon-image__auto-text) {
       background: color-mix(
-        in oklch,
+        in oklab,
         var(--le-monet-icon-bg),
         transparent var(--le-quick-links-transparency)
       );

@@ -42,9 +42,9 @@
   }
 
   &--tran {
-    color: color-mix(in oklch, var(--el-text-color-primary), transparent 40%);
+    color: color-mix(in oklab, var(--el-text-color-primary), transparent 40%);
     background-color: color-mix(
-      in oklch,
+      in oklab,
       var(--le-bg-color-overlay-action-btns),
       var(--le-overlay-base) 30%
     );
@@ -54,7 +54,7 @@
     &:has(.action-btn--active) {
       color: var(--el-text-color-regular);
       background-color: color-mix(
-        in oklch,
+        in oklab,
         var(--le-bg-color-overlay-action-btns-hover),
         var(--le-overlay-base) 45%
       );
@@ -71,7 +71,11 @@
 }
 
 html.colorful .action-btn-container {
-  --action-btn-container-background: var(--el-color-primary-light-9);
+  --action-btn-container-background: var(--le-colorful-surface);
+}
+
+html.monet .action-btn-container {
+  --action-btn-container-background: var(--md-surface-container);
 }
 
 .action-btn {
@@ -188,8 +192,13 @@ html.colorful .action-btn-container {
 }
 
 html.colorful .setting-btn__popper {
-  --setting-popper-background: var(--el-color-primary-light-9);
-  --setting-popper-item-hover-background: var(--el-color-primary-light-8);
+  --setting-popper-background: var(--le-colorful-surface);
+  --setting-popper-item-hover-background: var(--le-colorful-surface-strong);
+}
+
+html.monet .setting-btn__popper {
+  --setting-popper-background: var(--md-surface-container);
+  --setting-popper-item-hover-background: var(--md-surface-container-highest);
 }
 
 .widgets-action-btn {

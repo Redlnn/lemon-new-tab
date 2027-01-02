@@ -706,16 +706,23 @@ export function matchesAppearancePreset(
   options?: { ignoreMonet?: boolean },
 ): boolean {
   const ignoreMonet = options?.ignoreMonet ?? false
-  const normalize = (snap: AppearancePresetSnapshot) => ({
-    ...snap,
-    theme: ignoreMonet ? { ...snap.theme, monetColor: false } : snap.theme,
-    yiyan: CAP_YIYAN ? snap.yiyan : null,
-    perf: {
-      searchBar: snap.perf.searchBar,
-      quickLinks: snap.perf.quickLinks,
-      yiyan: CAP_YIYAN ? snap.perf.yiyan : null,
-    },
-  })
+  const normalize = (snap: AppearancePresetSnapshot) => {
+    const monetActive = !ignoreMonet && snap.theme.monetColor
+    return {
+      ...snap,
+      theme: monetActive
+        ? { ...snap.theme, colorfulMode: false }
+        : ignoreMonet
+          ? { ...snap.theme, monetColor: false }
+          : snap.theme,
+      yiyan: CAP_YIYAN ? snap.yiyan : null,
+      perf: {
+        searchBar: snap.perf.searchBar,
+        quickLinks: snap.perf.quickLinks,
+        yiyan: CAP_YIYAN ? snap.perf.yiyan : null,
+      },
+    }
+  }
   return jsonEquals(normalize(current), normalize(target))
 }
 

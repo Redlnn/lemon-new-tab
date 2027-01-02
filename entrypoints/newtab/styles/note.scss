@@ -35,10 +35,10 @@ html.dark .note__dialog.el-dialog {
   --note-paper-footer: #6e6860;
 }
 
-html.light.monet.colorful .note__dialog.el-dialog {
-  --note-paper-background: color-mix(in oklch, #fefcf7 92%, var(--el-color-primary-light-9));
-  --note-paper-surface: color-mix(in oklch, #f5f1e6 85%, var(--el-color-primary-light-9));
-  --note-paper-border: color-mix(in oklch, #e9e4d7 75%, var(--el-color-primary-light-7));
+html.light.monet .note__dialog.el-dialog {
+  --note-paper-background: color-mix(in oklab, #fefcf7 92%, var(--md-surface-container-low));
+  --note-paper-surface: color-mix(in oklab, #f5f1e6 85%, var(--md-surface-container));
+  --note-paper-border: color-mix(in oklab, #e9e4d7 75%, var(--md-surface-container-highest));
 }
 
 .note-header {

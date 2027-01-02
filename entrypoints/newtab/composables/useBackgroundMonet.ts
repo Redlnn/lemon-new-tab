@@ -32,13 +32,6 @@ interface DirectSeedSource {
   darkColor: string
 }
 
-let pendingAutoColorful = false
-
-/** 开启莫奈取色后，延后到色板就绪时同步开启全局色彩，避免先闪过默认主题色。 */
-export function requestMonetAutoColorful() {
-  pendingAutoColorful = true
-}
-
 function normalizeSolidHex(value: string, fallback: string) {
   return /^#[0-9a-f]{6}$/i.test(value) ? value.toLowerCase() : fallback
 }
@@ -94,11 +87,6 @@ export function useBackgroundMonet(options: {
   const activateMonetClasses = () => {
     if (!settings.theme.monetColor) return
     document.documentElement.classList.add('monet')
-    if (pendingAutoColorful) {
-      pendingAutoColorful = false
-      document.documentElement.classList.add('colorful')
-      settings.theme.colorfulMode = true
-    }
   }
 
   const applyMonetPalette = (colors: MonetColors) => {
@@ -137,7 +125,6 @@ export function useBackgroundMonet(options: {
       appliedCacheKey = cacheKey
     } catch (error) {
       if (isCurrent()) {
-        pendingAutoColorful = false
         console.error('Failed to apply Monet colors:', error)
       }
     } finally {
@@ -190,16 +177,10 @@ export function useBackgroundMonet(options: {
 
   const ensure = async (ensureOptions: { force?: boolean; immediate?: boolean } = {}) => {
     if (!settings.theme.monetColor || options.isVideo.value) return
-    if (options.backgroundUrl.value.startsWith('http')) {
-      pendingAutoColorful = false
-      return
-    }
+    if (options.backgroundUrl.value.startsWith('http')) return
 
     const sourceKey = options.sourceKey.value
-    if (!sourceKey) {
-      pendingAutoColorful = false
-      return
-    }
+    if (!sourceKey) return
     const scheme = settings.theme.monetScheme
     const cacheKey = `${sourceKey}:${scheme}`
     if (!ensureOptions.force && pending?.cacheKey === cacheKey) return
@@ -277,7 +258,6 @@ export function useBackgroundMonet(options: {
         appliedCacheKey = cacheKey
       } catch (error) {
         if (isCurrent()) {
-          pendingAutoColorful = false
           console.error('Failed to apply Monet colors:', error)
         }
       } finally {
@@ -294,7 +274,6 @@ export function useBackgroundMonet(options: {
     async (enabled, wasEnabled) => {
       invalidate()
       if (!enabled) {
-        pendingAutoColorful = false
         appliedCacheKey = ''
         disposeMonetWorker()
         applyStoredMonetColors(null)
@@ -302,9 +281,9 @@ export function useBackgroundMonet(options: {
         cacheBootPrimaryColors(settings.theme.primaryColor)
         return
       }
-      // 初次挂载时（wasEnabled === undefined）若启动阶段已注入缓存色板，立即启用 html.monet；
-      // 运行时从关闭切换到开启时，等本次色板计算并注入后再同步启用 html.monet 与全局色彩。
-      if (wasEnabled === undefined) {
+      // 初次挂载时（wasEnabled === undefined）仅当启动阶段已注入有效缓存色板才立即启用 html.monet；
+      // 否则等本次色板计算并注入后再启用，避免版本升级重算期间出现变量空窗。
+      if (wasEnabled === undefined && document.getElementById('monet')?.textContent) {
         document.documentElement.classList.add('monet')
       }
       if (directSeedSource.value) return
@@ -312,10 +291,7 @@ export function useBackgroundMonet(options: {
         activateMonetClasses()
         return
       }
-      if (!options.backgroundUrl.value) {
-        pendingAutoColorful = false
-        return
-      }
+      if (!options.backgroundUrl.value) return
       if (dynamicSelection.current.value === BgType.Online) await options.refreshOnline()
       await ensure({ force: true, immediate: true })
     },

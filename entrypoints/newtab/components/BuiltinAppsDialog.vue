@@ -161,12 +161,13 @@ function openApp(id: BuiltInAppId) {
   align-items: center;
   justify-content: space-between;
   padding: 14px 16px;
-  background-color: var(--el-fill-color-light);
+  background-color: color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-text-color-primary) 7%, transparent);
   border-radius: var(--le-radius-surface, 16px);
   transition: background-color var(--el-transition-duration-fast) ease;
 
   &:hover {
-    background-color: var(--el-fill-color);
+    background-color: color-mix(in oklab, var(--el-text-color-primary) 9%, transparent);
   }
 
   @media (width <= 500px) {
@@ -202,7 +203,7 @@ function openApp(id: BuiltInAppId) {
   width: 48px;
   height: 48px;
   padding: 10px;
-  background-color: var(--el-color-primary-light-9);
+  background-color: var(--le-monet-icon-bg);
   border-radius: var(--le-radius-medium, 14px);
 }
 

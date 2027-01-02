@@ -29,7 +29,9 @@ function handleUseScrollChange(enabled: boolean | string | number) {
   settings.quickLinks.paging = !enabled
 }
 
-const alertType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))
+const alertType = computed(() =>
+  settings.theme.monetColor || settings.theme.colorfulMode ? 'primary' : 'info',
+)
 const hasCustomLinks = computed(
   () => settings.quickLinks.grouping || effective.quickLinksShowCustomLinks.value,
 )

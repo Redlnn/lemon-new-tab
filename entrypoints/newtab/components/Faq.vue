@@ -160,14 +160,14 @@ function handleEmailClick() {
 
 <style lang="scss">
 .faq__dialog {
-  --faq-card-border: color-mix(in oklch, var(--el-border-color) 52%, transparent);
+  --faq-card-border: color-mix(in oklab, var(--el-border-color) 52%, transparent);
   --faq-card-hover-bg: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary) 5%,
     var(--le-dialog-card-background)
   );
-  --faq-card-hover-border: color-mix(in oklch, var(--el-color-primary) 42%, var(--el-border-color));
-  --faq-icon-bg: color-mix(in oklch, var(--el-color-primary) 13%, transparent);
+  --faq-card-hover-border: color-mix(in oklab, var(--el-color-primary) 42%, var(--el-border-color));
+  --faq-icon-bg: color-mix(in oklab, var(--el-color-primary) 13%, transparent);
   --faq-icon-color: var(--el-color-primary-dark-2);
 }
 
@@ -446,7 +446,7 @@ html.dark .faq__dialog {
   vertical-align: 0.05em;
   color: var(--el-text-color-primary);
   background-color: var(--le-dialog-control-background);
-  border: 1px solid color-mix(in oklch, var(--el-border-color) 85%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-border-color) 85%, transparent);
   border-bottom-width: 2px;
   border-radius: var(--le-radius-tiny);
 }

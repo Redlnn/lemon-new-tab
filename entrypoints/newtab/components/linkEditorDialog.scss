@@ -33,5 +33,9 @@
 }
 
 html.colorful .link-editor-dialog {
-  --link-editor-background: var(--el-color-primary-light-9);
+  --link-editor-background: var(--le-colorful-surface);
+}
+
+html.monet .link-editor-dialog {
+  --link-editor-background: var(--md-surface-container);
 }

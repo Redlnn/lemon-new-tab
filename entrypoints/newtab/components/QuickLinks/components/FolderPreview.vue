@@ -54,7 +54,7 @@ html.monet
   .folder-preview__tile
   > .favicon-image__auto-text {
   background-color: color-mix(
-    in oklch,
+    in oklab,
     var(--le-monet-icon-bg),
     transparent var(--le-quick-links-strong-transparency)
   );

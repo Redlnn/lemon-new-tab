@@ -9,7 +9,6 @@ import { BgType, isDynamicBgType, MonetScheme } from '@/shared/enums'
 import { CAP_PERMISSIONS, CAP_YIYAN } from '@/shared/platform/capabilities'
 import { defaultSettings, useSettingsStore } from '@/shared/settings'
 
-import { requestMonetAutoColorful } from '@newtab/composables/useBackgroundMonet'
 import {
   PermissionContext,
   PermissionResult,
@@ -135,11 +134,9 @@ const beforeMonetChange = async () => {
   return res
 }
 
-const onMonetChange = (enabled: string | number | boolean) => {
-  if (enabled && !settings.theme.colorfulMode) requestMonetAutoColorful()
-}
-
-const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'))
+const tagType = computed(() =>
+  settings.theme.monetColor || settings.theme.colorfulMode ? 'primary' : 'info',
+)
 </script>
 
 <template>
@@ -184,11 +181,7 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
             pending-permission="monet"
           />
         </div>
-        <el-switch
-          v-model="settings.theme.monetColor"
-          :before-change="beforeMonetChange"
-          @change="onMonetChange"
-        />
+        <el-switch v-model="settings.theme.monetColor" :before-change="beforeMonetChange" />
         <p class="settings__item-note">{{ t('theme.monet.desc') }}</p>
       </div>
       <div
@@ -258,9 +251,12 @@ const tagType = computed(() => (settings.theme.colorfulMode ? 'primary' : 'info'
       </div>
       <SettingsSwitch
         data-setting-id="theme.colorfulMode"
-        v-model="settings.theme.colorfulMode"
+        :model-value="!settings.theme.monetColor && settings.theme.colorfulMode"
+        :disabled="settings.theme.monetColor"
+        :disabled-tip="t('theme.colorful.disabledByMonet')"
         :label="t('theme.colorful.label')"
         :tip="t('theme.colorful.desc')"
+        @update:model-value="settings.theme.colorfulMode = $event"
       />
     </SettingsSection>
 

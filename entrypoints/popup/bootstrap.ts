@@ -48,15 +48,17 @@ export async function bootstrapPopup() {
   setFaviconCacheEnabled(settings.faviconCacheEnabled)
 
   changeTheme(settings.theme.primaryColor)
-  toggleDocumentClass('colorful', settings.theme.colorfulMode)
 
+  let monetApplied = false
   if (settings.theme.monetColor) {
     const resolvedColors = monetColors ?? (await getMonetColors())
     if (resolvedColors) {
       applyStoredMonetColors(resolvedColors)
       toggleDocumentClass('monet', true)
+      monetApplied = true
     }
   }
+  toggleDocumentClass('colorful', settings.theme.colorfulMode && !monetApplied)
 
   app.mount('#app')
 }

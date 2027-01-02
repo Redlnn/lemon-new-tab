@@ -17,7 +17,10 @@ const emit = defineEmits<{ change: [value: string | number | boolean] }>()
 
 <template>
   <div class="settings__item settings__item--horizontal">
-    <div class="settings__label">
+    <div
+      class="settings__label"
+      :style="{ color: disabled ? 'var(--el-text-color-disabled)' : undefined }"
+    >
       {{ label }}
       <SettingsInfoTip v-if="tip" :content="tip" />
     </div>

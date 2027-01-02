@@ -176,14 +176,18 @@ const socialLinks = computed(() => [
     content: '';
     background: radial-gradient(
       ellipse 85% 90% at 50% 0%,
-      color-mix(in oklch, var(--el-color-primary) 15%, transparent),
+      color-mix(in oklab, var(--el-color-primary) 15%, transparent),
       transparent 75%
     );
   }
 }
 
 html.colorful .about__dialog.el-dialog {
-  --about-icon-background: var(--el-color-primary-light-8);
+  --about-icon-background: var(--le-colorful-surface-strong);
+}
+
+html.monet .about__dialog.el-dialog {
+  --about-icon-background: var(--le-monet-icon-bg);
 }
 
 .about-dialog__header {
@@ -240,9 +244,9 @@ html.colorful .about__dialog.el-dialog {
   background-repeat: no-repeat;
   background-position: center;
   background-size: 78%;
-  border: 1px solid color-mix(in oklch, var(--el-border-color) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--el-border-color) 70%, transparent);
   border-radius: inherit;
-  box-shadow: 0 8px 20px -6px color-mix(in oklch, var(--el-color-primary) 32%, transparent);
+  box-shadow: 0 8px 20px -6px color-mix(in oklab, var(--el-color-primary) 32%, transparent);
 }
 
 .about-card__name {
@@ -278,7 +282,7 @@ html.colorful .about__dialog.el-dialog {
   font-variant-numeric: tabular-nums;
   line-height: 1.5;
   color: var(--el-color-primary);
-  background-color: color-mix(in oklch, var(--el-color-primary) 14%, transparent);
+  background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
   border-radius: 999px;
 }
 
@@ -312,7 +316,7 @@ html.colorful .about__dialog.el-dialog {
   &:hover,
   &:focus-visible {
     color: var(--el-color-primary);
-    background-color: color-mix(in oklch, var(--el-color-primary) 16%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
   }
 
   &:active {

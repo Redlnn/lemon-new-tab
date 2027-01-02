@@ -26,19 +26,29 @@ $semantic-overlay-roles: (
   --le-overlay-base: var(--el-bg-color-overlay);
   --le-monet-icon-bg: var(--el-color-primary-light-8);
   --le-monet-icon-fg: var(--el-color-primary-dark-2);
-  --le-bg-color-overlay-opacity-60: color-mix(in oklch, var(--le-overlay-base), transparent 60%);
+  --le-active-container: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
+  --le-on-active-container: var(--el-color-primary-dark-2);
+  --md-surface: var(--el-bg-color);
+  --md-surface-container-lowest: var(--el-fill-color-blank);
+  --md-surface-container-low: var(--el-bg-color-page);
+  --md-surface-container: var(--el-bg-color-overlay);
+  --md-surface-container-high: var(--el-fill-color-light);
+  --md-surface-container-highest: var(--el-fill-color-dark);
+  --md-secondary-container: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
+  --md-on-secondary-container: var(--el-color-primary-dark-2);
+  --le-bg-color-overlay-opacity-60: color-mix(in oklab, var(--le-overlay-base), transparent 60%);
   --le-text-color-primary-opacity-65: color-mix(
-    in oklch,
+    in oklab,
     var(--el-text-color-primary),
     transparent 65%
   );
-  --le-bg-color-page-opacity-60: color-mix(in oklch, var(--el-bg-color-page), transparent 60%);
-  --le-fill-color-dark-opacity-20: color-mix(in oklch, var(--el-fill-color-dark), transparent 20%);
+  --le-bg-color-page-opacity-60: color-mix(in oklab, var(--el-bg-color-page), transparent 60%);
+  --le-fill-color-dark-opacity-20: color-mix(in oklab, var(--el-fill-color-dark), transparent 20%);
 
   @each $role, $default-transparency in $semantic-overlay-roles {
     --le-#{$role}-transparency: #{$default-transparency} * 1%;
     --le-bg-color-overlay-#{$role}: color-mix(
-      in oklch,
+      in oklab,
       var(--le-overlay-base),
       transparent var(--le-#{$role}-transparency)
     );
@@ -46,24 +56,32 @@ $semantic-overlay-roles: (
 }
 
 html.colorful {
-  --le-overlay-base: color-mix(
-    in oklch,
-    var(--el-bg-color-overlay) 100%,
-    var(--el-color-primary) 30%
+  --le-colorful-surface: color-mix(
+    in oklab,
+    var(--el-fill-color-blank) 96%,
+    var(--el-color-primary) 4%
   );
-}
-
-html.monet.colorful {
+  --le-colorful-surface-strong: color-mix(
+    in oklab,
+    var(--el-bg-color-page) 91%,
+    var(--el-color-primary) 9%
+  );
   --le-overlay-base: color-mix(
-    in oklch,
+    in oklab,
     var(--el-bg-color-overlay) 90%,
     var(--el-color-primary) 10%
   );
 }
 
-html.dark.monet.colorful {
+html.dark.colorful {
+  --le-colorful-surface: color-mix(in oklab, var(--el-bg-color) 94%, var(--el-color-primary) 6%);
+  --le-colorful-surface-strong: color-mix(
+    in oklab,
+    var(--el-fill-color-light) 91%,
+    var(--el-color-primary) 9%
+  );
   --le-overlay-base: color-mix(
-    in oklch,
+    in oklab,
     var(--el-bg-color-overlay) 91%,
     var(--el-color-primary) 9%
   );
@@ -72,4 +90,12 @@ html.dark.monet.colorful {
 html.dark {
   --le-monet-icon-bg: var(--el-color-primary-light-7);
   --le-monet-icon-fg: var(--el-color-primary);
+  --le-on-active-container: var(--el-color-primary);
+  --md-on-secondary-container: var(--el-color-primary);
+}
+
+// MD 2025 莫奈模式：直接映射官方表面容器梯级与 secondaryContainer 选中态，不再叠加全局色彩混染
+html.monet {
+  --le-active-container: var(--md-secondary-container);
+  --le-on-active-container: var(--md-on-secondary-container);
 }

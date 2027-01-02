@@ -836,7 +836,10 @@ watch(
   display: grid;
   gap: 8px;
   padding: 10px;
-  background: var(--settings-option-background, var(--el-fill-color-light));
+  background: var(
+    --settings-option-background,
+    color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+  );
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 
@@ -871,7 +874,10 @@ watch(
 .device-list article,
 .disconnect-actions .disconnect-actions-collapse {
   padding: 12px;
-  background: var(--settings-option-background, var(--el-fill-color-light));
+  background: var(
+    --settings-option-background,
+    color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+  );
   border: 1px solid var(--el-border-color-lighter);
   border-radius: var(--le-radius-inner);
 }

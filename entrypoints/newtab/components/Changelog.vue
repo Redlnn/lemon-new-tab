@@ -71,21 +71,21 @@ function handleClose() {
 
 <style lang="scss">
 .changelog__dialog {
-  --changelog-card-border: color-mix(in oklch, var(--el-border-color) 52%, transparent);
+  --changelog-card-border: color-mix(in oklab, var(--el-border-color) 52%, transparent);
   --changelog-feat-color: var(--el-color-primary-dark-2);
-  --changelog-feat-bg: color-mix(in oklch, var(--el-color-primary) 13%, transparent);
+  --changelog-feat-bg: color-mix(in oklab, var(--el-color-primary) 13%, transparent);
   --changelog-improve-color: #b45309;
-  --changelog-improve-bg: color-mix(in oklch, #f59e0b 14%, transparent);
+  --changelog-improve-bg: color-mix(in oklab, #f59e0b 14%, transparent);
   --changelog-fix-color: #15803d;
-  --changelog-fix-bg: color-mix(in oklch, #22c55e 14%, transparent);
+  --changelog-fix-bg: color-mix(in oklab, #22c55e 14%, transparent);
 }
 
 html.dark .changelog__dialog {
   --changelog-feat-color: var(--el-color-primary-light-3);
   --changelog-improve-color: #fbbf24;
-  --changelog-improve-bg: color-mix(in oklch, #f59e0b 18%, transparent);
+  --changelog-improve-bg: color-mix(in oklab, #f59e0b 18%, transparent);
   --changelog-fix-color: #4ade80;
-  --changelog-fix-bg: color-mix(in oklch, #22c55e 18%, transparent);
+  --changelog-fix-bg: color-mix(in oklab, #22c55e 18%, transparent);
 }
 
 .changelog-version-pill {
@@ -158,7 +158,7 @@ html.dark .changelog__dialog {
       ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
     font-size: 0.88em;
     color: var(--el-text-color-primary);
-    background-color: color-mix(in oklch, var(--el-fill-color-darker) 55%, transparent);
+    background-color: color-mix(in oklab, var(--el-fill-color-darker) 55%, transparent);
     border-radius: var(--le-radius-tiny);
   }
 
@@ -199,7 +199,7 @@ html.dark .changelog__dialog {
     font-size: var(--el-font-size-extra-small);
     line-height: 1.55;
     color: var(--el-text-color-secondary);
-    background-color: color-mix(in oklch, var(--el-fill-color) 65%, transparent);
+    background-color: color-mix(in oklab, var(--el-fill-color) 65%, transparent);
     border-radius: var(--le-radius-small);
 
     &::before {
@@ -207,7 +207,7 @@ html.dark .changelog__dialog {
       inset: 0 auto 0 0;
       width: 3px;
       content: '';
-      background-color: color-mix(in oklch, var(--el-color-primary) 60%, transparent);
+      background-color: color-mix(in oklab, var(--el-color-primary) 60%, transparent);
     }
 
     > p {
@@ -248,8 +248,8 @@ html.dark .changelog__dialog {
     position: relative;
     padding-left: 22px;
     overflow: hidden;
-    background-color: color-mix(in oklch, var(--el-color-primary) 8%, var(--le-dialog-card-background));
-    border-color: color-mix(in oklch, var(--el-color-primary) 30%, var(--changelog-card-border));
+    background-color: color-mix(in oklab, var(--el-color-primary) 8%, var(--le-dialog-card-background));
+    border-color: color-mix(in oklab, var(--el-color-primary) 30%, var(--changelog-card-border));
 
     &::before {
       position: absolute;
@@ -265,7 +265,7 @@ html.dark .changelog__dialog {
   }
 
   &--latest {
-    border-color: color-mix(in oklch, var(--el-color-primary) 55%, var(--changelog-card-border));
+    border-color: color-mix(in oklab, var(--el-color-primary) 55%, var(--changelog-card-border));
   }
 }
 
@@ -281,7 +281,7 @@ html.dark .changelog__dialog {
   font-weight: 700;
   line-height: 1.3;
   color: var(--el-text-color-primary);
-  border-bottom: 1px solid color-mix(in oklch, var(--el-border-color) 55%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--el-border-color) 55%, transparent);
 
   &--notice {
     padding-bottom: 0;
@@ -306,7 +306,7 @@ html.dark .changelog__dialog {
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   color: var(--el-text-color-secondary);
-  background-color: color-mix(in oklch, var(--el-fill-color-darker) 48%, transparent);
+  background-color: color-mix(in oklab, var(--el-fill-color-darker) 48%, transparent);
   border-radius: 999px;
 }
 
@@ -320,7 +320,7 @@ html.dark .changelog__dialog {
   font-weight: 600;
   line-height: 1;
   color: var(--el-text-color-primary);
-  background-color: color-mix(in oklch, var(--el-fill-color-darker) 52%, transparent);
+  background-color: color-mix(in oklab, var(--el-fill-color-darker) 52%, transparent);
   border-radius: 999px;
 
   .changelog-entry__header + & {
@@ -352,7 +352,7 @@ html.dark .changelog__dialog {
   line-height: 1.45;
   vertical-align: 0.04em;
   color: var(--el-text-color-secondary);
-  background-color: color-mix(in oklch, var(--el-fill-color-darker) 48%, transparent);
+  background-color: color-mix(in oklab, var(--el-fill-color-darker) 48%, transparent);
   border-radius: var(--le-radius-tiny);
 }
 
@@ -361,8 +361,8 @@ html.dark .changelog__dialog {
   flex-direction: column;
   gap: 12px;
   padding: 16px 18px;
-  background-color: color-mix(in oklch, var(--le-dialog-card-background) 70%, transparent);
-  border: 1px dashed color-mix(in oklch, var(--el-border-color) 85%, transparent);
+  background-color: color-mix(in oklab, var(--le-dialog-card-background) 70%, transparent);
+  border: 1px dashed color-mix(in oklab, var(--el-border-color) 85%, transparent);
   border-radius: var(--le-radius-surface);
 }
 
@@ -413,7 +413,7 @@ html.dark .changelog__dialog {
   &:focus-visible {
     color: var(--changelog-feat-color);
     background-color: var(--changelog-feat-bg);
-    border-color: color-mix(in oklch, var(--el-color-primary) 50%, transparent);
+    border-color: color-mix(in oklab, var(--el-color-primary) 50%, transparent);
   }
 
   &:focus-visible {

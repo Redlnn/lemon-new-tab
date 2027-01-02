@@ -4,6 +4,8 @@
 :root {
   --le-monet-icon-bg: var(--el-color-primary-light-8);
   --le-monet-icon-fg: var(--el-color-primary-dark-2);
+  --md-surface-container-low: var(--el-bg-color);
+  --md-surface-container-highest: var(--el-fill-color-light);
 
   color-scheme: light dark;
 }
@@ -26,11 +28,11 @@ body {
 // Colorful 模式：背景和元素添加主题色调
 html.colorful {
   .popup {
-    background: var(--el-color-primary-light-9);
+    background: color-mix(in oklab, var(--el-fill-color-blank) 96%, var(--el-color-primary) 4%);
   }
 
   .popup__site-info {
-    background: var(--el-color-primary-light-8);
+    background: color-mix(in oklab, var(--el-bg-color-page) 91%, var(--el-color-primary) 9%);
   }
 
   .popup__header .popup__icon {
@@ -41,21 +43,24 @@ html.colorful {
 // 深色模式下的 colorful 样式
 html.dark.colorful {
   .popup {
-    // 深色模式下使用更深的主题色背景
-    background: color-mix(in oklch, var(--el-color-primary) 15%, var(--el-bg-color));
+    background: color-mix(in oklab, var(--el-bg-color) 94%, var(--el-color-primary) 6%);
   }
 
   .popup__site-info {
-    background: color-mix(in oklch, var(--el-color-primary) 20%, var(--el-fill-color-light));
+    background: color-mix(in oklab, var(--el-fill-color-light) 91%, var(--el-color-primary) 9%);
   }
 }
 
-html.dark.monet.colorful {
+html.monet {
   .popup {
-    background: var(--el-color-primary-light-9);
+    background: var(--md-surface-container-low);
   }
 
   .popup__site-info {
-    background: var(--el-color-primary-light-8);
+    background: var(--md-surface-container-highest);
+  }
+
+  .popup__header .popup__icon {
+    color: var(--el-color-primary);
   }
 }

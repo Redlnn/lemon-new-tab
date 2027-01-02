@@ -28,8 +28,8 @@ defineExpose({
   --crepe-color-on-surface: var(--note-paper-text, #594e42);
   --crepe-color-outline: var(--note-paper-muted, #9c8f80);
   --crepe-color-primary: var(--el-color-primary);
-  --crepe-color-hover: color-mix(in oklch, var(--note-paper-text, #594e42) 8%, transparent);
-  --crepe-color-selected: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
+  --crepe-color-hover: color-mix(in oklab, var(--note-paper-text, #594e42) 8%, transparent);
+  --crepe-color-selected: color-mix(in oklab, var(--el-color-primary) 18%, transparent);
   --crepe-color-inline-area: var(--note-paper-code-bg, #f3eee4);
   --crepe-color-inline-code: var(--note-paper-code-text, #6b5e4f);
 }

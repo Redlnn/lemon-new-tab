@@ -1068,7 +1068,11 @@ async function handleBookmarkDragEnd(event: DragEndEvent) {
 }
 
 html.colorful .bookmark {
-  --bookmark-background: var(--el-color-primary-light-9);
+  --bookmark-background: var(--le-colorful-surface);
+}
+
+html.monet .bookmark {
+  --bookmark-background: var(--md-surface-container);
 }
 
 @media (width <= 600px) {
@@ -1205,7 +1209,7 @@ html.colorful .bookmark {
   &:not(:has(.bookmark-dnd-item--dragging)) {
     .bookmark-link-item:hover,
     .bookmark-folder-item:hover {
-      background-color: var(--el-color-primary-light-8);
+      background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
     }
 
     .bookmark-link-item:focus-visible,
@@ -1224,7 +1228,7 @@ html.colorful .bookmark {
     }
 
     .bookmark-drag-handle:hover {
-      background-color: var(--el-color-primary-light-9);
+      background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
       opacity: 1;
     }
   }
@@ -1267,12 +1271,12 @@ html.colorful .bookmark {
   &--drop-target {
     > .bookmark-link-item,
     > .bookmark-folder-item {
-      background-color: var(--el-color-primary-light-8);
+      background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
     }
   }
 
   &--drop-inside > .bookmark-folder-item {
-    background-color: var(--el-color-primary-light-8);
+    background-color: color-mix(in oklab, var(--el-color-primary) 18%, transparent);
     box-shadow: inset 0 0 0 2px var(--el-color-primary);
   }
 }
@@ -1356,7 +1360,7 @@ html.colorful .bookmark {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     color: var(--el-color-primary);
-    background-color: color-mix(in oklch, var(--el-color-primary) 16%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 16%, transparent);
     border-radius: 999px;
   }
 }
@@ -1386,7 +1390,7 @@ html.colorful .bookmark {
   }
 
   &.is-selected {
-    background-color: color-mix(in oklch, var(--el-color-primary) 14%, transparent);
+    background-color: color-mix(in oklab, var(--el-color-primary) 14%, transparent);
   }
 
   &__favicon,

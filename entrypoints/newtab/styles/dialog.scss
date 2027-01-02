@@ -9,56 +9,64 @@
   --le-dialog-item-active-background: var(--el-color-primary-light-9);
 }
 
-html.dark:not(.colorful) .el-dialog {
+html.dark:not(.colorful, .monet) .el-dialog {
   --le-dialog-aside-background: var(--el-fill-color-lighter);
 }
 
 html.colorful .el-dialog {
-  --le-dialog-surface-background: var(--el-color-primary-light-9);
-  --le-dialog-close-hover-background: var(--el-color-primary-light-9);
-  --le-dialog-control-background: var(--el-color-primary-light-8);
-  --le-dialog-control-hover-background: var(--el-color-primary-light-9);
-  --le-dialog-card-background: var(--el-color-primary-light-8);
-  --le-dialog-aside-background: var(--el-color-primary-light-8);
-  --le-dialog-item-hover-background: var(--el-color-primary-light-9);
-  --le-dialog-item-active-background: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
+  --le-dialog-surface-background: var(--le-colorful-surface-strong);
+  --le-dialog-close-hover-background: var(--le-colorful-surface);
+  --le-dialog-control-background: var(--le-colorful-surface);
+  --le-dialog-control-hover-background: var(--el-bg-color);
+  --le-dialog-card-background: var(--le-colorful-surface);
+  --le-dialog-aside-background: var(--le-colorful-surface);
+  --le-dialog-item-hover-background: var(--le-colorful-surface-strong);
+  --le-dialog-item-active-background: var(--le-active-container);
 }
 
-html.light.monet.colorful .el-dialog {
-  --le-dialog-surface-background: var(--el-color-primary-light-8);
-  --le-dialog-card-background: var(--el-color-primary-light-9);
-  --le-dialog-aside-background: var(--el-color-primary-light-9);
-  --le-dialog-item-hover-background: var(--el-color-primary-light-8);
+html.monet .el-dialog {
+  --le-dialog-surface-background: var(--md-surface-container);
+  --le-dialog-close-hover-background: var(--md-surface-container-low);
+  --le-dialog-control-background: var(--md-surface-container-low);
+  --le-dialog-control-hover-background: var(--el-bg-color);
+  --le-dialog-card-background: var(--md-surface-container-low);
+  --le-dialog-aside-background: var(--md-surface-container-low);
+  --le-dialog-item-hover-background: color-mix(
+    in oklab,
+    var(--el-text-color-primary) 8%,
+    transparent
+  );
+  --le-dialog-item-active-background: var(--le-active-container);
 }
 
 html.dialog-transparent .el-dialog {
   --le-dialog-control-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-blank),
     transparent var(--le-dialog-secondary-transparency)
   );
   --le-dialog-control-hover-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-blank),
     transparent var(--le-dialog-transparency)
   );
   --le-dialog-card-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-bg-color),
     transparent var(--le-dialog-secondary-transparency)
   );
   --le-dialog-item-hover-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary-light-9),
     transparent var(--le-dialog-menu-transparency)
   );
   --le-dialog-item-active-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-color-primary-light-9),
     transparent var(--le-dialog-menu-transparency)
   );
   --le-dialog-aside-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-dark),
     transparent var(--le-dialog-secondary-transparency)
   );
@@ -66,7 +74,7 @@ html.dialog-transparent .el-dialog {
 
 html.dark.dialog-transparent .el-dialog {
   --le-dialog-aside-background: color-mix(
-    in oklch,
+    in oklab,
     var(--el-fill-color-lighter),
     transparent var(--le-dialog-secondary-transparency)
   );
@@ -74,27 +82,60 @@ html.dark.dialog-transparent .el-dialog {
 
 html.colorful.dialog-transparent .el-dialog {
   --le-dialog-control-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-8),
+    in oklab,
+    var(--le-colorful-surface),
     transparent var(--le-dialog-secondary-transparency)
   );
   --le-dialog-control-hover-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
+    in oklab,
+    var(--el-bg-color),
     transparent var(--le-dialog-transparency)
   );
   --le-dialog-card-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
+    in oklab,
+    var(--le-colorful-surface),
     transparent var(--le-dialog-secondary-transparency)
   );
-  --le-dialog-aside-background: var(--le-bg-color-overlay-dialog-menu);
+  --le-dialog-aside-background: color-mix(
+    in oklab,
+    var(--le-colorful-surface),
+    transparent var(--le-dialog-secondary-transparency)
+  );
   --le-dialog-item-hover-background: color-mix(
-    in oklch,
-    var(--el-color-primary-light-9),
+    in oklab,
+    var(--le-colorful-surface-strong),
     transparent var(--le-dialog-menu-transparency)
   );
-  --le-dialog-item-active-background: color-mix(in oklch, var(--el-color-primary) 18%, transparent);
+  --le-dialog-item-active-background: var(--le-active-container);
+}
+
+html.monet.dialog-transparent .el-dialog {
+  --le-dialog-control-background: color-mix(
+    in oklab,
+    var(--md-surface-container-low),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+  --le-dialog-control-hover-background: color-mix(
+    in oklab,
+    var(--el-bg-color),
+    transparent var(--le-dialog-transparency)
+  );
+  --le-dialog-card-background: color-mix(
+    in oklab,
+    var(--md-surface-container-low),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+  --le-dialog-aside-background: color-mix(
+    in oklab,
+    var(--md-surface-container-low),
+    transparent var(--le-dialog-secondary-transparency)
+  );
+  --le-dialog-item-hover-background: color-mix(
+    in oklab,
+    var(--el-text-color-primary) 8%,
+    transparent
+  );
+  --le-dialog-item-active-background: var(--le-active-container);
 }
 
 .base-dialog {
@@ -126,7 +167,7 @@ html.colorful.dialog-transparent .el-dialog {
   &-divider {
     width: 100%;
     height: 1px;
-    border-top: 1px color-mix(in oklch, var(--el-border-color), transparent 30%)
+    border-top: 1px color-mix(in oklab, var(--el-border-color), transparent 30%)
       var(--el-border-style);
     transition: opacity 0.1s ease;
   }
@@ -225,7 +266,11 @@ html.colorful.dialog-transparent .el-dialog {
 }
 
 html.colorful .base-dialog {
-  --base-dialog-background: var(--el-color-primary-light-9);
+  --base-dialog-background: var(--le-colorful-surface);
+}
+
+html.monet .base-dialog {
+  --base-dialog-background: var(--md-surface-container);
 }
 
 .dialog-header {

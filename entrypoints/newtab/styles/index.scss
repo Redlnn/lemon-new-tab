@@ -56,7 +56,11 @@ body {
 }
 
 html.colorful .el-message-box {
-  --le-dialog-background: var(--el-color-primary-light-9);
+  --le-dialog-background: var(--le-colorful-surface);
+}
+
+html.monet .el-message-box {
+  --le-dialog-background: var(--md-surface-container-high);
 }
 
 html.dialog-transparent .el-dialog,

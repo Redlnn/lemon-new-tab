@@ -192,9 +192,15 @@ html.dark .search-box {
 }
 
 html.colorful .search-box {
-  --search-form-background: var(--el-color-primary-light-9);
-  --search-form-hover-background: var(--el-color-primary-light-8);
-  --search-form-focus-background: var(--el-color-primary-light-8);
+  --search-form-background: var(--le-colorful-surface);
+  --search-form-hover-background: var(--le-colorful-surface-strong);
+  --search-form-focus-background: var(--le-colorful-surface-strong);
+}
+
+html.monet .search-box {
+  --search-form-background: var(--md-surface-container);
+  --search-form-hover-background: var(--md-surface-container-high);
+  --search-form-focus-background: var(--md-surface-container-high);
 }
 
 html.dark:not(.monet) .search-box {
@@ -202,7 +208,7 @@ html.dark:not(.monet) .search-box {
   --search-form-placeholder-hover: var(--el-text-color-regular);
 }
 
-html.light:not(.colorful) .search-box {
+html.light:not(.colorful, .monet) .search-box {
   .search-box__form--dark {
     background-color: var(--el-fill-color-blank);
     border: solid 1px var(--el-border-color-light);

@@ -496,7 +496,7 @@ function reloadPage() {
 
   &:hover:not(:disabled) {
     color: var(--el-color-primary);
-    background: var(--el-color-primary-light-9);
+    background: color-mix(in oklab, var(--el-color-primary) 14%, var(--el-bg-color));
     border-color: var(--el-color-primary-light-5);
   }
 

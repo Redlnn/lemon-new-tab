@@ -64,6 +64,10 @@ const { isComposing } = useImeAwareDialog()
 }
 
 html.colorful .compact-dialog.el-dialog {
-  --compact-dialog-background: var(--el-color-primary-light-9);
+  --compact-dialog-background: var(--le-colorful-surface);
+}
+
+html.monet .compact-dialog.el-dialog {
+  --compact-dialog-background: var(--md-surface-container);
 }
 </style>

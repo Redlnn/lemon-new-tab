@@ -426,9 +426,9 @@ const dialogs = useAppDialogs()
 
   &.is-active {
     font-weight: 500;
-    color: var(--el-color-primary-dark-2);
+    color: var(--le-on-active-container);
     background-color: var(--settings-option-active-background);
-    border-color: var(--el-color-primary);
+    border-color: color-mix(in oklab, var(--le-on-active-container) 55%, transparent);
   }
 
   &.is-disabled {
