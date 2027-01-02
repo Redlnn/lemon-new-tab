@@ -28,7 +28,7 @@ This project is temporarily entering light maintenance mode until the Chinese Ne
 - **Built-in Apps:** Redesigned the Countdown date picker to match the UI style, with touch swipe and narrow-screen support.
 - **Built-in Apps:** Added smooth expand/collapse and corner-radius transition animations for Countdown pills and desktop widgets.
 - **Navigation:** Always show the Add Link button in Quick Links edit mode while preserving the current group page ([#141](https://github.com/Redlnn/lemon-new-tab/issues/141)).
-- **Quote:** Improved dynamic space avoidance and automatically hide Quote while editing Quick Links.
+- **Quote:** Improved dynamic space avoidance and automatically hide Quote while editing Quick Links ([#142](https://github.com/Redlnn/lemon-new-tab/issues/142)).
 - **Dock:** Enabled Launchpad by default when turning on the Dock.
 - **UI:** Kept the Settings button in an active state while its menu is open.
 - **Theme:** Removed Global Color Mode under Monet and aligned Monet styling with Material Design guidelines.

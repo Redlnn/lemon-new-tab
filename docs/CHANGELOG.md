@@ -32,6 +32,7 @@
 - 【导航】快速导航编辑模式下始终显示添加链接按钮，并保持当前分组页码
   （[#141](https://github.com/Redlnn/lemon-new-tab/issues/141)）
 - 【一言】优化页面空间动态避让，并在快速导航编辑模式下自动隐藏
+  （[#142](https://github.com/Redlnn/lemon-new-tab/issues/142)）
 - 【Dock】开启 Dock 时默认启用启动台
 - 【界面】设置菜单展开时操作按钮保持激活态
 - 【主题】移除莫奈的全局色彩，改为按照MD规范实现
@@ -42,13 +43,14 @@
 
 - 【书签/导航】修复书签与快速导航中无法打开浏览器内部页面链接的问题
   （[#139](https://github.com/Redlnn/lemon-new-tab/issues/139)）
-- 【导航】修复部分受限站点图标缓存加载失败及清理缓存后未重试的问题（邮件 @altriamorgan）
+- 【导航】修复部分受限站点图标缓存加载失败及清理缓存后未重试的问题（邮件反馈 via @altriamorgan）
 - 【导航】修复部分站点自动文字图标因不可见字符显示为空白的问题
-- 【导航】修复启动台被操作按钮与桌面小部件遮挡的问题（邮件 @altriamorgan）
-- 【导航】修复启动台文件夹图标未显示与布局错乱的问题（[#144](https://github.com/Redlnn/lemon-new-tab/pull/144) by [@wan0ge](https://github.com/wan0ge)）
+- 【导航】修复启动台被操作按钮与桌面小部件遮挡的问题（邮件反馈 via @altriamorgan）
+- 【导航】修复启动台文件夹图标未显示与布局错乱的问题
+  （[#144](https://github.com/Redlnn/lemon-new-tab/pull/144) by [@wan0ge](https://github.com/wan0ge)）
 - 【壁纸】修复听雨、星穹与流光动态壁纸在窗口缩放时的画面跳动与闪烁
 - 【界面】修复点击操作按钮后残留焦点状态的问题
-- 【界面】修复右键打开书签栏或启动台时未关闭已展开菜单的问题（邮件 @altriamorgan）
+- 【界面】修复右键打开书签栏或启动台时未关闭已展开菜单的问题（邮件反馈 via @altriamorgan）
 - 【主题】修复部分外观预设应用与还原状态异常的问题
 
 ## 5.0.1 (2026-12-28)
