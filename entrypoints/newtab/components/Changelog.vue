@@ -248,7 +248,11 @@ html.dark .changelog__dialog {
     position: relative;
     padding-left: 22px;
     overflow: hidden;
-    background-color: color-mix(in oklab, var(--el-color-primary) 8%, var(--le-dialog-card-background));
+    background-color: color-mix(
+      in oklab,
+      var(--el-color-primary) 8%,
+      var(--le-dialog-card-background)
+    );
     border-color: color-mix(in oklab, var(--el-color-primary) 30%, var(--changelog-card-border));
 
     &::before {

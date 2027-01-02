@@ -18,7 +18,8 @@ function createTagToken(
 }
 
 function classifyGroupHeading(text: string): string {
-  if (/新特性|New Features|✨/i.test(text)) return 'changelog-group-title changelog-group-title--feat'
+  if (/新特性|New Features|✨/i.test(text))
+    return 'changelog-group-title changelog-group-title--feat'
   if (/调整|Improvements|⚡/i.test(text))
     return 'changelog-group-title changelog-group-title--improve'
   if (/修复|Bug Fixes|🐛/i.test(text)) return 'changelog-group-title changelog-group-title--fix'
@@ -147,7 +148,9 @@ export function changelogPlugin(md: MarkdownExit) {
           const sectionClass = isLatest
             ? 'changelog-entry changelog-entry--release changelog-entry--latest'
             : 'changelog-entry changelog-entry--release'
-          output.push(createTagToken(TokenCtor, 'changelog_section_open', 'section', 1, sectionClass))
+          output.push(
+            createTagToken(TokenCtor, 'changelog_section_open', 'section', 1, sectionClass),
+          )
           sectionOpen = true
 
           token.attrSet('class', 'changelog-entry__header')

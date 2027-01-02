@@ -12,10 +12,7 @@ import { defaultSettings, isSuggestionProviderAvailable, useSettingsStore } from
 import { EFFECT_SURFACES } from '@/shared/settings/constraints'
 
 import { currentColorMode, setColorMode } from '@newtab/shared/colorMode'
-import {
-  systemPrefersReducedMotion,
-  systemPrefersReducedTransparency,
-} from '@newtab/shared/motion'
+import { systemPrefersReducedMotion, systemPrefersReducedTransparency } from '@newtab/shared/motion'
 import { BUILT_IN_SEARCH_ENGINE_KEYS } from '@newtab/shared/search'
 
 import type { SettingsPageKey, SettingsRoute } from './SettingsAsyncViews'

@@ -268,7 +268,9 @@ async function handleDelete(id: string) {
           <el-switch
             :model-value="store.countdownTray.showMultiple"
             :aria-label="t('widgets.countdown.settingTrayMultiple')"
-            @update:model-value="store.patchCountdownTraySettings({ showMultiple: Boolean($event) })"
+            @update:model-value="
+              store.patchCountdownTraySettings({ showMultiple: Boolean($event) })
+            "
           />
         </div>
         <div v-if="store.countdownTray.showMultiple" class="lemon-settings-group-row">

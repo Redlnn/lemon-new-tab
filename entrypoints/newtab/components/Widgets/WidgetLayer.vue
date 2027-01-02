@@ -425,7 +425,8 @@ function cardStyle(rect: ResolvedWidgetRect): StyleValue {
       v-if="dragSession"
       class="lemon-widget-ghost"
       :class="{
-        'lemon-widget-ghost--pill': dragSession.ghost.collapsed && !dragSession.ghost.isCountdownGroup,
+        'lemon-widget-ghost--pill':
+          dragSession.ghost.collapsed && !dragSession.ghost.isCountdownGroup,
         'lemon-widget-ghost--countdown-group': dragSession.ghost.isCountdownGroup,
       }"
       :style="{

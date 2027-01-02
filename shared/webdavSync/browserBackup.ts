@@ -12,10 +12,7 @@ import {
   type QuickLinksData,
 } from '@/shared/quickLinks/quickLinksStorage'
 import { CURRENT_CONFIG_VERSION } from '@/shared/settings/current'
-import {
-  isMigratableSettings,
-  migrateSettingsToCurrent,
-} from '@/shared/settings/migrateToCurrent'
+import { isMigratableSettings, migrateSettingsToCurrent } from '@/shared/settings/migrateToCurrent'
 import { withSyncWriteLock } from '@/shared/storage/syncWrite'
 import { getUiPreferences } from '@/shared/uiPreferences'
 

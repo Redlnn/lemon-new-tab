@@ -155,7 +155,8 @@ function resolvePillDimensions(
         clipped: false,
       }
     }
-    const naturalHeight = COUNTDOWN_GROUP_BASE_HEIGHT + countdownPill.count * COUNTDOWN_GROUP_ROW_HEIGHT
+    const naturalHeight =
+      COUNTDOWN_GROUP_BASE_HEIGHT + countdownPill.count * COUNTDOWN_GROUP_ROW_HEIGHT
     const maxHeight = Math.max(COUNTDOWN_GROUP_COLLAPSED_HEIGHT, corr.height)
     return {
       width,

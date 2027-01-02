@@ -60,7 +60,8 @@ watch(
     class="dynamic-background map-background"
     :class="{
       'map-background--waiting': disableEntrance && !firstFrameReady,
-      'map-background--fade': disableEntrance && settings.perf.bgSwitchAnim && !prefersReducedMotion,
+      'map-background--fade':
+        disableEntrance && settings.perf.bgSwitchAnim && !prefersReducedMotion,
       'map-background--night': night,
     }"
     aria-hidden="true"

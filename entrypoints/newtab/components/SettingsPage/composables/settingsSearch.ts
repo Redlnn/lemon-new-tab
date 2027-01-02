@@ -17,10 +17,7 @@ import {
 import { isSuggestionProviderAvailable } from '@/shared/settings'
 import { SYNC_SCOPE_KEYS, syncScopeLabelKey } from '@/shared/webdavSync/domains'
 
-import {
-  systemPrefersReducedMotion,
-  systemPrefersReducedTransparency,
-} from '@newtab/shared/motion'
+import { systemPrefersReducedMotion, systemPrefersReducedTransparency } from '@newtab/shared/motion'
 import { tokenizeSearchQuery } from '@newtab/shared/searchHighlight'
 import { isHasTouchDevice } from '@newtab/shared/touch'
 

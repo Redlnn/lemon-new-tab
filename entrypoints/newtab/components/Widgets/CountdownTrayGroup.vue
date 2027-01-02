@@ -103,14 +103,10 @@ function handleHeadClick(event: MouseEvent) {
         class="lemon-widget-pill-action lemon-countdown-tray-toggle"
         :aria-expanded="expanded"
         :aria-label="
-          expanded
-            ? t('widgets.countdown.collapseTrayList')
-            : t('widgets.countdown.expandTrayList')
+          expanded ? t('widgets.countdown.collapseTrayList') : t('widgets.countdown.expandTrayList')
         "
         :title="
-          expanded
-            ? t('widgets.countdown.collapseTrayList')
-            : t('widgets.countdown.expandTrayList')
+          expanded ? t('widgets.countdown.collapseTrayList') : t('widgets.countdown.expandTrayList')
         "
         @pointerdown.stop
         @click.stop="emit('toggleExpanded')"

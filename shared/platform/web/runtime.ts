@@ -59,8 +59,10 @@ export function subscribeWindowFocus(onChange: (focused: boolean) => void): () =
   }
 }
 
-export const openBrowserInternalUrl: (url: string, mode?: OpenUrlMode) => Promise<boolean> =
-  async () => false
+export const openBrowserInternalUrl: (
+  url: string,
+  mode?: OpenUrlMode,
+) => Promise<boolean> = async () => false
 
 export const openUrlInNewWindow: (url: string) => Promise<void> = async () => {}
 

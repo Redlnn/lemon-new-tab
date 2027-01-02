@@ -38,9 +38,7 @@ const isComposing = ref(false)
 const renameInputRef = useTemplateRef<InputInstance>('renameInputRef')
 
 const addGroupLabel = computed(() =>
-  t(
-    settings.quickLinks.folderView ? 'quickLinks.groups.addFolder' : 'a11y.addQuickLinksGroup',
-  ),
+  t(settings.quickLinks.folderView ? 'quickLinks.groups.addFolder' : 'a11y.addQuickLinksGroup'),
 )
 const isRenaming = computed(
   () => renamingGroupId.value !== null && renamingGroupId.value === selectedGroupId.value,

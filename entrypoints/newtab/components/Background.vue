@@ -320,9 +320,7 @@ const containerParallaxInset = computed(() =>
 )
 provideDynamicParallax(backgroundParallaxOffset, dynamicParallaxInset)
 
-const effectiveFocusScale = computed(
-  () => settings.perf.focus.scale && !prefersReducedMotion.value,
-)
+const effectiveFocusScale = computed(() => settings.perf.focus.scale && !prefersReducedMotion.value)
 const bgSwitchAnimEnabled = computed(
   () => settings.perf.bgSwitchAnim && !prefersReducedMotion.value,
 )

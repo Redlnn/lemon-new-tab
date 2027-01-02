@@ -365,10 +365,7 @@ const animationGroups = computed(() => [
           <el-button :disabled="prefersReducedMotion" @click="toggleAnimationSettings(enabled)">
             {{ t('perf.toggleAll.animation') }}
           </el-button>
-          <el-button
-            :disabled="prefersReducedTransparency"
-            @click="toggleSurfaceSettings(enabled)"
-          >
+          <el-button :disabled="prefersReducedTransparency" @click="toggleSurfaceSettings(enabled)">
             {{ t('perf.toggleAll.surface') }}
           </el-button>
         </el-space>
@@ -450,7 +447,9 @@ const animationGroups = computed(() => [
 
               <div
                 class="perf-slider-row"
-                :class="{ 'is-disabled': item.disabled || getEffectiveTransparency(item.key) === 0 }"
+                :class="{
+                  'is-disabled': item.disabled || getEffectiveTransparency(item.key) === 0,
+                }"
               >
                 <span>{{ t('perf.blurIntensity') }}</span>
                 <el-slider

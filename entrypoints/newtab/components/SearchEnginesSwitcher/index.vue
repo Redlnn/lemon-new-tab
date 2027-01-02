@@ -368,11 +368,7 @@ async function handleDragEnd(event: DragEndEvent) {
     var(--el-color-primary) 5%,
     var(--le-dialog-card-background)
   );
-  --se-item-hover-border: color-mix(
-    in oklab,
-    var(--el-color-primary) 40%,
-    var(--el-border-color)
-  );
+  --se-item-hover-border: color-mix(in oklab, var(--el-color-primary) 40%, var(--el-border-color));
   --se-item-active-background: color-mix(
     in oklab,
     var(--el-color-primary) 12%,

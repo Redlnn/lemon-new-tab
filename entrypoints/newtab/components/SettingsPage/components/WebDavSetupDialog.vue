@@ -662,9 +662,9 @@ watch(
       justify-content: space-between;
       padding: 11px 12px;
       background: var(
-      --settings-option-background,
-      color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
-    );
+        --settings-option-background,
+        color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+      );
       border-radius: var(--le-radius-inner);
     }
 
@@ -689,9 +689,9 @@ watch(
       padding: 10px;
       margin: 0;
       background: var(
-      --settings-option-background,
-      color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
-    );
+        --settings-option-background,
+        color-mix(in oklab, var(--el-text-color-primary) 5.5%, transparent)
+      );
       border-radius: var(--le-radius-inner);
     }
 
