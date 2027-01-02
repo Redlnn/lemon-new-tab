@@ -1,0 +1,11 @@
+{
+  "action_title": {
+    "message": "Geçerli sayfayı Hızlı Bağlantılara ekle"
+  },
+  "extension_description": {
+    "message": "Hızlı arama, gruplu hızlı bağlantılar, yer imleri, duvar kağıtları, temalar ve eşitleme sunan yerel öncelikli yeni sekme."
+  },
+  "extension_name": {
+    "message": "Lemon New Tab"
+  }
+}
